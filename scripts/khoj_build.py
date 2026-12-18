@@ -221,7 +221,7 @@ def ensure_host_deps(src):
         return
     run(['sudo', sys.executable, src / 'build' / 'install-build-deps.py',
          '--android', '--no-prompt', '--no-arm', '--no-chromeos-fonts',
-         '--no-nacl', '--no-syms', '--no-lib32'])
+         '--no-nacl', '--no-syms'])
     marker.touch()
 
 
