@@ -17,9 +17,18 @@ jobs:
         with:
           persist-credentials: false
       - name: Python syntax
-        run: python3 -m py_compile scripts/*.py
+        run: python3 -m py_compile scripts/*.py scripts/release/*.py
+      - name: Release tools unit tests
+        run: |
+          python3 -m venv "$RUNNER_TEMP/release-venv"
+          "$RUNNER_TEMP/release-venv/bin/python" -m pip install --require-hashes -r scripts/release/requirements.txt
+          "$RUNNER_TEMP/release-venv/bin/python" -m unittest discover scripts/release
       - name: Generated workflow is up to date
         run: python3 scripts/gen_ci_workflow.py --check
+      - name: Classifier reference and test cases
+        run: |
+          python3 scripts/classifier_ref.py --check
+          python3 -m unittest scripts/test_classifier_ref.py
       - name: Shell scripts
         run: shellcheck scripts/ci/*.sh
       - name: Patch series entries exist

@@ -178,5 +178,49 @@
   "fullPolicy": {
     "text": "Read the full privacy policy",
     "desc": "Link to the full privacy policy."
+  },
+  "khojUpdateName": {
+    "text": "Khoj update check",
+    "desc": "Row title."
+  },
+  "khojUpdateWhat": {
+    "text": "Once a day, asks GitHub whether a newer version of Khoj exists. Sends no cookies and nothing that identifies you.",
+    "desc": "Row text."
+  },
+  "khojUpdateControl": {
+    "text": "See updates",
+    "desc": "Link to khoj://update."
+  },
+  "dashboardName": {
+    "text": "School or family dashboard",
+    "desc": "Row title."
+  },
+  "dashboardNotLinked": {
+    "text": "Not linked, so nothing is sent.",
+    "desc": "Row text when not linked."
+  },
+  "dashboardLinked": {
+    "text": "Linked to $1. Every few hours, Khoj sends daily minutes of learning per subject and the number of blocked pages. Never sites, searches or history.",
+    "desc": "Row text when linked. $1 is the dashboard name."
+  },
+  "dashboardControl": {
+    "text": "Guardian controls",
+    "desc": "Link to khoj://guardian."
+  },
+  "localTitle": {
+    "text": "Kept only on this computer",
+    "desc": "Section heading."
+  },
+  "learningName": {
+    "text": "Learning time",
+    "desc": "Row title."
+  },
+  "learningWhat": {
+    "text": "Time on learning sites, by site, subject and topic, for 90 days. Never page addresses, titles or searches. You can correct or delete it.",
+    "desc": "Row text."
+  },
+  "learningControl": {
+    "text": "My learning",
+    "desc": "Link to khoj://learning."
   }
 }

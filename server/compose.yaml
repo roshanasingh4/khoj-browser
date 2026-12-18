@@ -1,0 +1,54 @@
+# Example: Khoj dashboard behind Caddy with automatic HTTPS.
+#
+#   KHOJ_DOMAIN=khoj.yourschool.in docker compose up -d
+#   docker compose logs khoj        # shows the one-time setup link
+#
+# Back up the "khoj-data" volume, see README.md.
+
+services:
+  khoj:
+    build: .
+    image: khoj-server:local
+    restart: unless-stopped
+    environment:
+      KHOJ_BASE_URL: https://${KHOJ_DOMAIN:?set KHOJ_DOMAIN to the dashboard's domain name}
+      # Trust X-Forwarded-For only from Caddy's network (below).
+      KHOJ_TRUSTED_PROXIES: 172.30.53.0/24
+      KHOJ_SECURE_COOKIES: "true"
+      TZ: Asia/Kolkata
+    volumes:
+      - khoj-data:/data
+    networks:
+      - khoj
+    read_only: true
+    tmpfs: [/tmp]   # SQLite temporary files
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+
+  caddy:
+    image: caddy:2.11
+    restart: unless-stopped
+    depends_on: [khoj]
+    environment:
+      KHOJ_DOMAIN: ${KHOJ_DOMAIN}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    networks:
+      - khoj
+
+networks:
+  khoj:
+    ipam:
+      config:
+        - subnet: 172.30.53.0/24
+
+volumes:
+  khoj-data:
+  caddy-data:
+  caddy-config:

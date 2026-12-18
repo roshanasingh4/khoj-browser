@@ -1,0 +1,162 @@
+{
+  "title": {
+    "text": "My learning",
+    "desc": "Tab title of khoj://learning."
+  },
+  "productName": {
+    "text": "Khoj",
+    "desc": "Product name."
+  },
+  "heading": {
+    "text": "My learning",
+    "desc": "Main heading."
+  },
+  "lede": {
+    "text": "Time you spent learning in Khoj, worked out on this computer. If something looks wrong, you can correct it.",
+    "desc": "Introduction."
+  },
+  "rangeLabel": {
+    "text": "Time period",
+    "desc": "Label of the 7/30 day switch."
+  },
+  "range7": {
+    "text": "7 days",
+    "desc": "Show the last 7 days."
+  },
+  "range30": {
+    "text": "30 days",
+    "desc": "Show the last 30 days."
+  },
+  "emptyTitle": {
+    "text": "No learning time yet",
+    "desc": "Heading when there is no data."
+  },
+  "emptyExplain": {
+    "text": "Time on learning sites such as NCERT, DIKSHA, Khan Academy and Wikipedia, and on lesson videos, will show up here.",
+    "desc": "Explains the empty state."
+  },
+  "summaryLabel": {
+    "text": "Summary",
+    "desc": "Accessible label of the stat cards."
+  },
+  "statTotal": {
+    "text": "Total time",
+    "desc": "Stat card label."
+  },
+  "statAverage": {
+    "text": "Daily average",
+    "desc": "Stat card label."
+  },
+  "statTop": {
+    "text": "Most studied",
+    "desc": "Stat card label: subject with most time."
+  },
+  "noneYet": {
+    "text": "None yet",
+    "desc": "Shown when no subject has time."
+  },
+  "dailyTitle": {
+    "text": "Each day",
+    "desc": "Heading of the daily chart."
+  },
+  "subjectsTitle": {
+    "text": "Subjects",
+    "desc": "Heading of the subject bars."
+  },
+  "topicsTitle": {
+    "text": "Topics",
+    "desc": "Heading of the topic list."
+  },
+  "topicsEmpty": {
+    "text": "No topics recognised yet.",
+    "desc": "Shown when no topic matched."
+  },
+  "sitesTitle": {
+    "text": "Sites",
+    "desc": "Heading of the sites table."
+  },
+  "sitesExplain": {
+    "text": "Choose what each site counts as. Your choice applies to all of its time, before and after today.",
+    "desc": "Explains corrections."
+  },
+  "siteColumn": {
+    "text": "Site",
+    "desc": "Table column."
+  },
+  "timeColumn": {
+    "text": "Time",
+    "desc": "Table column."
+  },
+  "countsAsColumn": {
+    "text": "Counts as",
+    "desc": "Table column."
+  },
+  "countsAsFor": {
+    "text": "What $1 counts as",
+    "desc": "Accessible label of a site's menu. $1 is the site."
+  },
+  "automatic": {
+    "text": "Automatic ($1)",
+    "desc": "Menu option. $1 is the detected subject."
+  },
+  "automaticNone": {
+    "text": "Automatic",
+    "desc": "Menu option when no subject was detected."
+  },
+  "notLearning": {
+    "text": "Not learning",
+    "desc": "Menu option that excludes a site."
+  },
+  "saved": {
+    "text": "Saved.",
+    "desc": "Confirmation after a correction."
+  },
+  "sharedWith": {
+    "text": "Your daily minutes for each subject are shared with $1. Sites, topics and pages are never shared.",
+    "desc": "Sharing notice when linked. $1 is the dashboard name."
+  },
+  "notShared": {
+    "text": "Nothing on this page leaves this computer.",
+    "desc": "Sharing notice when not linked."
+  },
+  "aboutTitle": {
+    "text": "How this works",
+    "desc": "Heading of the explanation."
+  },
+  "aboutMeasured": {
+    "text": "Time counts while a learning page is in front and you are using the computer, or while a lesson video plays.",
+    "desc": "How time is measured."
+  },
+  "aboutStored": {
+    "text": "Khoj keeps sites, subjects and topics for 90 days on this computer. It never keeps page addresses, titles or searches.",
+    "desc": "What is stored."
+  },
+  "aboutIncognito": {
+    "text": "Incognito and Guest windows are never counted.",
+    "desc": "Incognito note."
+  },
+  "clearHistory": {
+    "text": "Delete my learning history",
+    "desc": "Button that deletes data."
+  },
+  "clearConfirm": {
+    "text": "Delete all learning time on this computer? This can't be undone.",
+    "desc": "Confirmation before deleting."
+  },
+  "cleared": {
+    "text": "Deleted.",
+    "desc": "Confirmation after deleting."
+  },
+  "minutesShort": {
+    "text": "$1 min",
+    "desc": "Duration. $1 is minutes."
+  },
+  "hoursShort": {
+    "text": "$1 h",
+    "desc": "Duration. $1 is hours."
+  },
+  "hoursMinutesShort": {
+    "text": "$1 h $2 min",
+    "desc": "Duration. $1 hours, $2 minutes."
+  }
+}

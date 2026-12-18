@@ -1,0 +1,99 @@
+<!doctype html>
+<!-- Copyright (c) 2026 The Khoj Authors. Use of this source code is governed by a BSD-style license. -->
+<html dir="$i18n{textdirection}" lang="$i18n{language}">
+<head>
+  <meta charset="utf-8">
+  <meta name="color-scheme" content="light dark">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>$i18n{title}</title>
+  <link rel="stylesheet" href="khoj_base.css">
+  <link rel="stylesheet" href="learning.css">
+</head>
+<body>
+  <div class="page">
+    <header class="masthead">
+      <img class="mark" src="khoj-logo.svg" alt="" width="28" height="28">
+      <span class="wordmark">$i18n{productName}</span>
+    </header>
+
+    <main class="main">
+      <div class="heading-row">
+        <div>
+          <h1 class="title">$i18n{heading}</h1>
+          <p class="lede">$i18n{lede}</p>
+        </div>
+        <div class="range" role="group" aria-label="$i18n{rangeLabel}">
+          <button type="button" data-days="7" aria-pressed="true">$i18n{range7}</button>
+          <button type="button" data-days="30" aria-pressed="false">$i18n{range30}</button>
+        </div>
+      </div>
+
+      <p class="sharing" id="sharing" data-linked="false"></p>
+
+      <section class="empty" id="empty" hidden>
+        <h2>$i18n{emptyTitle}</h2>
+        <p>$i18n{emptyExplain}</p>
+      </section>
+
+      <div id="content" hidden>
+        <section class="stats" aria-label="$i18n{summaryLabel}">
+          <div class="stat">
+            <span class="stat-label">$i18n{statTotal}</span>
+            <span class="stat-value" id="stat-total"></span>
+          </div>
+          <div class="stat">
+            <span class="stat-label">$i18n{statAverage}</span>
+            <span class="stat-value" id="stat-average"></span>
+          </div>
+          <div class="stat">
+            <span class="stat-label">$i18n{statTop}</span>
+            <span class="stat-value" id="stat-top"></span>
+          </div>
+        </section>
+
+        <section class="block" aria-labelledby="daily-title">
+          <h2 id="daily-title">$i18n{dailyTitle}</h2>
+          <div class="chart" id="daily-chart" role="img"></div>
+        </section>
+
+        <div class="columns">
+          <section class="block" aria-labelledby="subjects-title">
+            <h2 id="subjects-title">$i18n{subjectsTitle}</h2>
+            <ul class="bars" id="subjects"></ul>
+          </section>
+          <section class="block" aria-labelledby="topics-title">
+            <h2 id="topics-title">$i18n{topicsTitle}</h2>
+            <ul class="topics" id="topics"></ul>
+            <p class="muted" id="topics-empty" hidden>$i18n{topicsEmpty}</p>
+          </section>
+        </div>
+
+        <section class="block" aria-labelledby="sites-title">
+          <h2 id="sites-title">$i18n{sitesTitle}</h2>
+          <p class="muted">$i18n{sitesExplain}</p>
+          <table class="sites">
+            <thead>
+              <tr><th scope="col">$i18n{siteColumn}</th><th scope="col" class="num">$i18n{timeColumn}</th><th scope="col">$i18n{countsAsColumn}</th></tr>
+            </thead>
+            <tbody id="sites"></tbody>
+          </table>
+          <p class="status" id="saved" role="status" hidden>$i18n{saved}</p>
+        </section>
+      </div>
+
+      <section class="block about" aria-labelledby="about-title">
+        <h2 id="about-title">$i18n{aboutTitle}</h2>
+        <ul class="notes">
+          <li>$i18n{aboutMeasured}</li>
+          <li>$i18n{aboutStored}</li>
+          <li>$i18n{aboutIncognito}</li>
+        </ul>
+        <button class="text danger" type="button" id="clear">$i18n{clearHistory}</button>
+        <p class="status" id="cleared" role="status" hidden>$i18n{cleared}</p>
+      </section>
+    </main>
+  </div>
+  <script type="module" src="strings.m.js"></script>
+  <script type="module" src="learning.js"></script>
+</body>
+</html>

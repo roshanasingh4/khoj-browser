@@ -1,0 +1,108 @@
+{{define "title"}}{{.Data.Group.Name}}{{end}}
+{{define "content"}}
+{{$g := .Data.Group}}
+<nav class="crumbs" aria-label="{{.T "nav.crumbs"}}"><a href="/groups">{{.T "nav.groups"}}</a> <span aria-hidden="true">/</span> <span aria-current="page">{{$g.Name}}</span></nav>
+<div class="pagehead">
+  <div>
+    <h1>{{$g.Name}}</h1>
+    <p class="muted">{{.T "groups.devices" $g.DeviceCount}} · {{.T "group.range" (.Date .Data.Summary.Range.From) (.Date .Data.Summary.Range.To)}}</p>
+  </div>
+  <div class="actions">
+    {{template "range" .}}
+    <a class="btn btn-secondary" href="/groups/{{$g.ID}}/export.csv" download>{{.T "group.export"}}</a>
+    {{if .IsAdmin}}<a class="btn btn-primary" href="/groups/{{$g.ID}}/pairing">{{.T "group.link"}}</a>{{end}}
+  </div>
+</div>
+
+{{template "summary" .}}
+
+<section class="card" aria-labelledby="devices-h">
+  <h2 id="devices-h">{{.T "group.devices"}}</h2>
+  {{if .Data.Devices}}
+  <div class="tablewrap">
+  <table class="table">
+    <thead><tr>
+      <th scope="col">{{.T "col.nickname"}}</th>
+      <th scope="col">{{.T "col.platform"}}</th>
+      <th scope="col">{{.T "col.version"}}</th>
+      <th scope="col">{{.T "col.lastreport"}}</th>
+      <th scope="col" class="num">{{.T "col.time.range" .Data.Summary.Range.Days}}</th>
+    </tr></thead>
+    <tbody>
+    {{range .Data.Devices}}
+    <tr>
+      <th scope="row"><a href="/devices/{{.ID}}?range={{$.Data.Summary.Range.Days}}">{{.Nickname}}</a><span class="sub">{{.DeviceName}}</span></th>
+      <td>{{$.T (printf "platform.%s" .Platform)}}</td>
+      <td><code>{{.KhojVersion}}</code></td>
+      <td>{{if .LastReportAt.IsZero}}<span class="muted">{{$.T "ago.never"}}</span>{{else}}<time datetime="{{.LastReportAt.Format "2006-01-02T15:04:05Z07:00"}}" title="{{$.DateTime .LastReportAt}}">{{$.Ago .LastReportAt}}</time>{{end}}</td>
+      <td class="num">{{$.Minutes .Minutes}}</td>
+    </tr>
+    {{end}}
+    </tbody>
+  </table>
+  </div>
+  {{else}}
+  <p class="empty">{{.T "group.nodevices"}}{{if .IsAdmin}} <a href="/groups/{{$g.ID}}/pairing">{{.T "group.link"}}</a>{{end}}</p>
+  {{end}}
+</section>
+
+{{if .IsAdmin}}
+<section class="card" id="members" aria-labelledby="members-h">
+  <h2 id="members-h">{{.T "group.members"}}</h2>
+  <p class="muted">{{.T "group.members.intro"}}</p>
+  {{if .Data.Members}}
+  <ul class="list" role="list">
+    {{range .Data.Members}}
+    <li>
+      <span>{{.Email}} <span class="badge">{{$.T (printf "role.%s" .Role)}}</span></span>
+      <form method="post" action="/groups/{{$g.ID}}/members/{{.ID}}/remove" class="inline">
+        <input type="hidden" name="csrf" value="{{$.CSRF}}">
+        <button type="submit" class="btn btn-small btn-secondary">{{$.T "group.members.remove"}}<span class="sr-only"> {{.Email}}</span></button>
+      </form>
+    </li>
+    {{end}}
+  </ul>
+  {{else}}
+  <p class="empty">{{.T "group.members.none"}}</p>
+  {{end}}
+  {{if .Data.Candidates}}
+  <form method="post" action="/groups/{{$g.ID}}/members" class="form-inline">
+    <input type="hidden" name="csrf" value="{{.CSRF}}">
+    <div class="field grow">
+      <label for="member-user">{{.T "group.members.add.label"}}</label>
+      <select id="member-user" name="user" required>
+        {{range .Data.Candidates}}<option value="{{.ID}}">{{.Email}}</option>{{end}}
+      </select>
+    </div>
+    <button type="submit" class="btn btn-secondary">{{.T "group.members.add"}}</button>
+  </form>
+  {{else}}
+  <p class="hint">{{.T "group.members.invitehint"}} <a href="/users">{{.T "nav.users"}}</a></p>
+  {{end}}
+</section>
+
+<section class="card" aria-labelledby="gsettings-h">
+  <h2 id="gsettings-h">{{.T "group.settings"}}</h2>
+  <form method="post" action="/groups/{{$g.ID}}/rename" class="form-inline">
+    <input type="hidden" name="csrf" value="{{.CSRF}}">
+    <div class="field grow">
+      <label for="rename">{{.T "field.group_name"}}</label>
+      <input id="rename" name="name" required maxlength="80" value="{{$g.Name}}">
+    </div>
+    <button type="submit" class="btn btn-secondary">{{.T "action.save"}}</button>
+  </form>
+  <div class="danger">
+    <h3>{{.T "group.delete.h"}}</h3>
+    <p>{{.T "group.delete.warn"}}</p>
+    <form method="post" action="/groups/{{$g.ID}}/delete" class="form-inline">
+      <input type="hidden" name="csrf" value="{{.CSRF}}">
+      <div class="check">
+        <input type="checkbox" id="confirm-delete" name="confirm" value="yes" required>
+        <label for="confirm-delete">{{.T "group.delete.confirm" $g.Name}}</label>
+      </div>
+      <button type="submit" class="btn btn-danger">{{.T "group.delete"}}</button>
+    </form>
+  </div>
+</section>
+{{end}}
+{{end}}

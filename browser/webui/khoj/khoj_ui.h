@@ -23,6 +23,10 @@ inline constexpr char kNewTabURL[] = "chrome://khoj-new-tab/";
 inline constexpr char kPrivacyHost[] = "privacy";
 // chrome://guardian, shown as khoj://guardian.
 inline constexpr char kGuardianHost[] = "guardian";
+// chrome://learning, shown as khoj://learning.
+inline constexpr char kLearningHost[] = "learning";
+// chrome://update, shown as khoj://update.
+inline constexpr char kUpdateHost[] = "update";
 
 class KhojUI : public content::WebUIController {
  public:
@@ -55,6 +59,23 @@ class KhojPrivacyUIConfig : public content::WebUIConfig {
 class KhojGuardianUIConfig : public content::WebUIConfig {
  public:
   KhojGuardianUIConfig();
+  std::unique_ptr<content::WebUIController> CreateWebUIController(
+      content::WebUI* web_ui,
+      const GURL& url) override;
+};
+
+class KhojLearningUIConfig : public content::WebUIConfig {
+ public:
+  KhojLearningUIConfig();
+  bool IsWebUIEnabled(content::BrowserContext* browser_context) override;
+  std::unique_ptr<content::WebUIController> CreateWebUIController(
+      content::WebUI* web_ui,
+      const GURL& url) override;
+};
+
+class KhojUpdateUIConfig : public content::WebUIConfig {
+ public:
+  KhojUpdateUIConfig();
   std::unique_ptr<content::WebUIController> CreateWebUIController(
       content::WebUI* web_ui,
       const GURL& url) override;

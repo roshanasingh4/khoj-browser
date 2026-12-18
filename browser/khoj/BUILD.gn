@@ -28,6 +28,7 @@ source_set("safety") {
   ]
   deps = [
     ":resources",
+    ":services",
     "//services/network/public/cpp",
     "//services/network/public/mojom",
     "//url",
@@ -42,5 +43,45 @@ source_set("guardian") {
   deps = [
     "//chrome/common:constants",
     "//third_party/boringssl",
+  ]
+}
+
+# Background services, started at browser start (patches/khoj/0005):
+# learning time and its NCERT classifier, the dashboard link and the update
+# check.
+source_set("services") {
+  public = [
+    "khoj_classifier.h",
+    "khoj_dashboard.h",
+    "khoj_learning.h",
+    "khoj_services.h",
+    "khoj_update.h",
+  ]
+  sources = [
+    "khoj_classifier.cc",
+    "khoj_dashboard.cc",
+    "khoj_learning.cc",
+    "khoj_services.cc",
+    "khoj_update.cc",
+    "khoj_update_key.h",
+  ]
+  public_deps = [
+    "//base",
+    "//services/network/public/cpp",
+    "//url",
+  ]
+  deps = [
+    ":guardian",
+    ":resources",
+    "//base:i18n",
+    "//chrome/browser:browser_process",
+    "//chrome/browser/profiles:profile",
+    "//chrome/browser/ui/browser_window",
+    "//components/tabs:public",
+    "//content/public/browser",
+    "//crypto",
+    "//net",
+    "//services/network/public/mojom",
+    "//ui/base/idle",
   ]
 }

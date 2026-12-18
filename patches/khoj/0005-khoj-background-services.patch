@@ -1,0 +1,56 @@
+Subject: Start Khoj's background services
+Purpose: Run Khoj's per-browser services (learning time, the dashboard
+  link and the update check) for the life of the browser.
+  - chrome_browser_main.cc: khoj::StartServices() in PostBrowserStart,
+    khoj::StopServices() in PostMainMessageLoopRun, which saves unsaved
+    learning time before shutdown
+  - BUILD.gn: //chrome/browser:core depends on
+    //chrome/browser/khoj:services (copied from browser/khoj by
+    scripts/khoj_build.py)
+Origin: khoj
+License: BSD-3-Clause
+
+diff --git a/chrome/browser/BUILD.gn b/chrome/browser/BUILD.gn
+index b807dec..194a43c 100644
+--- a/chrome/browser/BUILD.gn
++++ b/chrome/browser/BUILD.gn
+@@ -1122,6 +1122,7 @@ source_set("core") {
+     "//chrome/browser/favicon",
+     "//chrome/browser/fcm",
+     "//chrome/browser/khoj:safety",
++    "//chrome/browser/khoj:services",
+     "//chrome/browser/first_run",
+     "//chrome/browser/gcm",
+     "//chrome/browser/glic",
+diff --git a/chrome/browser/chrome_browser_main.cc b/chrome/browser/chrome_browser_main.cc
+index 41b2874..e4d7564 100644
+--- a/chrome/browser/chrome_browser_main.cc
++++ b/chrome/browser/chrome_browser_main.cc
+@@ -42,6 +42,7 @@
+ #include "chrome/browser/first_run/bookmark_importer.h"
+ #include "chrome/browser/first_run/first_run_features.h"
+ #include "chrome/browser/gpu/chrome_browser_main_extra_parts_gpu.h"
++#include "chrome/browser/khoj/khoj_services.h"
+ #include "chrome/browser/language/url_language_histogram_factory.h"
+ #include "chrome/browser/lifetime/browser_shutdown.h"
+ #include "chrome/browser/media/router/chrome_media_router_factory.h"
+@@ -1765,6 +1766,9 @@ void ChromeBrowserMainParts::PostBrowserStart() {
+ 
+   browser_process_->browser_policy_connector()->OnBrowserStarted();
+ 
++  // Khoj: learning time, the dashboard link and the update check.
++  khoj::StartServices();
++
+ #if BUILDFLAG(ENABLE_PROCESS_SINGLETON)
+   // Allow ProcessSingleton to process messages.
+   // This is done here instead of just relying on the main message loop's start
+@@ -2288,6 +2292,9 @@ void ChromeBrowserMainParts::PostMainMessageLoopRun() {
+ 
+   web_usb_detector_.reset();
+ 
++  // Khoj: saves unsaved learning time before the browser shuts down.
++  khoj::StopServices();
++
+   for (auto& chrome_extra_part : chrome_extra_parts_) {
+     chrome_extra_part->PostMainMessageLoopRun();
+   }

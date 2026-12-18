@@ -38,11 +38,31 @@ namespace khoj {
 inline constexpr base::FilePath::CharType kGuardianDirName[] =
     FILE_PATH_LITERAL("Khoj Guardian");
 
+// Which extensions a student may install and run.
+enum class ExtensionMode {
+  kAll,       // Any extension (Chromium's default).
+  kApproved,  // Only extensions whose ids the guardian approved.
+  kNone,      // No extensions.
+};
+
+// At most this many approved extensions.
+inline constexpr size_t kMaxApprovedExtensions = 100;
+
 struct GuardianSettings {
+  GuardianSettings();
+  GuardianSettings(const GuardianSettings&);
+  GuardianSettings& operator=(const GuardianSettings&);
+  ~GuardianSettings();
+
   bool family_filter = true;     // Secure DNS via Cloudflare for Families.
   bool allow_incognito = false;  // Incognito windows.
-  bool allow_extensions = false; // Installing and running extensions.
+  ExtensionMode extension_mode = ExtensionMode::kAll;
+  // Extension ids allowed in kApproved mode: sorted, unique, valid.
+  std::vector<std::string> approved_extensions;
 };
+
+// True for a Chrome Web Store extension id: 32 letters from a to p.
+bool IsValidExtensionId(std::string_view id);
 
 struct GuardianState {
   bool has_pin = false;

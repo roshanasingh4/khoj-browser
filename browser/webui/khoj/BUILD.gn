@@ -2,7 +2,8 @@
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 
-# Khoj's built-in pages (the new tab, khoj://privacy, khoj://guardian).
+# Khoj's built-in pages (the new tab, khoj://privacy, khoj://guardian,
+# khoj://learning and khoj://update).
 # Their files are in
 # //chrome/browser/khoj:resources, generated from webui/ by
 # scripts/gen_webui.py.
@@ -11,7 +12,11 @@ source_set("khoj") {
   sources = [
     "khoj_guardian_handler.cc",
     "khoj_guardian_handler.h",
+    "khoj_learning_handler.cc",
+    "khoj_learning_handler.h",
     "khoj_ui.cc",
+    "khoj_update_handler.cc",
+    "khoj_update_handler.h",
   ]
   public_deps = [
     "//content/public/browser",
@@ -22,6 +27,7 @@ source_set("khoj") {
     "//chrome/browser:browser_process",
     "//chrome/browser/khoj:guardian",
     "//chrome/browser/khoj:resources",
+    "//chrome/browser/khoj:services",
     "//chrome/browser/profiles:profile",
     "//chrome/browser/search_engines",
     "//chrome/browser/ui/webui:favicon_source",
@@ -31,6 +37,7 @@ source_set("khoj") {
     "//components/policy/core/common:common_constants",
     "//components/prefs",
     "//components/search_engines",
+    "//net",
     "//services/network/public/mojom",
     "//ui/webui",
     "//url",

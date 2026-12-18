@@ -161,7 +161,7 @@ def result_job():
         env:
           NEEDS: ${{{{ toJSON(needs) }}}}
         run: |
-          if echo "$NEEDS" | grep -q '"finished": "true"'; then
+          if grep -q '"finished": "true"' <<<"$NEEDS"; then
             echo "finished=true" >> "$GITHUB_OUTPUT"
             echo "Build finished."
           else

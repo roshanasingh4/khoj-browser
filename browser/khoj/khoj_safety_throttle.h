@@ -45,6 +45,8 @@ class SafetyThrottle : public content::NavigationThrottle {
 
  private:
   ThrottleCheckResult CheckBlocklist();
+  // Adds the blocked page to today's count (khoj_learning.h).
+  void RecordBlocked();
   void OnResolved(int result,
                   const net::ResolveErrorInfo& resolve_error_info,
                   const net::AddressList& resolved_addresses,

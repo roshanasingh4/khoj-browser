@@ -21,6 +21,8 @@ Khoj is built for students. Privacy is a core design rule, not a setting.
 | Family filter: Cloudflare for Families (`family.cloudflare-dns.com`, 1.1.1.3) | Encrypted DNS that blocks adult and harmful sites. It receives the **names** of sites you open (for example `wikipedia.org`), not full addresses, page contents or what you type. See [Cloudflare's resolver privacy policy](https://developers.cloudflare.com/1.1.1.1/privacy/public-dns-resolver/). | Yes, in Settings → Privacy and security → Use secure DNS |
 | Your chosen search engine | Searches you make | Change the search engine |
 | Chromium component updates | Security-relevant data such as certificate revocation lists | Under review |
+| Khoj update check (`github.com`) | Once a day Khoj downloads a small signed file that says what the newest version is. Nothing about you or your browsing is sent; GitHub sees an ordinary download from your internet address. Updates are never installed by themselves: you choose to download and install them at `khoj://update`. | No (security updates matter) |
+| School or family dashboard | **Only if a guardian links one** at `khoj://guardian`. Sends daily totals only; see below. | Yes, the guardian can unlink it |
 
 Khoj removes or disables Google sign-in, sync, usage statistics (UMA/UKM) reporting, crash uploads, and remote search suggestions by default. You can still visit and sign in to Google websites such as Search, YouTube and Classroom like any other site.
 
@@ -39,15 +41,26 @@ A guardian can set a PIN at `khoj://guardian` to lock the protections. The PIN i
 
 Schools can set the same protections with operating-system policies. See [docs/school-setup.md](docs/school-setup.md). Students can always see at `khoj://privacy` whether a guardian or a school manages the browser.
 
-## What future managed features will and won't share
+## Learning time (kept on this computer)
 
-When a guardian or school turns on future reporting features (not built yet), Khoj is designed **never** to send by default:
+Khoj notes how long you spend on learning sites, so you can see your own progress at `khoj://learning` ("My learning").
 
-- full browsing history, search queries, page contents or transcripts
-- screenshots, keystrokes or mouse movements
-- cookies, passwords or personal messages
+- It counts time only while a Khoj window is in front and you are active, never in private (incognito) or guest windows.
+- The subject and NCERT topic are worked out **on this computer** from the site name and page title. No page contents, no typing and no cloud AI are used.
+- It is stored in your browser profile for 90 days, then deleted. You can correct which subject a site counts as, or delete all of it, on the "My learning" page.
 
-Where authorised, it may share learning summaries such as curriculum topics, study time, quiz results and mastery estimates.
+## School or family dashboard
+
+A guardian can link Khoj to a dashboard server that a school or family runs itself (see [server/README.md](server/README.md)). Linking needs the guardian PIN and a one-time pairing code. Once linked, the browser sends, at most a few times a day:
+
+- for each day: minutes per **subject** (for example "Maths: 42") and the **number** of pages blocked
+- the device name the guardian typed, and the Khoj version
+
+It **never** sends website addresses, page titles, search queries, page contents, screenshots, keystrokes, passwords, messages or the time of day of any visit. The exact format is public in [docs/dashboard-protocol.md](docs/dashboard-protocol.md). Students can see at `khoj://privacy` and on "My learning" whether a dashboard is linked and its name.
+
+## Extensions
+
+By default students can add extensions. A guardian can choose "only approved extensions" or "no extensions" at `khoj://guardian`; Khoj then uses Chromium's own extension policies on this computer. Nothing is sent.
 
 ## Questions
 

@@ -4,7 +4,7 @@
 
 Khoj is an open-source, privacy-first, education-focused web browser built on Chromium, for students, parents, teachers and schools, starting in India.
 
-> **Status: early development.** There is no usable build yet. This repository is being set up; the first goal is a reproducibly built, Khoj-branded, privacy-focused Chromium for Windows and macOS.
+> **Status: early development.** The first build (Windows x64 and macOS Apple Silicon) is being built and tested on GitHub Actions. There is no release yet. See [ROADMAP.md](ROADMAP.md).
 
 ## Why Khoj
 
@@ -13,7 +13,7 @@ Students learn across Wikipedia, YouTube, Khan Academy, NCERT and countless othe
 - **Safe**: website filtering, SafeSearch, YouTube Restricted Mode and distraction-free YouTube, with parent and school controls.
 - **Private**: no third-party telemetry, no advertising identifiers, no sale of data, and no full browsing history sent to anyone by default.
 - **Local-first**: safety and learning features run on the device and keep working offline. No cloud AI is required.
-- **Meaningful**: over time, Khoj will recognise what a student is learning and map it to the curriculum (NCERT first), with short quizzes and mastery tracking that students can see and correct.
+- **Meaningful**: Khoj recognises on the device which NCERT subject and topic a student is studying and shows them their own learning time at `khoj://learning`, which they can see and correct. Quizzes and mastery tracking come later.
 - **Light**: designed to run on inexpensive 4 GB RAM school computers.
 
 ## Principles
@@ -34,21 +34,21 @@ Students learn across Wikipedia, YouTube, Khan Academy, NCERT and countless othe
 | macOS Intel | Later |
 | Windows ARM64, Linux, Android | Later |
 
-## Roadmap (high level)
+## What is in this repository
 
-1. **Foundation**: reproducible Chromium builds on GitHub Actions, Khoj branding, privacy clean-up, custom new-tab page.
-2. **Safe browsing**: allowlists and blocklists, SafeSearch, YouTube controls, browser restrictions.
-3. **Managed browsing**: parent and school dashboards, device enrollment, classroom sessions, website approval requests.
-4. **Learning intelligence**: active learning time, local content classification, curriculum mapping.
-5. **Assessments**: offline quizzes, mastery estimation, spaced revision.
+- The browser: Chromium settings, patches and Khoj's own code. See [ARCHITECTURE.md](ARCHITECTURE.md).
+- A self-hosted dashboard for schools and families: [server/](server/README.md).
+- Plans and decisions: [ROADMAP.md](ROADMAP.md) and [docs/adr/](docs/adr/).
+- For schools: [docs/school-setup.md](docs/school-setup.md). Privacy: [PRIVACY.md](PRIVACY.md).
+- Protocols: [dashboard](docs/dashboard-protocol.md) and [updates](docs/update-protocol.md). Releases: [docs/releasing.md](docs/releasing.md).
 
 ## Building
 
-Khoj is built entirely on free GitHub Actions runners. Build instructions will be added once the pipeline works.
+Khoj is built entirely on free GitHub Actions runners (`.github/workflows/build.yml`); nobody needs to build Chromium on their own computer. The internal pages can be previewed locally with `node webui/dev/server.mjs`. See [AGENTS.md](AGENTS.md) for the checks to run before pushing.
 
 ## Contributing
 
-The project is not yet ready for outside contributions. Issues and ideas are welcome.
+The project is not yet ready for large outside contributions. Issues and ideas are welcome; read [AGENTS.md](AGENTS.md) first.
 
 ## License
 

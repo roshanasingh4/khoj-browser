@@ -6,15 +6,17 @@ Khoj is safe by default, so it can be used without any setup. This guide is for 
 
 1. Open `khoj://guardian`.
 2. Set a PIN of 4 to 12 digits that your student doesn't know.
-3. Choose the protections: the family filter, Incognito windows and extensions.
+3. Choose the protections: the family filter, Incognito windows, and which extensions are allowed (all, only ones you approve, or none).
 
 With a PIN set:
 
 - the family filter, SafeSearch and YouTube Restricted Mode can't be turned off in Settings;
 - Guest mode is off, so nobody can browse around the protections;
-- by default, Incognito windows and extensions are off.
+- by default, Incognito windows are off. Extensions stay allowed unless you choose "only approved" or "none".
 
-Students can see that a guardian has set a PIN at `khoj://privacy`. The PIN doesn't let a guardian see a student's browsing history, searches or what they type.
+Students can see that a guardian has set a PIN at `khoj://privacy`.
+
+On the same page you can link Khoj to a school or family dashboard you run yourself (see [server/README.md](../server/README.md)). It receives only daily minutes per subject and the number of blocked pages; see [PRIVACY.md](../PRIVACY.md). The PIN doesn't let a guardian see a student's browsing history, searches or what they type.
 
 **Limits.** The PIN protects settings inside Khoj. Someone who can change files on the computer could remove it. For stronger protection:
 

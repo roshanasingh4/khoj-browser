@@ -66,5 +66,13 @@
   "shortcutsTitle": {
     "text": "Shortcuts",
     "desc": "Accessible heading for the shortcut list."
+  },
+  "learningLink": {
+    "text": "My learning",
+    "desc": "Footer link to khoj://learning."
+  },
+  "updateAvailable": {
+    "text": "Khoj $1 is available. Update now",
+    "desc": "Notice when an update is available. $1 is the version."
   }
 }

@@ -14,10 +14,7 @@ build-cache/
 .idea/
 .claude/
 
-# Local-only docs
-ARCHITECTURE.md
-AGENTS.md
-ROADMAP.md
+# Local-only notes
 CLAUDE.md
 
 # Python

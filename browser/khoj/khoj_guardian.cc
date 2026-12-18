@@ -4,6 +4,7 @@
 
 #include "chrome/browser/khoj/khoj_guardian.h"
 
+#include <algorithm>
 #include <array>
 #include <cstdint>
 #include <optional>
@@ -77,7 +78,41 @@ bool WritePolicies(const base::FilePath& dir,
                    GuardianPolicies(settings));
 }
 
+constexpr char kModeAll[] = "all";
+constexpr char kModeApproved[] = "approved";
+constexpr char kModeNone[] = "none";
+
+const char* ModeName(ExtensionMode mode) {
+  switch (mode) {
+    case ExtensionMode::kAll:
+      return kModeAll;
+    case ExtensionMode::kApproved:
+      return kModeApproved;
+    case ExtensionMode::kNone:
+      return kModeNone;
+  }
+  return kModeAll;
+}
+
 }  // namespace
+
+GuardianSettings::GuardianSettings() = default;
+GuardianSettings::GuardianSettings(const GuardianSettings&) = default;
+GuardianSettings& GuardianSettings::operator=(const GuardianSettings&) =
+    default;
+GuardianSettings::~GuardianSettings() = default;
+
+bool IsValidExtensionId(std::string_view id) {
+  if (id.size() != 32) {
+    return false;
+  }
+  for (char c : id) {
+    if (c < 'a' || c > 'p') {
+      return false;
+    }
+  }
+  return true;
+}
 
 base::FilePath GuardianDir() {
   base::FilePath user_data_dir;
@@ -103,7 +138,12 @@ base::DictValue SettingsToDict(const GuardianSettings& settings) {
   base::DictValue dict;
   dict.Set("familyFilter", settings.family_filter);
   dict.Set("allowIncognito", settings.allow_incognito);
-  dict.Set("allowExtensions", settings.allow_extensions);
+  dict.Set("extensionMode", ModeName(settings.extension_mode));
+  base::ListValue approved;
+  for (const std::string& id : settings.approved_extensions) {
+    approved.Append(id);
+  }
+  dict.Set("approvedExtensions", std::move(approved));
   return dict;
 }
 
@@ -113,8 +153,24 @@ GuardianSettings SettingsFromDict(const base::DictValue& dict) {
       dict.FindBool("familyFilter").value_or(settings.family_filter);
   settings.allow_incognito =
       dict.FindBool("allowIncognito").value_or(settings.allow_incognito);
-  settings.allow_extensions =
-      dict.FindBool("allowExtensions").value_or(settings.allow_extensions);
+  if (const std::string* mode = dict.FindString("extensionMode")) {
+    if (*mode == kModeApproved) {
+      settings.extension_mode = ExtensionMode::kApproved;
+    } else if (*mode == kModeNone) {
+      settings.extension_mode = ExtensionMode::kNone;
+    }
+  }
+  if (const base::ListValue* approved = dict.FindList("approvedExtensions")) {
+    for (const base::Value& id : *approved) {
+      if (id.is_string() && IsValidExtensionId(id.GetString()) &&
+          settings.approved_extensions.size() < kMaxApprovedExtensions) {
+        settings.approved_extensions.push_back(id.GetString());
+      }
+    }
+  }
+  std::ranges::sort(settings.approved_extensions);
+  auto duplicates = std::ranges::unique(settings.approved_extensions);
+  settings.approved_extensions.erase(duplicates.begin(), duplicates.end());
   return settings;
 }
 
@@ -212,10 +268,19 @@ base::DictValue GuardianPolicies(const GuardianSettings& settings) {
   if (!settings.allow_incognito) {
     policies.Set("IncognitoModeAvailability", 1);  // Disabled.
   }
-  if (!settings.allow_extensions) {
+  if (settings.extension_mode != ExtensionMode::kAll) {
+    // Blocking "*" also disables extensions that are already installed.
     base::ListValue all;
     all.Append("*");
     policies.Set("ExtensionInstallBlocklist", std::move(all));
+  }
+  if (settings.extension_mode == ExtensionMode::kApproved &&
+      !settings.approved_extensions.empty()) {
+    base::ListValue approved;
+    for (const std::string& id : settings.approved_extensions) {
+      approved.Append(id);
+    }
+    policies.Set("ExtensionInstallAllowlist", std::move(approved));
   }
   return policies;
 }
@@ -224,7 +289,7 @@ std::vector<std::string> GuardianPolicyNames() {
   return {"ForceGoogleSafeSearch",     "ForceYouTubeRestrict",
           "BrowserGuestModeEnabled",   "DnsOverHttpsMode",
           "DnsOverHttpsTemplates",     "IncognitoModeAvailability",
-          "ExtensionInstallBlocklist"};
+          "ExtensionInstallBlocklist", "ExtensionInstallAllowlist"};
 }
 
 }  // namespace khoj

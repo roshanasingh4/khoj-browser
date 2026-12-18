@@ -1,0 +1,24 @@
+{{define "content"}}
+<div class="pagehead"><div><h1>{{.T "settings.title"}}</h1></div></div>
+<section class="card">
+  <form method="post" action="/settings" class="form">
+    <input type="hidden" name="csrf" value="{{.CSRF}}">
+    <div class="field">
+      <label for="server_name">{{.T "field.server_name"}}</label>
+      <input id="server_name" name="server_name" required maxlength="80" value="{{.Data.Settings.ServerName}}" aria-describedby="server_name-hint">
+      <p class="hint" id="server_name-hint">{{.T "settings.name.hint"}}</p>
+    </div>
+    <div class="field">
+      <label for="retention_days">{{.T "field.retention"}}</label>
+      <input id="retention_days" name="retention_days" type="number" inputmode="numeric" required min="{{index .Data.Bounds 0}}" max="{{index .Data.Bounds 1}}" value="{{.Data.Settings.RetentionDays}}" aria-describedby="retention-hint">
+      <p class="hint" id="retention-hint">{{.T "settings.retention.hint" (index .Data.Bounds 0) (index .Data.Bounds 1)}}</p>
+    </div>
+    <div class="field">
+      <label for="report_interval_hours">{{.T "field.interval"}}</label>
+      <input id="report_interval_hours" name="report_interval_hours" type="number" inputmode="numeric" required min="{{index .Data.Bounds 2}}" max="{{index .Data.Bounds 3}}" value="{{.Data.Settings.ReportIntervalHours}}" aria-describedby="interval-hint">
+      <p class="hint" id="interval-hint">{{.T "settings.interval.hint"}}</p>
+    </div>
+    <button type="submit" class="btn btn-primary">{{.T "action.save"}}</button>
+  </form>
+</section>
+{{end}}

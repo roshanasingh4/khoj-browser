@@ -1,0 +1,19 @@
+# Architecture decision records
+
+Each record explains one significant choice: the situation, the decision and what follows from it. Records are not edited after they are accepted; a new record supersedes an old one.
+
+| Number | Decision |
+|---|---|
+| [0001](0001-build-on-github-actions.md) | Build only on free GitHub Actions runners |
+| [0002](0002-upstream-chromium-small-patches.md) | Upstream Chromium with a small set of Khoj patches |
+| [0003](0003-native-webui-pages.md) | Khoj's pages are native WebUI pages |
+| [0004](0004-keep-safe-browsing.md) | Keep Google Safe Browsing on |
+| [0005](0005-family-dns-cloudflare.md) | Cloudflare for Families as the default secure DNS |
+| [0006](0006-khoj-display-scheme.md) | Show khoj:// but keep chrome:// inside |
+| [0007](0007-guardian-policies-folder.md) | Guardian locks are Chromium policies from a folder |
+| [0008](0008-unsigned-first-build.md) | Build 1 ships unsigned |
+| [0009](0009-self-hosted-go-dashboard.md) | Self-hosted dashboard server in Go |
+| [0010](0010-daily-totals-only.md) | Dashboards receive daily totals only |
+| [0011](0011-signed-check-and-prompt-updates.md) | Signed update check; the user installs |
+| [0012](0012-on-device-ncert-classification.md) | Learning time is classified on the device against NCERT |
+| [0013](0013-extension-modes.md) | Extensions: allowed by default, guardian can restrict |

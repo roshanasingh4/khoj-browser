@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="{{.Lang}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="robots" content="noindex, nofollow">
+<title>{{block "title" .}}{{.T .Title}}{{end}} · {{.ServerName}}</title>
+<link rel="stylesheet" href="{{asset "style.css"}}">
+<link rel="icon" href="{{asset "favicon.svg"}}" type="image/svg+xml">
+<script src="{{asset "app.js"}}" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">{{.T "nav.skip"}}</a>
+<header class="topbar">
+  <div class="wrap topbar-inner">
+    <a class="brand" href="/">
+      <img src="{{asset "logo.svg"}}" alt="" width="32" height="32">
+      <span class="brand-text"><span class="brand-name">Khoj</span><span class="brand-server">{{.ServerName}}</span></span>
+    </a>
+    {{if .User}}
+    <nav class="mainnav" aria-label="{{.T "nav.label"}}">
+      <ul>
+        <li><a href="/groups"{{if eq .Nav "groups"}} aria-current="page"{{end}}>{{.T "nav.groups"}}</a></li>
+        {{if .IsAdmin}}
+        <li><a href="/users"{{if eq .Nav "users"}} aria-current="page"{{end}}>{{.T "nav.users"}}</a></li>
+        <li><a href="/settings"{{if eq .Nav "settings"}} aria-current="page"{{end}}>{{.T "nav.settings"}}</a></li>
+        <li><a href="/audit"{{if eq .Nav "audit"}} aria-current="page"{{end}}>{{.T "nav.audit"}}</a></li>
+        {{end}}
+        <li><a href="/account"{{if eq .Nav "account"}} aria-current="page"{{end}}>{{.T "nav.account"}}</a></li>
+      </ul>
+    </nav>
+    {{end}}
+    <div class="topbar-tools">
+      <div class="langswitch" role="group" aria-label="{{.T "nav.language"}}">
+        <a href="/lang/en?next={{.Path}}" lang="en" hreflang="en"{{if eq .Lang "en"}} aria-current="true"{{end}}>English</a>
+        <a href="/lang/hi?next={{.Path}}" lang="hi" hreflang="hi"{{if eq .Lang "hi"}} aria-current="true"{{end}}>हिन्दी</a>
+      </div>
+      {{if .User}}
+      <form method="post" action="/logout" class="inline">
+        <input type="hidden" name="csrf" value="{{.CSRF}}">
+        <button type="submit" class="btn btn-ghost-inverse">{{.T "nav.signout"}}</button>
+      </form>
+      {{end}}
+    </div>
+  </div>
+</header>
+<main id="main" class="wrap" tabindex="-1">
+  {{if .Flash}}<div class="notice notice-ok" role="status">{{.T .Flash}}</div>{{end}}
+  {{if .Error}}<div class="notice notice-error" role="alert">{{.T .Error}}</div>{{end}}
+  {{block "content" .}}{{end}}
+</main>
+<footer class="wrap footer">
+  <p>{{.T "footer.privacy"}}</p>
+  <p class="muted">Khoj dashboard {{.Version}}</p>
+</footer>
+</body>
+</html>
+{{define "newpassword"}}
+<div class="field">
+  <label for="password">{{.T "field.newpassword"}}</label>
+  <input id="password" name="password" type="password" autocomplete="new-password" required minlength="10" maxlength="256" aria-describedby="password-hint">
+  <p class="hint" id="password-hint">{{.T "field.password.hint"}}</p>
+</div>
+<div class="field">
+  <label for="confirm">{{.T "field.confirm"}}</label>
+  <input id="confirm" name="confirm" type="password" autocomplete="new-password" required minlength="10" maxlength="256">
+</div>
+{{end}}
+{{define "range"}}
+<div class="segmented" role="group" aria-label="{{.T "range.label"}}">
+  <a href="?range=7"{{if eq .Data.Summary.Range.Days 7}} aria-current="true"{{end}}>{{.T "range.7"}}</a>
+  <a href="?range=30"{{if eq .Data.Summary.Range.Days 30}} aria-current="true"{{end}}>{{.T "range.30"}}</a>
+</div>
+{{end}}
+{{define "summary"}}
+{{$s := .Data.Summary}}
+<dl class="tiles">
+  <div class="tile"><dt>{{.T "tile.time"}}</dt><dd>{{.Minutes $s.TotalMinutes}}</dd></div>
+  <div class="tile"><dt>{{.T "tile.days"}}</dt><dd>{{.T "tile.days.value" $s.ActiveDays $s.Range.Days}}</dd></div>
+  <div class="tile"><dt>{{.T "tile.top"}}</dt><dd>{{if $s.TopSubject}}{{.Subject $s.TopSubject}}{{else}}<span class="muted">{{.T "none"}}</span>{{end}}</dd></div>
+  <div class="tile"><dt>{{.T "tile.blocked"}}</dt><dd>{{$s.Blocked}}</dd></div>
+</dl>
+<div class="grid-2">
+  <section class="card" aria-labelledby="subjects-h">
+    <h2 id="subjects-h">{{.T "chart.subjects.h"}}</h2>
+    {{if $s.Subjects}}
+    <figure class="chartfig">{{$s.SubjectChart}}</figure>
+    <details class="tableview">
+      <summary>{{.T "chart.astable"}}</summary>
+      <table class="table">
+        <caption class="sr-only">{{.T "chart.subjects.title" $s.Range.Days}}</caption>
+        <thead><tr><th scope="col">{{.T "col.subject"}}</th><th scope="col" class="num">{{.T "col.time"}}</th><th scope="col" class="num">{{.T "col.share"}}</th></tr></thead>
+        <tbody>
+        {{range $s.Subjects}}<tr><th scope="row">{{$.Subject .Subject}}</th><td class="num">{{$.Minutes .Minutes}}</td><td class="num">{{.Percent}}%</td></tr>{{end}}
+        </tbody>
+      </table>
+    </details>
+    {{else}}
+    <p class="empty">{{.T "chart.empty"}}</p>
+    {{end}}
+  </section>
+  <section class="card" aria-labelledby="daily-h">
+    <h2 id="daily-h">{{.T "chart.daily.h"}}</h2>
+    <figure class="chartfig">{{$s.DailyChart}}</figure>
+    <details class="tableview">
+      <summary>{{.T "chart.astable"}}</summary>
+      {{template "daytable" .}}
+    </details>
+  </section>
+</div>
+{{end}}
+{{define "daytable"}}
+{{$s := .Data.Summary}}
+{{if $s.Days}}
+<table class="table">
+  <caption class="sr-only">{{.T "chart.daily.title" $s.Range.Days}}</caption>
+  <thead><tr><th scope="col">{{.T "col.date"}}</th><th scope="col" class="num">{{.T "col.time"}}</th><th scope="col">{{.T "col.subjects"}}</th><th scope="col" class="num">{{.T "col.blocked"}}</th></tr></thead>
+  <tbody>
+  {{range $s.Days}}
+  <tr>
+    <th scope="row">{{$.Date .Date}}</th>
+    <td class="num">{{$.Minutes .Total}}</td>
+    <td>{{range $i, $x := .Subjects}}{{if $i}}, {{end}}{{$.Subject $x.Subject}} {{$.Minutes $x.Minutes}}{{else}}<span class="muted">{{$.T "none"}}</span>{{end}}</td>
+    <td class="num">{{.Blocked}}</td>
+  </tr>
+  {{end}}
+  </tbody>
+</table>
+{{else}}
+<p class="empty">{{.T "chart.empty"}}</p>
+{{end}}
+{{end}}
