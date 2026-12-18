@@ -56,7 +56,7 @@ Do this once, on a trusted computer (not in CI, not in a cloud container).
 
 | Key | Public key (base64) | Trusted by | Status |
 | --- | --- | --- | --- |
-| 1 | (not generated yet) | | |
+| 1 | `ReqFnyyLAJTG4CbqjyvaMhl9+Bey6bqT58qnadK7CnY=` | 0.1.0 and later | Active (created 2026-12-18) |
 
 ## Cutting a release
 
