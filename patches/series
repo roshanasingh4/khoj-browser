@@ -1,3 +1,4 @@
 # Khoj patch series: one patch path per line, relative to this directory.
 # Applied in order with `git apply` against the pinned Chromium source.
 # Every patch must start with a header (see patches/README.md).
+khoj/0001-khoj-scheme.patch

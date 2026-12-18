@@ -35,5 +35,5 @@ ffmpeg_branding = "Chrome"
 # Do not fail the build on new compiler warnings in upstream code.
 treat_warnings_as_errors = false
 
-# Free runners have little RAM; link one large binary at a time.
-concurrent_links = 1
+# Note: concurrent_links is not set; Chromium derives it from available RAM
+# (and setting it is not allowed together with ThinLTO).
