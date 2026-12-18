@@ -18,10 +18,20 @@ Khoj is built for students. Privacy is a core design rule, not a setting.
 |---|---|---|
 | Google Safe Browsing | Warns about phishing and malware. Uses hashed URL prefixes; full URLs are not sent by default. | Yes, in settings |
 | Websites you visit | Normal browsing | n/a |
+| Family filter: Cloudflare for Families (`family.cloudflare-dns.com`, 1.1.1.3) | Encrypted DNS that blocks adult and harmful sites. It receives the **names** of sites you open (for example `wikipedia.org`), not full addresses, page contents or what you type. See [Cloudflare's resolver privacy policy](https://developers.cloudflare.com/1.1.1.1/privacy/public-dns-resolver/). | Yes, in Settings → Privacy and security → Use secure DNS |
 | Your chosen search engine | Searches you make | Change the search engine |
 | Chromium component updates | Security-relevant data such as certificate revocation lists | Under review |
 
 Khoj removes or disables Google sign-in, sync, usage statistics (UMA/UKM) reporting, crash uploads, and remote search suggestions by default. You can still visit and sign in to Google websites such as Search, YouTube and Classroom like any other site.
+
+## Safety defaults
+
+These are on when Khoj is installed. `khoj://privacy` shows whether each one is on.
+
+- **Family filter.** Secure DNS through Cloudflare for Families blocks adult and malware sites, and Khoj shows its own "This site is blocked" page. Note: on Windows PCs joined to a domain or managed by an organisation, and on Windows with Microsoft Family Safety turned on, Chromium switches secure DNS off; schools can turn it back on with the `DnsOverHttpsMode` and `DnsOverHttpsTemplates` policies.
+- **Built-in blocklist.** A short list of adult sites is blocked even if the family filter is off. It is checked on the device; nothing is sent.
+- **SafeSearch.** Explicit results are hidden on Google, Bing and DuckDuckGo. Khoj adds the search engines' own SafeSearch settings to search addresses on the device; nothing extra is sent.
+- **YouTube Restricted Mode** (moderate). Khoj adds YouTube's `YouTube-Restrict` request header; nothing extra is sent.
 
 ## What future managed features will and won't share
 

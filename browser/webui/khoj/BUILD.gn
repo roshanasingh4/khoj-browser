@@ -2,24 +2,28 @@
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 
-# Khoj's built-in pages (the new tab and khoj://privacy).
-# khoj_webui_resources.h is generated from webui/ by scripts/gen_webui.py.
+# Khoj's built-in pages (the new tab and khoj://privacy). Their files are in
+# //chrome/browser/khoj:resources, generated from webui/ by
+# scripts/gen_webui.py.
 source_set("khoj") {
   public = [ "khoj_ui.h" ]
-  sources = [
-    "khoj_ui.cc",
-    "khoj_webui_resources.h",
+  sources = [ "khoj_ui.cc" ]
+  public_deps = [
+    "//content/public/browser",
+    "//content/public/common",
   ]
   deps = [
     "//base",
-    "//base:i18n",
+    "//chrome/browser:browser_process",
+    "//chrome/browser/khoj:resources",
     "//chrome/browser/profiles:profile",
     "//chrome/browser/search_engines",
     "//chrome/browser/ui/webui:favicon_source",
+    "//chrome/common:constants",
     "//components/favicon_base",
+    "//components/policy/core/common:common_constants",
+    "//components/prefs",
     "//components/search_engines",
-    "//content/public/browser",
-    "//content/public/common",
     "//services/network/public/mojom",
     "//ui/webui",
     "//url",

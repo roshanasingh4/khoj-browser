@@ -12,16 +12,19 @@
 
 #include "base/containers/span.h"
 #include "base/functional/bind.h"
-#include "base/i18n/rtl.h"
 #include "base/memory/ref_counted_memory.h"
-#include "base/strings/escape.h"
 #include "base/strings/string_util.h"
+#include "chrome/browser/browser_process.h"
+#include "chrome/browser/khoj/khoj_strings.h"
+#include "chrome/browser/khoj/khoj_webui_resources.h"
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/browser/search_engines/template_url_service_factory.h"
 #include "chrome/browser/search_engines/ui_thread_search_terms_data.h"
 #include "chrome/browser/ui/webui/favicon_source.h"
-#include "chrome/browser/ui/webui/khoj/khoj_webui_resources.h"
+#include "chrome/common/pref_names.h"
 #include "components/favicon_base/favicon_url_parser.h"
+#include "components/policy/core/common/policy_pref_names.h"
+#include "components/prefs/pref_service.h"
 #include "components/search_engines/template_url.h"
 #include "components/search_engines/template_url_service.h"
 #include "content/public/browser/url_data_source.h"
@@ -39,11 +42,6 @@ using Files = std::map<std::string, std::string, std::less<>>;
 
 constexpr char kFallbackSearchUrl[] =
     "https://www.google.com/search?q={searchTerms}";
-
-bool UseHindi() {
-  return base::StartsWith(base::i18n::GetConfiguredLocale(), "hi",
-                          base::CompareCase::INSENSITIVE_ASCII);
-}
 
 // Returns the default search engine's results URL with a {searchTerms}
 // placeholder, which the new-tab page fills in.
@@ -66,31 +64,6 @@ std::string SearchUrlTemplate(Profile* profile) {
   return url;
 }
 
-// Builds the page's localized strings (English or Hindi).
-std::map<std::string, std::string> LocalizedStrings(
-    base::span<const LocalizedText> texts) {
-  const bool hindi = UseHindi();
-  std::map<std::string, std::string> strings;
-  for (const LocalizedText& text : texts) {
-    strings[std::string(text.key)] =
-        std::string(hindi && !text.hi.empty() ? text.hi : text.en);
-  }
-  strings["language"] = hindi ? "hi" : "en";
-  strings["textdirection"] = base::i18n::IsRTL() ? "rtl" : "ltr";
-  return strings;
-}
-
-// Replaces $i18n{key} placeholders in HTML with escaped strings.
-std::string ExpandHtml(std::string_view html,
-                       const std::map<std::string, std::string>& strings) {
-  std::string out(html);
-  for (const auto& [key, value] : strings) {
-    base::ReplaceSubstringsAfterOffset(&out, 0, "$i18n{" + key + "}",
-                                       base::EscapeForHTML(value));
-  }
-  return out;
-}
-
 void SetUpSource(Profile* profile,
                  const std::string& host,
                  base::span<const Resource> resources,
@@ -109,7 +82,9 @@ void SetUpSource(Profile* profile,
       "style-src 'self' chrome://resources;");
 
   std::map<std::string, std::string> strings = LocalizedStrings(texts);
-  strings.insert(extra_strings.begin(), extra_strings.end());
+  for (const auto& [key, value] : extra_strings) {
+    strings[key] = value;
+  }
   for (const auto& [key, value] : strings) {
     source->AddString(key, value);
   }
@@ -140,6 +115,34 @@ void SetUpSource(Profile* profile,
           files));
 }
 
+// Live state of Khoj's protections for khoj://privacy: for each, an id
+// ("on"/"off", used for styling) and the localized label.
+std::map<std::string, std::string> ProtectionStates(Profile* profile) {
+  const std::map<std::string, std::string> strings =
+      LocalizedStrings(kPrivacyStrings);
+  std::map<std::string, std::string> states;
+  auto add = [&](const std::string& name, bool on) {
+    states[name + "StateId"] = on ? "on" : "off";
+    states[name + "State"] = strings.at(on ? "stateOn" : "stateOff");
+  };
+
+  const PrefService* prefs = profile->GetPrefs();
+  add("safeSearch",
+      prefs->GetBoolean(policy::policy_prefs::kForceGoogleSafeSearch));
+  add("youtube",
+      prefs->GetInteger(policy::policy_prefs::kForceYouTubeRestrict) > 0);
+
+  // The family filter is on when secure DNS uses Cloudflare for Families.
+  const PrefService* local_state = g_browser_process->local_state();
+  const std::string mode = local_state->GetString(prefs::kDnsOverHttpsMode);
+  const std::string templates =
+      local_state->GetString(prefs::kDnsOverHttpsTemplates);
+  add("familyDns", (mode == "secure" || mode == "automatic") &&
+                       templates.find("family.cloudflare-dns.com") !=
+                           std::string::npos);
+  return states;
+}
+
 }  // namespace
 
 KhojUI::KhojUI(content::WebUI* web_ui, const std::string& host)
@@ -154,7 +157,8 @@ KhojUI::KhojUI(content::WebUI* web_ui, const std::string& host)
         profile, std::make_unique<FaviconSource>(
                      profile, chrome::FaviconUrlFormat::kFavicon2));
   } else {
-    SetUpSource(profile, host, kPrivacyResources, kPrivacyStrings, {});
+    SetUpSource(profile, host, kPrivacyResources, kPrivacyStrings,
+                ProtectionStates(profile));
   }
 }
 

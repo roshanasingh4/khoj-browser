@@ -1,0 +1,35 @@
+# Copyright (c) 2026 The Khoj Authors. All rights reserved.
+# Use of this source code is governed by a BSD-style license that can be
+# found in the LICENSE file.
+
+# Khoj code that is not a WebUI page. khoj_webui_resources.h is generated
+# from webui/ and browser/khoj/blocklist.txt by scripts/gen_webui.py.
+
+source_set("resources") {
+  public = [
+    "khoj_strings.h",
+    "khoj_webui_resources.h",
+  ]
+  sources = [ "khoj_strings.cc" ]
+  deps = [
+    "//base",
+    "//base:i18n",
+  ]
+}
+
+# Family filter: built-in blocklist and Khoj's blocked page.
+source_set("safety") {
+  public = [ "khoj_safety_throttle.h" ]
+  sources = [ "khoj_safety_throttle.cc" ]
+  public_deps = [
+    "//base",
+    "//content/public/browser",
+    "//net",
+  ]
+  deps = [
+    ":resources",
+    "//services/network/public/cpp",
+    "//services/network/public/mojom",
+    "//url",
+  ]
+}

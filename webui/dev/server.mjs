@@ -16,7 +16,7 @@ const PORT = Number(process.env.PORT || 8411);
 const TYPES = {'.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript',
                '.svg': 'image/svg+xml', '.json': 'application/json'};
 
-async function strings(page, lang) {
+async function strings(page, lang, params = new URLSearchParams()) {
   const en = JSON.parse(await readFile(join(ROOT, 'strings', `${page}.en.json`), 'utf8'));
   const out = Object.fromEntries(Object.entries(en).map(([k, v]) => [k, v.text]));
   if (lang !== 'en') {
@@ -26,6 +26,14 @@ async function strings(page, lang) {
   out.textdirection = 'ltr';
   // Values the browser fills in at runtime:
   out.searchUrl = 'https://www.google.com/search?q={searchTerms}';
+  out.host = 'example-blocked-site.com';
+  // Privacy page protections; preview one as off with ?off=youtube etc.
+  const off = (params.get('off') || '').split(',');
+  for (const name of ['familyDns', 'safeSearch', 'youtube']) {
+    const isOff = off.includes(name) || off.includes(name.toLowerCase());
+    out[`${name}StateId`] = isOff ? 'off' : 'on';
+    out[`${name}State`] = isOff ? out.stateOff : out.stateOn;
+  }
   try {
     out.defaultShortcuts = await readFile(join(ROOT, page, 'default_shortcuts.json'), 'utf8');
   } catch {}
@@ -42,7 +50,7 @@ createServer(async (req, res) => {
     if (path === 'mock/load_time_data.js') path = 'dev/load_time_data.js';
     const page = path.split('/')[0];
     if (path.endsWith('/strings.m.js')) {
-      const s = await strings(page, lang);
+      const s = await strings(page, lang, url.searchParams);
       res.writeHead(200, {'Content-Type': 'text/javascript; charset=utf-8', 'Cache-Control': 'no-store'});
       return res.end(`import {loadTimeData} from 'chrome://resources/js/load_time_data.js';\nloadTimeData.data = ${JSON.stringify(s)};\n`);
     }
@@ -63,7 +71,7 @@ createServer(async (req, res) => {
       type = TYPES['.js'];
     }
     if (file.endsWith('.html')) {
-      const s = await strings(page, lang);
+      const s = await strings(page, lang, url.searchParams);
       body = body.replace(/\$i18n\{(\w+)\}/g, (_, k) => {
         if (!(k in s)) throw new Error(`Missing string ${k}`);
         return String(s[k]).replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);

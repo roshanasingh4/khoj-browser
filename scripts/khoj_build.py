@@ -174,11 +174,16 @@ def cmd_patch(args):
 
 
 def add_webui(src):
-    """Copies Khoj's WebUI code into the tree and generates its resources."""
-    dest = src / 'chrome' / 'browser' / 'ui' / 'webui' / 'khoj'
-    if dest.exists():
-        shutil.rmtree(dest)
-    shutil.copytree(REPO / 'browser' / 'webui' / 'khoj', dest)
+    """Copies Khoj's own code into the tree and generates its resources."""
+    for repo_dir, tree_dir in (('browser/khoj', 'chrome/browser/khoj'),
+                               ('browser/webui/khoj',
+                                'chrome/browser/ui/webui/khoj')):
+        dest = src / tree_dir
+        if dest.exists():
+            shutil.rmtree(dest)
+        shutil.copytree(REPO / repo_dir, dest,
+                        ignore=shutil.ignore_patterns('*.txt'))
+    dest = src / 'chrome' / 'browser' / 'khoj'
     # Chromium's own node and TypeScript (fetched by gclient from DEPS).
     node = [sys.executable, src / 'third_party' / 'node' / 'node.py']
     typescript = src / 'third_party' / 'node' / 'node_modules' / 'typescript'

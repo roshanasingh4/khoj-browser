@@ -68,6 +68,26 @@ a { color: var(--teal-ink); text-underline-offset: 3px; }
 .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--teal); }
 .muted { color: var(--text-2); max-width: 60ch; }
 
+.state {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 4px !important;
+  font-weight: 600;
+  color: var(--text);
+}
+.state::before {
+  content: "";
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--teal);
+}
+.state[data-state="off"]::before {
+  background: transparent;
+  border: 1.5px solid var(--text-2);
+}
+
 .footer { padding-block: 24px 28px; font-size: var(--step--1); }
 
 @media (max-width: 600px) {

@@ -3,3 +3,4 @@
 # Every patch must start with a header (see patches/README.md).
 khoj/0001-khoj-scheme.patch
 khoj/0002-khoj-webui-pages.patch
+khoj/0003-khoj-safety-defaults.patch

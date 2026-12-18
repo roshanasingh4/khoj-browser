@@ -1,0 +1,156 @@
+Subject: Khoj safety defaults
+Purpose: Safe by default for students (M4). Each default can still be
+  changed by enterprise policy; secure DNS can be changed in Settings.
+  - profile_impl.cc: SafeSearch and YouTube Restricted Mode (moderate) on
+  - safe_search_util.cc: the SafeSearch setting also forces strict
+    SafeSearch on Bing (adlt=strict) and DuckDuckGo (kp=1)
+  - default_dns_over_https_config_source.cc: secure DNS through
+    Cloudflare for Families (family.cloudflare-dns.com, 1.1.1.3)
+  - navigation throttles / BUILD.gn: khoj::SafetyThrottle
+    (//chrome/browser/khoj:safety) shows Khoj's blocked page for sites the
+    family filter or the built-in blocklist blocks
+Origin: khoj
+License: BSD-3-Clause
+
+diff --git a/chrome/browser/BUILD.gn b/chrome/browser/BUILD.gn
+index 147d152..b807dec 100644
+--- a/chrome/browser/BUILD.gn
++++ b/chrome/browser/BUILD.gn
+@@ -1121,6 +1121,7 @@ source_set("core") {
+     "//chrome/browser/facilitated_payments",
+     "//chrome/browser/favicon",
+     "//chrome/browser/fcm",
++    "//chrome/browser/khoj:safety",
+     "//chrome/browser/first_run",
+     "//chrome/browser/gcm",
+     "//chrome/browser/glic",
+diff --git a/chrome/browser/chrome_content_browser_client_navigation_throttles.cc b/chrome/browser/chrome_content_browser_client_navigation_throttles.cc
+index ff67d9b..b9d03ee 100644
+--- a/chrome/browser/chrome_content_browser_client_navigation_throttles.cc
++++ b/chrome/browser/chrome_content_browser_client_navigation_throttles.cc
+@@ -22,6 +22,7 @@
+ #include "chrome/browser/glic/navigation_capture/glic_navigation_throttle.h"
+ #include "chrome/browser/history/history_service_factory.h"
+ #include "chrome/browser/interstitials/enterprise_util.h"
++#include "chrome/browser/khoj/khoj_safety_throttle.h"
+ #include "chrome/browser/lookalikes/lookalike_url_navigation_throttle.h"
+ #include "chrome/browser/omnibox/geolocation_navigation_throttle.h"
+ #include "chrome/browser/plugins/pdf_iframe_navigation_throttle.h"
+@@ -315,6 +316,9 @@ void CreateAndAddChromeThrottlesForNavigation(
+       registry.AddThrottle(std::move(throttle));
+     }
+ 
++    // Khoj: shows Khoj's page for sites the family filter blocks.
++    khoj::SafetyThrottle::MaybeCreateAndAdd(registry);
++
+ #if BUILDFLAG(IS_ANDROID)
+     CrossDeviceSigninFlowNavigationThrottle::MaybeCreateAndAdd(registry);
+ #endif  // BUILDFLAG(IS_ANDROID)
+diff --git a/chrome/browser/net/default_dns_over_https_config_source.cc b/chrome/browser/net/default_dns_over_https_config_source.cc
+index e5a2aad..d706da9 100644
+--- a/chrome/browser/net/default_dns_over_https_config_source.cc
++++ b/chrome/browser/net/default_dns_over_https_config_source.cc
+@@ -27,9 +27,14 @@ DefaultDnsOverHttpsConfigSource::DefaultDnsOverHttpsConfigSource(
+   // result in reentrancy and mess up registration between this code and
+   // NetworkService creation.
+   if (set_up_pref_defaults) {
++    // Khoj: secure DNS through Cloudflare for Families (1.1.1.3), which
++    // blocks malware and adult sites. Users and policy can change it.
+     local_state->SetDefaultPrefValue(prefs::kDnsOverHttpsMode,
+                                      base::Value(SecureDnsConfig::ModeToString(
+-                                         net::SecureDnsMode::kAutomatic)));
++                                         net::SecureDnsMode::kSecure)));
++    local_state->SetDefaultPrefValue(
++        prefs::kDnsOverHttpsTemplates,
++        base::Value("https://family.cloudflare-dns.com/dns-query"));
+   }
+ }
+ 
+diff --git a/chrome/browser/profiles/profile_impl.cc b/chrome/browser/profiles/profile_impl.cc
+index 5683a13..a24cc6a 100644
+--- a/chrome/browser/profiles/profile_impl.cc
++++ b/chrome/browser/profiles/profile_impl.cc
+@@ -404,10 +404,12 @@ void ProfileImpl::RegisterProfilePrefs(
+     user_prefs::PrefRegistrySyncable* registry) {
+   registry->RegisterBooleanPref(prefs::kSavingBrowserHistoryDisabled, false);
+   registry->RegisterBooleanPref(prefs::kAllowDeletingBrowserHistory, true);
++  // Khoj: SafeSearch (Google, Bing, DuckDuckGo) and YouTube Restricted Mode
++  // are on by default. Policy can still change them.
+   registry->RegisterBooleanPref(policy::policy_prefs::kForceGoogleSafeSearch,
+-                                false);
++                                true);
+   registry->RegisterIntegerPref(policy::policy_prefs::kForceYouTubeRestrict,
+-                                safe_search_api::YOUTUBE_RESTRICT_OFF);
++                                safe_search_api::YOUTUBE_RESTRICT_MODERATE);
+   registry->RegisterStringPref(prefs::kAllowedDomainsForApps, std::string());
+ 
+   registry->RegisterIntegerPref(prefs::kProfileAvatarIndex, -1);
+diff --git a/components/safe_search_api/safe_search_util.cc b/components/safe_search_api/safe_search_util.cc
+index cbd605c..82da6e2 100644
+--- a/components/safe_search_api/safe_search_util.cc
++++ b/components/safe_search_api/safe_search_util.cc
+@@ -55,6 +55,40 @@ std::string AddSafeSearchParameters(const std::string& query) {
+   return base::JoinString(new_parameters, "&");
+ }
+ 
++// Khoj: replaces any `key=...` in `query` with `parameter` ("key=value").
++std::string SetQueryParameter(const std::string& query,
++                              const std::string& parameter) {
++  std::vector<std::string_view> new_parameters;
++  for (std::string_view param : base::SplitStringPiece(
++           query, "&", base::TRIM_WHITESPACE, base::SPLIT_WANT_ALL)) {
++    if (!param.empty() && !HasSameParameterKey(param, parameter)) {
++      new_parameters.push_back(param);
++    }
++  }
++  new_parameters.push_back(parameter);
++  return base::JoinString(new_parameters, "&");
++}
++
++// Khoj: Bing web, image, video and news searches.
++bool IsBingSearchUrl(const GURL& url) {
++  if (!url.SchemeIsHTTPOrHTTPS() ||
++      !(url.host() == "www.bing.com" || url.host() == "bing.com")) {
++    return false;
++  }
++  const std::string path(url.path());
++  return path == "/search" || path == "/images/search" ||
++         path == "/videos/search" || path == "/news/search";
++}
++
++// Khoj: DuckDuckGo searches (duckduckgo.com and its html/lite versions).
++bool IsDuckDuckGoSearchUrl(const GURL& url) {
++  return url.SchemeIsHTTPOrHTTPS() &&
++         (url.host() == "duckduckgo.com" ||
++          url.host() == "html.duckduckgo.com" ||
++          url.host() == "lite.duckduckgo.com") &&
++         url.has_query();
++}
++
+ bool IsSafeSearchSettingUrl(const GURL& url) {
+   if (!google_util::IsGoogleDomainUrl(
+           url, google_util::ALLOW_SUBDOMAIN,
+@@ -80,6 +114,23 @@ const char kGoogleAppsAllowedDomains[] = "X-GoogApps-Allowed-Domains";
+ // enforces that the SafeSearch query parameters are set to active.
+ // Sets the query part of |new_url| with the new value of the parameters.
+ void ForceGoogleSafeSearch(const GURL& url, GURL* new_url) {
++  // Khoj: the same setting also forces strict SafeSearch on Bing
++  // (adlt=strict) and DuckDuckGo (kp=1).
++  const char* other_engine_parameter =
++      IsBingSearchUrl(url)         ? "adlt=strict"
++      : IsDuckDuckGoSearchUrl(url) ? "kp=1"
++                                   : nullptr;
++  if (other_engine_parameter) {
++    std::string query(url.GetQuery());
++    std::string new_query = SetQueryParameter(query, other_engine_parameter);
++    if (query != new_query) {
++      GURL::Replacements replacements;
++      replacements.SetQueryStr(new_query);
++      *new_url = url.ReplaceComponents(replacements);
++    }
++    return;
++  }
++
+   if (!google_util::IsGoogleSearchUrl(url) &&
+       !google_util::IsGoogleHomePageUrl(url) && !IsSafeSearchSettingUrl(url)) {
+     return;

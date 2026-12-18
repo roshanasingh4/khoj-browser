@@ -20,6 +20,34 @@
       <h1 class="title">$i18n{heading}</h1>
       <p class="lede">$i18n{lede}</p>
 
+      <section class="block" aria-labelledby="protections-title">
+        <h2 id="protections-title">$i18n{protectionsTitle}</h2>
+        <dl class="ledger">
+          <div class="row">
+            <dt>$i18n{familyDnsName}</dt>
+            <dd>
+              <p class="state" data-state="$i18n{familyDnsStateId}">$i18n{familyDnsState}</p>
+              <p>$i18n{familyDnsWhat}</p>
+              <p class="control"><a href="chrome://settings/security">$i18n{familyDnsControl}</a></p>
+            </dd>
+          </div>
+          <div class="row">
+            <dt>$i18n{safeSearchName}</dt>
+            <dd>
+              <p class="state" data-state="$i18n{safeSearchStateId}">$i18n{safeSearchState}</p>
+              <p>$i18n{safeSearchWhat}</p>
+            </dd>
+          </div>
+          <div class="row">
+            <dt>$i18n{youtubeName}</dt>
+            <dd>
+              <p class="state" data-state="$i18n{youtubeStateId}">$i18n{youtubeState}</p>
+              <p>$i18n{youtubeWhat}</p>
+            </dd>
+          </div>
+        </dl>
+      </section>
+
       <section class="block" aria-labelledby="sends-title">
         <h2 id="sends-title">$i18n{sendsTitle}</h2>
         <dl class="ledger">
@@ -29,6 +57,10 @@
               <p>$i18n{safeBrowsingWhat}</p>
               <p class="control"><a href="chrome://settings/security">$i18n{safeBrowsingControl}</a></p>
             </dd>
+          </div>
+          <div class="row">
+            <dt>$i18n{familyDnsSendsName}</dt>
+            <dd><p>$i18n{familyDnsSendsWhat}</p></dd>
           </div>
           <div class="row">
             <dt>$i18n{updatesName}</dt>

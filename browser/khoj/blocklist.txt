@@ -1,0 +1,16 @@
+# Copyright (c) 2026 The Khoj Authors. Use of this source code is governed by a BSD-style license.
+#
+# Built-in blocklist. A backstop for when the family DNS filter is not in
+# effect (for example, it was turned off, or Windows disabled secure DNS on
+# a managed PC). One domain per line; subdomains are blocked too.
+# Keep it short: the DNS filter does the broad work.
+pornhub.com
+xvideos.com
+xnxx.com
+xhamster.com
+redtube.com
+youporn.com
+spankbang.com
+chaturbate.com
+stripchat.com
+onlyfans.com

@@ -27,3 +27,13 @@ jobs:
           grep -v '^\s*#' patches/series | sed '/^\s*$/d' | while read -r p; do
             test -f "patches/$p" || { echo "::error::missing patch $p"; exit 1; }
           done
+      - name: Patches apply to the pinned Chromium
+        run: python3 scripts/check_patches.py
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce  # v7.2.0
+        with:
+          node-version: 26
+      - name: WebUI generates and compiles
+        run: |
+          python3 scripts/gen_webui.py --out "$RUNNER_TEMP/khoj/khoj_webui_resources.h"
+          printf '#include "khoj_webui_resources.h"\nint main() { return khoj::kNewTabResources[0].path.empty(); }\n' > "$RUNNER_TEMP/khoj/check.cc"
+          g++ -std=c++20 -Wall -Wextra -Werror -I "$RUNNER_TEMP/khoj" "$RUNNER_TEMP/khoj/check.cc" -o "$RUNNER_TEMP/khoj/check"

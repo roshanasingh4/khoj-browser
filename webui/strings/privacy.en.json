@@ -15,6 +15,54 @@
     "text": "Your browsing stays on this device. This page lists everything Khoj itself sends over the internet, and why.",
     "desc": "Introduction on the privacy page."
   },
+  "protectionsTitle": {
+    "text": "Protections",
+    "desc": "Heading for the list of safety protections and whether each is on."
+  },
+  "stateOn": {
+    "text": "On",
+    "desc": "A protection is turned on."
+  },
+  "stateOff": {
+    "text": "Off",
+    "desc": "A protection is turned off."
+  },
+  "familyDnsName": {
+    "text": "Family filter",
+    "desc": "Name of the DNS-based filter that blocks adult and harmful sites."
+  },
+  "familyDnsWhat": {
+    "text": "Blocks adult and harmful websites for the whole browser, using Cloudflare for Families.",
+    "desc": "Explains the family filter."
+  },
+  "familyDnsControl": {
+    "text": "Change secure DNS settings",
+    "desc": "Link to secure DNS settings."
+  },
+  "safeSearchName": {
+    "text": "SafeSearch",
+    "desc": "Name of search engines' filter for explicit results."
+  },
+  "safeSearchWhat": {
+    "text": "Hides explicit results on Google, Bing and DuckDuckGo.",
+    "desc": "Explains SafeSearch."
+  },
+  "youtubeName": {
+    "text": "YouTube Restricted Mode",
+    "desc": "Name of YouTube's mature-content filter."
+  },
+  "youtubeWhat": {
+    "text": "Hides videos that may be inappropriate for students.",
+    "desc": "Explains YouTube Restricted Mode."
+  },
+  "familyDnsSendsName": {
+    "text": "Family filter (Cloudflare)",
+    "desc": "Name for the DNS filter connection in the list of what Khoj sends."
+  },
+  "familyDnsSendsWhat": {
+    "text": "Receives the names of the websites you open, such as wikipedia.org, so it can block harmful ones. It does not see the pages you read or what you type.",
+    "desc": "Explains what the family filter receives."
+  },
   "sendsTitle": {
     "text": "What Khoj sends",
     "desc": "Heading for the list of connections Khoj makes."

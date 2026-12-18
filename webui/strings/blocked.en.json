@@ -1,0 +1,26 @@
+{
+  "title": {
+    "text": "Site blocked",
+    "desc": "Tab title when Khoj's family filter blocks a site."
+  },
+  "productName": {
+    "text": "Khoj",
+    "desc": "Product name."
+  },
+  "heading": {
+    "text": "This site is blocked",
+    "desc": "Heading of the page shown when a site is blocked."
+  },
+  "explain": {
+    "text": "Khoj's family filter blocked this site because it may not be suitable for students.",
+    "desc": "Why the site is blocked."
+  },
+  "nextStep": {
+    "text": "If you need it for school work, ask a guardian or teacher.",
+    "desc": "What to do next."
+  },
+  "footer": {
+    "text": "Protected by Khoj's family filter",
+    "desc": "Footer of the blocked page."
+  }
+}
