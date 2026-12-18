@@ -42,6 +42,9 @@ The requests carry no cookies and no identifiers.
 
 - `version` is Khoj's own version (`khoj_version.txt`), `MAJOR.MINOR.PATCH`.
   Khoj offers an update only when it is greater than its own version.
+- `downloads` keys are platforms: `windows-x64`, `macos-arm64` and
+  `android-arm64`. A release may leave a platform out; Khoj then says the
+  version is not available for this device yet.
 - Download `url`s must start with
   `https://github.com/roshanasingh4/khoj-browser/releases/download/`.
 - The file is at most 16 KiB.
@@ -67,3 +70,8 @@ When the user presses "Download", Khoj downloads the installer for its
 platform to the Downloads folder, checks its size and SHA-256 against the
 signed manifest, deletes it if either does not match, and otherwise shows it
 in the folder.
+
+On Android (`android-arm64`), Khoj opens the APK address from the signed
+manifest in the tab instead, and Android's download manager fetches it.
+Android installs an APK over Khoj only if it is signed with the same key as
+the installed app, so a changed or substituted file cannot replace Khoj.

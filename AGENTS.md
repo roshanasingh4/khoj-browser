@@ -7,10 +7,14 @@ Read [ARCHITECTURE.md](ARCHITECTURE.md) first, then the decision records in
 
 - **Never build Chromium locally.** All browser builds run on free GitHub
   Actions runners (`build.yml`). To check C++ quickly, run the
-  `compile-check` workflow (about an hour).
+  `compile-check` workflow (about an hour). Android builds on Ubuntu runners
+  (`build.yml` with platforms `android` or `all`).
+- Code that differs on Android uses `BUILDFLAG(IS_ANDROID)`. Android has no
+  extensions, no desktop browser windows and its own new tab page.
 - Web pages can be previewed locally without a build:
   `node webui/dev/server.mjs`, then open `http://localhost:8411/<page>/`.
-  Add `?lang=hi` for Hindi, and the page's mock options (see `webui/dev/cr.js`).
+  Add `?lang=hi` for Hindi, `?platform=android` for the Android version, and
+  the page's mock options (see `webui/dev/cr.js`).
 - `.github/workflows/staged-build.yml` is generated. Edit
   `scripts/gen_ci_workflow.py` and regenerate; never edit it by hand.
 

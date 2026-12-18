@@ -31,7 +31,8 @@ explain how to open it.
 | My learning | `khoj://learning`: the student sees their own time, and can correct subjects or delete history | Written |
 | Dashboard link | A guardian links the browser to a dashboard with a one-time code; daily totals only | Written |
 | Dashboard server | Self-hosted Go server with SQLite, English and Hindi, for a school or family | Written |
-| Update check | Daily check of a signed manifest; the user downloads and installs | Written, needs the signing key |
+| Update check | Daily check of a signed manifest; the user downloads and installs | Written |
+| Android | arm64 phone and tablet app with the same protections, pages and learning time ([ADR 0014](docs/adr/0014-android-app.md)) | Building; release needs an Android signing key |
 
 ## Later
 
@@ -51,7 +52,7 @@ Roughly in this order. Each item gets a decision record before it starts.
   studied, spaced revision, and mastery estimates the student can see and
   correct. No cloud AI.
 - **Postgres** support in the dashboard server for larger schools.
-- **Windows ARM64, Linux, Android.**
+- **Windows ARM64, Linux.**
 - **More Indian languages** after English and Hindi.
 
 ## Things Khoj will not do

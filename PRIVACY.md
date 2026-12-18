@@ -41,12 +41,12 @@ A guardian can set a PIN at `khoj://guardian` to lock the protections. The PIN i
 
 Schools can set the same protections with operating-system policies. See [docs/school-setup.md](docs/school-setup.md). Students can always see at `khoj://privacy` whether a guardian or a school manages the browser.
 
-## Learning time (kept on this computer)
+## Learning time (kept on this device)
 
 Khoj notes how long you spend on learning sites, so you can see your own progress at `khoj://learning` ("My learning").
 
 - It counts time only while a Khoj window is in front and you are active, never in private (incognito) or guest windows.
-- The subject and NCERT topic are worked out **on this computer** from the site name and page title. No page contents, no typing and no cloud AI are used.
+- The subject and NCERT topic are worked out **on this device** from the site name and page title. No page contents, no typing and no cloud AI are used.
 - It is stored in your browser profile for 90 days, then deleted. You can correct which subject a site counts as, or delete all of it, on the "My learning" page.
 
 ## School or family dashboard
@@ -61,6 +61,10 @@ It **never** sends website addresses, page titles, search queries, page contents
 ## Extensions
 
 By default students can add extensions. A guardian can choose "only approved extensions" or "no extensions" at `khoj://guardian`; Khoj then uses Chromium's own extension policies on this computer. Nothing is sent.
+
+## Android
+
+Khoj for Android follows the same rules and makes the same connections as on a computer. Learning time counts only while a learning page is on screen. Android has no browser extensions. Updates are downloaded from Khoj's GitHub releases page, and Android installs one only if it is signed by the Khoj team.
 
 ## Questions
 

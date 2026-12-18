@@ -19,6 +19,11 @@ Release assets for version `X.Y.Z` (tag `vX.Y.Z`):
 Builds are not code-signed yet (the macOS app has only an ad-hoc signature).
 The update manifest is signed with Khoj's own update key.
 
+Android APKs are not part of releases yet. Build runs produce a test APK
+signed with Chromium's public debug key, which must never be published:
+anyone could sign an "update" with that key. Releasing on Android first
+needs Khoj's own Android signing key ([ADR 0014](adr/0014-android-app.md)).
+
 ## One-time setup: the update signing key
 
 Do this once, on a trusted computer (not in CI, not in a cloud container).
