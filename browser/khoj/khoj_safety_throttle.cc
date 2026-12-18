@@ -36,7 +36,7 @@ bool MayBeFilterBlock(int net_error) {
          net_error == net::ERR_ADDRESS_UNREACHABLE ||
          net_error == net::ERR_CONNECTION_REFUSED ||
          net_error == net::ERR_CONNECTION_FAILED ||
-         net_error == net::ERR_BLOCKED_BY_PRIVATE_NETWORK_ACCESS_CHECKS ||
+         net_error == net::ERR_BLOCKED_BY_LOCAL_NETWORK_ACCESS_CHECKS ||
          net_error == net::ERR_NAME_NOT_RESOLVED;
 }
 

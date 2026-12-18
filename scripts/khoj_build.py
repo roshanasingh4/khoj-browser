@@ -281,7 +281,7 @@ def cmd_check(args):
     log(f'compiling {len(objects)} object file(s): {" ".join(objects)}')
     ninja = src / 'third_party' / 'ninja' / ('ninja.exe' if IS_WIN else 'ninja')
     started = time.time()
-    code = run([ninja, '-C', out, '-j', str(args.jobs), *objects], cwd=src,
+    code = run([ninja, '-C', out, '-j', str(args.jobs), '-k', '0', *objects], cwd=src,
                env=env, check=False).returncode
     log(f'ninja exited {code} after {(time.time() - started) / 60:.0f} min')
     return 0 if code == 0 else 1

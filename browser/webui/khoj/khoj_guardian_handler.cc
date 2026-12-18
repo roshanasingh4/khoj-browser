@@ -8,7 +8,6 @@
 #include <string_view>
 #include <utility>
 
-#include "base/containers/contains.h"
 #include "base/functional/bind.h"
 #include "base/functional/callback_helpers.h"
 #include "base/no_destructor.h"
@@ -83,7 +82,7 @@ bool HasOrganisationPolicies(bool guardian_active) {
     if (entry.source == policy::POLICY_SOURCE_ENTERPRISE_DEFAULT) {
       continue;
     }
-    if (guardian_active && base::Contains(guardian_names, name)) {
+    if (guardian_active && std::ranges::contains(guardian_names, name)) {
       continue;
     }
     return true;
