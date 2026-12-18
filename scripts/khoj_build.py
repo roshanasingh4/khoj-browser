@@ -324,7 +324,11 @@ def cmd_unpack(args):
         sys.exit('Checkpoint checksum mismatch')
     workdir.mkdir(parents=True, exist_ok=True)
     if IS_WIN:
-        run(['7z', 'x', '-y', '-snl', archive, f'-o{workdir}'])
+        # Chromium's tree has relative symlinks that climb out of their folder
+        # (node_modules/.bin, perfetto headers, LICENSE links). 7-Zip 25 and later
+        # refuse those as "dangerous" unless -snld is given. The archive is our
+        # own checkpoint and its SHA-256 was checked above, so allow them.
+        run(['7z', 'x', '-y', '-snl', '-snld', archive, f'-o{workdir}'])
     else:
         zstd = subprocess.Popen(['zstd', '-d', '-q', '-c', str(archive)], stdout=subprocess.PIPE)
         subprocess.run(['tar', '-xf', '-'], cwd=workdir, stdin=zstd.stdout, check=True)
