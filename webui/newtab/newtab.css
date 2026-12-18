@@ -1,0 +1,313 @@
+/* Copyright (c) 2026 The Khoj Authors. Use of this source code is governed by a BSD-style license. */
+
+/* Tokens -------------------------------------------------------------- */
+:root {
+  --ink: #12306b;          /* Ink Navy: brand, headings */
+  --text: #1a2740;
+  --text-2: #5b6880;       /* Graphite: secondary text */
+  --paper: #f7f9fc;        /* Chalk: page */
+  --field: #ffffff;
+  --line: #d9e1ee;
+  --grid: rgb(18 48 107 / 0.045);
+  --teal: #0e9384;         /* Needle teal: focus, accents */
+  --teal-ink: #0b7a6e;
+  --hover: rgb(18 48 107 / 0.06);
+  --bezel: rgb(18 48 107 / 0.16);
+  --needle-south: #c9d5e8;
+
+  --font: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, "Nirmala UI",
+          "Kohinoor Devanagari", "Noto Sans Devanagari", "Noto Sans", sans-serif;
+  --font-display: "Segoe UI Variable Display", "Segoe UI", system-ui, -apple-system, "Nirmala UI",
+                  "Kohinoor Devanagari", "Noto Sans Devanagari", sans-serif;
+
+  /* 1.25 scale on a 16px base */
+  --step--1: 0.8125rem;
+  --step-0: 1rem;
+  --step-1: 1.25rem;
+  --step-4: clamp(2.25rem, 1.6rem + 2.6vw, 3.25rem);
+
+  color-scheme: light dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ink: #dce6ff;
+    --text: #e3e9f5;
+    --text-2: #93a1bb;
+    --paper: #0b1730;      /* Night Slate */
+    --field: #112142;
+    --line: #233761;
+    --grid: rgb(45 212 191 / 0.05);
+    --teal: #2dd4bf;
+    --teal-ink: #5eead4;
+    --hover: rgb(220 230 255 / 0.07);
+    --bezel: rgb(94 234 212 / 0.16);
+    --needle-south: #2b4068;
+  }
+}
+
+/* Base ---------------------------------------------------------------- */
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { height: 100%; }
+body {
+  margin: 0;
+  min-height: 100%;
+  background-color: var(--paper);
+  /* Squared exercise-notebook grid, fading out towards the bottom. */
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 24px 24px;
+  background-position: -1px -1px;
+  color: var(--text);
+  font: 400 var(--step-0)/1.5 var(--font);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(to bottom, transparent 35%, var(--paper) 92%);
+}
+:lang(hi) { line-height: 1.65; }
+.visually-hidden {
+  position: absolute;
+  width: 1px; height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+:focus-visible { outline: 2px solid var(--teal); outline-offset: 3px; }
+
+/* Compass bezel ------------------------------------------------------- */
+.bezel {
+  position: fixed;
+  top: -170px;
+  inset-inline-end: -170px;
+  width: 600px;
+  height: 600px;
+  pointer-events: none;
+  z-index: 0;
+}
+.bezel-ring { fill: none; stroke: var(--bezel); stroke-width: 1.5; }
+.bezel-ring-inner { stroke-dasharray: 2 6; }
+.bezel-ticks line { stroke: var(--bezel); stroke-width: 1.5; }
+.bezel-ticks line.major { stroke-width: 2.5; }
+.bezel-letters text {
+  fill: var(--bezel);
+  font: 600 22px var(--font);
+  text-anchor: middle;
+}
+.needle {
+  transform-origin: 300px 300px;
+  transform: rotate(32deg);
+  animation: settle 1600ms cubic-bezier(0.2, 0.9, 0.25, 1.15) both;
+}
+.needle-north { fill: var(--teal); opacity: 0.42; }
+.needle-south { fill: var(--needle-south); opacity: 0.55; }
+.needle-hub { fill: var(--paper); stroke: var(--bezel); stroke-width: 3; }
+@keyframes settle {
+  0%   { transform: rotate(-70deg); }
+  55%  { transform: rotate(48deg); }
+  80%  { transform: rotate(26deg); }
+  100% { transform: rotate(32deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .needle { animation: none; }
+}
+
+/* Layout -------------------------------------------------------------- */
+.page {
+  position: relative;
+  z-index: 1;
+  min-height: 100vh;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  width: min(680px, 100% - 48px);
+  margin-inline: auto;
+}
+.masthead {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-block: 28px;
+}
+.wordmark {
+  font: 650 var(--step-1)/1 var(--font-display);
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+.main { padding-block: 9vh 48px; }
+
+/* Greeting ------------------------------------------------------------ */
+.greeting {
+  margin: 0;
+  font: 600 var(--step-4)/1.08 var(--font-display);
+  letter-spacing: -0.028em;
+  color: var(--ink);
+  text-wrap: balance;
+}
+.greeting:lang(hi) { letter-spacing: 0; line-height: 1.3; }
+.today {
+  margin: 10px 0 0;
+  color: var(--text-2);
+  font-size: var(--step-0);
+}
+
+/* Search -------------------------------------------------------------- */
+.search {
+  position: relative;
+  margin-top: 36px;
+}
+.search-icon {
+  position: absolute;
+  inset-inline-start: 20px;
+  top: 50%;
+  translate: 0 -50%;
+  width: 22px;
+  height: 22px;
+  fill: var(--text-2);
+  pointer-events: none;
+}
+.search input {
+  width: 100%;
+  height: 60px;
+  padding-inline: 56px 20px;
+  border: 1.5px solid var(--line);
+  border-radius: 14px;
+  background: var(--field);
+  color: var(--text);
+  font: 400 1.0625rem var(--font);
+  box-shadow: 0 1px 0 rgb(18 48 107 / 0.04), 0 8px 24px -12px rgb(18 48 107 / 0.18);
+  transition: border-color 120ms ease, box-shadow 120ms ease;
+}
+.search input::placeholder { color: var(--text-2); }
+.search input:focus {
+  outline: none;
+  border-color: var(--teal);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--teal) 18%, transparent);
+}
+.search input::-webkit-search-cancel-button { display: none; }
+
+/* Shortcuts ----------------------------------------------------------- */
+.shortcuts { margin-top: 40px; }
+.tiles {
+  list-style: none;
+  margin: 0 -10px;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+  gap: 4px;
+}
+.tile { position: relative; }
+.tile-link {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 6px 12px;
+  border-radius: 12px;
+  color: var(--text);
+  text-decoration: none;
+}
+.tile-link:hover { background: var(--hover); }
+.tile-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  background: var(--field);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.tile-letter {
+  font: 650 1.125rem/1 var(--font-display);
+  color: var(--teal-ink);
+}
+.tile-name {
+  max-width: 100%;
+  font-size: var(--step--1);
+  color: var(--text-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tile-link:hover .tile-name { color: var(--text); }
+.tile-remove {
+  position: absolute;
+  top: 6px;
+  inset-inline-end: 14px;
+  width: 24px;
+  height: 24px;
+  padding: 3px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--text);
+  cursor: pointer;
+}
+.tile-remove svg { display: block; fill: var(--paper); }
+
+.shortcut-actions { margin-top: 6px; }
+.text-button {
+  padding: 6px 0;
+  border: 0;
+  background: none;
+  color: var(--teal-ink);
+  font: 500 var(--step--1) var(--font);
+  cursor: pointer;
+}
+.text-button:hover { text-decoration: underline; text-underline-offset: 3px; }
+.add-tile {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+}
+.add-tile input {
+  flex: 1 1 180px;
+  height: 40px;
+  padding: 0 12px;
+  border: 1.5px solid var(--line);
+  border-radius: 10px;
+  background: var(--field);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.9375rem;
+}
+.add-tile input:focus { outline: none; border-color: var(--teal); }
+.primary-button {
+  height: 40px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--ink);
+  color: var(--paper);
+  font: 600 0.9375rem var(--font);
+  cursor: pointer;
+}
+
+/* Footer -------------------------------------------------------------- */
+.footer { padding-block: 24px 28px; }
+.privacy-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-2);
+  font-size: var(--step--1);
+  text-decoration: none;
+}
+.privacy-link svg { width: 16px; height: 16px; fill: var(--teal); }
+.privacy-link:hover span { text-decoration: underline; text-underline-offset: 3px; }
+
+/* Narrower windows: keep the compass clear of the content. ------------ */
+@media (max-width: 1180px) {
+  .bezel { width: 460px; height: 460px; top: -190px; inset-inline-end: -190px; opacity: 0.8; }
+}
+@media (max-width: 760px) {
+  .bezel { width: 340px; height: 340px; top: -170px; inset-inline-end: -170px; opacity: 0.6; }
+  .main { padding-top: 6vh; }
+}

@@ -1,0 +1,19 @@
+{
+  "title": "नया टैब",
+  "productName": "खोज",
+  "searchPlaceholder": "आज आप क्या सीखना चाहते हैं?",
+  "shortcutsTitle": "शॉर्टकट",
+  "editShortcuts": "शॉर्टकट बदलें",
+  "doneEditing": "हो गया",
+  "shortcutName": "नाम",
+  "shortcutUrl": "वेब पता",
+  "addShortcut": "शॉर्टकट जोड़ें",
+  "resetShortcuts": "डिफ़ॉल्ट वापस लाएं",
+  "removeShortcut": "$1 हटाएं",
+  "invalidUrl": "कृपया सही वेब पता डालें",
+  "privacyLink": "खोज से सुरक्षित। कोई ट्रैकिंग नहीं।",
+  "searchLabel": "वेब पर खोजें",
+  "greetingMorning": "सुप्रभात",
+  "greetingAfternoon": "नमस्ते",
+  "greetingEvening": "शुभ संध्या"
+}

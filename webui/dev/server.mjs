@@ -1,0 +1,69 @@
+// Copyright (c) 2026 The Khoj Authors. Use of this source code is governed by a BSD-style license.
+//
+// Zero-dependency preview server for Khoj WebUI pages.
+//   node webui/dev/server.mjs            -> http://localhost:8411/newtab/?lang=en
+//   http://localhost:8411/newtab/?lang=hi for Hindi
+// Mimics what Chromium's WebUI provides: $i18n{} substitution, loadTimeData,
+// and TypeScript compiled to JS (types stripped).
+import {createServer} from 'node:http';
+import {readFile} from 'node:fs/promises';
+import {stripTypeScriptTypes} from 'node:module';
+import {extname, join, normalize, resolve} from 'node:path';
+import {fileURLToPath} from 'node:url';
+
+const ROOT = resolve(fileURLToPath(new URL('..', import.meta.url)));
+const PORT = Number(process.env.PORT || 8411);
+const TYPES = {'.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript',
+               '.svg': 'image/svg+xml', '.json': 'application/json'};
+
+async function strings(page, lang) {
+  const en = JSON.parse(await readFile(join(ROOT, 'strings', `${page}.en.json`), 'utf8'));
+  const out = Object.fromEntries(Object.entries(en).map(([k, v]) => [k, v.text]));
+  if (lang !== 'en') {
+    Object.assign(out, JSON.parse(await readFile(join(ROOT, 'strings', `${page}.${lang}.json`), 'utf8')));
+  }
+  out.language = lang;
+  out.textdirection = 'ltr';
+  // Values the browser fills in at runtime:
+  out.searchUrl = 'https://www.google.com/search?q={searchTerms}';
+  out.defaultShortcuts = await readFile(join(ROOT, page, 'default_shortcuts.json'), 'utf8');
+  return out;
+}
+
+createServer(async (req, res) => {
+  try {
+    const url = new URL(req.url, `http://localhost:${PORT}`);
+    const lang = url.searchParams.get('lang') || 'en';
+    let path = normalize(decodeURIComponent(url.pathname)).replace(/^\/+/, '');
+    if (path === '' ) { res.writeHead(302, {Location: '/newtab/'}); return res.end(); }
+    if (path.endsWith('/')) path += path.split('/')[0] + '.html';
+    if (path === 'mock/load_time_data.js') path = 'dev/load_time_data.js';
+    let file = join(ROOT, path);
+    if (!file.startsWith(ROOT)) throw Object.assign(new Error('forbidden'), {code: 403});
+    if (file.endsWith('.js')) {
+      try { await readFile(file); } catch { file = file.replace(/\.js$/, '.ts'); }
+    }
+    let body = await readFile(file, 'utf8');
+    let type = TYPES[extname(file)] || 'text/plain';
+    if (file.endsWith('.ts')) {
+      body = stripTypeScriptTypes(body);
+      type = TYPES['.js'];
+    }
+    if (file.endsWith('.html')) {
+      const page = path.split('/')[0];
+      const s = await strings(page, lang);
+      body = body.replace(/\$i18n\{(\w+)\}/g, (_, k) => {
+        if (!(k in s)) throw new Error(`Missing string ${k}`);
+        return String(s[k]).replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
+      });
+      body = body.replace('<head>', `<head>
+  <script>window.__KHOJ_STRINGS__ = ${JSON.stringify(s)};</script>
+  <script type="importmap">{"imports": {"chrome://resources/js/load_time_data.js": "/mock/load_time_data.js"}}</script>`);
+    }
+    res.writeHead(200, {'Content-Type': `${type}; charset=utf-8`, 'Cache-Control': 'no-store'});
+    res.end(body);
+  } catch (err) {
+    res.writeHead(err.code === 403 ? 403 : 404, {'Content-Type': 'text/plain'});
+    res.end(String(err.message));
+  }
+}).listen(PORT, '127.0.0.1', () => console.log(`Khoj WebUI preview: http://localhost:${PORT}/newtab/?lang=en`));

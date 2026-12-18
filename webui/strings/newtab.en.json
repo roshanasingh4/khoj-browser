@@ -1,0 +1,70 @@
+{
+  "title": {
+    "text": "New Tab",
+    "desc": "Title of the Khoj new-tab page."
+  },
+  "productName": {
+    "text": "Khoj",
+    "desc": "Product name shown on the new-tab page."
+  },
+  "searchPlaceholder": {
+    "text": "What do you want to learn today?",
+    "desc": "Placeholder in the new-tab search box."
+  },
+  "editShortcuts": {
+    "text": "Edit shortcuts",
+    "desc": "Button that lets the user add or remove shortcuts."
+  },
+  "doneEditing": {
+    "text": "Done",
+    "desc": "Button that ends editing of shortcuts."
+  },
+  "shortcutName": {
+    "text": "Name",
+    "desc": "Placeholder for a new shortcut's name."
+  },
+  "shortcutUrl": {
+    "text": "Web address",
+    "desc": "Label for a new shortcut's URL."
+  },
+  "addShortcut": {
+    "text": "Add shortcut",
+    "desc": "Button that adds a shortcut."
+  },
+  "resetShortcuts": {
+    "text": "Restore defaults",
+    "desc": "Button that restores the default shortcuts."
+  },
+  "removeShortcut": {
+    "text": "Remove $1",
+    "desc": "Accessible label for removing a shortcut. $1 is the shortcut name."
+  },
+  "invalidUrl": {
+    "text": "Enter a valid web address",
+    "desc": "Error when the entered URL is invalid."
+  },
+  "privacyLink": {
+    "text": "Protected by Khoj. No tracking.",
+    "desc": "Footer link to the khoj://privacy page."
+  },
+  "searchLabel": {
+    "text": "Search the web",
+    "desc": "Accessible label for the new-tab search box."
+  },
+  "greetingMorning": {
+    "text": "Good morning",
+    "desc": "Greeting shown before noon."
+  },
+  "greetingAfternoon": {
+    "text": "Good afternoon",
+    "desc": "Greeting shown from noon to 5 pm."
+  },
+  "greetingEvening": {
+    "text": "Good evening",
+    "desc": "Greeting shown after 5 pm."
+  },
+  "shortcutsTitle": {
+    "text": "Shortcuts",
+    "desc": "Accessible heading for the shortcut list."
+  }
+}
