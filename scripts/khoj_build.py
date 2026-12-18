@@ -249,6 +249,44 @@ def cmd_build(args):
     return 0 if code == 0 else 1
 
 
+def khoj_sources():
+    """Chromium-relative paths of every C++ file Khoj adds or patches."""
+    files = set()
+    for repo_dir, tree_dir in (('browser/khoj', 'chrome/browser/khoj'),
+                               ('browser/webui/khoj',
+                                'chrome/browser/ui/webui/khoj')):
+        for f in (REPO / repo_dir).glob('*.cc'):
+            files.add(f'{tree_dir}/{f.name}')
+    for patch in read_series():
+        files.update(re.findall(r'^\+\+\+ b/(\S+\.(?:cc|mm))$',
+                                patch.read_text(encoding='utf-8'), flags=re.M))
+    return sorted(files)
+
+
+def cmd_check(args):
+    """Compiles only Khoj's own and patched C++ files (fast CI check)."""
+    _, depot_tools, src, out = paths(args.workdir)
+    gn = src / 'buildtools' / ('win/gn.exe' if IS_WIN else 'mac/gn')
+    env = tool_env(depot_tools)
+    objects = []
+    for source in khoj_sources():
+        result = subprocess.run([str(gn), 'outputs', str(out), f'//{source}'],
+                                cwd=src, env=env, capture_output=True, text=True)
+        outputs = [line.strip() for line in result.stdout.splitlines()
+                   if line.strip().endswith(('.o', '.obj'))]
+        if result.returncode or not outputs:
+            sys.exit(f'No object file for {source} (is it in a BUILD.gn?)\n'
+                     f'{result.stdout}{result.stderr}')
+        objects += outputs
+    log(f'compiling {len(objects)} object file(s): {" ".join(objects)}')
+    ninja = src / 'third_party' / 'ninja' / ('ninja.exe' if IS_WIN else 'ninja')
+    started = time.time()
+    code = run([ninja, '-C', out, '-j', str(args.jobs), *objects], cwd=src,
+               env=env, check=False).returncode
+    log(f'ninja exited {code} after {(time.time() - started) / 60:.0f} min')
+    return 0 if code == 0 else 1
+
+
 def sha256(path):
     digest = hashlib.sha256()
     with open(path, 'rb') as handle:
@@ -337,6 +375,8 @@ def main():
     build.add_argument('--jobs', type=int, default=os.cpu_count())
     build.add_argument('--deadline', type=float, default=0,
                        help='Unix time at which to stop and checkpoint (0 = no limit)')
+    check = sub.add_parser('check', help="compile only Khoj's C++ files")
+    check.add_argument('--jobs', type=int, default=os.cpu_count())
     pack = sub.add_parser('pack')
     pack.add_argument('--output', required=True)
     unpack = sub.add_parser('unpack')
@@ -349,7 +389,7 @@ def main():
     log(f'{args.command} on {PLATFORM} ({platform.machine()})')
     handler = {
         'fetch': cmd_fetch, 'patch': cmd_patch, 'configure': cmd_configure,
-        'build': cmd_build, 'pack': cmd_pack, 'unpack': cmd_unpack, 'package': cmd_package,
+        'build': cmd_build, 'check': cmd_check, 'pack': cmd_pack, 'unpack': cmd_unpack, 'package': cmd_package,
     }[args.command]
     sys.exit(handler(args) or 0)
 
