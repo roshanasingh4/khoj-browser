@@ -178,7 +178,9 @@ def cmd_configure(args):
     gn_args += (REPO / 'flags' / f'{PLATFORM}.gn').read_text()
     out.mkdir(parents=True, exist_ok=True)
     (out / 'args.gn').write_text(gn_args)
-    gn = depot_tools / ('gn.bat' if IS_WIN else 'gn')
+    # Call the gn binary that gclient installed from DEPS (the depot_tools gn
+    # wrapper needs depot_tools' self-bootstrap, which is disabled here).
+    gn = src / 'buildtools' / ('win/gn.exe' if IS_WIN else 'mac/gn')
     run([gn, 'gen', out], cwd=src, env=tool_env(depot_tools))
 
 
