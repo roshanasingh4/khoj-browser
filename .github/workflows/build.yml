@@ -1,0 +1,40 @@
+# Builds Khoj Browser on free GitHub-hosted runners.
+name: build
+
+on:
+  workflow_dispatch:
+    inputs:
+      platforms:
+        description: Platforms to build
+        type: choice
+        options: [both, windows, macos]
+        default: both
+      macos_runner:
+        description: macOS runner label (Apple Silicon)
+        type: string
+        default: macos-26
+
+permissions:
+  contents: read
+
+# One build per branch at a time; a new run cancels an older queued/running one.
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  windows:
+    if: inputs.platforms == 'both' || inputs.platforms == 'windows'
+    uses: ./.github/workflows/staged-build.yml
+    with:
+      platform: windows
+      runner: windows-2022
+      jobs: 4
+
+  macos:
+    if: inputs.platforms == 'both' || inputs.platforms == 'macos'
+    uses: ./.github/workflows/staged-build.yml
+    with:
+      platform: macos
+      runner: ${{ inputs.macos_runner }}
+      jobs: 3

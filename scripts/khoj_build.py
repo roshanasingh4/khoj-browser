@@ -1,0 +1,333 @@
+#!/usr/bin/env python3
+# Copyright (c) 2026 The Khoj Authors. All rights reserved.
+# Use of this source code is governed by a BSD-style license that can be
+# found in the LICENSE file.
+#
+# The staged "build until the CI deadline, checkpoint, resume" approach is
+# adapted from ungoogled-chromium-windows and ungoogled-chromium-macos
+# (BSD-3-Clause, Copyright (c) The ungoogled-chromium Authors).
+"""Khoj build driver.
+
+Fetches the pinned Chromium source with upstream depot_tools, applies Khoj's
+patches, configures GN, and runs a time-boxed ninja build so that free CI
+runners can build Chromium across several chained jobs.
+
+Commands (run in order on the first CI stage; later stages run unpack/build):
+  fetch      Clone depot_tools and the pinned Chromium source, run hooks.
+  patch      Apply patches listed in patches/series.
+  configure  Write out/Default/args.gn and run `gn gen`.
+  build      Run ninja until finished or until the deadline is reached.
+  pack       Archive the source + build tree as a checkpoint.
+  unpack     Restore a checkpoint archive.
+  package    Produce the distributable browser from a finished build.
+"""
+
+import argparse
+import base64
+import hashlib
+import os
+import platform
+import re
+import shutil
+import signal
+import subprocess
+import sys
+import time
+import urllib.request
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parent.parent
+IS_WIN = sys.platform == 'win32'
+IS_MAC = sys.platform == 'darwin'
+PLATFORM = 'windows' if IS_WIN else 'macos' if IS_MAC else 'linux'
+
+EXIT_TIMEOUT = 124  # build stopped at the deadline; resume in the next stage
+CHROMIUM_GIT = 'https://chromium.googlesource.com/chromium/src.git'
+DEPOT_TOOLS_GIT = 'https://chromium.googlesource.com/chromium/tools/depot_tools.git'
+BUILD_TARGETS = {
+    'windows': ['chrome', 'mini_installer'],
+    'macos': ['chrome'],
+}
+
+
+def log(msg):
+    print(f'[khoj {time.strftime("%H:%M:%S")}] {msg}', flush=True)
+
+
+def run(cmd, cwd=None, env=None, check=True):
+    log('$ ' + ' '.join(str(c) for c in cmd))
+    return subprocess.run([str(c) for c in cmd], cwd=cwd, env=env, check=check)
+
+
+def chromium_version():
+    version = (REPO / 'chromium_version.txt').read_text().strip()
+    if not re.fullmatch(r'\d+\.\d+\.\d+\.\d+', version):
+        sys.exit(f'Invalid chromium_version.txt: {version!r}')
+    return version
+
+
+def paths(workdir):
+    workdir = Path(workdir).resolve()
+    return workdir, workdir / 'depot_tools', workdir / 'src', workdir / 'src' / 'out' / 'Default'
+
+
+def tool_env(depot_tools):
+    env = dict(os.environ)
+    env['PATH'] = str(depot_tools) + os.pathsep + env['PATH']
+    env['DEPOT_TOOLS_UPDATE'] = '0'          # stay on the pinned depot_tools
+    env['DEPOT_TOOLS_METRICS'] = '0'         # no depot_tools telemetry
+    env['DEPOT_TOOLS_REPORT_BUILD'] = '0'
+    env['GCLIENT_SUPPRESS_GIT_VERSION_WARNING'] = '1'
+    if IS_WIN:
+        env['DEPOT_TOOLS_WIN_TOOLCHAIN'] = '0'  # use the runner's Visual Studio
+    return env
+
+
+def disk_report(label, workdir):
+    target = Path(workdir)
+    while not target.exists():
+        target = target.parent
+    usage = shutil.disk_usage(target)
+    log(f'disk [{label}] free={usage.free / 2**30:.1f} GiB total={usage.total / 2**30:.1f} GiB')
+
+
+def depot_tools_revision(version):
+    """Reads the depot_tools commit pinned by Chromium's own DEPS file."""
+    url = f'https://chromium.googlesource.com/chromium/src/+/refs/tags/{version}/DEPS?format=TEXT'
+    with urllib.request.urlopen(url, timeout=60) as resp:
+        deps = base64.b64decode(resp.read()).decode()
+    match = re.search(r"depot_tools\.git'\s*\+\s*'@'\s*\+\s*'([0-9a-f]{40})'", deps)
+    if not match:
+        sys.exit('Could not find the depot_tools revision in DEPS')
+    return match.group(1)
+
+
+def git_fetch_pinned(url, dest, ref):
+    dest.mkdir(parents=True, exist_ok=True)
+    if not (dest / '.git').exists():
+        run(['git', 'init', '-q'], cwd=dest)
+        run(['git', 'remote', 'add', 'origin', url], cwd=dest)
+    run(['git', 'fetch', '--depth=1', 'origin', ref], cwd=dest)
+    run(['git', 'checkout', '-q', '--force', 'FETCH_HEAD'], cwd=dest)
+
+
+def cmd_fetch(args):
+    workdir, depot_tools, src, _ = paths(args.workdir)
+    version = chromium_version()
+    disk_report('before fetch', workdir)
+
+    dt_rev = depot_tools_revision(version)
+    log(f'Chromium {version}, depot_tools {dt_rev}')
+    git_fetch_pinned(DEPOT_TOOLS_GIT, depot_tools, dt_rev)
+    env = tool_env(depot_tools)
+    if IS_WIN:
+        # First run bootstraps depot_tools' own Python and Git.
+        run([depot_tools / 'gclient.bat', '--version'], env=env)
+
+    git_fetch_pinned(CHROMIUM_GIT, src, f'refs/tags/{version}')
+
+    target_os = {'windows': 'win', 'macos': 'mac'}[PLATFORM]
+    (workdir / '.gclient').write_text(f'''solutions = [
+  {{
+    "name": "src",
+    "url": "{CHROMIUM_GIT}",
+    "managed": False,
+    "custom_deps": {{
+      "src/third_party/angle/third_party/VK-GL-CTS/src": None,
+    }},
+    "custom_vars": {{
+      "checkout_pgo_profiles": False,
+    }},
+  }},
+]
+target_os = ["{target_os}"]
+target_os_only = True
+''')
+    gclient = depot_tools / ('gclient.bat' if IS_WIN else 'gclient')
+    run([gclient, 'sync', '--no-history', '--force', '--reset', '--delete_unversioned_trees',
+         '--jobs', '8'], cwd=workdir, env=env)
+    disk_report('after fetch', workdir)
+
+
+def read_series():
+    series = REPO / 'patches' / 'series'
+    for line in series.read_text().splitlines():
+        line = line.strip()
+        if line and not line.startswith('#'):
+            yield REPO / 'patches' / line
+
+
+def cmd_patch(args):
+    _, _, src, _ = paths(args.workdir)
+    patches = list(read_series())
+    log(f'{len(patches)} patch(es) in series')
+    for patch in patches:
+        if not patch.is_file():
+            sys.exit(f'Missing patch listed in series: {patch}')
+        # --check first so a conflicting patch never applies partially.
+        run(['git', 'apply', '--check', '--whitespace=nowarn', patch], cwd=src)
+        run(['git', 'apply', '--whitespace=nowarn', patch], cwd=src)
+    branding = REPO / 'scripts' / 'apply_branding.py'
+    if branding.exists():
+        run([sys.executable, branding, '--src', src])
+
+
+def cmd_configure(args):
+    _, depot_tools, src, out = paths(args.workdir)
+    gn_args = (REPO / 'flags' / 'common.gn').read_text() + '\n'
+    gn_args += (REPO / 'flags' / f'{PLATFORM}.gn').read_text()
+    out.mkdir(parents=True, exist_ok=True)
+    (out / 'args.gn').write_text(gn_args)
+    gn = depot_tools / ('gn.bat' if IS_WIN else 'gn')
+    run([gn, 'gen', out], cwd=src, env=tool_env(depot_tools))
+
+
+def interrupt(proc):
+    """Stops ninja gracefully so its build log stays consistent for resuming."""
+    try:
+        if IS_WIN:
+            proc.send_signal(signal.CTRL_BREAK_EVENT)
+        else:
+            os.killpg(proc.pid, signal.SIGINT)
+        proc.wait(timeout=600)
+    except subprocess.TimeoutExpired:
+        proc.kill()
+        proc.wait()
+
+
+def cmd_build(args):
+    _, depot_tools, src, out = paths(args.workdir)
+    ninja = src / 'third_party' / 'ninja' / ('ninja.exe' if IS_WIN else 'ninja')
+    cmd = [str(ninja), '-C', str(out), '-j', str(args.jobs)] + BUILD_TARGETS[PLATFORM]
+    remaining = args.deadline - time.time() if args.deadline else None
+    log(f'build: {" ".join(cmd)}; time left: '
+        f'{"unlimited" if remaining is None else f"{remaining / 60:.0f} min"}')
+    if remaining is not None and remaining < 300:
+        log('Less than 5 minutes left; skipping to checkpoint')
+        return EXIT_TIMEOUT
+
+    kwargs = {}
+    if IS_WIN:
+        kwargs['creationflags'] = subprocess.CREATE_NEW_PROCESS_GROUP
+    else:
+        kwargs['start_new_session'] = True
+    started = time.time()
+    proc = subprocess.Popen(cmd, cwd=src, env=tool_env(depot_tools), **kwargs)
+    try:
+        code = proc.wait(timeout=remaining)
+    except subprocess.TimeoutExpired:
+        log('Deadline reached; stopping ninja for checkpoint')
+        interrupt(proc)
+        log(f'compiled for {(time.time() - started) / 60:.0f} min this stage')
+        return EXIT_TIMEOUT
+    log(f'ninja exited {code} after {(time.time() - started) / 60:.0f} min')
+    return 0 if code == 0 else 1
+
+
+def sha256(path):
+    digest = hashlib.sha256()
+    with open(path, 'rb') as handle:
+        for block in iter(lambda: handle.read(1 << 20), b''):
+            digest.update(block)
+    return digest.hexdigest()
+
+
+def cmd_pack(args):
+    workdir, _, _, _ = paths(args.workdir)
+    archive = Path(args.output).resolve()
+    archive.parent.mkdir(parents=True, exist_ok=True)
+    disk_report('before pack', workdir)
+    if IS_WIN:
+        # Same format the ungoogled-chromium Windows CI uses; .git folders are not
+        # needed after the first stage.
+        run(['7z', 'a', '-tzip', '-mx=3', '-mtc=on', '-snl', '-xr!.git', archive,
+             'src', 'depot_tools', '.gclient'], cwd=workdir)
+    else:
+        tar = subprocess.Popen(['tar', '--exclude=.git', '-cf', '-', 'src', 'depot_tools', '.gclient'],
+                               cwd=workdir, stdout=subprocess.PIPE)
+        subprocess.run(['zstd', '-T0', '-6', '-q', '-o', str(archive)], stdin=tar.stdout, check=True)
+        if tar.wait() != 0:
+            sys.exit('tar failed')
+    (archive.parent / (archive.name + '.sha256')).write_text(sha256(archive) + '\n')
+    log(f'checkpoint {archive.name}: {archive.stat().st_size / 2**30:.2f} GiB')
+
+
+def cmd_unpack(args):
+    workdir, _, _, _ = paths(args.workdir)
+    archive = Path(args.input).resolve()
+    expected = (archive.parent / (archive.name + '.sha256')).read_text().strip()
+    if sha256(archive) != expected:
+        sys.exit('Checkpoint checksum mismatch')
+    workdir.mkdir(parents=True, exist_ok=True)
+    if IS_WIN:
+        run(['7z', 'x', '-y', '-snl', archive, f'-o{workdir}'])
+    else:
+        zstd = subprocess.Popen(['zstd', '-d', '-q', '-c', str(archive)], stdout=subprocess.PIPE)
+        subprocess.run(['tar', '-xf', '-'], cwd=workdir, stdin=zstd.stdout, check=True)
+        if zstd.wait() != 0:
+            sys.exit('zstd failed')
+    archive.unlink()
+    disk_report('after unpack', workdir)
+
+
+def product_name(out):
+    """Returns the app name GN produced (Chromium in M1, Khoj once branded)."""
+    for app in sorted(out.glob('*.app')):
+        if (app / 'Contents' / 'Info.plist').exists() and not app.name.startswith('chrome_'):
+            return app
+    sys.exit('No .app bundle found in the build output')
+
+
+def cmd_package(args):
+    _, _, _, out = paths(args.workdir)
+    dist = Path(args.output).resolve()
+    dist.mkdir(parents=True, exist_ok=True)
+    version = chromium_version()
+    if IS_WIN:
+        name = f'{args.name}-{version}-windows-x64-installer.exe'
+        shutil.copy2(out / 'mini_installer.exe', dist / name)
+        artifacts = [dist / name]
+    else:
+        app = product_name(out)
+        # Ad-hoc signature so the app runs on Apple Silicon; real signing comes later.
+        run(['codesign', '--force', '--deep', '--sign', '-', app])
+        name = f'{args.name}-{version}-macos-arm64.zip'
+        run(['ditto', '-c', '-k', '--sequesterRsrc', '--keepParent', app, dist / name])
+        artifacts = [dist / name]
+    with open(dist / 'SHA256SUMS.txt', 'w') as sums:
+        for artifact in artifacts:
+            sums.write(f'{sha256(artifact)}  {artifact.name}\n')
+            log(f'packaged {artifact.name} ({artifact.stat().st_size / 2**20:.0f} MiB)')
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__,
+                                     formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument('--workdir', required=True, help='Directory holding depot_tools/ and src/')
+    sub = parser.add_subparsers(dest='command', required=True)
+    sub.add_parser('fetch')
+    sub.add_parser('patch')
+    sub.add_parser('configure')
+    build = sub.add_parser('build')
+    build.add_argument('--jobs', type=int, default=os.cpu_count())
+    build.add_argument('--deadline', type=float, default=0,
+                       help='Unix time at which to stop and checkpoint (0 = no limit)')
+    pack = sub.add_parser('pack')
+    pack.add_argument('--output', required=True)
+    unpack = sub.add_parser('unpack')
+    unpack.add_argument('--input', required=True)
+    package = sub.add_parser('package')
+    package.add_argument('--output', required=True)
+    package.add_argument('--name', default='khoj')
+    args = parser.parse_args()
+
+    log(f'{args.command} on {PLATFORM} ({platform.machine()})')
+    handler = {
+        'fetch': cmd_fetch, 'patch': cmd_patch, 'configure': cmd_configure,
+        'build': cmd_build, 'pack': cmd_pack, 'unpack': cmd_unpack, 'package': cmd_package,
+    }[args.command]
+    sys.exit(handler(args) or 0)
+
+
+if __name__ == '__main__':
+    main()

@@ -13,3 +13,13 @@ build-cache/
 .vscode/
 .idea/
 .claude/
+
+# Local-only docs
+ARCHITECTURE.md
+AGENTS.md
+ROADMAP.md
+CLAUDE.md
+
+# Python
+__pycache__/
+*.pyc

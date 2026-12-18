@@ -1,0 +1,2 @@
+# Khoj: Windows x64 GN arguments (appended to common.gn).
+target_cpu = "x64"

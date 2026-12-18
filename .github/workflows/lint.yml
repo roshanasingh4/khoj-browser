@@ -1,0 +1,29 @@
+name: lint
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Python syntax
+        run: python3 -m py_compile scripts/*.py
+      - name: Generated workflow is up to date
+        run: python3 scripts/gen_ci_workflow.py --check
+      - name: Shell scripts
+        run: shellcheck scripts/ci/*.sh
+      - name: Patch series entries exist
+        run: |
+          grep -v '^\s*#' patches/series | sed '/^\s*$/d' | while read -r p; do
+            test -f "patches/$p" || { echo "::error::missing patch $p"; exit 1; }
+          done

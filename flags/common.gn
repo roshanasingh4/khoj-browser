@@ -1,0 +1,39 @@
+# Khoj: GN build arguments shared by every platform.
+# Each line is documented; see planning notes for the reasoning behind each choice.
+
+# Release build, same optimisation level as Chrome.
+is_official_build = true
+is_debug = false
+is_component_build = false
+dcheck_always_on = false
+
+# PGO profiles are hosted by Google and only cover Chrome's exact sources; skip them.
+chrome_pgo_phase = 0
+
+# No debug symbols: keeps the build smaller and faster on free CI runners.
+symbol_level = 0
+blink_symbol_level = 0
+v8_symbol_level = 0
+
+# Do not ship Google's API keys; Khoj does not use Google sign-in, sync or cloud APIs.
+use_official_google_api_keys = false
+google_api_key = ""
+google_default_client_id = ""
+google_default_client_secret = ""
+
+# Privacy: no field trials from Google, no Reporting API uploads, no remoting host.
+disable_fieldtrial_testing_config = true
+enable_reporting = false
+enable_remoting = false
+enable_hangout_services_extension = false
+
+# Media: play the common H.264/AAC formats used by educational video sites.
+# (Codec licensing to be reviewed before a public release.)
+proprietary_codecs = true
+ffmpeg_branding = "Chrome"
+
+# Do not fail the build on new compiler warnings in upstream code.
+treat_warnings_as_errors = false
+
+# Free runners have little RAM; link one large binary at a time.
+concurrent_links = 1

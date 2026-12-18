@@ -1,0 +1,4 @@
+# Khoj: macOS GN arguments (appended to common.gn).
+target_cpu = "arm64"
+# The auto-updater is Google's; Khoj will ship its own later.
+enable_updater = false
