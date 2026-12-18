@@ -10,7 +10,6 @@
 
 #include "base/functional/bind.h"
 #include "base/functional/callback_helpers.h"
-#include "base/no_destructor.h"
 #include "base/task/thread_pool.h"
 #include "base/time/time.h"
 #include "chrome/browser/browser_process.h"
@@ -36,8 +35,9 @@ struct Attempts {
 };
 
 Attempts& GetAttempts() {
-  static base::NoDestructor<Attempts> attempts;
-  return *attempts;
+  // Trivially destructible, so a plain function-local static is fine.
+  static Attempts attempts;
+  return attempts;
 }
 
 int RetryAfterSeconds() {
