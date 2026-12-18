@@ -6,3 +6,4 @@
 *.ico binary
 *.icns binary
 *.car binary
+*.reg -text

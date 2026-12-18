@@ -33,9 +33,15 @@ These are on when Khoj is installed. `khoj://privacy` shows whether each one is 
 - **SafeSearch.** Explicit results are hidden on Google, Bing and DuckDuckGo. Khoj adds the search engines' own SafeSearch settings to search addresses on the device; nothing extra is sent.
 - **YouTube Restricted Mode** (moderate). Khoj adds YouTube's `YouTube-Restrict` request header; nothing extra is sent.
 
+## Guardian PIN and school policies
+
+A guardian can set a PIN at `khoj://guardian` to lock the protections. The PIN is stored on the device only as a salted hash (PBKDF2-HMAC-SHA256), and nothing is sent anywhere. The PIN lets a guardian change settings; it does **not** let them see browsing history, searches or what a student types.
+
+Schools can set the same protections with operating-system policies. See [docs/school-setup.md](docs/school-setup.md). Students can always see at `khoj://privacy` whether a guardian or a school manages the browser.
+
 ## What future managed features will and won't share
 
-When a parent or school enables management (not built yet), Khoj is designed **never** to send by default:
+When a guardian or school turns on future reporting features (not built yet), Khoj is designed **never** to send by default:
 
 - full browsing history, search queries, page contents or transcripts
 - screenshots, keystrokes or mouse movements

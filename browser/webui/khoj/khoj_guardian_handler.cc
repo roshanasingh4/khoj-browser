@@ -1,0 +1,279 @@
+// Copyright (c) 2026 The Khoj Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+#include "chrome/browser/ui/webui/khoj/khoj_guardian_handler.h"
+
+#include <algorithm>
+#include <string_view>
+#include <utility>
+
+#include "base/containers/contains.h"
+#include "base/functional/bind.h"
+#include "base/functional/callback_helpers.h"
+#include "base/no_destructor.h"
+#include "base/task/thread_pool.h"
+#include "base/time/time.h"
+#include "chrome/browser/browser_process.h"
+#include "components/policy/core/common/policy_map.h"
+#include "components/policy/core/common/policy_namespace.h"
+#include "components/policy/core/common/policy_service.h"
+#include "components/policy/core/common/policy_types.h"
+#include "content/public/browser/web_ui.h"
+
+namespace khoj {
+
+namespace {
+
+constexpr base::TaskTraits kFileTaskTraits = {
+    base::MayBlock(), base::TaskPriority::USER_BLOCKING,
+    base::TaskShutdownBehavior::BLOCK_SHUTDOWN};
+
+// Wrong PINs: after 5 in a row, wait 30 seconds, doubling up to an hour.
+// Kept for the browser session, across pages.
+struct Attempts {
+  int failures = 0;
+  base::TimeTicks retry_at;
+};
+
+Attempts& GetAttempts() {
+  static base::NoDestructor<Attempts> attempts;
+  return *attempts;
+}
+
+int RetryAfterSeconds() {
+  const base::TimeDelta left = GetAttempts().retry_at - base::TimeTicks::Now();
+  return left.is_positive() ? static_cast<int>(left.InSecondsF()) + 1 : 0;
+}
+
+void RecordAttempt(bool ok) {
+  Attempts& attempts = GetAttempts();
+  if (ok) {
+    attempts = Attempts();
+    return;
+  }
+  ++attempts.failures;
+  if (attempts.failures >= 5) {
+    const int doublings = std::min(attempts.failures - 5, 7);
+    attempts.retry_at = base::TimeTicks::Now() +
+                        std::min(base::Seconds(30) * (1 << doublings),
+                                 base::Hours(1));
+  }
+}
+
+// Re-reads every policy source so a guardian change applies right away.
+void RefreshPolicies() {
+  if (policy::PolicyService* service = g_browser_process->policy_service()) {
+    service->RefreshPolicies(base::DoNothing(),
+                             policy::PolicyFetchReason::kUserRequest);
+  }
+}
+
+// True if policies other than the guardian's are set (by a school or
+// organisation, through the operating system or the cloud).
+bool HasOrganisationPolicies(bool guardian_active) {
+  policy::PolicyService* service = g_browser_process->policy_service();
+  if (!service) {
+    return false;
+  }
+  const std::vector<std::string> guardian_names = GuardianPolicyNames();
+  const policy::PolicyMap& policies = service->GetPolicies(
+      policy::PolicyNamespace(policy::POLICY_DOMAIN_CHROME, std::string()));
+  for (const auto& [name, entry] : policies) {
+    if (entry.source == policy::POLICY_SOURCE_ENTERPRISE_DEFAULT) {
+      continue;
+    }
+    if (guardian_active && base::Contains(guardian_names, name)) {
+      continue;
+    }
+    return true;
+  }
+  return false;
+}
+
+}  // namespace
+
+GuardianHandler::GuardianHandler() = default;
+GuardianHandler::~GuardianHandler() = default;
+
+void GuardianHandler::RegisterMessages() {
+  web_ui()->RegisterMessageCallback(
+      "getState", base::BindRepeating(&GuardianHandler::HandleGetState,
+                                      base::Unretained(this)));
+  web_ui()->RegisterMessageCallback(
+      "setPin", base::BindRepeating(&GuardianHandler::HandleSetPin,
+                                    base::Unretained(this)));
+  web_ui()->RegisterMessageCallback(
+      "unlock", base::BindRepeating(&GuardianHandler::HandleUnlock,
+                                    base::Unretained(this)));
+  web_ui()->RegisterMessageCallback(
+      "saveSettings", base::BindRepeating(&GuardianHandler::HandleSaveSettings,
+                                          base::Unretained(this)));
+  web_ui()->RegisterMessageCallback(
+      "removePin", base::BindRepeating(&GuardianHandler::HandleRemovePin,
+                                       base::Unretained(this)));
+  web_ui()->RegisterMessageCallback(
+      "lock", base::BindRepeating(&GuardianHandler::HandleLock,
+                                  base::Unretained(this)));
+  web_ui()->RegisterMessageCallback(
+      "getManagement",
+      base::BindRepeating(&GuardianHandler::HandleGetManagement,
+                          base::Unretained(this)));
+}
+
+void GuardianHandler::Reply(const std::string& callback_id,
+                            base::DictValue reply) {
+  AllowJavascript();
+  ResolveJavascriptCallback(base::Value(callback_id), reply);
+}
+
+void GuardianHandler::HandleGetState(const base::ListValue& args) {
+  const std::string callback_id = args[0].GetString();
+  base::ThreadPool::PostTaskAndReplyWithResult(
+      FROM_HERE, kFileTaskTraits,
+      base::BindOnce(&LoadGuardianState, GuardianDir()),
+      base::BindOnce(&GuardianHandler::ReplyState, weak_factory_.GetWeakPtr(),
+                     callback_id));
+}
+
+void GuardianHandler::ReplyState(const std::string& callback_id,
+                                 const GuardianState& state) {
+  if (!state.has_pin) {
+    unlocked_ = false;
+  }
+  base::DictValue reply;
+  reply.Set("hasPin", state.has_pin);
+  reply.Set("unlocked", unlocked_);
+  reply.Set("settings", SettingsToDict(state.settings));
+  reply.Set("retryAfterSeconds", RetryAfterSeconds());
+  reply.Set("organisation", HasOrganisationPolicies(state.has_pin));
+  Reply(callback_id, std::move(reply));
+}
+
+void GuardianHandler::HandleSetPin(const base::ListValue& args) {
+  const std::string callback_id = args[0].GetString();
+  const std::string pin = args[1].GetString();
+  const GuardianSettings settings = SettingsFromDict(args[2].GetDict());
+  // Setting the first PIN needs no PIN; replacing one needs an unlocked page.
+  base::ThreadPool::PostTaskAndReplyWithResult(
+      FROM_HERE, kFileTaskTraits,
+      base::BindOnce(
+          [](bool unlocked, std::string pin, GuardianSettings settings) {
+            const base::FilePath dir = GuardianDir();
+            if (!unlocked && LoadGuardianState(dir).has_pin) {
+              return false;
+            }
+            return SetGuardianPin(dir, pin, settings);
+          },
+          unlocked_, pin, settings),
+      base::BindOnce(&GuardianHandler::OnPinSet, weak_factory_.GetWeakPtr(),
+                     callback_id));
+}
+
+void GuardianHandler::OnPinSet(const std::string& callback_id, bool ok) {
+  if (ok) {
+    unlocked_ = true;
+    RefreshPolicies();
+  }
+  base::DictValue reply;
+  reply.Set("ok", ok);
+  Reply(callback_id, std::move(reply));
+}
+
+void GuardianHandler::HandleUnlock(const base::ListValue& args) {
+  const std::string callback_id = args[0].GetString();
+  const std::string pin = args[1].GetString();
+  if (RetryAfterSeconds() > 0) {
+    OnVerified(callback_id, false);
+    return;
+  }
+  base::ThreadPool::PostTaskAndReplyWithResult(
+      FROM_HERE, kFileTaskTraits,
+      base::BindOnce(
+          [](std::string pin) { return VerifyGuardianPin(GuardianDir(), pin); },
+          pin),
+      base::BindOnce(
+          [](base::WeakPtr<GuardianHandler> handler, std::string callback_id,
+             bool ok) {
+            RecordAttempt(ok);
+            if (handler) {
+              handler->OnVerified(callback_id, ok);
+            }
+          },
+          weak_factory_.GetWeakPtr(), callback_id));
+}
+
+void GuardianHandler::OnVerified(const std::string& callback_id, bool ok) {
+  unlocked_ = ok;
+  base::DictValue reply;
+  reply.Set("ok", ok);
+  reply.Set("retryAfterSeconds", RetryAfterSeconds());
+  Reply(callback_id, std::move(reply));
+}
+
+void GuardianHandler::HandleSaveSettings(const base::ListValue& args) {
+  const std::string callback_id = args[0].GetString();
+  if (!unlocked_) {
+    OnWritten(callback_id, false);
+    return;
+  }
+  const GuardianSettings settings = SettingsFromDict(args[1].GetDict());
+  base::ThreadPool::PostTaskAndReplyWithResult(
+      FROM_HERE, kFileTaskTraits,
+      base::BindOnce(
+          [](GuardianSettings settings) {
+            return SaveGuardianSettings(GuardianDir(), settings);
+          },
+          settings),
+      base::BindOnce(&GuardianHandler::OnWritten, weak_factory_.GetWeakPtr(),
+                     callback_id));
+}
+
+void GuardianHandler::HandleRemovePin(const base::ListValue& args) {
+  const std::string callback_id = args[0].GetString();
+  if (!unlocked_) {
+    OnWritten(callback_id, false);
+    return;
+  }
+  unlocked_ = false;
+  base::ThreadPool::PostTaskAndReplyWithResult(
+      FROM_HERE, kFileTaskTraits,
+      base::BindOnce([] { return RemoveGuardian(GuardianDir()); }),
+      base::BindOnce(&GuardianHandler::OnWritten, weak_factory_.GetWeakPtr(),
+                     callback_id));
+}
+
+void GuardianHandler::OnWritten(const std::string& callback_id, bool ok) {
+  if (ok) {
+    RefreshPolicies();
+  }
+  base::DictValue reply;
+  reply.Set("ok", ok);
+  Reply(callback_id, std::move(reply));
+}
+
+void GuardianHandler::HandleLock(const base::ListValue& args) {
+  unlocked_ = false;
+  base::DictValue reply;
+  reply.Set("ok", true);
+  Reply(args[0].GetString(), std::move(reply));
+}
+
+void GuardianHandler::HandleGetManagement(const base::ListValue& args) {
+  const std::string callback_id = args[0].GetString();
+  base::ThreadPool::PostTaskAndReplyWithResult(
+      FROM_HERE, kFileTaskTraits,
+      base::BindOnce(&LoadGuardianState, GuardianDir()),
+      base::BindOnce(&GuardianHandler::OnManagement,
+                     weak_factory_.GetWeakPtr(), callback_id));
+}
+
+void GuardianHandler::OnManagement(const std::string& callback_id,
+                                   const GuardianState& state) {
+  base::DictValue reply;
+  reply.Set("guardian", state.has_pin);
+  reply.Set("organisation", HasOrganisationPolicies(state.has_pin));
+  Reply(callback_id, std::move(reply));
+}
+
+}  // namespace khoj

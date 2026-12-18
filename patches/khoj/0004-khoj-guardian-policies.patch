@@ -1,0 +1,43 @@
+Subject: Load guardian policies (khoj://guardian)
+Purpose: When a guardian sets a PIN, Khoj writes its locks (family filter,
+  SafeSearch, Incognito, Guest mode, extensions) as JSON policy files to
+  <user data dir>/Khoj Guardian/managed/. This adds Chromium's standard
+  ConfigDirPolicyLoader for that folder, after every other provider, so
+  operating-system policies (Group Policy, MDM) take priority. The loader
+  watches the folder, and the guardian page also asks for a refresh.
+Origin: khoj
+License: BSD-3-Clause
+
+diff --git a/chrome/browser/policy/chrome_browser_policy_connector.cc b/chrome/browser/policy/chrome_browser_policy_connector.cc
+index 539da5d..e3fdbd5 100644
+--- a/chrome/browser/policy/chrome_browser_policy_connector.cc
++++ b/chrome/browser/policy/chrome_browser_policy_connector.cc
+@@ -26,6 +26,7 @@
+ #include "chrome/common/chrome_paths.h"
+ #include "chrome_browser_policy_connector.h"
+ #include "components/policy/core/common/async_policy_provider.h"
++#include "components/policy/core/common/config_dir_policy_loader.h"
+ #include "components/policy/core/common/cloud/cloud_external_data_manager.h"
+ #include "components/policy/core/common/cloud/cloud_policy_client_registration_helper.h"
+ #include "components/policy/core/common/cloud/device_management_service.h"
+@@ -346,6 +347,20 @@ ChromeBrowserPolicyConnector::CreatePolicyProviders() {
+     providers.push_back(std::move(command_line_provider));
+   }
+ 
++  // Khoj: guardian controls (khoj://guardian) write JSON policy files to
++  // <user data dir>/Khoj Guardian/managed/. Added last, so policies from the
++  // operating system (a school's Group Policy or MDM) take priority.
++  base::FilePath khoj_user_data_dir;
++  if (base::PathService::Get(chrome::DIR_USER_DATA, &khoj_user_data_dir)) {
++    providers.push_back(std::make_unique<AsyncPolicyProvider>(
++        GetSchemaRegistry(),
++        std::make_unique<ConfigDirPolicyLoader>(
++            base::ThreadPool::CreateSequencedTaskRunner(
++                {base::MayBlock(), base::TaskPriority::USER_VISIBLE}),
++            khoj_user_data_dir.Append(FILE_PATH_LITERAL("Khoj Guardian")),
++            POLICY_SCOPE_MACHINE)));
++  }
++
+   local_test_provider_ =
+       LocalTestPolicyProvider::CreateIfAllowed(chrome::GetChannel());
+   if (local_test_provider_) {

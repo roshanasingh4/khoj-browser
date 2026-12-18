@@ -30,6 +30,7 @@ REPO = Path(__file__).resolve().parent.parent
 PAGES = {
     'newtab': 'NewTab',
     'privacy': 'Privacy',
+    'guardian': 'Guardian',
 }
 # Pages shown as error pages (no URL of their own): one self-contained HTML
 # string with CSS and images inlined. page name -> C++ name.

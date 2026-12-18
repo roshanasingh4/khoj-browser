@@ -33,3 +33,14 @@ source_set("safety") {
     "//url",
   ]
 }
+
+# Guardian PIN and the policies it applies (khoj://guardian).
+source_set("guardian") {
+  public = [ "khoj_guardian.h" ]
+  sources = [ "khoj_guardian.cc" ]
+  public_deps = [ "//base" ]
+  deps = [
+    "//chrome/common:constants",
+    "//third_party/boringssl",
+  ]
+}

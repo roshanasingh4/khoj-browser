@@ -1,0 +1,16 @@
+{
+  "DnsOverHttpsMode": "secure",
+  "DnsOverHttpsTemplates": "https://family.cloudflare-dns.com/dns-query",
+  "ForceGoogleSafeSearch": true,
+  "ForceYouTubeRestrict": 1,
+  "IncognitoModeAvailability": 1,
+  "BrowserGuestModeEnabled": false,
+  "BrowserAddPersonEnabled": false,
+  "ExtensionInstallBlocklist": ["*"],
+  "ExtensionInstallAllowlist": [],
+  "DeveloperToolsAvailability": 2,
+  "DownloadRestrictions": 1,
+  "MetricsReportingEnabled": false,
+  "SyncDisabled": true,
+  "BrowserSignin": 0
+}

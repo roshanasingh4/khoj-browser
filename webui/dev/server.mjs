@@ -43,11 +43,15 @@ async function strings(page, lang, params = new URLSearchParams()) {
 createServer(async (req, res) => {
   try {
     const url = new URL(req.url, `http://localhost:${PORT}`);
-    const lang = url.searchParams.get('lang') || 'en';
+    // Module requests (strings.m.js) carry no query; use the page's.
+    const referer = req.headers.referer ? new URL(req.headers.referer) : null;
+    const lang = url.searchParams.get('lang') || referer?.searchParams.get('lang') || 'en';
+    if (referer && !url.search) url.search = referer.search;
     let path = normalize(decodeURIComponent(url.pathname)).replace(/^\/+/, '');
     if (path === '' ) { res.writeHead(302, {Location: '/newtab/'}); return res.end(); }
     if (path.endsWith('/')) path += path.split('/')[0] + '.html';
     if (path === 'mock/load_time_data.js') path = 'dev/load_time_data.js';
+    if (path === 'mock/cr.js') path = 'dev/cr.js';
     const page = path.split('/')[0];
     if (path.endsWith('/strings.m.js')) {
       const s = await strings(page, lang, url.searchParams);
@@ -77,7 +81,7 @@ createServer(async (req, res) => {
         return String(s[k]).replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
       });
       body = body.replace('<head>', `<head>
-  <script type="importmap">{"imports": {"chrome://resources/js/load_time_data.js": "/mock/load_time_data.js"}}</script>`);
+  <script type="importmap">{"imports": {"chrome://resources/js/load_time_data.js": "/mock/load_time_data.js", "chrome://resources/js/cr.js": "/mock/cr.js"}}</script>`);
     }
     res.writeHead(200, {'Content-Type': `${type}; charset=utf-8`, 'Cache-Control': 'no-store'});
     res.end(body);

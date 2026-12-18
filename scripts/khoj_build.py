@@ -341,6 +341,20 @@ def product_name(out):
     sys.exit('No .app bundle found in the build output')
 
 
+def cmd_smoke(args):
+    """Runs scripts/smoke_test.mjs against the built browser."""
+    _, _, _, out = paths(args.workdir)
+    if IS_WIN:
+        browser = out / 'chrome.exe'
+    else:
+        app = product_name(out)
+        browser = app / 'Contents' / 'MacOS' / app.stem
+    if not browser.exists():
+        sys.exit(f'Browser not found: {browser}')
+    return run(['node', REPO / 'scripts' / 'smoke_test.mjs', browser],
+               check=False).returncode
+
+
 def cmd_package(args):
     _, _, _, out = paths(args.workdir)
     dist = Path(args.output).resolve()
@@ -381,6 +395,7 @@ def main():
     pack.add_argument('--output', required=True)
     unpack = sub.add_parser('unpack')
     unpack.add_argument('--input', required=True)
+    sub.add_parser('smoke', help='run smoke tests on the built browser')
     package = sub.add_parser('package')
     package.add_argument('--output', required=True)
     package.add_argument('--name', default='khoj')
@@ -389,7 +404,7 @@ def main():
     log(f'{args.command} on {PLATFORM} ({platform.machine()})')
     handler = {
         'fetch': cmd_fetch, 'patch': cmd_patch, 'configure': cmd_configure,
-        'build': cmd_build, 'check': cmd_check, 'pack': cmd_pack, 'unpack': cmd_unpack, 'package': cmd_package,
+        'build': cmd_build, 'check': cmd_check, 'smoke': cmd_smoke, 'pack': cmd_pack, 'unpack': cmd_unpack, 'package': cmd_package,
     }[args.command]
     sys.exit(handler(args) or 0)
 

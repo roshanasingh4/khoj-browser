@@ -1,0 +1,146 @@
+{
+  "title": {
+    "text": "Guardian controls",
+    "desc": "Tab title of khoj://guardian."
+  },
+  "productName": {
+    "text": "Khoj",
+    "desc": "Product name."
+  },
+  "heading": {
+    "text": "Guardian controls",
+    "desc": "Main heading of the guardian page."
+  },
+  "lede": {
+    "text": "Set a PIN so only you can change Khoj's protections on this computer.",
+    "desc": "Introduction on the guardian page."
+  },
+  "organisationNotice": {
+    "text": "A school or organisation also manages this browser. Its settings take priority over yours.",
+    "desc": "Shown when operating-system policies are also set."
+  },
+  "setupTitle": {
+    "text": "Set a guardian PIN",
+    "desc": "Heading of the PIN setup form."
+  },
+  "setupExplain": {
+    "text": "With a PIN set, the family filter stays on, and Incognito windows, Guest mode and new extensions are turned off. You can change these after setting the PIN.",
+    "desc": "Explains what setting a PIN does."
+  },
+  "pinLabel": {
+    "text": "PIN",
+    "desc": "Label of the PIN field."
+  },
+  "pinConfirmLabel": {
+    "text": "Type the PIN again",
+    "desc": "Label of the PIN confirmation field."
+  },
+  "newPinLabel": {
+    "text": "New PIN",
+    "desc": "Label of the new PIN field."
+  },
+  "pinHint": {
+    "text": "4 to 12 digits. Don't use a PIN your student knows.",
+    "desc": "Hint under the PIN field."
+  },
+  "setPin": {
+    "text": "Set PIN",
+    "desc": "Button that saves the first PIN."
+  },
+  "savePin": {
+    "text": "Save new PIN",
+    "desc": "Button that saves a changed PIN."
+  },
+  "lockedTitle": {
+    "text": "Locked by a guardian",
+    "desc": "Heading when a PIN is set and the page is locked."
+  },
+  "lockedExplain": {
+    "text": "Enter the PIN to change the protections.",
+    "desc": "Explains how to unlock."
+  },
+  "unlock": {
+    "text": "Unlock",
+    "desc": "Button that checks the PIN."
+  },
+  "controlsTitle": {
+    "text": "Protections",
+    "desc": "Heading of the unlocked controls."
+  },
+  "alwaysSafeSearch": {
+    "text": "SafeSearch and YouTube Restricted Mode stay on.",
+    "desc": "Protection that is always on while a PIN is set."
+  },
+  "alwaysGuest": {
+    "text": "Guest mode stays off, so the protections can't be skipped.",
+    "desc": "Protection that is always on while a PIN is set."
+  },
+  "familyFilter": {
+    "text": "Family filter",
+    "desc": "Switch label for the DNS family filter."
+  },
+  "familyFilterExplain": {
+    "text": "Blocks adult and harmful websites (Cloudflare for Families).",
+    "desc": "Explains the family filter switch."
+  },
+  "allowIncognito": {
+    "text": "Allow Incognito windows",
+    "desc": "Switch label."
+  },
+  "allowIncognitoExplain": {
+    "text": "Incognito windows don't keep history on this computer.",
+    "desc": "Explains the Incognito switch."
+  },
+  "allowExtensions": {
+    "text": "Allow extensions",
+    "desc": "Switch label."
+  },
+  "allowExtensionsExplain": {
+    "text": "When off, extensions are turned off and new ones can't be added.",
+    "desc": "Explains the extensions switch."
+  },
+  "saved": {
+    "text": "Saved. Changes apply within a few seconds.",
+    "desc": "Confirmation after a change is saved."
+  },
+  "lock": {
+    "text": "Lock",
+    "desc": "Button that locks the page again."
+  },
+  "changePin": {
+    "text": "Change PIN",
+    "desc": "Button that shows the change PIN form."
+  },
+  "removePin": {
+    "text": "Remove PIN",
+    "desc": "Button that removes the PIN and every lock."
+  },
+  "removePinConfirm": {
+    "text": "Remove the PIN? Anyone using this computer will be able to change Khoj's protections.",
+    "desc": "Confirmation before removing the PIN."
+  },
+  "pinInvalid": {
+    "text": "Use 4 to 12 digits.",
+    "desc": "Error for a PIN in the wrong format."
+  },
+  "pinMismatch": {
+    "text": "The two PINs don't match.",
+    "desc": "Error when the confirmation differs."
+  },
+  "wrongPin": {
+    "text": "That PIN is wrong.",
+    "desc": "Error for a wrong PIN."
+  },
+  "tryAgainIn": {
+    "text": "Too many wrong PINs. Try again in $1 seconds.",
+    "desc": "Error after too many wrong PINs. $1 is a number of seconds."
+  },
+  "saveFailed": {
+    "text": "Khoj couldn't save this. Try again.",
+    "desc": "Error when saving fails."
+  },
+  "limitation": {
+    "text": "The PIN protects Khoj's settings. Someone who can change files on this computer could still remove it, so give your student a standard (not administrator) account.",
+    "desc": "Honest note about the limits of the PIN."
+  }
+}

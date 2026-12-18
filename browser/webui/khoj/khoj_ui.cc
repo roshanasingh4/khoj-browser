@@ -18,6 +18,7 @@
 #include "chrome/browser/khoj/khoj_strings.h"
 #include "chrome/browser/khoj/khoj_webui_resources.h"
 #include "chrome/browser/profiles/profile.h"
+#include "chrome/browser/ui/webui/khoj/khoj_guardian_handler.h"
 #include "chrome/browser/search_engines/template_url_service_factory.h"
 #include "chrome/browser/search_engines/ui_thread_search_terms_data.h"
 #include "chrome/browser/ui/webui/favicon_source.h"
@@ -156,9 +157,13 @@ KhojUI::KhojUI(content::WebUI* web_ui, const std::string& host)
     content::URLDataSource::Add(
         profile, std::make_unique<FaviconSource>(
                      profile, chrome::FaviconUrlFormat::kFavicon2));
+  } else if (host == kGuardianHost) {
+    SetUpSource(profile, host, kGuardianResources, kGuardianStrings, {});
+    web_ui->AddMessageHandler(std::make_unique<GuardianHandler>());
   } else {
     SetUpSource(profile, host, kPrivacyResources, kPrivacyStrings,
                 ProtectionStates(profile));
+    web_ui->AddMessageHandler(std::make_unique<GuardianHandler>());
   }
 }
 
@@ -188,6 +193,15 @@ std::unique_ptr<content::WebUIController>
 KhojPrivacyUIConfig::CreateWebUIController(content::WebUI* web_ui,
                                            const GURL& url) {
   return std::make_unique<KhojUI>(web_ui, kPrivacyHost);
+}
+
+KhojGuardianUIConfig::KhojGuardianUIConfig()
+    : WebUIConfig(content::kChromeUIScheme, kGuardianHost) {}
+
+std::unique_ptr<content::WebUIController>
+KhojGuardianUIConfig::CreateWebUIController(content::WebUI* web_ui,
+                                            const GURL& url) {
+  return std::make_unique<KhojUI>(web_ui, kGuardianHost);
 }
 
 }  // namespace khoj

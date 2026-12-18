@@ -1,0 +1,25 @@
+Windows Registry Editor Version 5.00
+
+; Khoj recommended school policies. Import as administrator:
+;   reg import khoj-recommended-policies.reg
+; Khoj is Chromium-based and reads HKLM\SOFTWARE\Policies\Chromium,
+; which other Chromium builds on the same PC also read.
+
+[HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Chromium]
+"DnsOverHttpsMode"="secure"
+"DnsOverHttpsTemplates"="https://family.cloudflare-dns.com/dns-query"
+"ForceGoogleSafeSearch"=dword:00000001
+"ForceYouTubeRestrict"=dword:00000001
+"IncognitoModeAvailability"=dword:00000001
+"BrowserGuestModeEnabled"=dword:00000000
+"BrowserAddPersonEnabled"=dword:00000000
+"DeveloperToolsAvailability"=dword:00000002
+"DownloadRestrictions"=dword:00000001
+"MetricsReportingEnabled"=dword:00000000
+"SyncDisabled"=dword:00000001
+"BrowserSignin"=dword:00000000
+
+[HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Chromium\ExtensionInstallBlocklist]
+"1"="*"
+
+[HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Chromium\ExtensionInstallAllowlist]

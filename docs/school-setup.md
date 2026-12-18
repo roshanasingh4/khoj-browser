@@ -1,0 +1,53 @@
+# Setting up Khoj for a school or family
+
+Khoj is safe by default, so it can be used without any setup. This guide is for guardians and school IT staff who want to lock the protections.
+
+## At home: guardian PIN
+
+1. Open `khoj://guardian`.
+2. Set a PIN of 4 to 12 digits that your student doesn't know.
+3. Choose the protections: the family filter, Incognito windows and extensions.
+
+With a PIN set:
+
+- the family filter, SafeSearch and YouTube Restricted Mode can't be turned off in Settings;
+- Guest mode is off, so nobody can browse around the protections;
+- by default, Incognito windows and extensions are off.
+
+Students can see that a guardian has set a PIN at `khoj://privacy`. The PIN doesn't let a guardian see a student's browsing history, searches or what they type.
+
+**Limits.** The PIN protects settings inside Khoj. Someone who can change files on the computer could remove it. For stronger protection:
+
+- give the student a **standard (non-administrator)** account on the computer;
+- use the operating-system policies below. They apply to every account and can't be changed from inside the browser.
+
+## In school: operating-system policies
+
+Khoj supports Chromium's [enterprise policies](https://chromeenterprise.google/policies/). The `school-kit` folder has a recommended set:
+
+| File | For |
+|---|---|
+| [`khoj-recommended-policies.json`](school-kit/khoj-recommended-policies.json) | The policy list, for reference or other tools |
+| [`khoj-recommended-policies.reg`](school-kit/khoj-recommended-policies.reg) | Windows: import as administrator with `reg import khoj-recommended-policies.reg`, or copy the values into Group Policy Preferences |
+| [`khoj-recommended-policies.mobileconfig`](school-kit/khoj-recommended-policies.mobileconfig) | macOS: deploy through your MDM, or double-click it and approve it in System Settings → Privacy & Security → Profiles |
+
+What the recommended set does:
+
+| Policy | Value | Effect |
+|---|---|---|
+| `DnsOverHttpsMode`, `DnsOverHttpsTemplates` | `secure`, Cloudflare for Families | Family filter always on |
+| `ForceGoogleSafeSearch` | `true` | SafeSearch on Google, Bing and DuckDuckGo |
+| `ForceYouTubeRestrict` | `1` | YouTube Restricted Mode (moderate). Use `2` for strict |
+| `IncognitoModeAvailability` | `1` | No Incognito windows |
+| `BrowserGuestModeEnabled`, `BrowserAddPersonEnabled` | `false` | No Guest mode and no extra profiles |
+| `ExtensionInstallBlocklist`, `ExtensionInstallAllowlist` | `["*"]`, `[]` | No extensions, except IDs you add to the allowlist |
+| `DeveloperToolsAvailability` | `2` | Developer tools off |
+| `DownloadRestrictions` | `1` | Blocks downloads that Safe Browsing flags as dangerous |
+| `SyncDisabled`, `BrowserSignin`, `MetricsReportingEnabled` | `true`, `0`, `false` | No browser sign-in, sync or usage reports |
+
+Notes:
+
+- **Windows registry key.** Khoj reads `HKLM\SOFTWARE\Policies\Chromium`. Other Chromium builds installed on the same PC read the same key.
+- **Secure DNS on managed Windows PCs.** When a PC is joined to a domain, Chromium turns secure DNS off unless a policy sets it. The recommended set does set it, which keeps the family filter on.
+- **Order.** Operating-system policies take priority over a guardian PIN. `khoj://privacy` and `khoj://guardian` tell students and guardians when a school or organisation manages the browser.
+- **Check.** Open `chrome://policy` in Khoj to see every policy in effect and where it came from.

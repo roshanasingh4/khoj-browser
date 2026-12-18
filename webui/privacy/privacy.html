@@ -94,8 +94,9 @@
 
       <section class="block" aria-labelledby="managed-title">
         <h2 id="managed-title">$i18n{managedTitle}</h2>
-        <p class="status"><span class="dot" aria-hidden="true"></span>$i18n{managedNone}</p>
-        <p class="muted">$i18n{managedExplain}</p>
+        <p class="status"><span class="dot" aria-hidden="true"></span><span id="managed-status">$i18n{managedNone}</span></p>
+        <p class="muted" id="managed-explain">$i18n{managedExplain}</p>
+        <p class="control"><a href="chrome://guardian">$i18n{guardianLink}</a></p>
       </section>
     </main>
 
@@ -103,5 +104,7 @@
       <a href="https://github.com/roshanasingh4/khoj-browser/blob/main/PRIVACY.md">$i18n{fullPolicy}</a>
     </footer>
   </div>
+  <script type="module" src="strings.m.js"></script>
+  <script type="module" src="privacy.js"></script>
 </body>
 </html>

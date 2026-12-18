@@ -1,0 +1,230 @@
+// Copyright (c) 2026 The Khoj Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+#include "chrome/browser/khoj/khoj_guardian.h"
+
+#include <array>
+#include <cstdint>
+#include <optional>
+
+#include "base/base64.h"
+#include "base/files/file_util.h"
+#include "base/files/important_file_writer.h"
+#include "base/json/json_reader.h"
+#include "base/json/json_writer.h"
+#include "base/path_service.h"
+#include "base/rand_util.h"
+#include "base/strings/string_util.h"
+#include "chrome/common/chrome_paths.h"
+#include "third_party/boringssl/src/include/openssl/digest.h"
+#include "third_party/boringssl/src/include/openssl/evp.h"
+#include "third_party/boringssl/src/include/openssl/mem.h"
+
+namespace khoj {
+
+namespace {
+
+constexpr base::FilePath::CharType kPinFile[] =
+    FILE_PATH_LITERAL("guardian.json");
+constexpr base::FilePath::CharType kPolicyDir[] = FILE_PATH_LITERAL("managed");
+constexpr base::FilePath::CharType kPolicyFile[] =
+    FILE_PATH_LITERAL("guardian.json");
+
+constexpr int kFormatVersion = 1;
+constexpr int kIterations = 200000;
+constexpr size_t kSaltBytes = 16;
+constexpr size_t kHashBytes = 32;
+
+constexpr char kFamilyDnsTemplate[] =
+    "https://family.cloudflare-dns.com/dns-query";
+
+std::optional<std::array<uint8_t, kHashBytes>> HashPin(
+    std::string_view pin,
+    base::span<const uint8_t> salt,
+    int iterations) {
+  std::array<uint8_t, kHashBytes> out;
+  if (!PKCS5_PBKDF2_HMAC(pin.data(), pin.size(), salt.data(), salt.size(),
+                         static_cast<unsigned>(iterations), EVP_sha256(),
+                         out.size(), out.data())) {
+    return std::nullopt;
+  }
+  return out;
+}
+
+std::optional<base::DictValue> ReadPinFile(const base::FilePath& dir) {
+  std::string json;
+  if (!base::ReadFileToStringWithMaxSize(dir.Append(kPinFile), &json,
+                                         64 * 1024)) {
+    return std::nullopt;
+  }
+  std::optional<base::DictValue> dict = base::JSONReader::ReadDict(json, base::JSON_PARSE_RFC);
+  if (!dict || dict->FindInt("version") != kFormatVersion) {
+    return std::nullopt;
+  }
+  return dict;
+}
+
+bool WriteJson(const base::FilePath& path, const base::DictValue& dict) {
+  std::optional<std::string> json = base::WriteJson(dict);
+  return json && base::CreateDirectory(path.DirName()) &&
+         base::ImportantFileWriter::WriteFileAtomically(path, *json);
+}
+
+bool WritePolicies(const base::FilePath& dir,
+                   const GuardianSettings& settings) {
+  return WriteJson(dir.Append(kPolicyDir).Append(kPolicyFile),
+                   GuardianPolicies(settings));
+}
+
+}  // namespace
+
+base::FilePath GuardianDir() {
+  base::FilePath user_data_dir;
+  if (!base::PathService::Get(chrome::DIR_USER_DATA, &user_data_dir)) {
+    return base::FilePath();
+  }
+  return user_data_dir.Append(kGuardianDirName);
+}
+
+bool IsValidPin(std::string_view pin) {
+  if (pin.size() < 4 || pin.size() > 12) {
+    return false;
+  }
+  for (char c : pin) {
+    if (!base::IsAsciiDigit(c)) {
+      return false;
+    }
+  }
+  return true;
+}
+
+base::DictValue SettingsToDict(const GuardianSettings& settings) {
+  base::DictValue dict;
+  dict.Set("familyFilter", settings.family_filter);
+  dict.Set("allowIncognito", settings.allow_incognito);
+  dict.Set("allowExtensions", settings.allow_extensions);
+  return dict;
+}
+
+GuardianSettings SettingsFromDict(const base::DictValue& dict) {
+  GuardianSettings settings;
+  settings.family_filter =
+      dict.FindBool("familyFilter").value_or(settings.family_filter);
+  settings.allow_incognito =
+      dict.FindBool("allowIncognito").value_or(settings.allow_incognito);
+  settings.allow_extensions =
+      dict.FindBool("allowExtensions").value_or(settings.allow_extensions);
+  return settings;
+}
+
+GuardianState LoadGuardianState(const base::FilePath& dir) {
+  GuardianState state;
+  std::optional<base::DictValue> dict = ReadPinFile(dir);
+  if (!dict || !dict->FindString("hash")) {
+    return state;
+  }
+  state.has_pin = true;
+  if (const base::DictValue* settings = dict->FindDict("settings")) {
+    state.settings = SettingsFromDict(*settings);
+  }
+  return state;
+}
+
+bool SetGuardianPin(const base::FilePath& dir,
+                    std::string_view pin,
+                    const GuardianSettings& settings) {
+  if (dir.empty() || !IsValidPin(pin)) {
+    return false;
+  }
+  std::array<uint8_t, kSaltBytes> salt;
+  base::RandBytes(salt);
+  std::optional<std::array<uint8_t, kHashBytes>> hash =
+      HashPin(pin, salt, kIterations);
+  if (!hash) {
+    return false;
+  }
+  base::DictValue dict;
+  dict.Set("version", kFormatVersion);
+  dict.Set("iterations", kIterations);
+  dict.Set("salt", base::Base64Encode(salt));
+  dict.Set("hash", base::Base64Encode(*hash));
+  dict.Set("settings", SettingsToDict(settings));
+  // Write the policies first: a PIN without its locks would be misleading.
+  return WritePolicies(dir, settings) &&
+         WriteJson(dir.Append(kPinFile), dict);
+}
+
+bool VerifyGuardianPin(const base::FilePath& dir, std::string_view pin) {
+  if (!IsValidPin(pin)) {
+    return false;
+  }
+  std::optional<base::DictValue> dict = ReadPinFile(dir);
+  if (!dict) {
+    return false;
+  }
+  const std::string* salt_b64 = dict->FindString("salt");
+  const std::string* hash_b64 = dict->FindString("hash");
+  const std::optional<int> iterations = dict->FindInt("iterations");
+  if (!salt_b64 || !hash_b64 || !iterations || *iterations < 1) {
+    return false;
+  }
+  std::optional<std::vector<uint8_t>> salt = base::Base64Decode(*salt_b64);
+  std::optional<std::vector<uint8_t>> expected = base::Base64Decode(*hash_b64);
+  if (!salt || !expected || expected->size() != kHashBytes) {
+    return false;
+  }
+  std::optional<std::array<uint8_t, kHashBytes>> actual =
+      HashPin(pin, *salt, *iterations);
+  return actual &&
+         CRYPTO_memcmp(actual->data(), expected->data(), kHashBytes) == 0;
+}
+
+bool SaveGuardianSettings(const base::FilePath& dir,
+                          const GuardianSettings& settings) {
+  std::optional<base::DictValue> dict = ReadPinFile(dir);
+  if (!dict) {
+    return false;
+  }
+  dict->Set("settings", SettingsToDict(settings));
+  return WritePolicies(dir, settings) &&
+         WriteJson(dir.Append(kPinFile), *dict);
+}
+
+bool RemoveGuardian(const base::FilePath& dir) {
+  // Remove the PIN last, so a failure never leaves locks without a PIN to
+  // change them.
+  return base::DeleteFile(dir.Append(kPolicyDir).Append(kPolicyFile)) &&
+         base::DeleteFile(dir.Append(kPinFile));
+}
+
+base::DictValue GuardianPolicies(const GuardianSettings& settings) {
+  base::DictValue policies;
+  policies.Set("ForceGoogleSafeSearch", true);
+  policies.Set("ForceYouTubeRestrict", 1);  // Moderate.
+  policies.Set("BrowserGuestModeEnabled", false);
+  if (settings.family_filter) {
+    policies.Set("DnsOverHttpsMode", "secure");
+    policies.Set("DnsOverHttpsTemplates", kFamilyDnsTemplate);
+  } else {
+    policies.Set("DnsOverHttpsMode", "automatic");
+  }
+  if (!settings.allow_incognito) {
+    policies.Set("IncognitoModeAvailability", 1);  // Disabled.
+  }
+  if (!settings.allow_extensions) {
+    base::ListValue all;
+    all.Append("*");
+    policies.Set("ExtensionInstallBlocklist", std::move(all));
+  }
+  return policies;
+}
+
+std::vector<std::string> GuardianPolicyNames() {
+  return {"ForceGoogleSafeSearch",     "ForceYouTubeRestrict",
+          "BrowserGuestModeEnabled",   "DnsOverHttpsMode",
+          "DnsOverHttpsTemplates",     "IncognitoModeAvailability",
+          "ExtensionInstallBlocklist"};
+}
+
+}  // namespace khoj

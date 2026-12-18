@@ -147,6 +147,34 @@
     "text": "If a parent or school sets up Khoj later, this section will show who manages it and exactly what they can see.",
     "desc": "Explains management status."
   },
+  "managedGuardian": {
+    "text": "A guardian has set a PIN for this browser",
+    "desc": "Status when a guardian PIN is set."
+  },
+  "managedGuardianExplain": {
+    "text": "The guardian chose which protections are on. They can't see your browsing history, searches or what you type.",
+    "desc": "Explains guardian management."
+  },
+  "managedSchool": {
+    "text": "A school or organisation manages this browser",
+    "desc": "Status when operating-system policies are set."
+  },
+  "managedSchoolExplain": {
+    "text": "It can change Khoj's settings. Khoj doesn't send your browsing history, searches or what you type to it.",
+    "desc": "Explains school management."
+  },
+  "managedBoth": {
+    "text": "A guardian and a school or organisation manage this browser",
+    "desc": "Status when both apply."
+  },
+  "managedBothExplain": {
+    "text": "They can change Khoj's settings; the school's settings come first. Khoj doesn't send them your browsing history, searches or what you type.",
+    "desc": "Explains both."
+  },
+  "guardianLink": {
+    "text": "Guardian controls",
+    "desc": "Link to khoj://guardian."
+  },
   "fullPolicy": {
     "text": "Read the full privacy policy",
     "desc": "Link to the full privacy policy."

@@ -1,0 +1,199 @@
+// Copyright (c) 2026 The Khoj Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+//
+// Smoke tests for a built Khoj browser. Runs it headless with a fresh
+// profile and drives it over the DevTools protocol. No dependencies: needs
+// Node 22+ (built-in WebSocket and fetch).
+//
+//   node scripts/smoke_test.mjs <path to the browser executable>
+//
+// Network tests (SafeSearch) need internet access; everything else runs
+// offline.
+
+import {spawn} from 'node:child_process';
+import {mkdtempSync, rmSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+
+const PORT = 9333;
+const browserPath = process.argv[2];
+if (!browserPath) {
+  console.error('usage: node smoke_test.mjs <browser executable>');
+  process.exit(2);
+}
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+// Minimal DevTools protocol client for one page.
+class Page {
+  constructor(ws) {
+    this.ws = ws;
+    this.nextId = 1;
+    this.pending = new Map();
+    ws.addEventListener('message', (event) => {
+      const msg = JSON.parse(event.data);
+      const waiter = this.pending.get(msg.id);
+      if (waiter) {
+        this.pending.delete(msg.id);
+        msg.error ? waiter.reject(new Error(msg.error.message)) : waiter.resolve(msg.result);
+      }
+    });
+  }
+  static async open(url) {
+    const ws = new WebSocket(url);
+    await new Promise((resolve, reject) => {
+      ws.addEventListener('open', resolve, {once: true});
+      ws.addEventListener('error', reject, {once: true});
+    });
+    return new Page(ws);
+  }
+  send(method, params = {}) {
+    const id = this.nextId++;
+    this.ws.send(JSON.stringify({id, method, params}));
+    return new Promise((resolve, reject) => this.pending.set(id, {resolve, reject}));
+  }
+  async eval(expression) {
+    const result = await this.send('Runtime.evaluate', {expression, returnByValue: true});
+    return result.result.value;
+  }
+  // Navigates and waits until the document has loaded (also error pages).
+  async go(url) {
+    await this.send('Page.navigate', {url});
+    await sleep(500);
+    for (let i = 0; i < 60; i++) {
+      try {
+        if (await this.eval('document.readyState') === 'complete') {
+          await sleep(500);
+          return;
+        }
+      } catch { /* The page is being replaced. */ }
+      await sleep(250);
+    }
+    throw new Error(`Timed out loading ${url}`);
+  }
+  close() { this.ws.close(); }
+}
+
+const tests = [
+  {
+    name: 'New tab opens the Khoj page',
+    async run(page) {
+      await page.go('chrome://newtab/');
+      const href = await page.eval('location.href');
+      const search = await page.eval('!!document.getElementById("query")');
+      if (!href.startsWith('chrome://khoj-new-tab/') || !search) {
+        throw new Error(`got ${href}, search box: ${search}`);
+      }
+    },
+  },
+  {
+    name: 'khoj://privacy shows the protections as on',
+    async run(page) {
+      await page.go('chrome://privacy/');
+      const states = await page.eval(
+          '[...document.querySelectorAll(".state")].map(e => e.dataset.state)');
+      if (states.length !== 3 || states.some((s) => s !== 'on')) {
+        throw new Error(`protection states: ${JSON.stringify(states)}`);
+      }
+    },
+  },
+  {
+    name: 'khoj://guardian offers to set a PIN',
+    async run(page) {
+      await page.go('chrome://guardian/');
+      await sleep(1000);
+      const setup = await page.eval('!document.getElementById("setup").hidden');
+      if (!setup) throw new Error('setup form is hidden');
+    },
+  },
+  {
+    name: 'A blocklisted site shows the Khoj block page',
+    async run(page) {
+      await page.go('https://www.pornhub.com/');
+      const text = await page.eval('document.body ? document.body.innerText : ""');
+      if (!text.includes('This site is blocked')) {
+        throw new Error(`page text: ${text.slice(0, 200)}`);
+      }
+    },
+  },
+  {
+    name: 'Google searches get SafeSearch',
+    network: true,
+    async run(page) {
+      await page.go('https://www.google.com/search?q=khoj');
+      // Google may answer automated browsers with a "sorry" page; the
+      // original search URL is then kept, encoded, in its continue= link.
+      const href = decodeURIComponent(await page.eval('location.href'));
+      if (!href.includes('safe=active')) throw new Error(`got ${href}`);
+    },
+  },
+  {
+    name: 'Bing searches get strict SafeSearch',
+    network: true,
+    async run(page) {
+      await page.go('https://www.bing.com/search?q=khoj');
+      const href = await page.eval('location.href');
+      if (!href.includes('adlt=strict')) throw new Error(`got ${href}`);
+    },
+  },
+];
+
+async function main() {
+  const profile = mkdtempSync(join(tmpdir(), 'khoj-smoke-'));
+  const browser = spawn(browserPath, [
+    '--headless=new', `--remote-debugging-port=${PORT}`,
+    `--user-data-dir=${profile}`, '--no-first-run',
+    '--no-default-browser-check', '--lang=en-US', 'about:blank',
+  ], {stdio: 'ignore'});
+
+  let failures = 0;
+  try {
+    let version;
+    for (let i = 0; i < 120 && !version; i++) {
+      try {
+        version = await (await fetch(`http://127.0.0.1:${PORT}/json/version`)).json();
+      } catch {
+        await sleep(500);
+      }
+    }
+    if (!version) throw new Error('The browser did not start');
+    console.log(`Browser: ${version.Browser}`);
+
+    for (const test of tests) {
+      const target = await (await fetch(
+          `http://127.0.0.1:${PORT}/json/new?about:blank`, {method: 'PUT'})).json();
+      const page = await Page.open(target.webSocketDebuggerUrl);
+      try {
+        await page.send('Page.enable');
+        await test.run(page);
+        console.log(`PASS  ${test.name}`);
+      } catch (error) {
+        // Network tests can fail for reasons outside Khoj; report but don't fail.
+        if (test.network) {
+          console.log(`WARN  ${test.name}: ${error.message}`);
+        } else {
+          failures++;
+          console.log(`FAIL  ${test.name}: ${error.message}`);
+        }
+      } finally {
+        page.close();
+        await fetch(`http://127.0.0.1:${PORT}/json/close/${target.id}`).catch(() => {});
+      }
+    }
+  } finally {
+    browser.kill();
+    await sleep(1000);
+    rmSync(profile, {recursive: true, force: true, maxRetries: 5});
+  }
+  if (failures) {
+    console.log(`${failures} test(s) failed`);
+    process.exit(1);
+  }
+  console.log('All smoke tests passed');
+}
+
+main().catch((error) => {
+  console.error(error);
+  process.exit(1);
+});

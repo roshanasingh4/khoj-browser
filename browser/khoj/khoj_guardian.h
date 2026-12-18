@@ -1,0 +1,86 @@
+// Copyright (c) 2026 The Khoj Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+#ifndef CHROME_BROWSER_KHOJ_KHOJ_GUARDIAN_H_
+#define CHROME_BROWSER_KHOJ_KHOJ_GUARDIAN_H_
+
+#include <string>
+#include <string_view>
+#include <vector>
+
+#include "base/files/file_path.h"
+#include "base/values.h"
+
+// Guardian controls (khoj://guardian).
+//
+// A guardian sets a PIN. While a PIN is set, Khoj's protections are applied
+// as browser policies written to
+//   <user data dir>/Khoj Guardian/managed/guardian.json
+// which Chromium loads with its standard JSON policy loader (registered in
+// ChromeBrowserPolicyConnector by patches/khoj/0004). Chromium then shows
+// those settings as managed, so they cannot be changed in Settings.
+// Policies from the operating system (a school's Group Policy or MDM) take
+// priority over the guardian's.
+//
+// The PIN is stored only as a salted PBKDF2-HMAC-SHA256 hash, in
+//   <user data dir>/Khoj Guardian/guardian.json
+//
+// Limitation: both files live in the student's own profile folder. Someone
+// with access to the computer's files can delete them. For stronger
+// protection, give students a standard (non-administrator) account and use
+// operating-system policies (see docs/school-setup.md).
+//
+// All functions that take a directory do blocking file I/O.
+namespace khoj {
+
+// Folder name inside the user data dir. Must match patches/khoj/0004.
+inline constexpr base::FilePath::CharType kGuardianDirName[] =
+    FILE_PATH_LITERAL("Khoj Guardian");
+
+struct GuardianSettings {
+  bool family_filter = true;     // Secure DNS via Cloudflare for Families.
+  bool allow_incognito = false;  // Incognito windows.
+  bool allow_extensions = false; // Installing and running extensions.
+};
+
+struct GuardianState {
+  bool has_pin = false;
+  GuardianSettings settings;
+};
+
+// <user data dir>/Khoj Guardian, or empty if the user data dir is unknown.
+base::FilePath GuardianDir();
+
+// A PIN is 4 to 12 digits.
+bool IsValidPin(std::string_view pin);
+
+GuardianState LoadGuardianState(const base::FilePath& dir);
+
+// Sets or replaces the PIN and writes the policies for `settings`.
+bool SetGuardianPin(const base::FilePath& dir,
+                    std::string_view pin,
+                    const GuardianSettings& settings);
+
+// True if `pin` matches the stored PIN.
+bool VerifyGuardianPin(const base::FilePath& dir, std::string_view pin);
+
+// Changes the settings of an existing PIN and rewrites the policies.
+bool SaveGuardianSettings(const base::FilePath& dir,
+                          const GuardianSettings& settings);
+
+// Removes the PIN and every guardian policy.
+bool RemoveGuardian(const base::FilePath& dir);
+
+// The policies applied while a PIN is set.
+base::DictValue GuardianPolicies(const GuardianSettings& settings);
+
+// Names of every policy the guardian may set.
+std::vector<std::string> GuardianPolicyNames();
+
+base::DictValue SettingsToDict(const GuardianSettings& settings);
+GuardianSettings SettingsFromDict(const base::DictValue& dict);
+
+}  // namespace khoj
+
+#endif  // CHROME_BROWSER_KHOJ_KHOJ_GUARDIAN_H_

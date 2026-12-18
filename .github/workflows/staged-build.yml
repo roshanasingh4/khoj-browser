@@ -92,6 +92,13 @@ jobs:
           path: dist/
           retention-days: 14
           if-no-files-found: error
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce  # v7.2.0
+        if: steps.build.outputs.finished == 'true'
+        with:
+          node-version: 26
+      - name: Smoke tests
+        if: steps.build.outputs.finished == 'true'
+        run: python scripts/khoj_build.py --workdir "${{ env.KHOJ_WORK }}" smoke
 
   stage-2:
     name: Stage 2
@@ -155,6 +162,13 @@ jobs:
           path: dist/
           retention-days: 14
           if-no-files-found: error
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce  # v7.2.0
+        if: steps.build.outputs.finished == 'true'
+        with:
+          node-version: 26
+      - name: Smoke tests
+        if: steps.build.outputs.finished == 'true'
+        run: python scripts/khoj_build.py --workdir "${{ env.KHOJ_WORK }}" smoke
 
   stage-3:
     name: Stage 3
@@ -218,6 +232,13 @@ jobs:
           path: dist/
           retention-days: 14
           if-no-files-found: error
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce  # v7.2.0
+        if: steps.build.outputs.finished == 'true'
+        with:
+          node-version: 26
+      - name: Smoke tests
+        if: steps.build.outputs.finished == 'true'
+        run: python scripts/khoj_build.py --workdir "${{ env.KHOJ_WORK }}" smoke
 
   stage-4:
     name: Stage 4
@@ -281,6 +302,13 @@ jobs:
           path: dist/
           retention-days: 14
           if-no-files-found: error
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce  # v7.2.0
+        if: steps.build.outputs.finished == 'true'
+        with:
+          node-version: 26
+      - name: Smoke tests
+        if: steps.build.outputs.finished == 'true'
+        run: python scripts/khoj_build.py --workdir "${{ env.KHOJ_WORK }}" smoke
 
   stage-5:
     name: Stage 5
@@ -344,6 +372,13 @@ jobs:
           path: dist/
           retention-days: 14
           if-no-files-found: error
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce  # v7.2.0
+        if: steps.build.outputs.finished == 'true'
+        with:
+          node-version: 26
+      - name: Smoke tests
+        if: steps.build.outputs.finished == 'true'
+        run: python scripts/khoj_build.py --workdir "${{ env.KHOJ_WORK }}" smoke
 
   stage-6:
     name: Stage 6
@@ -407,6 +442,13 @@ jobs:
           path: dist/
           retention-days: 14
           if-no-files-found: error
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce  # v7.2.0
+        if: steps.build.outputs.finished == 'true'
+        with:
+          node-version: 26
+      - name: Smoke tests
+        if: steps.build.outputs.finished == 'true'
+        run: python scripts/khoj_build.py --workdir "${{ env.KHOJ_WORK }}" smoke
 
   stage-7:
     name: Stage 7
@@ -470,6 +512,13 @@ jobs:
           path: dist/
           retention-days: 14
           if-no-files-found: error
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce  # v7.2.0
+        if: steps.build.outputs.finished == 'true'
+        with:
+          node-version: 26
+      - name: Smoke tests
+        if: steps.build.outputs.finished == 'true'
+        run: python scripts/khoj_build.py --workdir "${{ env.KHOJ_WORK }}" smoke
 
   stage-8:
     name: Stage 8
@@ -533,6 +582,13 @@ jobs:
           path: dist/
           retention-days: 14
           if-no-files-found: error
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce  # v7.2.0
+        if: steps.build.outputs.finished == 'true'
+        with:
+          node-version: 26
+      - name: Smoke tests
+        if: steps.build.outputs.finished == 'true'
+        run: python scripts/khoj_build.py --workdir "${{ env.KHOJ_WORK }}" smoke
 
   stage-9:
     name: Stage 9
@@ -596,6 +652,13 @@ jobs:
           path: dist/
           retention-days: 14
           if-no-files-found: error
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce  # v7.2.0
+        if: steps.build.outputs.finished == 'true'
+        with:
+          node-version: 26
+      - name: Smoke tests
+        if: steps.build.outputs.finished == 'true'
+        run: python scripts/khoj_build.py --workdir "${{ env.KHOJ_WORK }}" smoke
 
   stage-10:
     name: Stage 10
@@ -659,6 +722,13 @@ jobs:
           path: dist/
           retention-days: 14
           if-no-files-found: error
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce  # v7.2.0
+        if: steps.build.outputs.finished == 'true'
+        with:
+          node-version: 26
+      - name: Smoke tests
+        if: steps.build.outputs.finished == 'true'
+        run: python scripts/khoj_build.py --workdir "${{ env.KHOJ_WORK }}" smoke
 
   stage-11:
     name: Stage 11
@@ -722,6 +792,13 @@ jobs:
           path: dist/
           retention-days: 14
           if-no-files-found: error
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce  # v7.2.0
+        if: steps.build.outputs.finished == 'true'
+        with:
+          node-version: 26
+      - name: Smoke tests
+        if: steps.build.outputs.finished == 'true'
+        run: python scripts/khoj_build.py --workdir "${{ env.KHOJ_WORK }}" smoke
 
   stage-12:
     name: Stage 12
@@ -785,6 +862,13 @@ jobs:
           path: dist/
           retention-days: 14
           if-no-files-found: error
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce  # v7.2.0
+        if: steps.build.outputs.finished == 'true'
+        with:
+          node-version: 26
+      - name: Smoke tests
+        if: steps.build.outputs.finished == 'true'
+        run: python scripts/khoj_build.py --workdir "${{ env.KHOJ_WORK }}" smoke
 
   result:
     name: Result

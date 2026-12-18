@@ -21,6 +21,8 @@ inline constexpr char kNewTabHost[] = "khoj-new-tab";
 inline constexpr char kNewTabURL[] = "chrome://khoj-new-tab/";
 // chrome://privacy, shown as khoj://privacy.
 inline constexpr char kPrivacyHost[] = "privacy";
+// chrome://guardian, shown as khoj://guardian.
+inline constexpr char kGuardianHost[] = "guardian";
 
 class KhojUI : public content::WebUIController {
  public:
@@ -45,6 +47,14 @@ class KhojNewTabUIConfig : public content::WebUIConfig {
 class KhojPrivacyUIConfig : public content::WebUIConfig {
  public:
   KhojPrivacyUIConfig();
+  std::unique_ptr<content::WebUIController> CreateWebUIController(
+      content::WebUI* web_ui,
+      const GURL& url) override;
+};
+
+class KhojGuardianUIConfig : public content::WebUIConfig {
+ public:
+  KhojGuardianUIConfig();
   std::unique_ptr<content::WebUIController> CreateWebUIController(
       content::WebUI* web_ui,
       const GURL& url) override;
