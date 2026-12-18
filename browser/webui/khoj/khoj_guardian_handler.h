@@ -48,7 +48,7 @@ class GuardianHandler : public content::WebUIMessageHandler {
   void OnWritten(const std::string& callback_id, bool ok);
   void OnManagement(const std::string& callback_id, const GuardianState& state);
   void OnDashboardState(const std::string& callback_id,
-                        const DashboardState& state);
+                        DashboardState state);
   void OnLinked(const std::string& callback_id, const std::string& error);
   void Reply(const std::string& callback_id, base::DictValue reply);
 

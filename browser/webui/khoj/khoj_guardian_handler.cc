@@ -304,7 +304,7 @@ void GuardianHandler::HandleGetDashboard(const base::ListValue& args) {
 }
 
 void GuardianHandler::OnDashboardState(const std::string& callback_id,
-                                       const DashboardState& state) {
+                                       DashboardState state) {
   base::DictValue reply;
   reply.Set("linked", state.linked);
   reply.Set("revoked", state.revoked);
