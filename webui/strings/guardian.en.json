@@ -24,7 +24,7 @@
     "desc": "Heading of the PIN setup form."
   },
   "setupExplain": {
-    "text": "With a PIN set, the family filter stays on, and Incognito windows, Guest mode and new extensions are turned off. You can change these after setting the PIN.",
+    "text": "With a PIN set, the family filter stays on, and Incognito windows and Guest mode are turned off. After setting the PIN you can change these and choose which extensions are allowed.",
     "desc": "Explains what setting a PIN does."
   },
   "pinLabel": {
@@ -91,14 +91,6 @@
     "text": "Incognito windows don't keep history on this computer.",
     "desc": "Explains the Incognito switch."
   },
-  "allowExtensions": {
-    "text": "Allow extensions",
-    "desc": "Switch label."
-  },
-  "allowExtensionsExplain": {
-    "text": "When off, extensions are turned off and new ones can't be added.",
-    "desc": "Explains the extensions switch."
-  },
   "saved": {
     "text": "Saved. Changes apply within a few seconds.",
     "desc": "Confirmation after a change is saved."
@@ -142,5 +134,145 @@
   "limitation": {
     "text": "The PIN protects Khoj's settings. Someone who can change files on this computer could still remove it, so give your student a standard (not administrator) account.",
     "desc": "Honest note about the limits of the PIN."
+  },
+  "extensionsTitle": {
+    "text": "Extensions",
+    "desc": "Heading of the extension choices."
+  },
+  "extensionsExplain": {
+    "text": "Choose which browser extensions can be added and used.",
+    "desc": "Explains the extension choices."
+  },
+  "extensionsAll": {
+    "text": "Any extension",
+    "desc": "Extension choice: no restriction."
+  },
+  "extensionsAllExplain": {
+    "text": "Extensions can be added from the Chrome Web Store.",
+    "desc": "Explains the \"any extension\" choice."
+  },
+  "extensionsApproved": {
+    "text": "Only extensions you approve",
+    "desc": "Extension choice: allowlist."
+  },
+  "extensionsApprovedExplain": {
+    "text": "Every other extension is turned off and can't be added.",
+    "desc": "Explains the allowlist choice."
+  },
+  "extensionsNone": {
+    "text": "No extensions",
+    "desc": "Extension choice: block all."
+  },
+  "extensionsNoneExplain": {
+    "text": "All extensions are turned off and none can be added.",
+    "desc": "Explains the block-all choice."
+  },
+  "approvedLabel": {
+    "text": "Approve an extension",
+    "desc": "Label of the field for approving an extension."
+  },
+  "approvedHint": {
+    "text": "Paste its Chrome Web Store link or its 32-letter ID.",
+    "desc": "Hint under the approve field."
+  },
+  "approveAdd": {
+    "text": "Approve",
+    "desc": "Button that approves an extension."
+  },
+  "approvedEmpty": {
+    "text": "No extensions approved yet.",
+    "desc": "Shown when the allowlist is empty."
+  },
+  "approvedRemove": {
+    "text": "Remove",
+    "desc": "Button that removes an approved extension."
+  },
+  "extensionIdInvalid": {
+    "text": "That isn't a Chrome Web Store link or an extension ID.",
+    "desc": "Error for an invalid extension id."
+  },
+  "approvedLimit": {
+    "text": "You can approve up to 100 extensions.",
+    "desc": "Error when the allowlist is full."
+  },
+  "dashboardTitle": {
+    "text": "School or family dashboard",
+    "desc": "Heading of the dashboard section."
+  },
+  "dashboardExplain": {
+    "text": "Link this browser to a Khoj dashboard run by your school or family. It shares only daily totals: minutes of learning per subject, and how many sites were blocked. It never shares the sites visited, searches or history.",
+    "desc": "Explains what linking to a dashboard shares."
+  },
+  "dashboardRevoked": {
+    "text": "The dashboard removed this computer. To link it again, ask for a new pairing code.",
+    "desc": "Shown when the server revoked this device."
+  },
+  "dashboardLinkedTo": {
+    "text": "Linked to",
+    "desc": "Label before the dashboard name."
+  },
+  "dashboardServer": {
+    "text": "Dashboard address",
+    "desc": "Label of the dashboard URL."
+  },
+  "dashboardServerHint": {
+    "text": "For example, https://khoj.yourschool.in",
+    "desc": "Hint under the dashboard URL field."
+  },
+  "dashboardCode": {
+    "text": "Pairing code",
+    "desc": "Label of the pairing code field."
+  },
+  "dashboardCodeHint": {
+    "text": "Ask the dashboard's admin for a code. It works once, within 24 hours.",
+    "desc": "Hint under the pairing code field."
+  },
+  "dashboardDevice": {
+    "text": "Name for this computer",
+    "desc": "Label of the device name."
+  },
+  "dashboardLink": {
+    "text": "Link",
+    "desc": "Button that links to a dashboard."
+  },
+  "dashboardLastReport": {
+    "text": "Last shared",
+    "desc": "Label before the date of the last report."
+  },
+  "dashboardNeverReported": {
+    "text": "Not shared yet",
+    "desc": "Shown when no report was sent yet."
+  },
+  "dashboardUnlink": {
+    "text": "Unlink from dashboard",
+    "desc": "Button that unlinks the dashboard."
+  },
+  "dashboardUnlinkConfirm": {
+    "text": "Unlink this browser? The dashboard will delete this computer's data.",
+    "desc": "Confirmation before unlinking."
+  },
+  "dashboardErrorUrl": {
+    "text": "Enter the full address, starting with https://",
+    "desc": "Error for a bad dashboard URL."
+  },
+  "dashboardErrorMissing": {
+    "text": "Fill in the pairing code and a name for this computer.",
+    "desc": "Error for missing fields."
+  },
+  "dashboardErrorCode": {
+    "text": "That code didn't work. It may have expired or already been used.",
+    "desc": "Error for a bad pairing code."
+  },
+  "dashboardErrorNetwork": {
+    "text": "Couldn't reach the dashboard. Check the address and the internet connection.",
+    "desc": "Error when the server is unreachable."
+  },
+  "dashboardErrorRateLimited": {
+    "text": "Too many tries. Wait a few minutes, then try again.",
+    "desc": "Error when rate limited."
+  },
+  "dashboardErrorServer": {
+    "text": "The dashboard had a problem. Try again later.",
+    "desc": "Error for other server errors."
   }
 }

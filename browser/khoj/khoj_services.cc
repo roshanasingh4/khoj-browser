@@ -1,0 +1,68 @@
+// Copyright (c) 2026 The Khoj Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+#include "chrome/browser/khoj/khoj_services.h"
+
+#include <memory>
+
+#include "chrome/browser/khoj/khoj_dashboard.h"
+#include "chrome/browser/khoj/khoj_learning.h"
+#include "chrome/browser/khoj/khoj_update.h"
+
+namespace khoj {
+
+namespace {
+
+struct Services {
+  std::unique_ptr<LearningTracker> learning;
+  std::unique_ptr<DashboardClient> dashboard;
+  std::unique_ptr<UpdateChecker> update;
+};
+
+// Owned here between StartServices() and StopServices(). A plain pointer
+// keeps the global trivially destructible.
+Services* g_services = nullptr;
+
+}  // namespace
+
+void StartServices() {
+  if (g_services) {
+    return;
+  }
+  g_services = new Services();
+  g_services->learning = std::make_unique<LearningTracker>();
+  g_services->dashboard =
+      std::make_unique<DashboardClient>(g_services->learning.get());
+  g_services->update = std::make_unique<UpdateChecker>();
+  g_services->learning->Start();
+  g_services->dashboard->Start();
+  g_services->update->Start();
+}
+
+void StopServices() {
+  if (!g_services) {
+    return;
+  }
+  // Save unsaved learning time; the write finishes before shutdown.
+  g_services->learning->Flush();
+  g_services->update.reset();
+  g_services->dashboard.reset();
+  g_services->learning.reset();
+  delete g_services;
+  g_services = nullptr;
+}
+
+LearningTracker* GetLearningTracker() {
+  return g_services ? g_services->learning.get() : nullptr;
+}
+
+DashboardClient* GetDashboardClient() {
+  return g_services ? g_services->dashboard.get() : nullptr;
+}
+
+UpdateChecker* GetUpdateChecker() {
+  return g_services ? g_services->update.get() : nullptr;
+}
+
+}  // namespace khoj

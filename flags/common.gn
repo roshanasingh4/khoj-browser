@@ -1,5 +1,5 @@
 # Khoj: GN build arguments shared by every platform.
-# Each line is documented; see planning notes for the reasoning behind each choice.
+# Each line is documented; the larger choices are explained in docs/adr/.
 
 # Release build, same optimisation level as Chrome.
 is_official_build = true

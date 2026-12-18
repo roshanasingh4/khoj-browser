@@ -1,0 +1,76 @@
+// Copyright (c) 2026 The Khoj Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+#include "chrome/browser/ui/webui/khoj/khoj_update_handler.h"
+
+#include "base/functional/bind.h"
+#include "chrome/browser/download/download_prefs.h"
+#include "chrome/browser/khoj/khoj_services.h"
+#include "chrome/browser/khoj/khoj_update.h"
+#include "chrome/browser/platform_util.h"
+#include "chrome/browser/profiles/profile.h"
+#include "content/public/browser/web_ui.h"
+
+namespace khoj {
+
+UpdateHandler::UpdateHandler(Profile* profile) : profile_(profile) {}
+
+UpdateHandler::~UpdateHandler() = default;
+
+void UpdateHandler::RegisterMessages() {
+  web_ui()->RegisterMessageCallback(
+      "getStatus", base::BindRepeating(&UpdateHandler::HandleGetStatus,
+                                       base::Unretained(this)));
+  web_ui()->RegisterMessageCallback(
+      "checkNow", base::BindRepeating(&UpdateHandler::HandleCheckNow,
+                                      base::Unretained(this)));
+  web_ui()->RegisterMessageCallback(
+      "download", base::BindRepeating(&UpdateHandler::HandleDownload,
+                                      base::Unretained(this)));
+  web_ui()->RegisterMessageCallback(
+      "showInFolder", base::BindRepeating(&UpdateHandler::HandleShowInFolder,
+                                          base::Unretained(this)));
+}
+
+void UpdateHandler::ReplyStatus(const base::ListValue& args) {
+  UpdateChecker* checker = GetUpdateChecker();
+  base::DictValue reply;
+  if (checker) {
+    reply = checker->ToDict();
+  } else {
+    reply.Set("status", "idle");
+  }
+  AllowJavascript();
+  ResolveJavascriptCallback(args[0], reply);
+}
+
+void UpdateHandler::HandleGetStatus(const base::ListValue& args) {
+  ReplyStatus(args);
+}
+
+void UpdateHandler::HandleCheckNow(const base::ListValue& args) {
+  if (UpdateChecker* checker = GetUpdateChecker()) {
+    checker->CheckNow();
+  }
+  ReplyStatus(args);
+}
+
+void UpdateHandler::HandleDownload(const base::ListValue& args) {
+  UpdateChecker* checker = GetUpdateChecker();
+  if (checker) {
+    checker->Download(
+        DownloadPrefs::FromBrowserContext(profile_)->DownloadPath());
+  }
+  ReplyStatus(args);
+}
+
+void UpdateHandler::HandleShowInFolder(const base::ListValue& args) {
+  UpdateChecker* checker = GetUpdateChecker();
+  if (checker && !checker->downloaded_file().empty()) {
+    platform_util::ShowItemInFolder(profile_, checker->downloaded_file());
+  }
+  ReplyStatus(args);
+}
+
+}  // namespace khoj

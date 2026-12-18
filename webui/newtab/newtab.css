@@ -218,7 +218,18 @@ body::after {
 }
 
 /* Footer -------------------------------------------------------------- */
-.footer { padding-block: 24px 28px; }
+.footer { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 10px 28px; padding-block: 24px 28px; }
+.update-notice {
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--paper);
+  font-weight: 600;
+  font-size: var(--step--1);
+  text-decoration: none;
+}
+.update-notice:hover { filter: brightness(1.12); }
+.update-notice:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
 .privacy-link {
   display: inline-flex;
   align-items: center;

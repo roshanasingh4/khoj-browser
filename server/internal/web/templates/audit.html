@@ -1,0 +1,25 @@
+{{define "content"}}
+<div class="pagehead"><div><h1>{{.T "audit.title"}}</h1><p class="muted">{{.T "audit.intro"}}</p></div></div>
+<section class="card">
+  {{if .Data.Entries}}
+  <div class="tablewrap">
+  <table class="table">
+    <thead><tr><th scope="col">{{.T "col.when"}}</th><th scope="col">{{.T "col.who"}}</th><th scope="col">{{.T "col.action"}}</th><th scope="col">{{.T "col.detail"}}</th></tr></thead>
+    <tbody>
+    {{range .Data.Entries}}
+    <tr>
+      <td class="nowrap">{{$.DateTime .At}}</td>
+      <td>{{if .Actor}}{{.Actor}}{{else}}<span class="muted">{{$.T "audit.device"}}</span>{{end}}</td>
+      <td>{{$.T (printf "audit.a.%s" .Action)}}</td>
+      <td>{{.Detail}}</td>
+    </tr>
+    {{end}}
+    </tbody>
+  </table>
+  </div>
+  {{if .Data.NextBefore}}<p><a class="btn btn-secondary" href="/audit?before={{.Data.NextBefore}}">{{.T "audit.older"}}</a></p>{{end}}
+  {{else}}
+  <p class="empty">{{.T "audit.none"}}</p>
+  {{end}}
+</section>
+{{end}}

@@ -1,0 +1,26 @@
+{{define "content"}}
+<div class="pagehead"><div><h1>{{.T "account.title"}}</h1><p class="muted">{{.User.Email}} · {{.T (printf "role.%s" .User.Role)}}</p></div></div>
+<div class="grid-2">
+<section class="card" aria-labelledby="pw-h">
+  <h2 id="pw-h">{{.T "account.password.h"}}</h2>
+  <form method="post" action="/account/password" class="form">
+    <input type="hidden" name="csrf" value="{{.CSRF}}">
+    <input type="text" name="username" autocomplete="username" value="{{.User.Email}}" hidden>
+    <div class="field">
+      <label for="current">{{.T "field.currentpassword"}}</label>
+      <input id="current" name="current" type="password" autocomplete="current-password" required maxlength="256">
+    </div>
+    {{template "newpassword" .}}
+    <button type="submit" class="btn btn-primary">{{.T "account.password.submit"}}</button>
+  </form>
+</section>
+<section class="card" aria-labelledby="sessions-h">
+  <h2 id="sessions-h">{{.T "account.sessions.h"}}</h2>
+  <p>{{.T "account.sessions.intro"}}</p>
+  <form method="post" action="/account/signout-all">
+    <input type="hidden" name="csrf" value="{{.CSRF}}">
+    <button type="submit" class="btn btn-secondary">{{.T "account.sessions.submit"}}</button>
+  </form>
+</section>
+</div>
+{{end}}

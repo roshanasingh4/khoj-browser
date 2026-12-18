@@ -1,0 +1,70 @@
+{{define "title"}}{{.T "pairing.title"}} · {{.Data.Group.Name}}{{end}}
+{{define "content"}}
+{{$g := .Data.Group}}
+<nav class="crumbs" aria-label="{{.T "nav.crumbs"}}"><a href="/groups">{{.T "nav.groups"}}</a> <span aria-hidden="true">/</span> <a href="/groups/{{$g.ID}}">{{$g.Name}}</a> <span aria-hidden="true">/</span> <span aria-current="page">{{.T "pairing.title"}}</span></nav>
+<div class="pagehead">
+  <div>
+    <h1>{{.T "pairing.title"}}</h1>
+    <p class="muted">{{.T "pairing.intro"}}</p>
+  </div>
+</div>
+
+{{if .Data.NewCode}}
+<section class="card codecard" aria-labelledby="newcode-h" role="status">
+  <h2 id="newcode-h">{{.T "pairing.new.h" .Data.NewNick}}</h2>
+  <p class="code" aria-label="{{.T "pairing.code"}}"><span id="newcode">{{.Data.NewCode}}</span></p>
+  <p class="muted">{{.T "pairing.new.expires" (.DateTime .Data.Expires)}}</p>
+  <button type="button" class="btn btn-secondary js-only" data-copy="newcode">{{.T "action.copy"}}</button>
+  <h3>{{.T "pairing.steps.h"}}</h3>
+  <ol class="steps">
+    <li>{{.T "pairing.step1"}}</li>
+    <li>{{.T "pairing.step2"}}</li>
+    <li>{{.T "pairing.step3"}} <code>{{.Data.BaseURL}}</code></li>
+    <li>{{.T "pairing.step4"}}</li>
+  </ol>
+  <p class="hint">{{.T "pairing.once"}}</p>
+</section>
+{{end}}
+
+<section class="card" aria-labelledby="create-h">
+  <h2 id="create-h">{{.T "pairing.create.h"}}</h2>
+  <form method="post" action="/groups/{{$g.ID}}/pairing" class="form-inline">
+    <input type="hidden" name="csrf" value="{{.CSRF}}">
+    <div class="field grow">
+      <label for="nickname">{{.T "field.nickname"}}</label>
+      <input id="nickname" name="nickname" required maxlength="64" value="{{.Data.Nickname}}" aria-describedby="nickname-hint">
+      <p class="hint" id="nickname-hint">{{.T "field.nickname.hint"}}</p>
+    </div>
+    <button type="submit" class="btn btn-primary">{{.T "pairing.create"}}</button>
+  </form>
+</section>
+
+<section class="card" aria-labelledby="active-h">
+  <h2 id="active-h">{{.T "pairing.active.h"}}</h2>
+  {{if .Data.Codes}}
+  <div class="tablewrap">
+  <table class="table">
+    <thead><tr><th scope="col">{{.T "col.nickname"}}</th><th scope="col">{{.T "col.createdby"}}</th><th scope="col">{{.T "col.expires"}}</th><th scope="col"><span class="sr-only">{{.T "col.actions"}}</span></th></tr></thead>
+    <tbody>
+    {{range .Data.Codes}}
+    <tr>
+      <th scope="row">{{.Nickname}}</th>
+      <td>{{.CreatedBy}}</td>
+      <td>{{$.DateTime .ExpiresAt}}</td>
+      <td class="right">
+        <form method="post" action="/groups/{{$g.ID}}/pairing/{{.ID}}/revoke" class="inline" data-confirm="{{$.T "pairing.revoke.confirm"}}">
+          <input type="hidden" name="csrf" value="{{$.CSRF}}">
+          <button type="submit" class="btn btn-small btn-secondary">{{$.T "pairing.revoke"}}<span class="sr-only"> {{.Nickname}}</span></button>
+        </form>
+      </td>
+    </tr>
+    {{end}}
+    </tbody>
+  </table>
+  </div>
+  {{else}}
+  <p class="empty">{{.T "pairing.none"}}</p>
+  {{end}}
+  <p class="hint">{{.T "pairing.hashnote"}}</p>
+</section>
+{{end}}

@@ -1,0 +1,5371 @@
+{
+  "version": 1,
+  "subjects": [
+    {
+      "id": "maths",
+      "en": "Mathematics",
+      "hi": "गणित"
+    },
+    {
+      "id": "science",
+      "en": "Science",
+      "hi": "विज्ञान"
+    },
+    {
+      "id": "physics",
+      "en": "Physics",
+      "hi": "भौतिकी"
+    },
+    {
+      "id": "chemistry",
+      "en": "Chemistry",
+      "hi": "रसायन विज्ञान"
+    },
+    {
+      "id": "biology",
+      "en": "Biology",
+      "hi": "जीव विज्ञान"
+    },
+    {
+      "id": "history",
+      "en": "History",
+      "hi": "इतिहास"
+    },
+    {
+      "id": "geography",
+      "en": "Geography",
+      "hi": "भूगोल"
+    },
+    {
+      "id": "political_science",
+      "en": "Political Science",
+      "hi": "राजनीति विज्ञान"
+    },
+    {
+      "id": "economics",
+      "en": "Economics",
+      "hi": "अर्थशास्त्र"
+    },
+    {
+      "id": "english",
+      "en": "English",
+      "hi": "अंग्रेज़ी"
+    },
+    {
+      "id": "hindi",
+      "en": "Hindi",
+      "hi": "हिन्दी"
+    },
+    {
+      "id": "sanskrit",
+      "en": "Sanskrit",
+      "hi": "संस्कृत"
+    },
+    {
+      "id": "computer_science",
+      "en": "Computer Science",
+      "hi": "कंप्यूटर विज्ञान"
+    },
+    {
+      "id": "accountancy",
+      "en": "Accountancy",
+      "hi": "लेखाशास्त्र"
+    },
+    {
+      "id": "business_studies",
+      "en": "Business Studies",
+      "hi": "व्यवसाय अध्ययन"
+    },
+    {
+      "id": "general",
+      "en": "General learning",
+      "hi": "सामान्य अध्ययन"
+    }
+  ],
+  "learning_domains": [
+    "ncert.nic.in",
+    "diksha.gov.in",
+    "epathshala.nic.in",
+    "nios.ac.in",
+    "swayam.gov.in",
+    "nptel.ac.in",
+    "cbseacademic.nic.in",
+    "cbse.gov.in",
+    "ciet.nic.in",
+    "olabs.edu.in",
+    "ndl.iitkgp.ac.in",
+    "inflibnet.ac.in",
+    "egyankosh.ac.in",
+    "ignou.ac.in",
+    "vigyanprasar.gov.in",
+    "isro.gov.in",
+    "nasa.gov",
+    "khanacademy.org",
+    "wikipedia.org",
+    "wikibooks.org",
+    "wiktionary.org",
+    "wikiversity.org",
+    "britannica.com",
+    "phet.colorado.edu",
+    "geogebra.org",
+    "desmos.com",
+    "brilliant.org",
+    "ck12.org",
+    "openstax.org",
+    "libretexts.org",
+    "coursera.org",
+    "edx.org",
+    "ocw.mit.edu",
+    "open.edu",
+    "code.org",
+    "scratch.mit.edu",
+    "freecodecamp.org",
+    "w3schools.com",
+    "developer.mozilla.org",
+    "python.org",
+    "duolingo.com",
+    "kids.nationalgeographic.com",
+    "mathsisfun.com",
+    "physicsclassroom.com",
+    "wolframalpha.com",
+    "dictionary.cambridge.org",
+    "merriam-webster.com",
+    "sanskritdocuments.org",
+    "hindwi.org"
+  ],
+  "mixed_domains": [
+    "youtube.com",
+    "youtu.be",
+    "youtube-nocookie.com",
+    "vimeo.com"
+  ],
+  "topics": [
+    {
+      "id": "maths.number_sense",
+      "subject": "maths",
+      "classes": [
+        6
+      ],
+      "en": "Numbers, place value, factors and multiples",
+      "hi": "संख्याएँ, स्थानीय मान, गुणनखंड और गुणज",
+      "keywords": [
+        "place value",
+        "factors and multiples",
+        "स्थानीय मान",
+        "prime factorisation",
+        "whole numbers",
+        "prime factorization",
+        "पूर्ण संख्याएँ",
+        "divisibility rules",
+        "natural numbers",
+        "विभाज्यता के नियम",
+        "प्राकृत संख्याएँ",
+        "गुणज"
+      ]
+    },
+    {
+      "id": "maths.integers_rationals",
+      "subject": "maths",
+      "classes": [
+        6,
+        7,
+        8
+      ],
+      "en": "Integers and rational numbers",
+      "hi": "पूर्णांक और परिमेय संख्याएँ",
+      "keywords": [
+        "integers",
+        "rational numbers",
+        "पूर्णांक",
+        "rational number",
+        "negative numbers",
+        "परिमेय संख्याएँ",
+        "ऋणात्मक संख्याएँ",
+        "परिमेय संख्या",
+        "addition of integers",
+        "subtraction of integers",
+        "multiplication of integers"
+      ]
+    },
+    {
+      "id": "maths.fractions",
+      "subject": "maths",
+      "classes": [
+        6,
+        7
+      ],
+      "en": "Fractions and decimals",
+      "hi": "भिन्न और दशमलव",
+      "keywords": [
+        "fraction",
+        "decimals",
+        "fractions",
+        "decimal numbers",
+        "numerator",
+        "दशमलव",
+        "denominator",
+        "दशमलव संख्याएँ",
+        "भिन्न",
+        "decimal point",
+        "अंश और हर",
+        "decimal place value"
+      ]
+    },
+    {
+      "id": "maths.basic_geometry",
+      "subject": "maths",
+      "classes": [
+        6,
+        7
+      ],
+      "en": "Basic geometry, symmetry and constructions",
+      "hi": "ज्यामिति की मूल अवधारणाएँ",
+      "keywords": [
+        "basic geometrical ideas",
+        "line segment",
+        "रेखाखंड",
+        "polygon",
+        "practical geometry",
+        "प्रायोगिक ज्यामिति",
+        "geometric constructions",
+        "angle bisector",
+        "perpendicular bisector",
+        "line of symmetry",
+        "rotational symmetry",
+        "सममिति"
+      ]
+    },
+    {
+      "id": "maths.statistics",
+      "subject": "maths",
+      "classes": [
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
+      "en": "Data handling and statistics",
+      "hi": "आँकड़ों का प्रबंधन और सांख्यिकी",
+      "keywords": [
+        "statistics",
+        "data handling",
+        "सांख्यिकी",
+        "आँकड़ों का प्रबंधन",
+        "mean median mode",
+        "pictograph",
+        "histogram",
+        "bar graph",
+        "frequency distribution",
+        "bar graphs",
+        "बारंबारता बंटन",
+        "दंड आलेख"
+      ]
+    },
+    {
+      "id": "maths.mensuration",
+      "subject": "maths",
+      "classes": [
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "en": "Mensuration: area, surface area and volume",
+      "hi": "क्षेत्रमिति: क्षेत्रफल, पृष्ठीय क्षेत्रफल और आयतन",
+      "keywords": [
+        "perimeter and area",
+        "surface area",
+        "परिमाप",
+        "surface areas and volumes",
+        "mensuration",
+        "volume of cylinder",
+        "क्षेत्रमिति",
+        "volume of cone",
+        "area of rectangle",
+        "volume of sphere",
+        "area of trapezium",
+        "पृष्ठीय क्षेत्रफल"
+      ]
+    },
+    {
+      "id": "maths.algebraic_expressions",
+      "subject": "maths",
+      "classes": [
+        6,
+        7,
+        8,
+        9
+      ],
+      "en": "Algebraic expressions, identities and factorisation",
+      "hi": "बीजीय व्यंजक, सर्वसमिकाएँ और गुणनखंडन",
+      "keywords": [
+        "introduction to algebra",
+        "algebraic identities",
+        "algebraic expressions",
+        "algebraic identity",
+        "बीजीय व्यंजक",
+        "सर्वसमिकाएँ",
+        "बीजगणित",
+        "बीजीय सर्वसमिका",
+        "like and unlike terms",
+        "factorisation",
+        "variables and constants",
+        "factorization"
+      ]
+    },
+    {
+      "id": "maths.ratio_percentage",
+      "subject": "maths",
+      "classes": [
+        6,
+        7,
+        8
+      ],
+      "en": "Ratio, proportion and percentage",
+      "hi": "अनुपात, समानुपात और प्रतिशत",
+      "keywords": [
+        "ratio and proportion",
+        "comparing quantities",
+        "अनुपात",
+        "percentage",
+        "समानुपात",
+        "प्रतिशत",
+        "unitary method",
+        "profit and loss",
+        "ऐकिक नियम",
+        "लाभ और हानि",
+        "direct proportion",
+        "simple interest"
+      ]
+    },
+    {
+      "id": "maths.lines_angles_triangles",
+      "subject": "maths",
+      "classes": [
+        7,
+        9
+      ],
+      "en": "Lines, angles and triangles",
+      "hi": "रेखाएँ, कोण और त्रिभुज",
+      "keywords": [
+        "lines and angles",
+        "properties of triangles",
+        "रेखाएँ और कोण",
+        "angle sum property",
+        "complementary angles",
+        "exterior angle property",
+        "supplementary angles",
+        "pythagoras theorem",
+        "vertically opposite angles",
+        "pythagorean theorem",
+        "corresponding angles",
+        "पाइथागोरस प्रमेय"
+      ]
+    },
+    {
+      "id": "maths.congruence_similarity",
+      "subject": "maths",
+      "classes": [
+        7,
+        9,
+        10
+      ],
+      "en": "Congruence and similarity of triangles",
+      "hi": "त्रिभुजों की सर्वांगसमता और समरूपता",
+      "keywords": [
+        "congruence of triangles",
+        "similar triangles",
+        "congruent triangles",
+        "similarity of triangles",
+        "सर्वांगसमता",
+        "समरूप त्रिभुज",
+        "सर्वांगसम",
+        "समरूपता",
+        "sss congruence",
+        "basic proportionality theorem",
+        "sas congruence",
+        "thales theorem"
+      ]
+    },
+    {
+      "id": "maths.linear_eq_one_var",
+      "subject": "maths",
+      "classes": [
+        7,
+        8
+      ],
+      "en": "Linear equations in one variable",
+      "hi": "एक चर वाले रैखिक समीकरण",
+      "keywords": [
+        "linear equations in one variable",
+        "linear equation in one variable",
+        "एक चर वाले रैखिक समीकरण",
+        "simple equations",
+        "सरल समीकरण",
+        "solving linear equations"
+      ]
+    },
+    {
+      "id": "maths.exponents_roots",
+      "subject": "maths",
+      "classes": [
+        7,
+        8
+      ],
+      "en": "Exponents, squares and cubes",
+      "hi": "घातांक, वर्ग और घन",
+      "keywords": [
+        "exponents and powers",
+        "square roots",
+        "घातांक",
+        "square root",
+        "laws of exponents",
+        "वर्गमूल",
+        "scientific notation",
+        "perfect squares",
+        "standard form of numbers",
+        "cube roots",
+        "cube root",
+        "घनमूल"
+      ]
+    },
+    {
+      "id": "maths.quadrilaterals",
+      "subject": "maths",
+      "classes": [
+        8,
+        9
+      ],
+      "en": "Quadrilaterals",
+      "hi": "चतुर्भुज",
+      "keywords": [
+        "quadrilaterals",
+        "quadrilateral",
+        "चतुर्भुज",
+        "parallelogram",
+        "rhombus",
+        "trapezium",
+        "समांतर चतुर्भुज",
+        "angle sum of a quadrilateral"
+      ]
+    },
+    {
+      "id": "maths.real_numbers",
+      "subject": "maths",
+      "classes": [
+        9,
+        10
+      ],
+      "en": "Number systems and real numbers",
+      "hi": "संख्या पद्धति और वास्तविक संख्याएँ",
+      "keywords": [
+        "number systems",
+        "संख्या पद्धति",
+        "irrational numbers",
+        "अपरिमेय संख्याएँ",
+        "real numbers",
+        "वास्तविक संख्याएँ",
+        "rationalising the denominator",
+        "euclid division lemma",
+        "fundamental theorem of arithmetic",
+        "अंकगणित की आधारभूत प्रमेय"
+      ]
+    },
+    {
+      "id": "maths.polynomials",
+      "subject": "maths",
+      "classes": [
+        9,
+        10
+      ],
+      "en": "Polynomials",
+      "hi": "बहुपद",
+      "keywords": [
+        "polynomials",
+        "polynomial",
+        "बहुपद",
+        "zeroes of a polynomial",
+        "remainder theorem",
+        "factor theorem",
+        "शेषफल प्रमेय"
+      ]
+    },
+    {
+      "id": "maths.coordinate_geometry",
+      "subject": "maths",
+      "classes": [
+        9,
+        10,
+        11
+      ],
+      "en": "Coordinate geometry and straight lines",
+      "hi": "निर्देशांक ज्यामिति",
+      "keywords": [
+        "coordinate geometry",
+        "निर्देशांक ज्यामिति",
+        "cartesian plane",
+        "distance formula",
+        "section formula",
+        "दूरी सूत्र",
+        "straight lines",
+        "slope of a line",
+        "point slope form",
+        "सरल रेखाएँ"
+      ]
+    },
+    {
+      "id": "maths.linear_eq_two_var",
+      "subject": "maths",
+      "classes": [
+        9,
+        10
+      ],
+      "en": "Linear equations in two variables",
+      "hi": "दो चरों वाले रैखिक समीकरण",
+      "keywords": [
+        "linear equations in two variables",
+        "pair of linear equations",
+        "दो चरों वाले रैखिक समीकरण",
+        "रैखिक समीकरण युग्म",
+        "substitution method",
+        "elimination method",
+        "cross multiplication method"
+      ]
+    },
+    {
+      "id": "maths.circles",
+      "subject": "maths",
+      "classes": [
+        9,
+        10
+      ],
+      "en": "Circles",
+      "hi": "वृत्त",
+      "keywords": [
+        "chord of a circle",
+        "tangent to a circle",
+        "tangents to a circle",
+        "cyclic quadrilateral",
+        "वृत्त",
+        "स्पर्श रेखा",
+        "circle theorems",
+        "area of a circle",
+        "circumference of a circle"
+      ]
+    },
+    {
+      "id": "maths.probability",
+      "subject": "maths",
+      "classes": [
+        9,
+        10,
+        12
+      ],
+      "en": "Probability",
+      "hi": "प्रायिकता",
+      "keywords": [
+        "probability",
+        "प्रायिकता",
+        "bayes theorem",
+        "conditional probability",
+        "random variable",
+        "binomial distribution",
+        "प्रायिकता बंटन"
+      ]
+    },
+    {
+      "id": "maths.quadratic_equations",
+      "subject": "maths",
+      "classes": [
+        10
+      ],
+      "en": "Quadratic equations",
+      "hi": "द्विघात समीकरण",
+      "keywords": [
+        "quadratic equations",
+        "quadratic equation",
+        "द्विघात समीकरण",
+        "quadratic formula",
+        "discriminant",
+        "sridharacharya formula",
+        "श्रीधराचार्य सूत्र"
+      ]
+    },
+    {
+      "id": "maths.progressions",
+      "subject": "maths",
+      "classes": [
+        10,
+        11
+      ],
+      "en": "Sequences, series and progressions",
+      "hi": "अनुक्रम, श्रेणी और श्रेढ़ी",
+      "keywords": [
+        "arithmetic progression",
+        "sequences and series",
+        "arithmetic progressions",
+        "geometric progression",
+        "समांतर श्रेढ़ी",
+        "गुणोत्तर श्रेढ़ी",
+        "समांतर श्रेणी",
+        "arithmetic mean and geometric mean",
+        "nth term of an ap",
+        "अनुक्रम तथा श्रेणी",
+        "sum of n terms"
+      ]
+    },
+    {
+      "id": "maths.trigonometry",
+      "subject": "maths",
+      "classes": [
+        10,
+        11,
+        12
+      ],
+      "en": "Trigonometry and inverse trigonometric functions",
+      "hi": "त्रिकोणमिति और प्रतिलोम त्रिकोणमितीय फलन",
+      "keywords": [
+        "trigonometry",
+        "inverse trigonometric functions",
+        "त्रिकोणमिति",
+        "inverse trigonometry",
+        "trigonometric ratios",
+        "प्रतिलोम त्रिकोणमितीय फलन",
+        "trigonometric identities",
+        "principal value branch",
+        "trigonometric functions",
+        "त्रिकोणमितीय अनुपात",
+        "heights and distances",
+        "angle of elevation"
+      ]
+    },
+    {
+      "id": "maths.sets_relations_functions",
+      "subject": "maths",
+      "classes": [
+        11,
+        12
+      ],
+      "en": "Sets, relations and functions",
+      "hi": "समुच्चय, संबंध एवं फलन",
+      "keywords": [
+        "set theory",
+        "relations and functions",
+        "समुच्चय",
+        "संबंध एवं फलन",
+        "venn diagram",
+        "संबंध और फलन",
+        "venn diagrams",
+        "domain and range",
+        "union of sets",
+        "one one function",
+        "intersection of sets",
+        "onto function"
+      ]
+    },
+    {
+      "id": "maths.complex_numbers",
+      "subject": "maths",
+      "classes": [
+        11
+      ],
+      "en": "Complex numbers",
+      "hi": "सम्मिश्र संख्याएँ",
+      "keywords": [
+        "complex numbers",
+        "complex number",
+        "सम्मिश्र संख्याएँ",
+        "argand plane",
+        "imaginary numbers",
+        "iota in maths"
+      ]
+    },
+    {
+      "id": "maths.inequalities_linear_programming",
+      "subject": "maths",
+      "classes": [
+        11,
+        12
+      ],
+      "en": "Linear inequalities and linear programming",
+      "hi": "रैखिक असमिकाएँ और रैखिक प्रोग्रामन",
+      "keywords": [
+        "linear inequalities",
+        "linear programming",
+        "रैखिक असमिकाएँ",
+        "रैखिक प्रोग्रामन",
+        "inequalities",
+        "feasible region",
+        "असमिका",
+        "objective function",
+        "graphical solution of inequalities",
+        "corner point method"
+      ]
+    },
+    {
+      "id": "maths.permutations_binomial",
+      "subject": "maths",
+      "classes": [
+        11
+      ],
+      "en": "Permutations, combinations and binomial theorem",
+      "hi": "क्रमचय, संचय और द्विपद प्रमेय",
+      "keywords": [
+        "permutations and combinations",
+        "binomial theorem",
+        "permutation",
+        "द्विपद प्रमेय",
+        "permutations",
+        "binomial expansion",
+        "क्रमचय",
+        "pascal triangle",
+        "संचय",
+        "pascals triangle",
+        "factorial notation",
+        "fundamental principle of counting"
+      ]
+    },
+    {
+      "id": "maths.conic_sections",
+      "subject": "maths",
+      "classes": [
+        11
+      ],
+      "en": "Conic sections",
+      "hi": "शंकु परिच्छेद",
+      "keywords": [
+        "conic sections",
+        "शंकु परिच्छेद",
+        "parabola",
+        "ellipse",
+        "hyperbola",
+        "परवलय",
+        "दीर्घवृत्त",
+        "अतिपरवलय"
+      ]
+    },
+    {
+      "id": "maths.vectors_3d",
+      "subject": "maths",
+      "classes": [
+        11,
+        12
+      ],
+      "en": "Vectors and three dimensional geometry",
+      "hi": "सदिश और त्रिविमीय ज्यामिति",
+      "keywords": [
+        "vector algebra",
+        "three dimensional geometry",
+        "सदिश बीजगणित",
+        "3d geometry",
+        "dot product",
+        "त्रिविमीय ज्यामिति",
+        "cross product",
+        "direction cosines",
+        "scalar product",
+        "direction ratios",
+        "vector product",
+        "skew lines"
+      ]
+    },
+    {
+      "id": "maths.limits_continuity",
+      "subject": "maths",
+      "classes": [
+        11,
+        12
+      ],
+      "en": "Limits, derivatives, continuity and differentiability",
+      "hi": "सीमा, अवकलज, सांतत्य तथा अवकलनीयता",
+      "keywords": [
+        "limits and derivatives",
+        "continuity and differentiability",
+        "सीमा और अवकलज",
+        "सांतत्य",
+        "derivative from first principle",
+        "अवकलनीयता",
+        "limits of functions",
+        "chain rule",
+        "derivatives of polynomial",
+        "logarithmic differentiation",
+        "implicit differentiation",
+        "differentiation"
+      ]
+    },
+    {
+      "id": "maths.matrices_determinants",
+      "subject": "maths",
+      "classes": [
+        12
+      ],
+      "en": "Matrices and determinants",
+      "hi": "आव्यूह और सारणिक",
+      "keywords": [
+        "matrices",
+        "matrix multiplication",
+        "आव्यूह",
+        "transpose of a matrix",
+        "inverse of a matrix",
+        "determinants",
+        "determinant",
+        "सारणिक",
+        "cramers rule",
+        "cramer s rule",
+        "adjoint of a matrix",
+        "minors and cofactors"
+      ]
+    },
+    {
+      "id": "maths.applications_derivatives",
+      "subject": "maths",
+      "classes": [
+        12
+      ],
+      "en": "Applications of derivatives",
+      "hi": "अवकलज के अनुप्रयोग",
+      "keywords": [
+        "application of derivatives",
+        "applications of derivatives",
+        "अवकलज के अनुप्रयोग",
+        "maxima and minima",
+        "increasing and decreasing functions",
+        "rate of change of quantities"
+      ]
+    },
+    {
+      "id": "maths.integrals",
+      "subject": "maths",
+      "classes": [
+        12
+      ],
+      "en": "Integrals and their applications",
+      "hi": "समाकलन",
+      "keywords": [
+        "integration",
+        "integrals",
+        "integral calculus",
+        "समाकलन",
+        "definite integrals",
+        "indefinite integrals",
+        "integration by parts",
+        "integration by substitution",
+        "application of integrals",
+        "applications of integrals",
+        "area under the curve"
+      ]
+    },
+    {
+      "id": "maths.differential_equations",
+      "subject": "maths",
+      "classes": [
+        12
+      ],
+      "en": "Differential equations",
+      "hi": "अवकल समीकरण",
+      "keywords": [
+        "differential equations",
+        "differential equation",
+        "अवकल समीकरण",
+        "variable separable",
+        "homogeneous differential equation",
+        "linear differential equation"
+      ]
+    },
+    {
+      "id": "science.food_nutrition",
+      "subject": "science",
+      "classes": [
+        6,
+        7
+      ],
+      "en": "Food, nutrition in plants and animals",
+      "hi": "भोजन और पोषण",
+      "keywords": [
+        "components of food",
+        "nutrition in plants",
+        "भोजन के घटक",
+        "पादपों में पोषण",
+        "balanced diet",
+        "autotrophic nutrition",
+        "संतुलित आहार",
+        "heterotrophic nutrition",
+        "deficiency diseases",
+        "insectivorous plants",
+        "carbohydrates and proteins",
+        "parasitic plants"
+      ]
+    },
+    {
+      "id": "science.mixtures_separation",
+      "subject": "science",
+      "classes": [
+        6,
+        9
+      ],
+      "en": "Mixtures, solutions and separation of substances",
+      "hi": "मिश्रण, विलयन और पदार्थों का पृथक्करण",
+      "keywords": [
+        "separation of substances",
+        "mixtures and solutions",
+        "पदार्थों का पृथक्करण",
+        "pure substances",
+        "sedimentation and decantation",
+        "homogeneous mixture",
+        "filtration",
+        "heterogeneous mixture",
+        "threshing and winnowing",
+        "colloids",
+        "winnowing",
+        "मिश्रण"
+      ]
+    },
+    {
+      "id": "science.living_conservation",
+      "subject": "science",
+      "classes": [
+        6,
+        8
+      ],
+      "en": "Living organisms, habitats and conservation",
+      "hi": "सजीव, आवास और संरक्षण",
+      "keywords": [
+        "living organisms",
+        "conservation of plants and animals",
+        "habitat and adaptation",
+        "deforestation",
+        "आवास और अनुकूलन",
+        "वनोन्मूलन",
+        "characteristics of living things",
+        "biosphere reserve",
+        "living and non living things",
+        "wildlife sanctuary",
+        "सजीव और निर्जीव",
+        "endangered species"
+      ]
+    },
+    {
+      "id": "science.electricity_magnets",
+      "subject": "science",
+      "classes": [
+        6,
+        7,
+        8
+      ],
+      "en": "Electric circuits and magnets",
+      "hi": "विद्युत परिपथ और चुंबक",
+      "keywords": [
+        "electric circuit",
+        "magnets",
+        "electric circuits",
+        "magnet",
+        "विद्युत परिपथ",
+        "चुंबक",
+        "electric cell",
+        "चुम्बक",
+        "conductors and insulators",
+        "magnetic poles",
+        "चालक और विद्युतरोधी",
+        "properties of magnets"
+      ]
+    },
+    {
+      "id": "science.environment",
+      "subject": "science",
+      "classes": [
+        6,
+        10
+      ],
+      "en": "Air, water and our environment",
+      "hi": "वायु, जल और हमारा पर्यावरण",
+      "keywords": [
+        "air around us",
+        "our environment",
+        "composition of air",
+        "हमारा पर्यावरण",
+        "वायु का संघटन",
+        "food chain",
+        "water cycle",
+        "food web",
+        "जल चक्र",
+        "आहार श्रृंखला",
+        "conservation of water",
+        "ozone layer depletion"
+      ]
+    },
+    {
+      "id": "science.heat_combustion",
+      "subject": "science",
+      "classes": [
+        7,
+        8
+      ],
+      "en": "Heat, fuels and combustion",
+      "hi": "ऊष्मा, ईंधन और दहन",
+      "keywords": [
+        "heat and temperature",
+        "coal and petroleum",
+        "conduction convection radiation",
+        "fossil fuels",
+        "laboratory thermometer",
+        "जीवाश्म ईंधन",
+        "clinical thermometer",
+        "petroleum refining",
+        "ऊष्मा का स्थानांतरण",
+        "natural gas",
+        "sea breeze and land breeze",
+        "combustion and flame"
+      ]
+    },
+    {
+      "id": "science.acids_bases_salts",
+      "subject": "science",
+      "classes": [
+        7,
+        10
+      ],
+      "en": "Acids, bases and salts",
+      "hi": "अम्ल, क्षारक और लवण",
+      "keywords": [
+        "acids bases and salts",
+        "acids and bases",
+        "अम्ल क्षारक एवं लवण",
+        "अम्ल",
+        "क्षारक",
+        "litmus test",
+        "litmus paper",
+        "neutralisation reaction",
+        "neutralization reaction",
+        "ph scale"
+      ]
+    },
+    {
+      "id": "science.chemical_reactions",
+      "subject": "science",
+      "classes": [
+        7,
+        10
+      ],
+      "en": "Chemical changes, reactions and equations",
+      "hi": "रासायनिक परिवर्तन, अभिक्रियाएँ एवं समीकरण",
+      "keywords": [
+        "chemical reactions and equations",
+        "physical and chemical changes",
+        "chemical reaction",
+        "physical change",
+        "chemical reactions",
+        "chemical change",
+        "रासायनिक अभिक्रियाएँ",
+        "भौतिक परिवर्तन",
+        "रासायनिक अभिक्रिया",
+        "रासायनिक परिवर्तन",
+        "balancing chemical equations",
+        "rusting of iron"
+      ]
+    },
+    {
+      "id": "science.respiration_transport",
+      "subject": "science",
+      "classes": [
+        7
+      ],
+      "en": "Respiration and transportation in organisms",
+      "hi": "जीवों में श्वसन और परिवहन",
+      "keywords": [
+        "respiration in organisms",
+        "transportation in animals and plants",
+        "जीवों में श्वसन",
+        "circulatory system",
+        "aerobic respiration",
+        "परिसंचरण तंत्र",
+        "anaerobic respiration",
+        "blood vessels",
+        "वायवीय श्वसन",
+        "excretory system",
+        "अवायवीय श्वसन",
+        "उत्सर्जन तंत्र"
+      ]
+    },
+    {
+      "id": "science.reproduction_adolescence",
+      "subject": "science",
+      "classes": [
+        7,
+        8
+      ],
+      "en": "Reproduction and adolescence",
+      "hi": "जनन और किशोरावस्था",
+      "keywords": [
+        "reproduction in plants",
+        "adolescence",
+        "पादपों में जनन",
+        "किशोरावस्था",
+        "vegetative propagation",
+        "puberty",
+        "कायिक प्रवर्धन",
+        "यौवनारंभ",
+        "pollination",
+        "secondary sexual characters",
+        "परागण",
+        "hormones in adolescence"
+      ]
+    },
+    {
+      "id": "science.motion",
+      "subject": "science",
+      "classes": [
+        6,
+        7,
+        9
+      ],
+      "en": "Motion, measurement and time",
+      "hi": "गति, मापन और समय",
+      "keywords": [
+        "equations of motion",
+        "measurement of distances",
+        "गति के समीकरण",
+        "standard units of measurement",
+        "uniform and non uniform motion",
+        "types of motion",
+        "velocity time graph",
+        "rectilinear motion",
+        "acceleration",
+        "circular motion",
+        "त्वरण",
+        "periodic motion"
+      ]
+    },
+    {
+      "id": "science.light",
+      "subject": "science",
+      "classes": [
+        6,
+        7,
+        8,
+        10
+      ],
+      "en": "Light, the human eye and the colourful world",
+      "hi": "प्रकाश, मानव नेत्र तथा रंगबिरंगा संसार",
+      "keywords": [
+        "reflection of light",
+        "refraction of light",
+        "प्रकाश का परावर्तन",
+        "प्रकाश का अपवर्तन",
+        "concave mirror",
+        "convex lens",
+        "concave lens",
+        "mirror formula",
+        "human eye",
+        "मानव नेत्र",
+        "dispersion of light",
+        "tyndall effect"
+      ]
+    },
+    {
+      "id": "science.crops_food_resources",
+      "subject": "science",
+      "classes": [
+        8,
+        9
+      ],
+      "en": "Crop production and food resources",
+      "hi": "फसल उत्पादन और खाद्य संसाधन",
+      "keywords": [
+        "crop production",
+        "improvement in food resources",
+        "फसल उत्पादन",
+        "animal husbandry",
+        "kharif and rabi",
+        "पशुपालन",
+        "rabi and kharif",
+        "crop variety improvement",
+        "खरीफ",
+        "poultry farming",
+        "रबी",
+        "fish production"
+      ]
+    },
+    {
+      "id": "science.microorganisms",
+      "subject": "science",
+      "classes": [
+        8
+      ],
+      "en": "Microorganisms: friend and foe",
+      "hi": "सूक्ष्मजीव",
+      "keywords": [
+        "microorganisms",
+        "micro organisms",
+        "सूक्ष्मजीव",
+        "bacteria and fungi",
+        "fermentation",
+        "pasteurisation",
+        "pasteurization"
+      ]
+    },
+    {
+      "id": "science.materials",
+      "subject": "science",
+      "classes": [
+        8,
+        10
+      ],
+      "en": "Fibres, plastics, metals and non-metals",
+      "hi": "रेशे, प्लास्टिक, धातु और अधातु",
+      "keywords": [
+        "synthetic fibres",
+        "metals and non metals",
+        "synthetic fibers",
+        "metals and nonmetals",
+        "संश्लिष्ट रेशे",
+        "धातु एवं अधातु",
+        "thermoplastics",
+        "धातु और अधातु",
+        "thermosetting plastics",
+        "reactivity series",
+        "nylon and polyester",
+        "ionic compounds"
+      ]
+    },
+    {
+      "id": "science.cell_tissues",
+      "subject": "science",
+      "classes": [
+        8,
+        9
+      ],
+      "en": "The cell and tissues",
+      "hi": "कोशिका और ऊतक",
+      "keywords": [
+        "cell structure",
+        "plant tissues",
+        "structure of cell",
+        "animal tissues",
+        "fundamental unit of life",
+        "ऊतक",
+        "plant cell and animal cell",
+        "meristematic tissue",
+        "animal cell",
+        "permanent tissue",
+        "plant cell",
+        "epithelial tissue"
+      ]
+    },
+    {
+      "id": "science.force_laws_motion",
+      "subject": "science",
+      "classes": [
+        8,
+        9
+      ],
+      "en": "Force, pressure, friction and laws of motion",
+      "hi": "बल, दाब, घर्षण और गति के नियम",
+      "keywords": [
+        "laws of motion",
+        "newton s laws of motion",
+        "newtons laws of motion",
+        "गति के नियम",
+        "inertia",
+        "conservation of momentum",
+        "force and pressure",
+        "बल तथा दाब",
+        "atmospheric pressure",
+        "friction",
+        "घर्षण",
+        "contact forces"
+      ]
+    },
+    {
+      "id": "science.sound",
+      "subject": "science",
+      "classes": [
+        8,
+        9
+      ],
+      "en": "Sound",
+      "hi": "ध्वनि",
+      "keywords": [
+        "propagation of sound",
+        "ध्वनि",
+        "sound waves",
+        "ultrasound",
+        "पराध्वनि",
+        "echo",
+        "प्रतिध्वनि",
+        "loudness and pitch",
+        "amplitude and frequency"
+      ]
+    },
+    {
+      "id": "science.space_natural_phenomena",
+      "subject": "science",
+      "classes": [
+        8
+      ],
+      "en": "Stars, the solar system and natural phenomena",
+      "hi": "तारे, सौर परिवार और प्राकृतिक परिघटनाएँ",
+      "keywords": [
+        "solar system",
+        "lightning conductor",
+        "सौर मंडल",
+        "lightning",
+        "सौर परिवार",
+        "तड़ित",
+        "constellations",
+        "earthquake",
+        "तारामंडल",
+        "earthquakes",
+        "phases of the moon",
+        "भूकंप"
+      ]
+    },
+    {
+      "id": "science.matter_surroundings",
+      "subject": "science",
+      "classes": [
+        9
+      ],
+      "en": "Matter in our surroundings",
+      "hi": "हमारे आस-पास के पदार्थ",
+      "keywords": [
+        "matter in our surroundings",
+        "states of matter",
+        "पदार्थ की अवस्थाएँ",
+        "latent heat",
+        "गुप्त ऊष्मा",
+        "sublimation",
+        "ऊर्ध्वपातन",
+        "evaporation",
+        "वाष्पीकरण"
+      ]
+    },
+    {
+      "id": "science.atoms",
+      "subject": "science",
+      "classes": [
+        9
+      ],
+      "en": "Atoms, molecules and structure of the atom",
+      "hi": "परमाणु, अणु और परमाणु की संरचना",
+      "keywords": [
+        "atoms and molecules",
+        "structure of the atom",
+        "परमाणु एवं अणु",
+        "structure of atom",
+        "परमाणु और अणु",
+        "परमाणु की संरचना",
+        "law of conservation of mass",
+        "rutherford model",
+        "law of constant proportions",
+        "thomson model",
+        "mole concept",
+        "bohr model"
+      ]
+    },
+    {
+      "id": "science.gravitation_energy",
+      "subject": "science",
+      "classes": [
+        9
+      ],
+      "en": "Gravitation, work and energy",
+      "hi": "गुरुत्वाकर्षण, कार्य और ऊर्जा",
+      "keywords": [
+        "gravitation",
+        "work and energy",
+        "गुरुत्वाकर्षण",
+        "कार्य तथा ऊर्जा",
+        "universal law of gravitation",
+        "kinetic energy",
+        "free fall",
+        "potential energy",
+        "buoyancy",
+        "गतिज ऊर्जा",
+        "archimedes principle",
+        "स्थितिज ऊर्जा"
+      ]
+    },
+    {
+      "id": "science.carbon_compounds",
+      "subject": "science",
+      "classes": [
+        10
+      ],
+      "en": "Carbon and its compounds",
+      "hi": "कार्बन एवं उसके यौगिक",
+      "keywords": [
+        "carbon and its compounds",
+        "कार्बन एवं उसके यौगिक",
+        "covalent bond",
+        "सहसंयोजी आबंध",
+        "homologous series",
+        "functional groups",
+        "saturated and unsaturated hydrocarbons",
+        "soaps and detergents",
+        "catenation"
+      ]
+    },
+    {
+      "id": "science.life_processes",
+      "subject": "science",
+      "classes": [
+        10
+      ],
+      "en": "Life processes, control and coordination",
+      "hi": "जैव प्रक्रम, नियंत्रण एवं समन्वय",
+      "keywords": [
+        "life processes",
+        "control and coordination",
+        "जैव प्रक्रम",
+        "नियंत्रण एवं समन्वय",
+        "nutrition in human beings",
+        "nervous system",
+        "respiration in human beings",
+        "तंत्रिका तंत्र",
+        "transportation in human beings",
+        "reflex action",
+        "excretion in human beings",
+        "plant hormones"
+      ]
+    },
+    {
+      "id": "science.reproduction_heredity",
+      "subject": "science",
+      "classes": [
+        10
+      ],
+      "en": "Reproduction and heredity",
+      "hi": "जनन और आनुवंशिकता",
+      "keywords": [
+        "how do organisms reproduce",
+        "heredity",
+        "जीव जनन कैसे करते हैं",
+        "आनुवंशिकता",
+        "asexual reproduction",
+        "mendel s experiments",
+        "अलैंगिक जनन",
+        "mendels experiments",
+        "sexual reproduction",
+        "sex determination",
+        "लैंगिक जनन",
+        "inherited traits"
+      ]
+    },
+    {
+      "id": "science.electricity",
+      "subject": "science",
+      "classes": [
+        10
+      ],
+      "en": "Electricity and its magnetic effects",
+      "hi": "विद्युत और उसके चुंबकीय प्रभाव",
+      "keywords": [
+        "ohm s law",
+        "ohms law",
+        "ओम का नियम",
+        "electric current",
+        "विद्युत धारा",
+        "resistors in series",
+        "resistors in parallel",
+        "heating effect of electric current",
+        "magnetic effects of electric current",
+        "विद्युत धारा के चुंबकीय प्रभाव",
+        "right hand thumb rule",
+        "electric motor"
+      ]
+    },
+    {
+      "id": "physics.units_measurement",
+      "subject": "physics",
+      "classes": [
+        11
+      ],
+      "en": "Units and measurement",
+      "hi": "मात्रक एवं मापन",
+      "keywords": [
+        "units and measurement",
+        "units and measurements",
+        "मात्रक एवं मापन",
+        "si units",
+        "si unit",
+        "dimensional analysis",
+        "विमीय विश्लेषण",
+        "significant figures",
+        "dimensions of physical quantities"
+      ]
+    },
+    {
+      "id": "physics.kinematics",
+      "subject": "physics",
+      "classes": [
+        11
+      ],
+      "en": "Motion in a straight line and in a plane",
+      "hi": "सरल रेखा और समतल में गति",
+      "keywords": [
+        "motion in a straight line",
+        "motion in a plane",
+        "सरल रेखा में गति",
+        "समतल में गति",
+        "relative velocity",
+        "projectile motion",
+        "instantaneous velocity",
+        "प्रक्षेप्य गति",
+        "kinematics",
+        "uniform circular motion",
+        "kinematic equations",
+        "vector addition"
+      ]
+    },
+    {
+      "id": "physics.laws_work_energy",
+      "subject": "physics",
+      "classes": [
+        11
+      ],
+      "en": "Laws of motion, work, energy and power",
+      "hi": "गति के नियम, कार्य, ऊर्जा और शक्ति",
+      "keywords": [
+        "impulse and momentum",
+        "work energy theorem",
+        "free body diagram",
+        "work energy and power",
+        "equilibrium of concurrent forces",
+        "कार्य ऊर्जा और शक्ति",
+        "banking of roads",
+        "elastic and inelastic collisions",
+        "circular motion dynamics",
+        "collisions in one dimension",
+        "law of inertia",
+        "conservative forces"
+      ]
+    },
+    {
+      "id": "physics.rotational_motion",
+      "subject": "physics",
+      "classes": [
+        11
+      ],
+      "en": "System of particles and rotational motion",
+      "hi": "कणों के निकाय तथा घूर्णी गति",
+      "keywords": [
+        "rotational motion",
+        "घूर्णी गति",
+        "moment of inertia",
+        "जड़त्व आघूर्ण",
+        "centre of mass",
+        "center of mass",
+        "torque",
+        "angular momentum",
+        "कोणीय संवेग",
+        "rolling motion"
+      ]
+    },
+    {
+      "id": "physics.gravitation",
+      "subject": "physics",
+      "classes": [
+        11
+      ],
+      "en": "Gravitation",
+      "hi": "गुरुत्वाकर्षण (भौतिकी)",
+      "keywords": [
+        "kepler s laws",
+        "keplers laws",
+        "escape velocity",
+        "पलायन वेग",
+        "gravitational potential energy",
+        "orbital velocity",
+        "geostationary satellite",
+        "gravitational constant"
+      ]
+    },
+    {
+      "id": "physics.mechanical_properties",
+      "subject": "physics",
+      "classes": [
+        11
+      ],
+      "en": "Mechanical properties of solids and fluids",
+      "hi": "ठोसों और तरलों के यांत्रिक गुण",
+      "keywords": [
+        "mechanical properties of solids",
+        "mechanical properties of fluids",
+        "ठोसों के यांत्रिक गुण",
+        "तरलों के यांत्रिक गुण",
+        "stress and strain",
+        "bernoulli s principle",
+        "hooke s law",
+        "bernoullis principle",
+        "hookes law",
+        "viscosity",
+        "young s modulus",
+        "श्यानता"
+      ]
+    },
+    {
+      "id": "physics.thermal_kinetic",
+      "subject": "physics",
+      "classes": [
+        11
+      ],
+      "en": "Thermal properties of matter and kinetic theory",
+      "hi": "द्रव्य के तापीय गुण और अणुगति सिद्धांत",
+      "keywords": [
+        "thermal properties of matter",
+        "kinetic theory of gases",
+        "द्रव्य के तापीय गुण",
+        "kinetic theory",
+        "thermal expansion",
+        "अणुगति सिद्धांत",
+        "specific heat capacity",
+        "mean free path",
+        "विशिष्ट ऊष्मा धारिता",
+        "equipartition of energy",
+        "calorimetry",
+        "rms speed"
+      ]
+    },
+    {
+      "id": "physics.thermodynamics",
+      "subject": "physics",
+      "classes": [
+        11
+      ],
+      "en": "Thermodynamics",
+      "hi": "ऊष्मागतिकी",
+      "keywords": [
+        "thermodynamics",
+        "ऊष्मागतिकी",
+        "first law of thermodynamics",
+        "second law of thermodynamics",
+        "carnot engine",
+        "isothermal process",
+        "adiabatic process",
+        "heat engine"
+      ]
+    },
+    {
+      "id": "physics.oscillations_waves",
+      "subject": "physics",
+      "classes": [
+        11
+      ],
+      "en": "Oscillations and waves",
+      "hi": "दोलन और तरंगें",
+      "keywords": [
+        "oscillations",
+        "transverse waves",
+        "दोलन",
+        "longitudinal waves",
+        "simple harmonic motion",
+        "standing waves",
+        "सरल आवर्त गति",
+        "अप्रगामी तरंगें",
+        "damped oscillations",
+        "doppler effect",
+        "forced oscillations",
+        "beats in sound"
+      ]
+    },
+    {
+      "id": "physics.electrostatics",
+      "subject": "physics",
+      "classes": [
+        12
+      ],
+      "en": "Electric charges, fields, potential and capacitance",
+      "hi": "वैद्युत आवेश, क्षेत्र, विभव तथा धारिता",
+      "keywords": [
+        "electric charges and fields",
+        "electrostatic potential",
+        "वैद्युत आवेश तथा क्षेत्र",
+        "स्थिरवैद्युत विभव",
+        "coulomb s law",
+        "coulombs law",
+        "कूलॉम का नियम",
+        "gauss s law",
+        "electric dipole",
+        "electric field lines",
+        "capacitance",
+        "parallel plate capacitor"
+      ]
+    },
+    {
+      "id": "physics.current_electricity",
+      "subject": "physics",
+      "classes": [
+        12
+      ],
+      "en": "Current electricity",
+      "hi": "विद्युत धारा (भौतिकी)",
+      "keywords": [
+        "current electricity",
+        "kirchhoff s laws",
+        "kirchhoffs laws",
+        "wheatstone bridge",
+        "drift velocity",
+        "potentiometer",
+        "meter bridge",
+        "internal resistance",
+        "emf of a cell"
+      ]
+    },
+    {
+      "id": "physics.magnetism",
+      "subject": "physics",
+      "classes": [
+        12
+      ],
+      "en": "Moving charges, magnetism and matter",
+      "hi": "गतिमान आवेश, चुंबकत्व एवं द्रव्य",
+      "keywords": [
+        "moving charges and magnetism",
+        "magnetism and matter",
+        "गतिमान आवेश और चुंबकत्व",
+        "चुंबकत्व एवं द्रव्य",
+        "biot savart law",
+        "bar magnet",
+        "ampere s circuital law",
+        "diamagnetism",
+        "amperes circuital law",
+        "paramagnetism",
+        "lorentz force",
+        "ferromagnetism"
+      ]
+    },
+    {
+      "id": "physics.emi_ac",
+      "subject": "physics",
+      "classes": [
+        12
+      ],
+      "en": "Electromagnetic induction and alternating current",
+      "hi": "वैद्युत चुंबकीय प्रेरण और प्रत्यावर्ती धारा",
+      "keywords": [
+        "electromagnetic induction",
+        "alternating current",
+        "वैद्युत चुंबकीय प्रेरण",
+        "प्रत्यावर्ती धारा",
+        "faraday s law",
+        "lcr circuit",
+        "faradays law",
+        "step up transformer",
+        "lenz s law",
+        "step down transformer",
+        "lenzs law",
+        "resonance in lcr"
+      ]
+    },
+    {
+      "id": "physics.em_waves",
+      "subject": "physics",
+      "classes": [
+        12
+      ],
+      "en": "Electromagnetic waves",
+      "hi": "वैद्युत चुंबकीय तरंगें",
+      "keywords": [
+        "electromagnetic waves",
+        "वैद्युत चुंबकीय तरंगें",
+        "electromagnetic spectrum",
+        "displacement current",
+        "विद्युत चुंबकीय स्पेक्ट्रम"
+      ]
+    },
+    {
+      "id": "physics.optics",
+      "subject": "physics",
+      "classes": [
+        12
+      ],
+      "en": "Ray optics and wave optics",
+      "hi": "किरण प्रकाशिकी और तरंग प्रकाशिकी",
+      "keywords": [
+        "ray optics",
+        "wave optics",
+        "किरण प्रकाशिकी",
+        "तरंग प्रकाशिकी",
+        "total internal reflection",
+        "refraction through a prism",
+        "compound microscope",
+        "young s double slit experiment",
+        "double slit experiment",
+        "interference of light",
+        "diffraction of light",
+        "polarisation of light"
+      ]
+    },
+    {
+      "id": "physics.dual_nature",
+      "subject": "physics",
+      "classes": [
+        12
+      ],
+      "en": "Dual nature of radiation and matter",
+      "hi": "विकिरण तथा द्रव्य की द्वैत प्रकृति",
+      "keywords": [
+        "dual nature of radiation and matter",
+        "dual nature of matter",
+        "photoelectric effect",
+        "प्रकाश विद्युत प्रभाव",
+        "de broglie wavelength",
+        "einstein s photoelectric equation",
+        "work function",
+        "matter waves"
+      ]
+    },
+    {
+      "id": "physics.atoms_nuclei",
+      "subject": "physics",
+      "classes": [
+        12
+      ],
+      "en": "Atoms and nuclei",
+      "hi": "परमाणु और नाभिक",
+      "keywords": [
+        "bohr s model",
+        "nuclear fission",
+        "bohr s atomic model",
+        "nuclear fusion",
+        "hydrogen spectrum",
+        "नाभिकीय विखंडन",
+        "line spectra of hydrogen",
+        "नाभिकीय संलयन",
+        "alpha particle scattering",
+        "binding energy",
+        "energy levels of hydrogen",
+        "mass defect"
+      ]
+    },
+    {
+      "id": "physics.semiconductors",
+      "subject": "physics",
+      "classes": [
+        12
+      ],
+      "en": "Semiconductor electronics",
+      "hi": "अर्धचालक इलेक्ट्रॉनिकी",
+      "keywords": [
+        "semiconductor electronics",
+        "अर्धचालक",
+        "semiconductors",
+        "p n junction",
+        "pn junction",
+        "junction diode",
+        "rectifier",
+        "zener diode",
+        "intrinsic semiconductor",
+        "extrinsic semiconductor"
+      ]
+    },
+    {
+      "id": "chemistry.basic_concepts_atom",
+      "subject": "chemistry",
+      "classes": [
+        11
+      ],
+      "en": "Basic concepts of chemistry and structure of atom",
+      "hi": "रसायन विज्ञान की मूल अवधारणाएँ और परमाणु की संरचना",
+      "keywords": [
+        "basic concepts of chemistry",
+        "quantum numbers",
+        "stoichiometry",
+        "क्वांटम संख्याएँ",
+        "empirical formula",
+        "aufbau principle",
+        "limiting reagent",
+        "hund s rule",
+        "molecular formula",
+        "pauli exclusion principle",
+        "percentage composition",
+        "electronic configuration"
+      ]
+    },
+    {
+      "id": "chemistry.periodicity",
+      "subject": "chemistry",
+      "classes": [
+        11
+      ],
+      "en": "Classification of elements and periodicity",
+      "hi": "तत्वों का वर्गीकरण एवं गुणधर्मों में आवर्तिता",
+      "keywords": [
+        "periodic table",
+        "आवर्त सारणी",
+        "periodic classification",
+        "periodic trends",
+        "modern periodic law",
+        "mendeleev periodic table",
+        "ionisation enthalpy",
+        "ionization enthalpy",
+        "electronegativity"
+      ]
+    },
+    {
+      "id": "chemistry.chemical_bonding",
+      "subject": "chemistry",
+      "classes": [
+        11
+      ],
+      "en": "Chemical bonding and molecular structure",
+      "hi": "रासायनिक आबंधन तथा आण्विक संरचना",
+      "keywords": [
+        "chemical bonding",
+        "रासायनिक आबंधन",
+        "vsepr theory",
+        "hybridisation",
+        "hybridization",
+        "molecular orbital theory",
+        "ionic bond",
+        "hydrogen bonding",
+        "valence bond theory"
+      ]
+    },
+    {
+      "id": "chemistry.thermodynamics_equilibrium",
+      "subject": "chemistry",
+      "classes": [
+        11
+      ],
+      "en": "Chemical thermodynamics and equilibrium",
+      "hi": "रासायनिक ऊष्मागतिकी और साम्यावस्था",
+      "keywords": [
+        "chemical thermodynamics",
+        "chemical equilibrium",
+        "रासायनिक ऊष्मागतिकी",
+        "रासायनिक साम्यावस्था",
+        "enthalpy",
+        "साम्यावस्था",
+        "entropy",
+        "le chatelier s principle",
+        "gibbs energy",
+        "le chateliers principle",
+        "gibbs free energy",
+        "ionic equilibrium"
+      ]
+    },
+    {
+      "id": "chemistry.redox_reactions",
+      "subject": "chemistry",
+      "classes": [
+        11
+      ],
+      "en": "Redox reactions",
+      "hi": "अपचयोपचय अभिक्रियाएँ",
+      "keywords": [
+        "redox reactions",
+        "redox reaction",
+        "oxidation number",
+        "अपचयोपचय अभिक्रियाएँ",
+        "अपचयोपचय",
+        "balancing redox equations"
+      ]
+    },
+    {
+      "id": "chemistry.organic_hydrocarbons",
+      "subject": "chemistry",
+      "classes": [
+        11
+      ],
+      "en": "Organic chemistry basics and hydrocarbons",
+      "hi": "कार्बनिक रसायन के मूल सिद्धांत और हाइड्रोकार्बन",
+      "keywords": [
+        "organic chemistry",
+        "hydrocarbons",
+        "कार्बनिक रसायन",
+        "हाइड्रोकार्बन",
+        "iupac nomenclature",
+        "alkanes",
+        "inductive effect",
+        "alkenes",
+        "resonance effect",
+        "alkynes",
+        "electromeric effect",
+        "aromatic hydrocarbons"
+      ]
+    },
+    {
+      "id": "chemistry.p_block",
+      "subject": "chemistry",
+      "classes": [
+        11
+      ],
+      "en": "The p-block elements (groups 13 and 14)",
+      "hi": "p-ब्लॉक के तत्व",
+      "keywords": [
+        "p block elements",
+        "group 13 elements",
+        "group 14 elements",
+        "boron family",
+        "carbon family",
+        "allotropes of carbon",
+        "diborane"
+      ]
+    },
+    {
+      "id": "chemistry.solutions",
+      "subject": "chemistry",
+      "classes": [
+        12
+      ],
+      "en": "Solutions",
+      "hi": "विलयन (रसायन)",
+      "keywords": [
+        "colligative properties",
+        "अणुसंख्य गुणधर्म",
+        "raoult s law",
+        "raoults law",
+        "molarity and molality",
+        "osmotic pressure",
+        "परासरण दाब",
+        "henry s law",
+        "elevation of boiling point"
+      ]
+    },
+    {
+      "id": "chemistry.electrochemistry",
+      "subject": "chemistry",
+      "classes": [
+        12
+      ],
+      "en": "Electrochemistry",
+      "hi": "वैद्युत रसायन",
+      "keywords": [
+        "electrochemistry",
+        "वैद्युत रसायन",
+        "electrolysis",
+        "galvanic cell",
+        "nernst equation",
+        "electrochemical cell",
+        "kohlrausch law",
+        "standard electrode potential",
+        "electrolytic conductance"
+      ]
+    },
+    {
+      "id": "chemistry.chemical_kinetics",
+      "subject": "chemistry",
+      "classes": [
+        12
+      ],
+      "en": "Chemical kinetics",
+      "hi": "रासायनिक बलगतिकी",
+      "keywords": [
+        "chemical kinetics",
+        "रासायनिक बलगतिकी",
+        "rate of reaction",
+        "rate of a chemical reaction",
+        "order of reaction",
+        "first order reaction",
+        "activation energy",
+        "arrhenius equation",
+        "rate law"
+      ]
+    },
+    {
+      "id": "chemistry.d_f_block",
+      "subject": "chemistry",
+      "classes": [
+        12
+      ],
+      "en": "The d- and f-block elements",
+      "hi": "d- एवं f-ब्लॉक के तत्व",
+      "keywords": [
+        "d block elements",
+        "f block elements",
+        "transition elements",
+        "संक्रमण तत्व",
+        "lanthanoids",
+        "actinoids",
+        "lanthanoid contraction",
+        "lanthanide contraction"
+      ]
+    },
+    {
+      "id": "chemistry.coordination_compounds",
+      "subject": "chemistry",
+      "classes": [
+        12
+      ],
+      "en": "Coordination compounds",
+      "hi": "उपसहसंयोजन यौगिक",
+      "keywords": [
+        "coordination compounds",
+        "उपसहसंयोजन यौगिक",
+        "werner s theory",
+        "werners theory",
+        "crystal field theory",
+        "ligands",
+        "coordination number"
+      ]
+    },
+    {
+      "id": "chemistry.halo_alcohols",
+      "subject": "chemistry",
+      "classes": [
+        12
+      ],
+      "en": "Haloalkanes, haloarenes, alcohols, phenols and ethers",
+      "hi": "हैलोऐल्केन, हैलोऐरीन, ऐल्कोहॉल, फ़ीनॉल एवं ईथर",
+      "keywords": [
+        "haloalkanes and haloarenes",
+        "alcohols phenols and ethers",
+        "haloalkanes",
+        "alcohols and phenols",
+        "haloarenes",
+        "phenols",
+        "हैलोऐल्केन",
+        "ऐल्कोहॉल",
+        "sn1 reaction",
+        "फ़ीनॉल",
+        "sn2 reaction",
+        "williamson ether synthesis"
+      ]
+    },
+    {
+      "id": "chemistry.carbonyls_amines",
+      "subject": "chemistry",
+      "classes": [
+        12
+      ],
+      "en": "Aldehydes, ketones, carboxylic acids and amines",
+      "hi": "ऐल्डिहाइड, कीटोन, कार्बोक्सिलिक अम्ल और ऐमीन",
+      "keywords": [
+        "aldehydes ketones and carboxylic acids",
+        "amines",
+        "aldehydes and ketones",
+        "ऐमीन",
+        "carboxylic acids",
+        "diazonium salts",
+        "कार्बोक्सिलिक अम्ल",
+        "hinsberg test",
+        "aldol condensation",
+        "gabriel phthalimide synthesis",
+        "cannizzaro reaction",
+        "hofmann bromamide reaction"
+      ]
+    },
+    {
+      "id": "chemistry.biomolecules",
+      "subject": "chemistry",
+      "classes": [
+        12
+      ],
+      "en": "Biomolecules",
+      "hi": "जैव अणु",
+      "keywords": [
+        "biomolecules",
+        "जैव अणु",
+        "glycosidic linkage",
+        "peptide bond",
+        "nucleic acids",
+        "amino acids",
+        "monosaccharides",
+        "enzymes",
+        "vitamins and their deficiency"
+      ]
+    },
+    {
+      "id": "biology.living_world_classification",
+      "subject": "biology",
+      "classes": [
+        11
+      ],
+      "en": "The living world and biological classification",
+      "hi": "जीव जगत और उसका वर्गीकरण",
+      "keywords": [
+        "the living world",
+        "biological classification",
+        "जीव जगत",
+        "जीव जगत का वर्गीकरण",
+        "taxonomy",
+        "five kingdom classification",
+        "binomial nomenclature",
+        "kingdom monera",
+        "द्विनाम पद्धति",
+        "kingdom protista",
+        "taxonomic hierarchy",
+        "kingdom fungi"
+      ]
+    },
+    {
+      "id": "biology.plant_animal_kingdom",
+      "subject": "biology",
+      "classes": [
+        11
+      ],
+      "en": "Plant kingdom and animal kingdom",
+      "hi": "वनस्पति जगत और प्राणि जगत",
+      "keywords": [
+        "plant kingdom",
+        "animal kingdom",
+        "वनस्पति जगत",
+        "प्राणि जगत",
+        "algae",
+        "chordates",
+        "bryophytes",
+        "non chordates",
+        "pteridophytes",
+        "phylum chordata",
+        "gymnosperms",
+        "phylum arthropoda"
+      ]
+    },
+    {
+      "id": "biology.plant_morphology_anatomy",
+      "subject": "biology",
+      "classes": [
+        11
+      ],
+      "en": "Morphology and anatomy of flowering plants",
+      "hi": "पुष्पी पादपों की आकारिकी एवं शारीर",
+      "keywords": [
+        "morphology of flowering plants",
+        "पुष्पी पादपों की आकारिकी",
+        "anatomy of flowering plants",
+        "पुष्पी पादपों का शारीर",
+        "modifications of stem",
+        "inflorescence",
+        "floral formula",
+        "placentation",
+        "vascular bundles",
+        "secondary growth",
+        "dicot and monocot"
+      ]
+    },
+    {
+      "id": "biology.animal_organisation",
+      "subject": "biology",
+      "classes": [
+        11
+      ],
+      "en": "Structural organisation in animals",
+      "hi": "प्राणियों में संरचनात्मक संगठन",
+      "keywords": [
+        "structural organisation in animals",
+        "structural organization in animals",
+        "प्राणियों में संरचनात्मक संगठन",
+        "morphology of frog",
+        "anatomy of frog",
+        "cockroach anatomy",
+        "earthworm anatomy"
+      ]
+    },
+    {
+      "id": "biology.cell_and_division",
+      "subject": "biology",
+      "classes": [
+        11
+      ],
+      "en": "Cell: the unit of life, cell cycle and division",
+      "hi": "कोशिका: जीवन की इकाई, कोशिका चक्र और विभाजन",
+      "keywords": [
+        "cell the unit of life",
+        "cell cycle",
+        "कोशिका जीवन की इकाई",
+        "cell division",
+        "cell theory",
+        "कोशिका विभाजन",
+        "mitochondria",
+        "कोशिका चक्र",
+        "endoplasmic reticulum",
+        "mitosis",
+        "golgi apparatus",
+        "meiosis"
+      ]
+    },
+    {
+      "id": "biology.photosynthesis",
+      "subject": "biology",
+      "classes": [
+        11
+      ],
+      "en": "Photosynthesis in higher plants",
+      "hi": "उच्च पादपों में प्रकाश संश्लेषण",
+      "keywords": [
+        "photosynthesis",
+        "प्रकाश संश्लेषण",
+        "प्रकाशसंश्लेषण",
+        "light reaction",
+        "light reactions",
+        "calvin cycle",
+        "c4 pathway",
+        "photorespiration",
+        "chlorophyll",
+        "photosystem"
+      ]
+    },
+    {
+      "id": "biology.plant_physiology",
+      "subject": "biology",
+      "classes": [
+        11
+      ],
+      "en": "Respiration, growth and development in plants",
+      "hi": "पादपों में श्वसन, वृद्धि एवं परिवर्धन",
+      "keywords": [
+        "respiration in plants",
+        "plant growth and development",
+        "पादपों में श्वसन",
+        "पादप वृद्धि एवं परिवर्धन",
+        "glycolysis",
+        "plant growth regulators",
+        "krebs cycle",
+        "पादप वृद्धि नियामक",
+        "electron transport chain",
+        "auxin",
+        "citric acid cycle",
+        "gibberellins"
+      ]
+    },
+    {
+      "id": "biology.breathing_circulation",
+      "subject": "biology",
+      "classes": [
+        11
+      ],
+      "en": "Breathing, body fluids and circulation",
+      "hi": "श्वसन, शरीर द्रव तथा परिसंचरण",
+      "keywords": [
+        "breathing and exchange of gases",
+        "body fluids and circulation",
+        "exchange of gases",
+        "शरीर द्रव तथा परिसंचरण",
+        "गैसों का विनिमय",
+        "blood groups",
+        "respiratory system",
+        "cardiac cycle",
+        "श्वसन तंत्र",
+        "human heart",
+        "human respiratory system",
+        "electrocardiogram"
+      ]
+    },
+    {
+      "id": "biology.excretion_locomotion",
+      "subject": "biology",
+      "classes": [
+        11
+      ],
+      "en": "Excretion, locomotion and movement",
+      "hi": "उत्सर्जन, गमन एवं संचलन",
+      "keywords": [
+        "excretory products and their elimination",
+        "locomotion and movement",
+        "excretory products",
+        "गमन एवं संचलन",
+        "उत्सर्जी उत्पाद",
+        "skeletal system",
+        "urine formation",
+        "कंकाल तंत्र",
+        "human kidney",
+        "muscle contraction",
+        "dialysis",
+        "sliding filament theory"
+      ]
+    },
+    {
+      "id": "biology.neural_chemical_coordination",
+      "subject": "biology",
+      "classes": [
+        11
+      ],
+      "en": "Neural and chemical coordination",
+      "hi": "तंत्रिकीय और रासायनिक समन्वय",
+      "keywords": [
+        "neural control and coordination",
+        "chemical coordination and integration",
+        "तंत्रिकीय नियंत्रण एवं समन्वय",
+        "रासायनिक समन्वय तथा एकीकरण",
+        "nerve impulse",
+        "endocrine glands",
+        "synapse",
+        "अंतःस्रावी ग्रंथियाँ",
+        "neuron structure",
+        "endocrine system",
+        "central nervous system",
+        "pituitary gland"
+      ]
+    },
+    {
+      "id": "biology.plant_reproduction",
+      "subject": "biology",
+      "classes": [
+        12
+      ],
+      "en": "Sexual reproduction in flowering plants",
+      "hi": "पुष्पी पादपों में लैंगिक जनन",
+      "keywords": [
+        "sexual reproduction in flowering plants",
+        "पुष्पी पादपों में लैंगिक जनन",
+        "double fertilisation",
+        "double fertilization",
+        "दोहरा निषेचन",
+        "microsporogenesis",
+        "megasporogenesis",
+        "embryo sac",
+        "pollen grain",
+        "apomixis"
+      ]
+    },
+    {
+      "id": "biology.human_reproduction",
+      "subject": "biology",
+      "classes": [
+        12
+      ],
+      "en": "Human reproduction and reproductive health",
+      "hi": "मानव जनन और जनन स्वास्थ्य",
+      "keywords": [
+        "human reproduction",
+        "reproductive health",
+        "मानव जनन",
+        "जनन स्वास्थ्य",
+        "male reproductive system",
+        "contraceptive methods",
+        "female reproductive system",
+        "sexually transmitted infections",
+        "menstrual cycle",
+        "assisted reproductive technologies",
+        "spermatogenesis",
+        "infertility"
+      ]
+    },
+    {
+      "id": "biology.inheritance_variation",
+      "subject": "biology",
+      "classes": [
+        12
+      ],
+      "en": "Principles of inheritance and variation",
+      "hi": "वंशागति तथा विविधता के सिद्धांत",
+      "keywords": [
+        "principles of inheritance",
+        "वंशागति",
+        "mendelian inheritance",
+        "law of segregation",
+        "law of independent assortment",
+        "monohybrid cross",
+        "dihybrid cross",
+        "chromosomal theory of inheritance",
+        "genetic disorders"
+      ]
+    },
+    {
+      "id": "biology.molecular_inheritance",
+      "subject": "biology",
+      "classes": [
+        12
+      ],
+      "en": "Molecular basis of inheritance",
+      "hi": "वंशागति का आणविक आधार",
+      "keywords": [
+        "molecular basis of inheritance",
+        "वंशागति का आणविक आधार",
+        "dna replication",
+        "transcription and translation",
+        "genetic code",
+        "lac operon",
+        "human genome project",
+        "dna fingerprinting",
+        "structure of dna",
+        "डीएनए"
+      ]
+    },
+    {
+      "id": "biology.evolution",
+      "subject": "biology",
+      "classes": [
+        12
+      ],
+      "en": "Evolution",
+      "hi": "विकास (जैव)",
+      "keywords": [
+        "theory of evolution",
+        "evolution",
+        "क्रमविकास",
+        "जैव विकास",
+        "natural selection",
+        "प्राकृतिक वरण",
+        "origin of life",
+        "darwinism",
+        "hardy weinberg principle",
+        "human evolution",
+        "adaptive radiation"
+      ]
+    },
+    {
+      "id": "biology.human_health",
+      "subject": "biology",
+      "classes": [
+        12
+      ],
+      "en": "Human health and disease",
+      "hi": "मानव स्वास्थ्य तथा रोग",
+      "keywords": [
+        "human health and disease",
+        "मानव स्वास्थ्य तथा रोग",
+        "immunity",
+        "प्रतिरक्षा",
+        "pathogens",
+        "vaccination",
+        "malaria and typhoid",
+        "drugs and alcohol abuse",
+        "innate and acquired immunity"
+      ]
+    },
+    {
+      "id": "biology.microbes_welfare",
+      "subject": "biology",
+      "classes": [
+        12
+      ],
+      "en": "Microbes in human welfare",
+      "hi": "मानव कल्याण में सूक्ष्मजीव",
+      "keywords": [
+        "microbes in human welfare",
+        "मानव कल्याण में सूक्ष्मजीव",
+        "biogas",
+        "biofertilisers",
+        "biofertilizers",
+        "biocontrol agents",
+        "microbes in household products",
+        "sewage treatment"
+      ]
+    },
+    {
+      "id": "biology.biotechnology",
+      "subject": "biology",
+      "classes": [
+        12
+      ],
+      "en": "Biotechnology: principles and applications",
+      "hi": "जैव प्रौद्योगिकी: सिद्धांत एवं उपयोग",
+      "keywords": [
+        "biotechnology",
+        "जैव प्रौद्योगिकी",
+        "recombinant dna technology",
+        "restriction enzymes",
+        "genetic engineering",
+        "polymerase chain reaction",
+        "gel electrophoresis",
+        "bt cotton",
+        "gene therapy",
+        "transgenic animals",
+        "rna interference",
+        "genetically modified crops"
+      ]
+    },
+    {
+      "id": "biology.ecology",
+      "subject": "biology",
+      "classes": [
+        12
+      ],
+      "en": "Organisms, populations and ecosystems",
+      "hi": "जीव, समष्टियाँ और पारितंत्र",
+      "keywords": [
+        "organisms and populations",
+        "ecosystem",
+        "जीव और समष्टियाँ",
+        "पारितंत्र",
+        "population interactions",
+        "ecological pyramids",
+        "population growth",
+        "energy flow in ecosystem",
+        "mutualism",
+        "ecological succession",
+        "commensalism",
+        "productivity in ecosystem"
+      ]
+    },
+    {
+      "id": "biology.biodiversity",
+      "subject": "biology",
+      "classes": [
+        12
+      ],
+      "en": "Biodiversity and conservation",
+      "hi": "जैव विविधता एवं संरक्षण",
+      "keywords": [
+        "biodiversity",
+        "जैव विविधता",
+        "biodiversity hotspots",
+        "in situ conservation",
+        "ex situ conservation",
+        "loss of biodiversity",
+        "sacred groves"
+      ]
+    },
+    {
+      "id": "history.early_humans_vedic",
+      "subject": "history",
+      "classes": [
+        6
+      ],
+      "en": "Early humans and the Vedic period",
+      "hi": "आरंभिक मानव और वैदिक काल",
+      "keywords": [
+        "hunter gatherers",
+        "vedic period",
+        "early humans",
+        "वैदिक काल",
+        "आरंभिक मानव",
+        "rigveda",
+        "stone age",
+        "ऋग्वेद",
+        "पाषाण युग",
+        "vedic age",
+        "palaeolithic",
+        "early vedic"
+      ]
+    },
+    {
+      "id": "history.harappan",
+      "subject": "history",
+      "classes": [
+        6,
+        12
+      ],
+      "en": "The Harappan civilisation",
+      "hi": "हड़प्पा सभ्यता",
+      "keywords": [
+        "harappan civilisation",
+        "harappan civilization",
+        "indus valley civilization",
+        "indus valley civilisation",
+        "हड़प्पा सभ्यता",
+        "सिंधु घाटी सभ्यता",
+        "mohenjo daro",
+        "mohenjodaro",
+        "harappa",
+        "हड़प्पा"
+      ]
+    },
+    {
+      "id": "history.early_kingdoms_empires",
+      "subject": "history",
+      "classes": [
+        6,
+        12
+      ],
+      "en": "Mahajanapadas, Mauryas and Guptas",
+      "hi": "महाजनपद, मौर्य और गुप्त",
+      "keywords": [
+        "mahajanapadas",
+        "mauryan empire",
+        "gupta empire",
+        "महाजनपद",
+        "maurya empire",
+        "gupta period",
+        "sixteen mahajanapadas",
+        "मौर्य साम्राज्य",
+        "gupta dynasty",
+        "magadha empire",
+        "emperor ashoka",
+        "गुप्त काल"
+      ]
+    },
+    {
+      "id": "history.buddhism_jainism",
+      "subject": "history",
+      "classes": [
+        6,
+        12
+      ],
+      "en": "Buddhism and Jainism",
+      "hi": "बौद्ध धर्म और जैन धर्म",
+      "keywords": [
+        "buddhism and jainism",
+        "buddhism",
+        "jainism",
+        "बौद्ध धर्म",
+        "जैन धर्म",
+        "gautama buddha",
+        "mahavira",
+        "महावीर",
+        "four noble truths"
+      ]
+    },
+    {
+      "id": "history.sultanate_vijayanagara",
+      "subject": "history",
+      "classes": [
+        7,
+        12
+      ],
+      "en": "The Delhi Sultanate and Vijayanagara",
+      "hi": "दिल्ली सल्तनत और विजयनगर",
+      "keywords": [
+        "delhi sultanate",
+        "vijayanagara empire",
+        "दिल्ली सल्तनत",
+        "vijayanagar empire",
+        "slave dynasty",
+        "विजयनगर साम्राज्य",
+        "khalji dynasty",
+        "krishnadeva raya",
+        "tughlaq dynasty",
+        "hampi ruins",
+        "alauddin khalji",
+        "razia sultan"
+      ]
+    },
+    {
+      "id": "history.mughals_regional_powers",
+      "subject": "history",
+      "classes": [
+        7,
+        8,
+        12
+      ],
+      "en": "The Mughals and regional powers",
+      "hi": "मुगल और क्षेत्रीय शक्तियाँ",
+      "keywords": [
+        "mughal empire",
+        "maratha empire",
+        "मुगल साम्राज्य",
+        "मराठा साम्राज्य",
+        "मुग़ल साम्राज्य",
+        "chhatrapati shivaji",
+        "akbar the great",
+        "shivaji maharaj",
+        "मुगल बादशाह",
+        "छत्रपति शिवाजी",
+        "babur",
+        "rajput kingdoms"
+      ]
+    },
+    {
+      "id": "history.bhakti_sufi",
+      "subject": "history",
+      "classes": [
+        7,
+        12
+      ],
+      "en": "Bhakti and Sufi movements",
+      "hi": "भक्ति और सूफ़ी आंदोलन",
+      "keywords": [
+        "bhakti movement",
+        "भक्ति आंदोलन",
+        "sufi movement",
+        "sufism",
+        "सूफ़ी आंदोलन",
+        "सूफी संत",
+        "kabir das",
+        "guru nanak",
+        "mirabai"
+      ]
+    },
+    {
+      "id": "history.colonial_rule",
+      "subject": "history",
+      "classes": [
+        8,
+        12
+      ],
+      "en": "The East India Company and colonial rule",
+      "hi": "ईस्ट इंडिया कंपनी और औपनिवेशिक शासन",
+      "keywords": [
+        "east india company",
+        "colonial cities",
+        "ईस्ट इंडिया कंपनी",
+        "औपनिवेशिक शहर",
+        "battle of plassey",
+        "colonialism and the countryside",
+        "प्लासी का युद्ध",
+        "zamindari system",
+        "battle of buxar",
+        "ryotwari system",
+        "subsidiary alliance",
+        "mahalwari system"
+      ]
+    },
+    {
+      "id": "history.revolt_1857",
+      "subject": "history",
+      "classes": [
+        8,
+        12
+      ],
+      "en": "The revolt of 1857",
+      "hi": "1857 का विद्रोह",
+      "keywords": [
+        "revolt of 1857",
+        "1857 का विद्रोह",
+        "1857 की क्रांति",
+        "first war of independence",
+        "sepoy mutiny",
+        "rani lakshmibai",
+        "rani of jhansi",
+        "mangal pandey"
+      ]
+    },
+    {
+      "id": "history.national_movement",
+      "subject": "history",
+      "classes": [
+        8,
+        10,
+        12
+      ],
+      "en": "The Indian national movement and Mahatma Gandhi",
+      "hi": "भारतीय राष्ट्रीय आंदोलन और महात्मा गांधी",
+      "keywords": [
+        "indian national movement",
+        "राष्ट्रीय आंदोलन",
+        "freedom struggle",
+        "स्वतंत्रता संग्राम",
+        "non cooperation movement",
+        "असहयोग आंदोलन",
+        "civil disobedience movement",
+        "salt satyagraha",
+        "quit india movement",
+        "भारत छोड़ो आंदोलन",
+        "mahatma gandhi",
+        "महात्मा गांधी"
+      ]
+    },
+    {
+      "id": "history.partition_constitution",
+      "subject": "history",
+      "classes": [
+        12
+      ],
+      "en": "Partition and the framing of the Constitution",
+      "hi": "विभाजन और संविधान का निर्माण",
+      "keywords": [
+        "partition of india",
+        "framing of the constitution",
+        "भारत का विभाजन",
+        "constituent assembly",
+        "भारत विभाजन",
+        "संविधान सभा",
+        "partition of 1947",
+        "making of the constitution",
+        "1947 partition",
+        "संविधान का निर्माण",
+        "indian independence act"
+      ]
+    },
+    {
+      "id": "history.french_revolution",
+      "subject": "history",
+      "classes": [
+        9
+      ],
+      "en": "The French Revolution",
+      "hi": "फ्रांसीसी क्रांति",
+      "keywords": [
+        "french revolution",
+        "फ्रांसीसी क्रांति",
+        "फ़्रांसीसी क्रांति",
+        "storming of the bastille",
+        "reign of terror",
+        "louis xvi",
+        "declaration of the rights of man",
+        "jacobins"
+      ]
+    },
+    {
+      "id": "history.russian_revolution_nazism",
+      "subject": "history",
+      "classes": [
+        9
+      ],
+      "en": "The Russian Revolution and Nazism",
+      "hi": "रूसी क्रांति और नात्सीवाद",
+      "keywords": [
+        "russian revolution",
+        "nazism",
+        "रूसी क्रांति",
+        "नात्सीवाद",
+        "bolshevik revolution",
+        "rise of hitler",
+        "october revolution",
+        "हिटलर का उदय",
+        "bolsheviks",
+        "adolf hitler",
+        "socialism in europe",
+        "weimar republic"
+      ]
+    },
+    {
+      "id": "history.global_world_wars",
+      "subject": "history",
+      "classes": [
+        9,
+        10
+      ],
+      "en": "The making of a global world and the world wars",
+      "hi": "भूमंडलीकृत विश्व और विश्व युद्ध",
+      "keywords": [
+        "making of a global world",
+        "first world war",
+        "great depression",
+        "second world war",
+        "महामंदी",
+        "world war 1",
+        "bretton woods",
+        "world war 2",
+        "silk route",
+        "world war i",
+        "silk road",
+        "world war ii"
+      ]
+    },
+    {
+      "id": "history.nationalism_europe",
+      "subject": "history",
+      "classes": [
+        10
+      ],
+      "en": "The rise of nationalism in Europe",
+      "hi": "यूरोप में राष्ट्रवाद का उदय",
+      "keywords": [
+        "nationalism in europe",
+        "यूरोप में राष्ट्रवाद",
+        "unification of germany",
+        "unification of italy",
+        "giuseppe mazzini",
+        "otto von bismarck",
+        "congress of vienna"
+      ]
+    },
+    {
+      "id": "history.industrialisation_print",
+      "subject": "history",
+      "classes": [
+        10
+      ],
+      "en": "Industrialisation and print culture",
+      "hi": "औद्योगीकरण और मुद्रण संस्कृति",
+      "keywords": [
+        "age of industrialisation",
+        "print culture",
+        "age of industrialization",
+        "मुद्रण संस्कृति",
+        "औद्योगीकरण",
+        "printing press",
+        "industrial revolution",
+        "gutenberg",
+        "औद्योगिक क्रांति",
+        "history of printing",
+        "spinning jenny"
+      ]
+    },
+    {
+      "id": "history.forest_pastoral",
+      "subject": "history",
+      "classes": [
+        9
+      ],
+      "en": "Forest society, pastoralists and colonialism",
+      "hi": "वन्य समाज और उपनिवेशवाद",
+      "keywords": [
+        "forest society and colonialism",
+        "वन्य समाज और उपनिवेशवाद",
+        "pastoralists in the modern world",
+        "pastoralists",
+        "scientific forestry",
+        "bastar rebellion"
+      ]
+    },
+    {
+      "id": "history.travellers_kinship",
+      "subject": "history",
+      "classes": [
+        12
+      ],
+      "en": "Early societies and travellers' accounts",
+      "hi": "बंधुत्व, जाति तथा यात्रियों के नज़रिए",
+      "keywords": [
+        "kinship caste and class",
+        "बंधुत्व जाति तथा वर्ग",
+        "mahabharata",
+        "महाभारत",
+        "through the eyes of travellers",
+        "al biruni",
+        "ibn battuta",
+        "francois bernier",
+        "इब्न बतूता"
+      ]
+    },
+    {
+      "id": "history.ancient_world",
+      "subject": "history",
+      "classes": [
+        11
+      ],
+      "en": "Mesopotamia and the Roman empire",
+      "hi": "मेसोपोटामिया और रोमन साम्राज्य",
+      "keywords": [
+        "mesopotamia",
+        "roman empire",
+        "मेसोपोटामिया",
+        "रोमन साम्राज्य",
+        "mesopotamian civilization",
+        "julius caesar",
+        "cuneiform",
+        "augustus caesar",
+        "ziggurat",
+        "byzantine empire",
+        "sumerian civilization",
+        "roman republic"
+      ]
+    },
+    {
+      "id": "history.mongol_empire",
+      "subject": "history",
+      "classes": [
+        11
+      ],
+      "en": "Nomadic empires: the Mongols",
+      "hi": "यायावर साम्राज्य",
+      "keywords": [
+        "mongol empire",
+        "मंगोल साम्राज्य",
+        "genghis khan",
+        "चंगेज़ ख़ान",
+        "चंगेज खान",
+        "nomadic empires",
+        "यायावर साम्राज्य"
+      ]
+    },
+    {
+      "id": "history.renaissance",
+      "subject": "history",
+      "classes": [
+        11
+      ],
+      "en": "The Renaissance and changing cultural traditions",
+      "hi": "पुनर्जागरण",
+      "keywords": [
+        "renaissance",
+        "पुनर्जागरण",
+        "italian renaissance",
+        "european renaissance",
+        "humanism",
+        "protestant reformation",
+        "leonardo da vinci"
+      ]
+    },
+    {
+      "id": "geography.earth_globe",
+      "subject": "geography",
+      "classes": [
+        6
+      ],
+      "en": "The Earth in the solar system, latitudes and longitudes",
+      "hi": "सौरमंडल में पृथ्वी, अक्षांश एवं देशांतर",
+      "keywords": [
+        "earth in the solar system",
+        "latitudes and longitudes",
+        "सौरमंडल में पृथ्वी",
+        "latitude and longitude",
+        "motions of the earth",
+        "अक्षांश",
+        "rotation and revolution of earth",
+        "देशांतर",
+        "पृथ्वी की गतियाँ",
+        "prime meridian",
+        "seasons on earth",
+        "tropic of cancer"
+      ]
+    },
+    {
+      "id": "geography.maps_domains",
+      "subject": "geography",
+      "classes": [
+        6
+      ],
+      "en": "Maps and major domains of the earth",
+      "hi": "मानचित्र और पृथ्वी के प्रमुख परिमंडल",
+      "keywords": [
+        "map reading",
+        "major domains of the earth",
+        "मानचित्र",
+        "lithosphere",
+        "types of maps",
+        "स्थलमंडल",
+        "map scale",
+        "hydrosphere",
+        "conventional symbols",
+        "जलमंडल",
+        "topographic maps",
+        "layers of atmosphere"
+      ]
+    },
+    {
+      "id": "geography.landforms",
+      "subject": "geography",
+      "classes": [
+        6,
+        7,
+        11
+      ],
+      "en": "Landforms and the changing earth",
+      "hi": "प्रमुख स्थलरूप",
+      "keywords": [
+        "major landforms",
+        "landforms",
+        "स्थलरूप",
+        "plate tectonics",
+        "प्लेट विवर्तनिकी",
+        "volcanoes",
+        "ज्वालामुखी",
+        "weathering and erosion",
+        "interior of the earth",
+        "पृथ्वी की आंतरिक संरचना",
+        "continental drift"
+      ]
+    },
+    {
+      "id": "geography.india_physical_drainage",
+      "subject": "geography",
+      "classes": [
+        6,
+        9,
+        11
+      ],
+      "en": "Physical features and drainage of India",
+      "hi": "भारत का भौतिक स्वरूप और अपवाह तंत्र",
+      "keywords": [
+        "physical features of india",
+        "drainage system",
+        "भारत का भौतिक स्वरूप",
+        "अपवाह तंत्र",
+        "himalayan mountains",
+        "himalayan rivers",
+        "northern plains",
+        "peninsular rivers",
+        "peninsular plateau",
+        "ganga river system",
+        "thar desert",
+        "river systems of india"
+      ]
+    },
+    {
+      "id": "geography.climate_india",
+      "subject": "geography",
+      "classes": [
+        9,
+        11
+      ],
+      "en": "Climate of India and the monsoon",
+      "hi": "भारत की जलवायु",
+      "keywords": [
+        "climate of india",
+        "भारत की जलवायु",
+        "indian monsoon",
+        "मानसून",
+        "monsoon",
+        "western disturbances",
+        "seasons of india",
+        "weather and climate",
+        "मौसम और जलवायु"
+      ]
+    },
+    {
+      "id": "geography.natural_vegetation",
+      "subject": "geography",
+      "classes": [
+        7,
+        9,
+        11
+      ],
+      "en": "Natural vegetation and wildlife",
+      "hi": "प्राकृतिक वनस्पति तथा वन्य जीवन",
+      "keywords": [
+        "natural vegetation",
+        "प्राकृतिक वनस्पति",
+        "tropical evergreen forests",
+        "tropical deciduous forests",
+        "mangrove forests",
+        "वन्य जीवन",
+        "wildlife of india"
+      ]
+    },
+    {
+      "id": "geography.population",
+      "subject": "geography",
+      "classes": [
+        9,
+        12
+      ],
+      "en": "Population",
+      "hi": "जनसंख्या",
+      "keywords": [
+        "population density",
+        "जनसंख्या घनत्व",
+        "population distribution",
+        "जनसंख्या",
+        "census of india",
+        "जनगणना",
+        "sex ratio",
+        "literacy rate",
+        "demographic transition"
+      ]
+    },
+    {
+      "id": "geography.resources_soil_water",
+      "subject": "geography",
+      "classes": [
+        8,
+        10
+      ],
+      "en": "Resources, soil and water",
+      "hi": "संसाधन, मृदा और जल",
+      "keywords": [
+        "resources and development",
+        "water resources",
+        "संसाधन एवं विकास",
+        "जल संसाधन",
+        "types of resources",
+        "multipurpose river projects",
+        "resource planning",
+        "बहुउद्देशीय नदी परियोजनाएँ",
+        "land use pattern",
+        "dams in india",
+        "soils of india",
+        "water scarcity"
+      ]
+    },
+    {
+      "id": "geography.agriculture",
+      "subject": "geography",
+      "classes": [
+        8,
+        10,
+        12
+      ],
+      "en": "Agriculture",
+      "hi": "कृषि",
+      "keywords": [
+        "types of farming",
+        "agriculture in india",
+        "भारतीय कृषि",
+        "कृषि",
+        "subsistence farming",
+        "commercial farming",
+        "shifting cultivation",
+        "cropping pattern",
+        "green revolution",
+        "हरित क्रांति"
+      ]
+    },
+    {
+      "id": "geography.minerals_industries",
+      "subject": "geography",
+      "classes": [
+        8,
+        10
+      ],
+      "en": "Minerals, energy and manufacturing industries",
+      "hi": "खनिज, ऊर्जा और विनिर्माण उद्योग",
+      "keywords": [
+        "minerals and energy resources",
+        "manufacturing industries",
+        "खनिज तथा ऊर्जा संसाधन",
+        "विनिर्माण उद्योग",
+        "mineral resources",
+        "cotton textile industry",
+        "खनिज",
+        "iron and steel industry",
+        "conventional sources of energy",
+        "industrial pollution",
+        "non conventional sources of energy",
+        "agro based industries"
+      ]
+    },
+    {
+      "id": "geography.transport_trade",
+      "subject": "geography",
+      "classes": [
+        10,
+        12
+      ],
+      "en": "Transport, communication and trade",
+      "hi": "परिवहन, संचार और व्यापार",
+      "keywords": [
+        "lifelines of national economy",
+        "means of transport",
+        "परिवहन",
+        "means of communication",
+        "international trade",
+        "अंतर्राष्ट्रीय व्यापार",
+        "pipelines and waterways"
+      ]
+    },
+    {
+      "id": "geography.deserts_grasslands",
+      "subject": "geography",
+      "classes": [
+        7
+      ],
+      "en": "Life in deserts and grasslands",
+      "hi": "मरुस्थल और घास के मैदान",
+      "keywords": [
+        "life in the deserts",
+        "sahara desert",
+        "ladakh cold desert",
+        "grasslands of the world",
+        "temperate grasslands",
+        "prairies",
+        "मरुस्थल",
+        "घास के मैदान"
+      ]
+    },
+    {
+      "id": "geography.oceans",
+      "subject": "geography",
+      "classes": [
+        7,
+        11
+      ],
+      "en": "Oceans and water bodies",
+      "hi": "महासागर और जल",
+      "keywords": [
+        "ocean currents",
+        "महासागरीय धाराएँ",
+        "tides",
+        "ज्वार भाटा",
+        "ocean relief",
+        "waves and tides",
+        "ocean floor"
+      ]
+    },
+    {
+      "id": "geography.atmosphere",
+      "subject": "geography",
+      "classes": [
+        11
+      ],
+      "en": "Atmosphere and atmospheric circulation",
+      "hi": "वायुमंडल और वायुमंडलीय परिसंचरण",
+      "keywords": [
+        "composition and structure of atmosphere",
+        "atmospheric circulation",
+        "वायुमंडलीय परिसंचरण",
+        "pressure belts",
+        "planetary winds",
+        "jet streams",
+        "insolation",
+        "सूर्यातप",
+        "tropical cyclones",
+        "चक्रवात"
+      ]
+    },
+    {
+      "id": "geography.human_geography",
+      "subject": "geography",
+      "classes": [
+        12
+      ],
+      "en": "Human geography, settlements and migration",
+      "hi": "मानव भूगोल, बस्तियाँ और प्रवास",
+      "keywords": [
+        "human geography",
+        "human settlements",
+        "मानव भूगोल",
+        "मानव बस्तियाँ",
+        "human development index",
+        "rural settlements",
+        "मानव विकास सूचकांक",
+        "urban settlements",
+        "nature and scope of human geography",
+        "urbanisation",
+        "urbanization",
+        "नगरीकरण"
+      ]
+    },
+    {
+      "id": "political_science.diversity_social_divisions",
+      "subject": "political_science",
+      "classes": [
+        6,
+        10
+      ],
+      "en": "Diversity, gender, religion and caste",
+      "hi": "विविधता, जाति, धर्म और लैंगिक मसले",
+      "keywords": [
+        "unity in diversity",
+        "gender religion and caste",
+        "विविधता में एकता",
+        "communalism",
+        "understanding diversity",
+        "सांप्रदायिकता",
+        "diversity and discrimination",
+        "secularism",
+        "भेदभाव",
+        "धर्मनिरपेक्षता",
+        "prejudice and stereotypes",
+        "sexual division of labour"
+      ]
+    },
+    {
+      "id": "political_science.local_government",
+      "subject": "political_science",
+      "classes": [
+        6
+      ],
+      "en": "Local government and panchayati raj",
+      "hi": "स्थानीय सरकार और पंचायती राज",
+      "keywords": [
+        "panchayati raj",
+        "पंचायती राज",
+        "gram panchayat",
+        "ग्राम पंचायत",
+        "gram sabha",
+        "ग्राम सभा",
+        "local self government",
+        "urban local bodies",
+        "municipal corporation",
+        "नगर निगम",
+        "73rd amendment"
+      ]
+    },
+    {
+      "id": "political_science.democracy",
+      "subject": "political_science",
+      "classes": [
+        6,
+        9
+      ],
+      "en": "What is democracy",
+      "hi": "लोकतंत्र",
+      "keywords": [
+        "what is democracy",
+        "लोकतंत्र",
+        "democracy",
+        "democratic government",
+        "लोकतांत्रिक सरकार",
+        "features of democracy",
+        "outcomes of democracy"
+      ]
+    },
+    {
+      "id": "political_science.constitution",
+      "subject": "political_science",
+      "classes": [
+        8,
+        9,
+        11
+      ],
+      "en": "The Indian Constitution",
+      "hi": "भारतीय संविधान",
+      "keywords": [
+        "indian constitution",
+        "भारतीय संविधान",
+        "constitution of india",
+        "preamble",
+        "प्रस्तावना",
+        "constitutional design",
+        "basic structure doctrine",
+        "salient features of constitution"
+      ]
+    },
+    {
+      "id": "political_science.rights",
+      "subject": "political_science",
+      "classes": [
+        8,
+        9,
+        11
+      ],
+      "en": "Fundamental rights and duties",
+      "hi": "मौलिक अधिकार और कर्तव्य",
+      "keywords": [
+        "fundamental rights",
+        "मौलिक अधिकार",
+        "fundamental duties",
+        "मौलिक कर्तव्य",
+        "right to equality",
+        "right to freedom",
+        "directive principles",
+        "नीति निदेशक तत्व",
+        "right to constitutional remedies"
+      ]
+    },
+    {
+      "id": "political_science.parliament_executive",
+      "subject": "political_science",
+      "classes": [
+        8,
+        9,
+        11
+      ],
+      "en": "Parliament and the executive",
+      "hi": "संसद और कार्यपालिका",
+      "keywords": [
+        "parliament of india",
+        "president of india",
+        "संसद",
+        "भारत के राष्ट्रपति",
+        "lok sabha",
+        "prime minister and council of ministers",
+        "लोक सभा",
+        "council of ministers",
+        "rajya sabha",
+        "मंत्रिपरिषद",
+        "राज्य सभा",
+        "कार्यपालिका"
+      ]
+    },
+    {
+      "id": "political_science.judiciary",
+      "subject": "political_science",
+      "classes": [
+        8,
+        9,
+        11
+      ],
+      "en": "The judiciary",
+      "hi": "न्यायपालिका",
+      "keywords": [
+        "judiciary",
+        "न्यायपालिका",
+        "supreme court of india",
+        "सर्वोच्च न्यायालय",
+        "judicial review",
+        "independence of judiciary",
+        "public interest litigation",
+        "high courts"
+      ]
+    },
+    {
+      "id": "political_science.elections_parties",
+      "subject": "political_science",
+      "classes": [
+        9,
+        10,
+        11
+      ],
+      "en": "Elections and political parties",
+      "hi": "चुनाव और राजनीतिक दल",
+      "keywords": [
+        "electoral politics",
+        "political parties",
+        "चुनावी राजनीति",
+        "राजनीतिक दल",
+        "election commission",
+        "party system",
+        "चुनाव आयोग",
+        "national parties",
+        "निर्वाचन आयोग",
+        "regional parties",
+        "universal adult franchise",
+        "दलीय व्यवस्था"
+      ]
+    },
+    {
+      "id": "political_science.federalism_power_sharing",
+      "subject": "political_science",
+      "classes": [
+        10,
+        11
+      ],
+      "en": "Federalism and power sharing",
+      "hi": "संघवाद और सत्ता की साझेदारी",
+      "keywords": [
+        "federalism",
+        "power sharing",
+        "संघवाद",
+        "सत्ता की साझेदारी",
+        "union list",
+        "belgium and sri lanka",
+        "state list",
+        "majoritarianism",
+        "concurrent list",
+        "बहुसंख्यकवाद",
+        "centre state relations",
+        "forms of power sharing"
+      ]
+    },
+    {
+      "id": "political_science.political_theory",
+      "subject": "political_science",
+      "classes": [
+        11
+      ],
+      "en": "Political theory: liberty, equality, justice",
+      "hi": "राजनीतिक सिद्धांत",
+      "keywords": [
+        "political theory",
+        "राजनीतिक सिद्धांत",
+        "concept of liberty",
+        "social justice",
+        "सामाजिक न्याय",
+        "concept of equality",
+        "citizenship",
+        "नागरिकता"
+      ]
+    },
+    {
+      "id": "political_science.cold_war",
+      "subject": "political_science",
+      "classes": [
+        12
+      ],
+      "en": "The Cold War era and the end of bipolarity",
+      "hi": "शीतयुद्ध का दौर",
+      "keywords": [
+        "cold war",
+        "शीतयुद्ध",
+        "शीत युद्ध",
+        "end of bipolarity",
+        "disintegration of ussr",
+        "dissolution of the soviet union",
+        "non aligned movement",
+        "गुटनिरपेक्ष आंदोलन",
+        "cuban missile crisis"
+      ]
+    },
+    {
+      "id": "political_science.international_organisations",
+      "subject": "political_science",
+      "classes": [
+        12
+      ],
+      "en": "International organisations and centres of power",
+      "hi": "अंतर्राष्ट्रीय संगठन",
+      "keywords": [
+        "united nations",
+        "संयुक्त राष्ट्र",
+        "security council",
+        "सुरक्षा परिषद",
+        "international organisations",
+        "international organizations",
+        "un reforms",
+        "contemporary centres of power",
+        "european union",
+        "asean"
+      ]
+    },
+    {
+      "id": "political_science.politics_since_independence",
+      "subject": "political_science",
+      "classes": [
+        12
+      ],
+      "en": "Politics in India since independence",
+      "hi": "स्वतंत्र भारत में राजनीति",
+      "keywords": [
+        "politics in india since independence",
+        "स्वतंत्र भारत में राजनीति",
+        "nation building",
+        "राष्ट्र निर्माण",
+        "integration of princely states",
+        "reorganisation of states",
+        "emergency of 1975",
+        "आपातकाल",
+        "era of one party dominance"
+      ]
+    },
+    {
+      "id": "political_science.foreign_policy",
+      "subject": "political_science",
+      "classes": [
+        12
+      ],
+      "en": "India's foreign policy",
+      "hi": "भारत की विदेश नीति",
+      "keywords": [
+        "foreign policy of india",
+        "india s foreign policy",
+        "भारत की विदेश नीति",
+        "panchsheel",
+        "पंचशील",
+        "india china war",
+        "indo pak war"
+      ]
+    },
+    {
+      "id": "economics.production_human_capital",
+      "subject": "economics",
+      "classes": [
+        9
+      ],
+      "en": "Factors of production and people as resource",
+      "hi": "उत्पादन के कारक और संसाधन के रूप में लोग",
+      "keywords": [
+        "factors of production",
+        "people as resource",
+        "उत्पादन के कारक",
+        "संसाधन के रूप में लोग",
+        "village palampur",
+        "human capital formation",
+        "पालमपुर",
+        "मानव पूँजी निर्माण",
+        "land labour capital",
+        "मानव पूंजी",
+        "human capital"
+      ]
+    },
+    {
+      "id": "economics.poverty_food_security",
+      "subject": "economics",
+      "classes": [
+        9,
+        11
+      ],
+      "en": "Poverty and food security",
+      "hi": "निर्धनता और खाद्य सुरक्षा",
+      "keywords": [
+        "poverty line",
+        "food security",
+        "गरीबी रेखा",
+        "खाद्य सुरक्षा",
+        "निर्धनता रेखा",
+        "public distribution system",
+        "poverty in india",
+        "सार्वजनिक वितरण प्रणाली",
+        "निर्धनता",
+        "buffer stock",
+        "गरीबी",
+        "minimum support price"
+      ]
+    },
+    {
+      "id": "economics.development_sectors",
+      "subject": "economics",
+      "classes": [
+        10
+      ],
+      "en": "Development and sectors of the economy",
+      "hi": "विकास और अर्थव्यवस्था के क्षेत्रक",
+      "keywords": [
+        "economic development",
+        "sectors of the indian economy",
+        "आर्थिक विकास",
+        "primary sector",
+        "per capita income",
+        "secondary sector",
+        "प्रति व्यक्ति आय",
+        "tertiary sector",
+        "sustainable development",
+        "organised and unorganised sector",
+        "सतत विकास",
+        "प्राथमिक क्षेत्रक"
+      ]
+    },
+    {
+      "id": "economics.money_credit",
+      "subject": "economics",
+      "classes": [
+        10
+      ],
+      "en": "Money and credit",
+      "hi": "मुद्रा और साख",
+      "keywords": [
+        "money and credit",
+        "मुद्रा और साख",
+        "barter system",
+        "वस्तु विनिमय प्रणाली",
+        "double coincidence of wants",
+        "formal sources of credit",
+        "self help groups",
+        "स्वयं सहायता समूह",
+        "terms of credit"
+      ]
+    },
+    {
+      "id": "economics.globalisation",
+      "subject": "economics",
+      "classes": [
+        10,
+        12
+      ],
+      "en": "Globalisation and the Indian economy",
+      "hi": "वैश्वीकरण और भारतीय अर्थव्यवस्था",
+      "keywords": [
+        "globalisation",
+        "globalization",
+        "वैश्वीकरण",
+        "multinational corporations",
+        "बहुराष्ट्रीय कंपनियाँ",
+        "liberalisation privatisation globalisation",
+        "economic reforms of 1991",
+        "1991 economic reforms",
+        "world trade organisation",
+        "world trade organization"
+      ]
+    },
+    {
+      "id": "economics.consumer_rights",
+      "subject": "economics",
+      "classes": [
+        10
+      ],
+      "en": "Consumer rights",
+      "hi": "उपभोक्ता अधिकार",
+      "keywords": [
+        "consumer rights",
+        "उपभोक्ता अधिकार",
+        "consumer protection act",
+        "consumer awareness",
+        "जागो ग्राहक जागो",
+        "consumer court"
+      ]
+    },
+    {
+      "id": "economics.statistics_economics",
+      "subject": "economics",
+      "classes": [
+        11
+      ],
+      "en": "Statistics for economics",
+      "hi": "अर्थशास्त्र में सांख्यिकी",
+      "keywords": [
+        "statistics for economics",
+        "अर्थशास्त्र में सांख्यिकी",
+        "collection of data",
+        "आँकड़ों का संग्रह",
+        "measures of central tendency",
+        "measures of dispersion",
+        "correlation",
+        "index numbers",
+        "सूचकांक"
+      ]
+    },
+    {
+      "id": "economics.indian_economic_development",
+      "subject": "economics",
+      "classes": [
+        11
+      ],
+      "en": "Indian economic development",
+      "hi": "भारतीय अर्थव्यवस्था का विकास",
+      "keywords": [
+        "indian economic development",
+        "indian economy on the eve of independence",
+        "five year plans",
+        "पंचवर्षीय योजना",
+        "planning commission",
+        "योजना आयोग",
+        "niti aayog",
+        "नीति आयोग",
+        "rural development",
+        "employment growth and informalisation"
+      ]
+    },
+    {
+      "id": "economics.demand_supply",
+      "subject": "economics",
+      "classes": [
+        12
+      ],
+      "en": "Consumer and producer behaviour, demand and supply",
+      "hi": "उपभोक्ता और उत्पादक व्यवहार, माँग और पूर्ति",
+      "keywords": [
+        "consumer equilibrium",
+        "producer behaviour",
+        "consumer s equilibrium",
+        "law of supply",
+        "law of demand",
+        "पूर्ति का नियम",
+        "माँग का नियम",
+        "supply curve",
+        "मांग का नियम",
+        "production function",
+        "demand curve",
+        "cost curves"
+      ]
+    },
+    {
+      "id": "economics.market_forms",
+      "subject": "economics",
+      "classes": [
+        12
+      ],
+      "en": "Forms of market and price determination",
+      "hi": "बाज़ार के रूप और कीमत निर्धारण",
+      "keywords": [
+        "perfect competition",
+        "पूर्ण प्रतिस्पर्धा",
+        "monopoly",
+        "एकाधिकार",
+        "market equilibrium",
+        "price determination",
+        "monopolistic competition",
+        "oligopoly"
+      ]
+    },
+    {
+      "id": "economics.national_income",
+      "subject": "economics",
+      "classes": [
+        12
+      ],
+      "en": "National income accounting",
+      "hi": "राष्ट्रीय आय लेखांकन",
+      "keywords": [
+        "national income",
+        "राष्ट्रीय आय",
+        "gross domestic product",
+        "सकल घरेलू उत्पाद",
+        "circular flow of income",
+        "आय का चक्रीय प्रवाह",
+        "gdp deflator",
+        "value added method",
+        "real and nominal gdp"
+      ]
+    },
+    {
+      "id": "economics.money_banking",
+      "subject": "economics",
+      "classes": [
+        12
+      ],
+      "en": "Money and banking",
+      "hi": "मुद्रा और बैंकिंग",
+      "keywords": [
+        "money and banking",
+        "मुद्रा और बैंकिंग",
+        "money supply",
+        "मुद्रा पूर्ति",
+        "credit creation",
+        "reserve bank of india",
+        "भारतीय रिज़र्व बैंक",
+        "monetary policy",
+        "cash reserve ratio",
+        "repo rate"
+      ]
+    },
+    {
+      "id": "economics.income_budget",
+      "subject": "economics",
+      "classes": [
+        12
+      ],
+      "en": "Income determination and government budget",
+      "hi": "आय निर्धारण और सरकारी बजट",
+      "keywords": [
+        "aggregate demand",
+        "government budget",
+        "समग्र माँग",
+        "सरकारी बजट",
+        "aggregate supply",
+        "fiscal deficit",
+        "investment multiplier",
+        "राजकोषीय घाटा",
+        "propensity to consume",
+        "revenue deficit",
+        "marginal propensity to consume",
+        "primary deficit"
+      ]
+    },
+    {
+      "id": "economics.balance_of_payments",
+      "subject": "economics",
+      "classes": [
+        12
+      ],
+      "en": "Open economy and balance of payments",
+      "hi": "खुली अर्थव्यवस्था और भुगतान संतुलन",
+      "keywords": [
+        "balance of payments",
+        "भुगतान संतुलन",
+        "foreign exchange rate",
+        "विदेशी विनिमय दर",
+        "open economy macroeconomics",
+        "current account deficit",
+        "fixed and flexible exchange rate"
+      ]
+    },
+    {
+      "id": "english.parts_of_speech",
+      "subject": "english",
+      "classes": [
+        6,
+        7
+      ],
+      "en": "Parts of speech",
+      "hi": "शब्द भेद (अंग्रेज़ी)",
+      "keywords": [
+        "parts of speech",
+        "nouns and pronouns",
+        "adjectives and adverbs",
+        "prepositions",
+        "conjunctions",
+        "interjections",
+        "english grammar"
+      ]
+    },
+    {
+      "id": "english.tenses",
+      "subject": "english",
+      "classes": [
+        6,
+        7,
+        8
+      ],
+      "en": "Tenses",
+      "hi": "काल (अंग्रेज़ी)",
+      "keywords": [
+        "tenses",
+        "english tenses",
+        "tenses in english",
+        "simple present tense",
+        "present continuous tense",
+        "present perfect tense",
+        "past perfect tense",
+        "past tense",
+        "future tense"
+      ]
+    },
+    {
+      "id": "english.articles_modals",
+      "subject": "english",
+      "classes": [
+        6,
+        7,
+        8,
+        9
+      ],
+      "en": "Articles, determiners and modals",
+      "hi": "आर्टिकल और मोडल (अंग्रेज़ी)",
+      "keywords": [
+        "articles and determiners",
+        "determiners",
+        "use of articles",
+        "modal verbs",
+        "modal auxiliaries",
+        "modals in english",
+        "subject verb agreement"
+      ]
+    },
+    {
+      "id": "english.voice_speech_clauses",
+      "subject": "english",
+      "classes": [
+        7,
+        8,
+        9,
+        10
+      ],
+      "en": "Voice, reported speech and clauses",
+      "hi": "वाच्य, कथन और उपवाक्य (अंग्रेज़ी)",
+      "keywords": [
+        "active and passive voice",
+        "clauses and phrases",
+        "passive voice",
+        "relative clauses",
+        "active voice",
+        "noun clause",
+        "reported speech",
+        "adverb clause",
+        "direct and indirect speech",
+        "conditional sentences",
+        "indirect speech",
+        "if clauses"
+      ]
+    },
+    {
+      "id": "english.letter_writing",
+      "subject": "english",
+      "classes": [
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "en": "Letter writing",
+      "hi": "पत्र लेखन (अंग्रेज़ी)",
+      "keywords": [
+        "formal letter",
+        "informal letter",
+        "letter writing",
+        "letter to the editor",
+        "application writing",
+        "letter of complaint"
+      ]
+    },
+    {
+      "id": "english.writing_skills",
+      "subject": "english",
+      "classes": [
+        9,
+        10,
+        11,
+        12
+      ],
+      "en": "Writing skills: notice, report, article",
+      "hi": "लेखन कौशल (अंग्रेज़ी)",
+      "keywords": [
+        "notice writing",
+        "report writing",
+        "article writing",
+        "essay writing",
+        "paragraph writing",
+        "speech writing",
+        "diary entry",
+        "story writing",
+        "debate writing",
+        "invitation writing"
+      ]
+    },
+    {
+      "id": "english.reading_vocabulary",
+      "subject": "english",
+      "classes": [
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "en": "Reading comprehension and vocabulary",
+      "hi": "पठन बोध और शब्दावली (अंग्रेज़ी)",
+      "keywords": [
+        "reading comprehension",
+        "synonyms and antonyms",
+        "unseen passage",
+        "one word substitution",
+        "comprehension passage",
+        "idioms and phrases",
+        "note making",
+        "phrasal verbs",
+        "summary writing",
+        "homophones",
+        "prefixes and suffixes"
+      ]
+    },
+    {
+      "id": "english.poetic_devices",
+      "subject": "english",
+      "classes": [
+        9,
+        10,
+        11,
+        12
+      ],
+      "en": "Poetic devices",
+      "hi": "काव्य अलंकार (अंग्रेज़ी)",
+      "keywords": [
+        "poetic devices",
+        "figures of speech",
+        "alliteration",
+        "metaphor and simile",
+        "personification",
+        "rhyme scheme",
+        "onomatopoeia"
+      ]
+    },
+    {
+      "id": "english.literature_6_8",
+      "subject": "english",
+      "classes": [
+        6,
+        7,
+        8
+      ],
+      "en": "English literature for Classes 6 to 8",
+      "hi": "अंग्रेज़ी साहित्य (कक्षा 6 से 8)",
+      "keywords": [
+        "honeysuckle english",
+        "a pact with the sun",
+        "honeycomb english",
+        "an alien hand",
+        "honeydew english",
+        "it so happened",
+        "poorvi english"
+      ]
+    },
+    {
+      "id": "english.literature_9_10",
+      "subject": "english",
+      "classes": [
+        9,
+        10
+      ],
+      "en": "English literature for Classes 9 and 10",
+      "hi": "अंग्रेज़ी साहित्य (कक्षा 9 और 10)",
+      "keywords": [
+        "beehive english",
+        "moments supplementary reader",
+        "first flight english",
+        "footprints without feet",
+        "a letter to god",
+        "long walk to freedom",
+        "the fun they had",
+        "the road not taken"
+      ]
+    },
+    {
+      "id": "english.literature_11_12",
+      "subject": "english",
+      "classes": [
+        11,
+        12
+      ],
+      "en": "English literature for Classes 11 and 12",
+      "hi": "अंग्रेज़ी साहित्य (कक्षा 11 और 12)",
+      "keywords": [
+        "hornbill english",
+        "snapshots english",
+        "flamingo english",
+        "vistas english",
+        "the last lesson",
+        "lost spring",
+        "my mother at sixty six",
+        "the portrait of a lady",
+        "keeping quiet poem"
+      ]
+    },
+    {
+      "id": "hindi.varn_vichar",
+      "subject": "hindi",
+      "classes": [
+        6,
+        7
+      ],
+      "en": "वर्ण विचार",
+      "hi": "वर्ण विचार",
+      "keywords": [
+        "वर्ण विचार",
+        "वर्णमाला",
+        "हिंदी वर्णमाला",
+        "स्वर और व्यंजन",
+        "hindi varnamala",
+        "varn vichar"
+      ]
+    },
+    {
+      "id": "hindi.sangya_ling_vachan",
+      "subject": "hindi",
+      "classes": [
+        6,
+        7,
+        8
+      ],
+      "en": "संज्ञा, सर्वनाम, विशेषण, लिंग और वचन",
+      "hi": "संज्ञा, सर्वनाम, विशेषण, लिंग और वचन",
+      "keywords": [
+        "संज्ञा",
+        "लिंग",
+        "सर्वनाम",
+        "वचन",
+        "संज्ञा के भेद",
+        "लिंग परिवर्तन",
+        "सर्वनाम के भेद",
+        "वचन परिवर्तन",
+        "विशेषण",
+        "ling vachan",
+        "क्रिया विशेषण",
+        "sangya in hindi"
+      ]
+    },
+    {
+      "id": "hindi.kriya_karak",
+      "subject": "hindi",
+      "classes": [
+        6,
+        7,
+        8
+      ],
+      "en": "क्रिया और कारक",
+      "hi": "क्रिया और कारक",
+      "keywords": [
+        "क्रिया",
+        "कारक",
+        "क्रिया के भेद",
+        "कारक चिह्न",
+        "सकर्मक क्रिया",
+        "कारक के भेद",
+        "अकर्मक क्रिया",
+        "विभक्ति",
+        "kriya in hindi",
+        "karak in hindi"
+      ]
+    },
+    {
+      "id": "hindi.sandhi",
+      "subject": "hindi",
+      "classes": [
+        9,
+        10
+      ],
+      "en": "संधि",
+      "hi": "संधि",
+      "keywords": [
+        "संधि",
+        "संधि विच्छेद",
+        "स्वर संधि",
+        "व्यंजन संधि",
+        "विसर्ग संधि",
+        "sandhi viched",
+        "hindi sandhi"
+      ]
+    },
+    {
+      "id": "hindi.samas",
+      "subject": "hindi",
+      "classes": [
+        9,
+        10
+      ],
+      "en": "समास",
+      "hi": "समास",
+      "keywords": [
+        "समास",
+        "समास विग्रह",
+        "तत्पुरुष समास",
+        "द्वंद्व समास",
+        "बहुव्रीहि समास",
+        "कर्मधारय समास",
+        "अव्ययीभाव समास",
+        "द्विगु समास",
+        "hindi samas",
+        "samas in hindi"
+      ]
+    },
+    {
+      "id": "hindi.alankar",
+      "subject": "hindi",
+      "classes": [
+        9,
+        10
+      ],
+      "en": "अलंकार",
+      "hi": "अलंकार",
+      "keywords": [
+        "अलंकार",
+        "अनुप्रास अलंकार",
+        "यमक अलंकार",
+        "श्लेष अलंकार",
+        "उपमा अलंकार",
+        "रूपक अलंकार",
+        "उत्प्रेक्षा अलंकार",
+        "alankar in hindi"
+      ]
+    },
+    {
+      "id": "hindi.ras_chhand",
+      "subject": "hindi",
+      "classes": [
+        9,
+        10,
+        11,
+        12
+      ],
+      "en": "रस और छंद",
+      "hi": "रस और छंद",
+      "keywords": [
+        "रस के भेद",
+        "श्रृंगार रस",
+        "वीर रस",
+        "करुण रस",
+        "हास्य रस",
+        "छंद",
+        "दोहा छंद",
+        "चौपाई छंद",
+        "ras in hindi"
+      ]
+    },
+    {
+      "id": "hindi.vakya_vachya",
+      "subject": "hindi",
+      "classes": [
+        8,
+        9,
+        10
+      ],
+      "en": "वाक्य भेद और वाच्य",
+      "hi": "वाक्य भेद और वाच्य",
+      "keywords": [
+        "वाक्य भेद",
+        "रचना के आधार पर वाक्य भेद",
+        "सरल वाक्य",
+        "संयुक्त वाक्य",
+        "मिश्र वाक्य",
+        "वाच्य",
+        "कर्तृवाच्य",
+        "कर्मवाच्य",
+        "भाववाच्य"
+      ]
+    },
+    {
+      "id": "hindi.shabd_gyan",
+      "subject": "hindi",
+      "classes": [
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "en": "शब्द ज्ञान, मुहावरे और लोकोक्तियाँ",
+      "hi": "शब्द ज्ञान, मुहावरे और लोकोक्तियाँ",
+      "keywords": [
+        "पर्यायवाची शब्द",
+        "मुहावरे",
+        "पर्यायवाची",
+        "मुहावरा",
+        "विलोम शब्द",
+        "लोकोक्तियाँ",
+        "अनेकार्थी शब्द",
+        "लोकोक्ति",
+        "अनेक शब्दों के लिए एक शब्द",
+        "मुहावरे और लोकोक्तियाँ",
+        "तत्सम तद्भव",
+        "muhavare in hindi"
+      ]
+    },
+    {
+      "id": "hindi.lekhan",
+      "subject": "hindi",
+      "classes": [
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "en": "पत्र, निबंध और अन्य लेखन",
+      "hi": "पत्र, निबंध और अन्य लेखन",
+      "keywords": [
+        "पत्र लेखन",
+        "निबंध लेखन",
+        "अनुच्छेद लेखन",
+        "औपचारिक पत्र",
+        "अनौपचारिक पत्र",
+        "सूचना लेखन",
+        "विज्ञापन लेखन",
+        "संवाद लेखन",
+        "अपठित गद्यांश",
+        "hindi essay",
+        "hindi letter writing"
+      ]
+    },
+    {
+      "id": "hindi.kavya",
+      "subject": "hindi",
+      "classes": [
+        9,
+        10,
+        11,
+        12
+      ],
+      "en": "हिंदी काव्य और कवि",
+      "hi": "हिंदी काव्य और कवि",
+      "keywords": [
+        "कबीर के दोहे",
+        "kabir ke dohe",
+        "सूरदास के पद",
+        "तुलसीदास",
+        "मीराबाई के पद",
+        "सुमित्रानंदन पंत",
+        "सूर्यकांत त्रिपाठी निराला",
+        "हरिवंश राय बच्चन",
+        "महादेवी वर्मा",
+        "रामधारी सिंह दिनकर"
+      ]
+    },
+    {
+      "id": "hindi.gadya_textbooks",
+      "subject": "hindi",
+      "classes": [
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "en": "हिंदी गद्य, लेखक और पाठ्यपुस्तकें",
+      "hi": "हिंदी गद्य, लेखक और पाठ्यपुस्तकें",
+      "keywords": [
+        "मुंशी प्रेमचंद",
+        "प्रेमचंद",
+        "premchand",
+        "हिंदी कहानी",
+        "क्षितिज भाग",
+        "कृतिका भाग",
+        "स्पर्श भाग",
+        "संचयन भाग",
+        "आरोह भाग",
+        "वितान भाग",
+        "वसंत भाग",
+        "kshitij hindi"
+      ]
+    },
+    {
+      "id": "sanskrit.varnamala",
+      "subject": "sanskrit",
+      "classes": [
+        6,
+        7
+      ],
+      "en": "Sanskrit alphabet and pronunciation",
+      "hi": "संस्कृत वर्णमाला",
+      "keywords": [
+        "संस्कृत वर्णमाला",
+        "sanskrit alphabet",
+        "sanskrit varnamala",
+        "उच्चारण स्थान"
+      ]
+    },
+    {
+      "id": "sanskrit.shabd_roop",
+      "subject": "sanskrit",
+      "classes": [
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "en": "Noun declensions (shabd roop)",
+      "hi": "शब्द रूप",
+      "keywords": [
+        "शब्द रूप",
+        "शब्दरूप",
+        "shabd roop",
+        "shabd rup",
+        "sanskrit shabd roop"
+      ]
+    },
+    {
+      "id": "sanskrit.dhatu_roop",
+      "subject": "sanskrit",
+      "classes": [
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "en": "Verb conjugations (dhatu roop)",
+      "hi": "धातु रूप",
+      "keywords": [
+        "धातु रूप",
+        "धातुरूप",
+        "dhatu roop",
+        "dhatu rup",
+        "लट् लकार",
+        "लृट् लकार",
+        "लङ् लकार",
+        "लोट् लकार"
+      ]
+    },
+    {
+      "id": "sanskrit.sandhi_samas",
+      "subject": "sanskrit",
+      "classes": [
+        9,
+        10
+      ],
+      "en": "Sanskrit sandhi and samasa",
+      "hi": "संस्कृत सन्धि एवं समास",
+      "keywords": [
+        "संस्कृत संधि",
+        "sanskrit sandhi",
+        "दीर्घ सन्धि",
+        "गुण सन्धि",
+        "वृद्धि सन्धि",
+        "यण् सन्धि",
+        "संस्कृत समास",
+        "sanskrit samas",
+        "समासः"
+      ]
+    },
+    {
+      "id": "sanskrit.karaka_pratyaya",
+      "subject": "sanskrit",
+      "classes": [
+        9,
+        10
+      ],
+      "en": "Karaka, upapada vibhakti and pratyaya",
+      "hi": "कारक, उपपद विभक्ति एवं प्रत्यय",
+      "keywords": [
+        "उपपद विभक्ति",
+        "upapada vibhakti",
+        "कारक प्रकरण",
+        "sanskrit karak",
+        "कृत् प्रत्यय",
+        "तद्धित प्रत्यय",
+        "क्त्वा प्रत्यय",
+        "ल्यप् प्रत्यय",
+        "तुमुन् प्रत्यय",
+        "sanskrit pratyay"
+      ]
+    },
+    {
+      "id": "sanskrit.anuvad_rachna",
+      "subject": "sanskrit",
+      "classes": [
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "en": "Translation and composition",
+      "hi": "अनुवाद एवं रचना",
+      "keywords": [
+        "संस्कृत अनुवाद",
+        "sanskrit translation",
+        "पत्रलेखनम्",
+        "चित्रवर्णनम्",
+        "sanskrit essay",
+        "संस्कृत निबंध"
+      ]
+    },
+    {
+      "id": "sanskrit.textbooks_literature",
+      "subject": "sanskrit",
+      "classes": [
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "en": "Sanskrit textbooks and literature",
+      "hi": "संस्कृत पाठ्यपुस्तकें और साहित्य",
+      "keywords": [
+        "रुचिरा",
+        "शेमुषी",
+        "मणिका",
+        "भास्वती",
+        "दीपकम्",
+        "ruchira sanskrit",
+        "shemushi sanskrit",
+        "सुभाषितानि",
+        "subhashitani",
+        "संस्कृत साहित्य",
+        "sanskrit literature",
+        "कालिदास"
+      ]
+    },
+    {
+      "id": "sanskrit.sankhya_avyaya",
+      "subject": "sanskrit",
+      "classes": [
+        6,
+        7,
+        8
+      ],
+      "en": "Numbers and indeclinables",
+      "hi": "संख्या एवं अव्यय",
+      "keywords": [
+        "संस्कृत संख्या",
+        "sanskrit numbers",
+        "sanskrit counting",
+        "अव्यय पद",
+        "अव्ययानि",
+        "sanskrit avyaya"
+      ]
+    },
+    {
+      "id": "computer_science.computer_basics",
+      "subject": "computer_science",
+      "classes": [
+        6,
+        7,
+        8
+      ],
+      "en": "Computer fundamentals",
+      "hi": "कंप्यूटर के मूल तत्व",
+      "keywords": [
+        "computer fundamentals",
+        "parts of a computer",
+        "input and output devices",
+        "input devices",
+        "output devices",
+        "कंप्यूटर के भाग",
+        "hardware and software",
+        "computer memory",
+        "memory units"
+      ]
+    },
+    {
+      "id": "computer_science.problem_solving",
+      "subject": "computer_science",
+      "classes": [
+        8,
+        11
+      ],
+      "en": "Problem solving, algorithms and block coding",
+      "hi": "समस्या समाधान और एल्गोरिदम",
+      "keywords": [
+        "pseudocode",
+        "pseudo code",
+        "flowchart",
+        "flowcharts",
+        "algorithms and flowcharts",
+        "scratch programming",
+        "block coding",
+        "hour of code",
+        "coding for kids"
+      ]
+    },
+    {
+      "id": "computer_science.number_systems_logic",
+      "subject": "computer_science",
+      "classes": [
+        11
+      ],
+      "en": "Number systems, encoding and Boolean logic",
+      "hi": "संख्या पद्धति, एन्कोडिंग और बूलियन तर्क",
+      "keywords": [
+        "binary number system",
+        "boolean logic",
+        "binary to decimal",
+        "boolean algebra",
+        "decimal to binary",
+        "logic gates",
+        "hexadecimal",
+        "truth table",
+        "octal number system",
+        "truth tables",
+        "ascii code",
+        "de morgan s laws"
+      ]
+    },
+    {
+      "id": "computer_science.python_basics",
+      "subject": "computer_science",
+      "classes": [
+        11
+      ],
+      "en": "Python basics and flow of control",
+      "hi": "पायथन की मूल बातें और प्रवाह नियंत्रण",
+      "keywords": [
+        "python programming",
+        "flow of control",
+        "python tutorial",
+        "if else statement",
+        "learn python",
+        "for loop",
+        "python for beginners",
+        "while loop",
+        "पायथन",
+        "nested loops",
+        "python basics",
+        "python loops"
+      ]
+    },
+    {
+      "id": "computer_science.python_data_functions",
+      "subject": "computer_science",
+      "classes": [
+        11,
+        12
+      ],
+      "en": "Python data types, functions and files",
+      "hi": "पायथन डेटा प्रकार, फ़ंक्शन और फ़ाइलें",
+      "keywords": [
+        "python lists",
+        "python functions",
+        "python list",
+        "functions in python",
+        "tuples",
+        "user defined functions",
+        "python dictionary",
+        "scope of variables",
+        "python dictionaries",
+        "recursion",
+        "list slicing",
+        "file handling"
+      ]
+    },
+    {
+      "id": "computer_science.data_structures",
+      "subject": "computer_science",
+      "classes": [
+        12
+      ],
+      "en": "Stacks, queues, searching and sorting",
+      "hi": "स्टैक, क्यू, खोज और छँटाई",
+      "keywords": [
+        "stack data structure",
+        "queue data structure",
+        "stack and queue",
+        "linked list",
+        "bubble sort",
+        "binary search",
+        "linear search",
+        "insertion sort",
+        "selection sort",
+        "sorting algorithms"
+      ]
+    },
+    {
+      "id": "computer_science.databases_sql",
+      "subject": "computer_science",
+      "classes": [
+        12
+      ],
+      "en": "Database concepts and SQL",
+      "hi": "डेटाबेस और एसक्यूएल",
+      "keywords": [
+        "database management system",
+        "dbms",
+        "sql queries",
+        "structured query language",
+        "relational database",
+        "mysql",
+        "primary key",
+        "foreign key",
+        "sql joins",
+        "डेटाबेस"
+      ]
+    },
+    {
+      "id": "computer_science.networks",
+      "subject": "computer_science",
+      "classes": [
+        12
+      ],
+      "en": "Computer networks",
+      "hi": "कंप्यूटर नेटवर्क",
+      "keywords": [
+        "computer networks",
+        "computer network",
+        "कंप्यूटर नेटवर्क",
+        "network topology",
+        "network topologies",
+        "tcp ip",
+        "network devices",
+        "ip address"
+      ]
+    },
+    {
+      "id": "computer_science.cyber_safety",
+      "subject": "computer_science",
+      "classes": [
+        8,
+        11
+      ],
+      "en": "Cyber safety and ethics",
+      "hi": "साइबर सुरक्षा",
+      "keywords": [
+        "cyber safety",
+        "cyber security",
+        "cybersecurity",
+        "साइबर सुरक्षा",
+        "cyber crime",
+        "साइबर अपराध",
+        "digital footprint",
+        "phishing",
+        "netiquette",
+        "intellectual property rights"
+      ]
+    },
+    {
+      "id": "computer_science.web_html",
+      "subject": "computer_science",
+      "classes": [
+        9,
+        10
+      ],
+      "en": "Web pages and HTML",
+      "hi": "वेब पेज और एचटीएमएल",
+      "keywords": [
+        "html tags",
+        "learn html",
+        "html tutorial",
+        "html introduction",
+        "css tutorial",
+        "html and css",
+        "web page design",
+        "javascript tutorial",
+        "web development"
+      ]
+    },
+    {
+      "id": "computer_science.data_analysis",
+      "subject": "computer_science",
+      "classes": [
+        12
+      ],
+      "en": "Data handling with Pandas",
+      "hi": "पांडास से डेटा विश्लेषण",
+      "keywords": [
+        "pandas dataframe",
+        "pandas series",
+        "python pandas",
+        "matplotlib",
+        "numpy arrays",
+        "numpy",
+        "data visualisation",
+        "data visualization"
+      ]
+    },
+    {
+      "id": "computer_science.emerging_trends",
+      "subject": "computer_science",
+      "classes": [
+        11,
+        12
+      ],
+      "en": "Emerging technologies and societal impact",
+      "hi": "उभरती प्रौद्योगिकियाँ",
+      "keywords": [
+        "artificial intelligence",
+        "कृत्रिम बुद्धिमत्ता",
+        "machine learning",
+        "internet of things",
+        "cloud computing",
+        "blockchain",
+        "big data",
+        "emerging trends"
+      ]
+    },
+    {
+      "id": "accountancy.introduction",
+      "subject": "accountancy",
+      "classes": [
+        11
+      ],
+      "en": "Introduction to accounting",
+      "hi": "लेखांकन: एक परिचय",
+      "keywords": [
+        "introduction to accounting",
+        "accounting principles",
+        "लेखांकन",
+        "basic accounting terms",
+        "accounting concepts",
+        "gaap",
+        "double entry system",
+        "दोहरा लेखा प्रणाली"
+      ]
+    },
+    {
+      "id": "accountancy.journal_ledger",
+      "subject": "accountancy",
+      "classes": [
+        11
+      ],
+      "en": "Journal and ledger",
+      "hi": "रोज़नामचा और खाता बही",
+      "keywords": [
+        "journal entries",
+        "journal entry",
+        "रोजनामचा",
+        "रोज़नामचा",
+        "ledger posting",
+        "ledger accounts",
+        "खाता बही",
+        "accounting equation",
+        "debit and credit",
+        "golden rules of accounting"
+      ]
+    },
+    {
+      "id": "accountancy.trial_balance_bank",
+      "subject": "accountancy",
+      "classes": [
+        11
+      ],
+      "en": "Trial balance, cash book and bank reconciliation",
+      "hi": "तलपट, रोकड़ बही और बैंक समाधान विवरण",
+      "keywords": [
+        "trial balance",
+        "bank reconciliation statement",
+        "तलपट",
+        "bank reconciliation",
+        "rectification of errors",
+        "बैंक समाधान विवरण",
+        "त्रुटियों का शोधन",
+        "cash book",
+        "suspense account",
+        "रोकड़ बही",
+        "petty cash book"
+      ]
+    },
+    {
+      "id": "accountancy.depreciation",
+      "subject": "accountancy",
+      "classes": [
+        11
+      ],
+      "en": "Depreciation, provisions and reserves",
+      "hi": "मूल्यह्रास, प्रावधान और संचय",
+      "keywords": [
+        "depreciation",
+        "मूल्यह्रास",
+        "straight line method",
+        "written down value method",
+        "provisions and reserves",
+        "प्रावधान और संचय"
+      ]
+    },
+    {
+      "id": "accountancy.financial_statements",
+      "subject": "accountancy",
+      "classes": [
+        11
+      ],
+      "en": "Financial statements",
+      "hi": "वित्तीय विवरण",
+      "keywords": [
+        "financial statements",
+        "वित्तीय विवरण",
+        "final accounts",
+        "trading and profit and loss account",
+        "trading account",
+        "balance sheet",
+        "तुलन पत्र",
+        "adjustments in final accounts"
+      ]
+    },
+    {
+      "id": "accountancy.partnership",
+      "subject": "accountancy",
+      "classes": [
+        12
+      ],
+      "en": "Accounting for partnership firms",
+      "hi": "साझेदारी फर्मों के लिए लेखांकन",
+      "keywords": [
+        "partnership accounts",
+        "partnership firm",
+        "partnership deed",
+        "साझेदारी फर्म",
+        "साझेदारी विलेख",
+        "goodwill valuation",
+        "valuation of goodwill",
+        "interest on capital",
+        "profit sharing ratio"
+      ]
+    },
+    {
+      "id": "accountancy.partnership_reconstitution",
+      "subject": "accountancy",
+      "classes": [
+        12
+      ],
+      "en": "Admission, retirement and dissolution of partners",
+      "hi": "साझेदारी फर्म का पुनर्गठन और विघटन",
+      "keywords": [
+        "admission of a partner",
+        "retirement of a partner",
+        "death of a partner",
+        "sacrificing ratio",
+        "gaining ratio",
+        "revaluation account",
+        "dissolution of partnership firm",
+        "साझेदार का प्रवेश"
+      ]
+    },
+    {
+      "id": "accountancy.share_capital",
+      "subject": "accountancy",
+      "classes": [
+        12
+      ],
+      "en": "Accounting for share capital and debentures",
+      "hi": "अंश पूंजी और ऋणपत्र का लेखांकन",
+      "keywords": [
+        "share capital",
+        "अंश पूंजी",
+        "अंश पूँजी",
+        "issue of shares",
+        "forfeiture of shares",
+        "issue of debentures",
+        "redemption of debentures",
+        "ऋणपत्र",
+        "debentures"
+      ]
+    },
+    {
+      "id": "accountancy.financial_analysis",
+      "subject": "accountancy",
+      "classes": [
+        12
+      ],
+      "en": "Analysis of financial statements and cash flow",
+      "hi": "वित्तीय विवरणों का विश्लेषण और रोकड़ प्रवाह",
+      "keywords": [
+        "analysis of financial statements",
+        "cash flow statement",
+        "ratio analysis",
+        "रोकड़ प्रवाह विवरण",
+        "अनुपात विश्लेषण",
+        "cash flow from operating activities",
+        "comparative statements",
+        "operating activities",
+        "common size statements",
+        "investing activities",
+        "current ratio",
+        "financing activities"
+      ]
+    },
+    {
+      "id": "business_studies.business_and_society",
+      "subject": "business_studies",
+      "classes": [
+        11
+      ],
+      "en": "Nature of business and social responsibility",
+      "hi": "व्यवसाय की प्रकृति और सामाजिक उत्तरदायित्व",
+      "keywords": [
+        "nature and purpose of business",
+        "social responsibility of business",
+        "business activities",
+        "corporate social responsibility",
+        "व्यावसायिक क्रियाएँ",
+        "सामाजिक उत्तरदायित्व",
+        "industry and commerce",
+        "business ethics",
+        "business risks",
+        "व्यावसायिक नैतिकता",
+        "objectives of business"
+      ]
+    },
+    {
+      "id": "business_studies.business_organisations",
+      "subject": "business_studies",
+      "classes": [
+        11
+      ],
+      "en": "Forms of business organisation and enterprises",
+      "hi": "व्यावसायिक संगठन के स्वरूप और उपक्रम",
+      "keywords": [
+        "forms of business organisation",
+        "public sector enterprises",
+        "forms of business organization",
+        "public enterprises",
+        "sole proprietorship",
+        "सार्वजनिक उपक्रम",
+        "एकल स्वामित्व",
+        "global enterprises",
+        "joint hindu family business",
+        "joint ventures",
+        "cooperative society",
+        "departmental undertakings"
+      ]
+    },
+    {
+      "id": "business_studies.business_services",
+      "subject": "business_studies",
+      "classes": [
+        11
+      ],
+      "en": "Business services",
+      "hi": "व्यावसायिक सेवाएँ",
+      "keywords": [
+        "business services",
+        "व्यावसायिक सेवाएँ",
+        "types of bank accounts",
+        "principles of insurance",
+        "बीमा के सिद्धांत",
+        "warehousing",
+        "e banking",
+        "electronic banking"
+      ]
+    },
+    {
+      "id": "business_studies.trade",
+      "subject": "business_studies",
+      "classes": [
+        11
+      ],
+      "en": "Internal trade and small business",
+      "hi": "आंतरिक व्यापार और लघु व्यवसाय",
+      "keywords": [
+        "internal trade",
+        "आंतरिक व्यापार",
+        "wholesale trade",
+        "retail trade",
+        "थोक व्यापार",
+        "फुटकर व्यापार",
+        "itinerant retailers",
+        "goods and services tax",
+        "small business",
+        "लघु व्यवसाय",
+        "msme",
+        "entrepreneurship"
+      ]
+    },
+    {
+      "id": "business_studies.sources_of_finance",
+      "subject": "business_studies",
+      "classes": [
+        11
+      ],
+      "en": "Sources of business finance",
+      "hi": "व्यावसायिक वित्त के स्रोत",
+      "keywords": [
+        "sources of business finance",
+        "व्यावसायिक वित्त के स्रोत",
+        "retained earnings",
+        "trade credit",
+        "equity shares and preference shares",
+        "public deposits"
+      ]
+    },
+    {
+      "id": "business_studies.management",
+      "subject": "business_studies",
+      "classes": [
+        12
+      ],
+      "en": "Nature and principles of management",
+      "hi": "प्रबंध: प्रकृति एवं सिद्धांत",
+      "keywords": [
+        "nature and significance of management",
+        "principles of management",
+        "प्रबंध के सिद्धांत",
+        "fayol s principles",
+        "fayols principles",
+        "henri fayol",
+        "taylor s scientific management",
+        "scientific management",
+        "levels of management",
+        "management as an art"
+      ]
+    },
+    {
+      "id": "business_studies.business_environment",
+      "subject": "business_studies",
+      "classes": [
+        12
+      ],
+      "en": "Business environment",
+      "hi": "व्यावसायिक पर्यावरण",
+      "keywords": [
+        "business environment",
+        "व्यावसायिक पर्यावरण",
+        "demonetisation",
+        "demonetization",
+        "विमुद्रीकरण",
+        "dimensions of business environment"
+      ]
+    },
+    {
+      "id": "business_studies.planning_organising",
+      "subject": "business_studies",
+      "classes": [
+        12
+      ],
+      "en": "Planning and organising",
+      "hi": "नियोजन और संगठन",
+      "keywords": [
+        "planning process",
+        "नियोजन",
+        "types of plans",
+        "importance of planning",
+        "organising process",
+        "organizing process",
+        "organisational structure",
+        "organizational structure",
+        "functional structure",
+        "divisional structure",
+        "delegation of authority",
+        "centralisation and decentralisation"
+      ]
+    },
+    {
+      "id": "business_studies.staffing_directing",
+      "subject": "business_studies",
+      "classes": [
+        12
+      ],
+      "en": "Staffing and directing",
+      "hi": "नियुक्तिकरण और निर्देशन",
+      "keywords": [
+        "staffing",
+        "नियुक्तिकरण",
+        "recruitment and selection",
+        "training and development",
+        "निर्देशन",
+        "maslow s hierarchy of needs",
+        "maslows hierarchy",
+        "leadership styles",
+        "barriers to communication",
+        "formal and informal communication",
+        "motivation theories"
+      ]
+    },
+    {
+      "id": "business_studies.controlling",
+      "subject": "business_studies",
+      "classes": [
+        12
+      ],
+      "en": "Controlling",
+      "hi": "नियंत्रण (प्रबंध)",
+      "keywords": [
+        "controlling function",
+        "controlling process",
+        "management by exception",
+        "critical point control",
+        "नियंत्रण प्रक्रिया"
+      ]
+    },
+    {
+      "id": "business_studies.financial_management",
+      "subject": "business_studies",
+      "classes": [
+        12
+      ],
+      "en": "Financial management and financial markets",
+      "hi": "वित्तीय प्रबंध और वित्तीय बाज़ार",
+      "keywords": [
+        "financial management",
+        "वित्तीय प्रबंध",
+        "capital structure",
+        "working capital",
+        "fixed capital",
+        "financial markets",
+        "वित्तीय बाज़ार",
+        "money market",
+        "capital market",
+        "stock exchange",
+        "sebi"
+      ]
+    },
+    {
+      "id": "business_studies.marketing",
+      "subject": "business_studies",
+      "classes": [
+        12
+      ],
+      "en": "Marketing management",
+      "hi": "विपणन प्रबंध",
+      "keywords": [
+        "marketing management",
+        "विपणन",
+        "marketing mix",
+        "4 ps of marketing",
+        "product price place promotion",
+        "branding and labelling",
+        "sales promotion",
+        "advertising and personal selling"
+      ]
+    },
+    {
+      "id": "business_studies.consumer_protection",
+      "subject": "business_studies",
+      "classes": [
+        12
+      ],
+      "en": "Consumer protection",
+      "hi": "उपभोक्ता संरक्षण",
+      "keywords": [
+        "consumer protection",
+        "उपभोक्ता संरक्षण",
+        "consumer protection act 2019",
+        "rights of consumers",
+        "responsibilities of consumers",
+        "consumer redressal"
+      ]
+    }
+  ]
+}

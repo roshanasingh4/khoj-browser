@@ -8,6 +8,8 @@
 
 #include "base/functional/bind.h"
 #include "base/strings/string_util.h"
+#include "chrome/browser/khoj/khoj_learning.h"
+#include "chrome/browser/khoj/khoj_services.h"
 #include "chrome/browser/khoj/khoj_strings.h"
 #include "chrome/browser/khoj/khoj_webui_resources.h"
 #include "content/public/browser/browser_context.h"
@@ -111,6 +113,7 @@ SafetyThrottle::CheckBlocklist() {
   if (!url.SchemeIsHTTPOrHTTPS() || !IsOnBlocklist(url.host())) {
     return PROCEED;
   }
+  RecordBlocked();
   return ThrottleCheckResult(BLOCK_REQUEST, net::ERR_BLOCKED_BY_CLIENT,
                              BlockedPageHtml(url.host()));
 }
@@ -149,8 +152,20 @@ void SafetyThrottle::OnResolved(
     return;
   }
   const GURL& url = navigation_handle()->GetURL();
+  RecordBlocked();
   CancelDeferredNavigation(ThrottleCheckResult(
       CANCEL, net::ERR_BLOCKED_BY_CLIENT, BlockedPageHtml(url.host())));
+}
+
+void SafetyThrottle::RecordBlocked() {
+  // Counted for khoj://learning and the dashboard's daily total. Incognito
+  // keeps no record.
+  content::BrowserContext* context =
+      navigation_handle()->GetWebContents()->GetBrowserContext();
+  LearningTracker* tracker = GetLearningTracker();
+  if (tracker && !context->IsOffTheRecord()) {
+    tracker->RecordBlocked(context->GetPath());
+  }
 }
 
 const char* SafetyThrottle::GetNameForLogging() {

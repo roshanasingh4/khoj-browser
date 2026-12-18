@@ -67,10 +67,36 @@
             <input type="checkbox" id="allow-incognito">
             <span class="switch-text"><strong>$i18n{allowIncognito}</strong><span>$i18n{allowIncognitoExplain}</span></span>
           </label>
-          <label class="switch">
-            <input type="checkbox" id="allow-extensions">
-            <span class="switch-text"><strong>$i18n{allowExtensions}</strong><span>$i18n{allowExtensionsExplain}</span></span>
+        </div>
+
+        <fieldset class="choices" id="extension-mode">
+          <legend><strong>$i18n{extensionsTitle}</strong><span>$i18n{extensionsExplain}</span></legend>
+          <label class="choice">
+            <input type="radio" name="extension-mode" value="all">
+            <span class="switch-text"><strong>$i18n{extensionsAll}</strong><span>$i18n{extensionsAllExplain}</span></span>
           </label>
+          <label class="choice">
+            <input type="radio" name="extension-mode" value="approved">
+            <span class="switch-text"><strong>$i18n{extensionsApproved}</strong><span>$i18n{extensionsApprovedExplain}</span></span>
+          </label>
+          <label class="choice">
+            <input type="radio" name="extension-mode" value="none">
+            <span class="switch-text"><strong>$i18n{extensionsNone}</strong><span>$i18n{extensionsNoneExplain}</span></span>
+          </label>
+        </fieldset>
+
+        <div class="approved" id="approved" hidden>
+          <form id="approve-form" class="field-form" novalidate>
+            <label for="approve-input">$i18n{approvedLabel}</label>
+            <div class="field-row">
+              <input id="approve-input" type="text" autocomplete="off" spellcheck="false" aria-describedby="approve-hint">
+              <button class="secondary" type="submit">$i18n{approveAdd}</button>
+            </div>
+            <p class="hint" id="approve-hint">$i18n{approvedHint}</p>
+            <p class="error" id="approve-error" role="alert" hidden></p>
+          </form>
+          <p class="muted" id="approved-empty">$i18n{approvedEmpty}</p>
+          <ul class="id-list" id="approved-list"></ul>
         </div>
         <p class="status" id="saved" role="status" hidden>$i18n{saved}</p>
         <div class="actions">
@@ -87,6 +113,38 @@
           </label>
           <p class="error" id="change-error" role="alert" hidden></p>
           <button class="primary" type="submit">$i18n{savePin}</button>
+        </form>
+      </section>
+
+      <!-- Unlocked: link to a school or family dashboard -->
+      <section class="panel" id="dashboard" hidden aria-labelledby="dashboard-title">
+        <h2 id="dashboard-title">$i18n{dashboardTitle}</h2>
+        <p class="muted">$i18n{dashboardExplain}</p>
+        <p class="notice" id="dashboard-revoked" hidden>$i18n{dashboardRevoked}</p>
+
+        <div id="dashboard-linked" hidden>
+          <dl class="facts">
+            <dt>$i18n{dashboardLinkedTo}</dt><dd id="dashboard-name"></dd>
+            <dt>$i18n{dashboardServer}</dt><dd id="dashboard-url" class="mono"></dd>
+            <dt>$i18n{dashboardDevice}</dt><dd id="dashboard-device"></dd>
+            <dt>$i18n{dashboardLastReport}</dt><dd id="dashboard-last"></dd>
+          </dl>
+          <div class="actions">
+            <button class="text danger" type="button" id="dashboard-unlink">$i18n{dashboardUnlink}</button>
+          </div>
+        </div>
+
+        <form id="dashboard-form" class="field-form" hidden novalidate>
+          <label for="dashboard-server-input">$i18n{dashboardServer}</label>
+          <input id="dashboard-server-input" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://" aria-describedby="dashboard-server-hint" required>
+          <p class="hint" id="dashboard-server-hint">$i18n{dashboardServerHint}</p>
+          <label for="dashboard-code-input">$i18n{dashboardCode}</label>
+          <input id="dashboard-code-input" class="code" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="12" aria-describedby="dashboard-code-hint" required>
+          <p class="hint" id="dashboard-code-hint">$i18n{dashboardCodeHint}</p>
+          <label for="dashboard-device-input">$i18n{dashboardDevice}</label>
+          <input id="dashboard-device-input" type="text" autocomplete="off" maxlength="64" required>
+          <p class="error" id="dashboard-error" role="alert" hidden></p>
+          <button class="primary" type="submit" id="dashboard-link">$i18n{dashboardLink}</button>
         </form>
       </section>
 

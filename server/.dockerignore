@@ -1,0 +1,6 @@
+data/
+*.db
+*.db-wal
+*.db-shm
+khoj-server
+dist/

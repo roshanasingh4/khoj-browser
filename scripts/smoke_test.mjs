@@ -108,6 +108,35 @@ const tests = [
     },
   },
   {
+    name: 'khoj://guardian offers the three extension modes',
+    async run(page) {
+      await page.go('chrome://guardian/');
+      const modes = await page.eval(
+          '[...document.querySelectorAll("input[name=extension-mode]")].map(e => e.value)');
+      if (JSON.stringify(modes) !== '["all","approved","none"]') {
+        throw new Error(`extension modes: ${JSON.stringify(modes)}`);
+      }
+    },
+  },
+  {
+    name: 'khoj://learning loads and is empty on a new profile',
+    async run(page) {
+      await page.go('chrome://learning/');
+      await sleep(1000);
+      const empty = await page.eval('!document.getElementById("empty").hidden');
+      if (!empty) throw new Error('empty state is not shown');
+    },
+  },
+  {
+    name: 'khoj://update shows the Khoj version',
+    async run(page) {
+      await page.go('chrome://update/');
+      await sleep(1000);
+      const version = await page.eval('document.getElementById("version").textContent');
+      if (!/\d+\.\d+\.\d+/.test(version)) throw new Error(`version line: ${version}`);
+    },
+  },
+  {
     name: 'A blocklisted site shows the Khoj block page',
     async run(page) {
       await page.go('https://www.pornhub.com/');

@@ -27,6 +27,9 @@ async function strings(page, lang, params = new URLSearchParams()) {
   // Values the browser fills in at runtime:
   out.searchUrl = 'https://www.google.com/search?q={searchTerms}';
   out.host = 'example-blocked-site.com';
+  out.updateVersion = params.get('update') || '';
+  out.currentVersion = (await readFile(join(ROOT, '..', 'khoj_version.txt'), 'utf8')).trim();
+  out.chromiumVersion = (await readFile(join(ROOT, '..', 'chromium_version.txt'), 'utf8')).trim();
   // Privacy page protections; preview one as off with ?off=youtube etc.
   const off = (params.get('off') || '').split(',');
   for (const name of ['familyDns', 'safeSearch', 'youtube']) {

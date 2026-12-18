@@ -1,0 +1,104 @@
+{{define "content"}}
+<div class="pagehead">
+  <div>
+    <h1>{{.T "users.title"}}</h1>
+    <p class="muted">{{.T "users.intro"}}</p>
+  </div>
+</div>
+
+{{if .Data.NewLink}}
+<section class="card codecard" aria-labelledby="newlink-h" role="status">
+  <h2 id="newlink-h">{{.T "users.newlink.h"}}</h2>
+  <p>{{.T (printf "role.%s" .Data.NewRole)}}{{if .Data.NewGroup}} · {{.Data.NewGroup}}{{end}} · {{.T "pairing.new.expires" (.DateTime .Data.NewExpiry)}}</p>
+  <div class="field">
+    <label for="invitelink">{{.T "users.newlink.label"}}</label>
+    <input id="invitelink" readonly value="{{.Data.NewLink}}" class="mono">
+  </div>
+  <button type="button" class="btn btn-secondary js-only" data-copy="invitelink">{{.T "action.copy"}}</button>
+  <p class="hint">{{.T "users.newlink.hint"}}</p>
+</section>
+{{end}}
+
+<section class="card" aria-labelledby="invite-h">
+  <h2 id="invite-h">{{.T "users.invite.h"}}</h2>
+  <form method="post" action="/users/invite" class="form-inline">
+    <input type="hidden" name="csrf" value="{{.CSRF}}">
+    <div class="field">
+      <label for="role">{{.T "field.role"}}</label>
+      <select id="role" name="role">
+        <option value="viewer">{{.T "role.viewer"}}</option>
+        <option value="admin">{{.T "role.admin"}}</option>
+      </select>
+    </div>
+    <div class="field grow">
+      <label for="group">{{.T "field.group"}}</label>
+      <select id="group" name="group">
+        <option value="0">{{.T "users.invite.nogroup"}}</option>
+        {{range .Data.Groups}}<option value="{{.ID}}">{{.Name}}</option>{{end}}
+      </select>
+    </div>
+    <button type="submit" class="btn btn-primary">{{.T "users.invite.create"}}</button>
+  </form>
+  <p class="hint">{{.T "users.roles.hint"}}</p>
+</section>
+
+<section class="card" aria-labelledby="accounts-h">
+  <h2 id="accounts-h">{{.T "users.accounts.h"}}</h2>
+  <div class="tablewrap">
+  <table class="table">
+    <thead><tr><th scope="col">{{.T "field.email"}}</th><th scope="col">{{.T "field.role"}}</th><th scope="col">{{.T "col.joined"}}</th><th scope="col"><span class="sr-only">{{.T "col.actions"}}</span></th></tr></thead>
+    <tbody>
+    {{range .Data.Users}}
+    <tr>
+      <th scope="row">{{.Email}}{{if eq .ID $.User.ID}} <span class="badge">{{$.T "users.you"}}</span>{{end}}</th>
+      <td>{{$.T (printf "role.%s" .Role)}}</td>
+      <td>{{$.Date .CreatedAt}}</td>
+      <td class="right">
+        {{if ne .ID $.User.ID}}
+        <form method="post" action="/users/{{.ID}}/role" class="inline">
+          <input type="hidden" name="csrf" value="{{$.CSRF}}">
+          {{if eq .Role "admin"}}<input type="hidden" name="role" value="viewer"><button type="submit" class="btn btn-small btn-secondary">{{$.T "users.makeviewer"}}<span class="sr-only"> {{.Email}}</span></button>
+          {{else}}<input type="hidden" name="role" value="admin"><button type="submit" class="btn btn-small btn-secondary">{{$.T "users.makeadmin"}}<span class="sr-only"> {{.Email}}</span></button>{{end}}
+        </form>
+        <form method="post" action="/users/{{.ID}}/delete" class="inline" data-confirm="{{$.T "users.delete.confirm" .Email}}">
+          <input type="hidden" name="csrf" value="{{$.CSRF}}">
+          <button type="submit" class="btn btn-small btn-danger-ghost">{{$.T "users.delete"}}<span class="sr-only"> {{.Email}}</span></button>
+        </form>
+        {{end}}
+      </td>
+    </tr>
+    {{end}}
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<section class="card" aria-labelledby="invites-h">
+  <h2 id="invites-h">{{.T "users.invites.h"}}</h2>
+  {{if .Data.Invites}}
+  <div class="tablewrap">
+  <table class="table">
+    <thead><tr><th scope="col">{{.T "field.role"}}</th><th scope="col">{{.T "field.group"}}</th><th scope="col">{{.T "col.createdby"}}</th><th scope="col">{{.T "col.expires"}}</th><th scope="col"><span class="sr-only">{{.T "col.actions"}}</span></th></tr></thead>
+    <tbody>
+    {{range .Data.Invites}}
+    <tr>
+      <td>{{$.T (printf "role.%s" .Role)}}</td>
+      <td>{{if .GroupName}}{{.GroupName}}{{else}}<span class="muted">{{$.T "none"}}</span>{{end}}</td>
+      <td>{{.CreatedBy}}</td>
+      <td>{{$.DateTime .ExpiresAt}}</td>
+      <td class="right">
+        <form method="post" action="/users/invites/{{.ID}}/revoke" class="inline">
+          <input type="hidden" name="csrf" value="{{$.CSRF}}">
+          <button type="submit" class="btn btn-small btn-secondary">{{$.T "pairing.revoke"}}</button>
+        </form>
+      </td>
+    </tr>
+    {{end}}
+    </tbody>
+  </table>
+  </div>
+  {{else}}
+  <p class="empty">{{.T "users.invites.none"}}</p>
+  {{end}}
+</section>
+{{end}}

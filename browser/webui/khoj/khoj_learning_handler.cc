@@ -1,0 +1,120 @@
+// Copyright (c) 2026 The Khoj Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+#include "chrome/browser/ui/webui/khoj/khoj_learning_handler.h"
+
+#include <utility>
+
+#include "base/functional/bind.h"
+#include "chrome/browser/khoj/khoj_dashboard.h"
+#include "chrome/browser/khoj/khoj_learning.h"
+#include "chrome/browser/khoj/khoj_services.h"
+#include "content/public/browser/web_ui.h"
+
+namespace khoj {
+
+LearningHandler::LearningHandler(const base::FilePath& profile_dir)
+    : profile_dir_(profile_dir) {}
+
+LearningHandler::~LearningHandler() = default;
+
+void LearningHandler::RegisterMessages() {
+  web_ui()->RegisterMessageCallback(
+      "getLearning", base::BindRepeating(&LearningHandler::HandleGetLearning,
+                                         base::Unretained(this)));
+  web_ui()->RegisterMessageCallback(
+      "setSiteSubject",
+      base::BindRepeating(&LearningHandler::HandleSetSiteSubject,
+                          base::Unretained(this)));
+  web_ui()->RegisterMessageCallback(
+      "clearHistory", base::BindRepeating(&LearningHandler::HandleClearHistory,
+                                          base::Unretained(this)));
+  web_ui()->RegisterMessageCallback(
+      "getSharing", base::BindRepeating(&LearningHandler::HandleGetSharing,
+                                        base::Unretained(this)));
+}
+
+void LearningHandler::Reply(const std::string& callback_id,
+                            base::Value reply) {
+  AllowJavascript();
+  ResolveJavascriptCallback(base::Value(callback_id), reply);
+}
+
+void LearningHandler::ReplyOk(const std::string& callback_id, bool ok) {
+  base::DictValue reply;
+  reply.Set("ok", ok);
+  Reply(callback_id, base::Value(std::move(reply)));
+}
+
+void LearningHandler::HandleGetLearning(const base::ListValue& args) {
+  const std::string callback_id = args[0].GetString();
+  LearningTracker* tracker = GetLearningTracker();
+  const int days = args.size() > 1 && args[1].is_int() ? args[1].GetInt() : 7;
+  if (!tracker) {
+    Reply(callback_id, base::Value(base::DictValue()));
+    return;
+  }
+  tracker->GetSummary(
+      profile_dir_, days,
+      base::BindOnce(
+          [](base::WeakPtr<LearningHandler> handler, std::string callback_id,
+             base::DictValue summary) {
+            if (handler) {
+              handler->Reply(callback_id, base::Value(std::move(summary)));
+            }
+          },
+          weak_factory_.GetWeakPtr(), callback_id));
+}
+
+void LearningHandler::HandleSetSiteSubject(const base::ListValue& args) {
+  const std::string callback_id = args[0].GetString();
+  LearningTracker* tracker = GetLearningTracker();
+  if (!tracker || args.size() < 3 || !args[1].is_string() ||
+      !args[2].is_string()) {
+    ReplyOk(callback_id, false);
+    return;
+  }
+  tracker->SetSiteOverride(
+      profile_dir_, args[1].GetString(), args[2].GetString(),
+      base::BindOnce(&LearningHandler::ReplyOk, weak_factory_.GetWeakPtr(),
+                     callback_id));
+}
+
+void LearningHandler::HandleClearHistory(const base::ListValue& args) {
+  const std::string callback_id = args[0].GetString();
+  LearningTracker* tracker = GetLearningTracker();
+  if (!tracker) {
+    ReplyOk(callback_id, false);
+    return;
+  }
+  tracker->ClearHistory(profile_dir_,
+                        base::BindOnce(&LearningHandler::ReplyOk,
+                                       weak_factory_.GetWeakPtr(),
+                                       callback_id));
+}
+
+void LearningHandler::HandleGetSharing(const base::ListValue& args) {
+  const std::string callback_id = args[0].GetString();
+  DashboardClient* client = GetDashboardClient();
+  if (!client) {
+    Reply(callback_id, base::Value(base::DictValue()));
+    return;
+  }
+  // The student sees who receives their daily totals, but not the token or
+  // address details.
+  client->GetState(base::BindOnce(
+      [](base::WeakPtr<LearningHandler> handler, std::string callback_id,
+         DashboardState state) {
+        if (!handler) {
+          return;
+        }
+        base::DictValue reply;
+        reply.Set("linked", state.linked);
+        reply.Set("serverName", state.server_name);
+        handler->Reply(callback_id, base::Value(std::move(reply)));
+      },
+      weak_factory_.GetWeakPtr(), callback_id));
+}
+
+}  // namespace khoj

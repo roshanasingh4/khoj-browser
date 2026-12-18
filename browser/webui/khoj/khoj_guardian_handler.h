@@ -9,6 +9,7 @@
 
 #include "base/memory/weak_ptr.h"
 #include "base/values.h"
+#include "chrome/browser/khoj/khoj_dashboard.h"
 #include "chrome/browser/khoj/khoj_guardian.h"
 #include "content/public/browser/web_ui_message_handler.h"
 
@@ -37,12 +38,18 @@ class GuardianHandler : public content::WebUIMessageHandler {
   void HandleRemovePin(const base::ListValue& args);
   void HandleLock(const base::ListValue& args);
   void HandleGetManagement(const base::ListValue& args);
+  void HandleGetDashboard(const base::ListValue& args);
+  void HandleLinkDashboard(const base::ListValue& args);
+  void HandleUnlinkDashboard(const base::ListValue& args);
 
   void ReplyState(const std::string& callback_id, const GuardianState& state);
   void OnPinSet(const std::string& callback_id, bool ok);
   void OnVerified(const std::string& callback_id, bool ok);
   void OnWritten(const std::string& callback_id, bool ok);
   void OnManagement(const std::string& callback_id, const GuardianState& state);
+  void OnDashboardState(const std::string& callback_id,
+                        const DashboardState& state);
+  void OnLinked(const std::string& callback_id, const std::string& error);
   void Reply(const std::string& callback_id, base::DictValue reply);
 
   bool unlocked_ = false;

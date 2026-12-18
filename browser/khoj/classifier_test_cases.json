@@ -1,0 +1,1331 @@
+[
+  {
+    "url": "https://ncert.nic.in/textbook.php?jemh1=4-15",
+    "title": "NCERT Textbook Class 10 Mathematics: Quadratic Equations",
+    "expect": {
+      "subject": "maths",
+      "topic": "maths.quadratic_equations"
+    }
+  },
+  {
+    "url": "https://en.wikipedia.org/wiki/Fraction",
+    "title": "Fraction - Wikipedia",
+    "expect": {
+      "subject": "maths",
+      "topic": "maths.fractions"
+    }
+  },
+  {
+    "url": "https://en.wikipedia.org/wiki/Photosynthesis",
+    "title": "Photosynthesis - Wikipedia",
+    "expect": {
+      "subject": "biology",
+      "topic": "biology.photosynthesis"
+    }
+  },
+  {
+    "url": "https://en.wikipedia.org/wiki/French_Revolution",
+    "title": "French Revolution - Wikipedia",
+    "expect": {
+      "subject": "history",
+      "topic": "history.french_revolution"
+    }
+  },
+  {
+    "url": "https://en.wikipedia.org/wiki/Federalism",
+    "title": "Federalism - Wikipedia",
+    "expect": {
+      "subject": "political_science",
+      "topic": "political_science.federalism_power_sharing"
+    }
+  },
+  {
+    "url": "https://en.wikipedia.org/wiki/Ohm%27s_law",
+    "title": "Ohm's law - Wikipedia",
+    "expect": {
+      "subject": "science",
+      "topic": "science.electricity"
+    }
+  },
+  {
+    "url": "https://en.wikipedia.org/wiki/Capacitance",
+    "title": "Capacitance - Wikipedia",
+    "expect": {
+      "subject": "physics",
+      "topic": "physics.electrostatics"
+    }
+  },
+  {
+    "url": "https://en.wikipedia.org/wiki/Simple_harmonic_motion",
+    "title": "",
+    "expect": {
+      "subject": "physics",
+      "topic": "physics.oscillations_waves"
+    }
+  },
+  {
+    "url": "https://en.wikipedia.org/wiki/Mesopotamia",
+    "title": "Mesopotamia - Wikipedia",
+    "expect": {
+      "subject": "history",
+      "topic": "history.ancient_world"
+    }
+  },
+  {
+    "url": "https://en.wikipedia.org/wiki/Supply_and_demand",
+    "title": "Supply and demand - Wikipedia",
+    "expect": {
+      "subject": "general",
+      "topic": null
+    }
+  },
+  {
+    "url": "https://en.wikipedia.org/wiki/Law_of_demand",
+    "title": "Law of demand - Wikipedia",
+    "expect": {
+      "subject": "economics",
+      "topic": "economics.demand_supply"
+    }
+  },
+  {
+    "url": "https://en.wikipedia.org/wiki/Plate_tectonics",
+    "title": "Plate tectonics - Wikipedia",
+    "expect": {
+      "subject": "geography",
+      "topic": "geography.landforms"
+    }
+  },
+  {
+    "url": "https://en.wikipedia.org/wiki/Electromagnetic_induction",
+    "title": "Electromagnetic induction - Wikipedia",
+    "expect": {
+      "subject": "physics",
+      "topic": "physics.emi_ac"
+    }
+  },
+  {
+    "url": "https://en.wikipedia.org/wiki/Nernst_equation",
+    "title": "Nernst equation - Wikipedia",
+    "expect": {
+      "subject": "chemistry",
+      "topic": "chemistry.electrochemistry"
+    }
+  },
+  {
+    "url": "https://en.wikipedia.org/wiki/Double-entry_bookkeeping",
+    "title": "Double-entry bookkeeping - Wikipedia",
+    "expect": {
+      "subject": "general",
+      "topic": null
+    }
+  },
+  {
+    "url": "https://en.wikipedia.org/wiki/Trial_balance",
+    "title": "Trial balance - Wikipedia",
+    "expect": {
+      "subject": "accountancy",
+      "topic": "accountancy.trial_balance_bank"
+    }
+  },
+  {
+    "url": "https://en.wikipedia.org/wiki/Marketing_mix",
+    "title": "Marketing mix - Wikipedia",
+    "expect": {
+      "subject": "business_studies",
+      "topic": "business_studies.marketing"
+    }
+  },
+  {
+    "url": "https://en.wikipedia.org/wiki/Alliteration",
+    "title": "Alliteration - Wikipedia",
+    "expect": {
+      "subject": "english",
+      "topic": "english.poetic_devices"
+    }
+  },
+  {
+    "url": "https://en.wikipedia.org/wiki/Kalidasa",
+    "title": "Kalidasa - Wikipedia",
+    "expect": {
+      "subject": "general",
+      "topic": null
+    }
+  },
+  {
+    "url": "https://en.wikipedia.org/wiki/Boolean_algebra",
+    "title": "Boolean algebra - Wikipedia",
+    "expect": {
+      "subject": "computer_science",
+      "topic": "computer_science.number_systems_logic"
+    }
+  },
+  {
+    "url": "https://en.m.wikipedia.org/wiki/Mitosis",
+    "title": "Mitosis - Wikipedia",
+    "expect": {
+      "subject": "biology",
+      "topic": "biology.cell_and_division"
+    }
+  },
+  {
+    "url": "https://WWW.Wikipedia.ORG/wiki/Fraction",
+    "title": "Fraction",
+    "expect": {
+      "subject": "maths",
+      "topic": "maths.fractions"
+    }
+  },
+  {
+    "url": "https://www.khanacademy.org/math/cc-sixth-grade-math/cc-6th-arithmetic-operations/cc-6th-dividing-fractions/v/dividing-fractions",
+    "title": "Dividing fractions (video) | Khan Academy",
+    "expect": {
+      "subject": "maths",
+      "topic": "maths.fractions"
+    }
+  },
+  {
+    "url": "https://www.khanacademy.org/science/biology/photosynthesis-in-plants",
+    "title": "Photosynthesis | Biology | Khan Academy",
+    "expect": {
+      "subject": "biology",
+      "topic": "biology.photosynthesis"
+    }
+  },
+  {
+    "url": "https://www.khanacademy.org/economics-finance-domain/macroeconomics/gdp-topic",
+    "title": "GDP: Measuring national income | Khan Academy",
+    "expect": {
+      "subject": "economics",
+      "topic": "economics.national_income"
+    }
+  },
+  {
+    "url": "https://www.khanacademy.org/math/algebra/x2f8bb11595b61c86:solve-equations-inequalities",
+    "title": "Solving equations & inequalities | Algebra 1 | Khan Academy",
+    "expect": {
+      "subject": "maths",
+      "topic": "maths.inequalities_linear_programming"
+    }
+  },
+  {
+    "url": "https://www.khanacademy.org/humanities/world-history/euro-hist/french-revolution-tutorial/v/french-revolution-part-1",
+    "title": "French Revolution (part 1) (video) | Khan Academy",
+    "expect": {
+      "subject": "history",
+      "topic": "history.french_revolution"
+    }
+  },
+  {
+    "url": "https://www.khanacademy.org/computing/computer-programming",
+    "title": "Computer programming | Khan Academy",
+    "expect": {
+      "subject": "general",
+      "topic": null
+    }
+  },
+  {
+    "url": "https://diksha.gov.in/play/content/do_3131",
+    "title": "Sandhi Viched | संधि विच्छेद | Class 10 Hindi",
+    "expect": {
+      "subject": "hindi",
+      "topic": "hindi.sandhi"
+    }
+  },
+  {
+    "url": "https://diksha.gov.in/play/content/do_3132",
+    "title": "मौलिक अधिकार | कक्षा 9 राजनीति विज्ञान",
+    "expect": {
+      "subject": "political_science",
+      "topic": "political_science.rights"
+    }
+  },
+  {
+    "url": "https://diksha.gov.in/play/content/do_3133",
+    "title": "विद्युत धारा के चुंबकीय प्रभाव | कक्षा 10 विज्ञान",
+    "expect": {
+      "subject": "science",
+      "topic": "science.electricity"
+    }
+  },
+  {
+    "url": "https://diksha.gov.in/explore",
+    "title": "DIKSHA: National Digital Infrastructure for Teachers",
+    "expect": {
+      "subject": "general",
+      "topic": null
+    }
+  },
+  {
+    "url": "https://phet.colorado.edu/en/simulations/projectile-motion",
+    "title": "Projectile Motion - PhET Interactive Simulations",
+    "expect": {
+      "subject": "physics",
+      "topic": "physics.kinematics"
+    }
+  },
+  {
+    "url": "https://phet.colorado.edu/en/simulations/circuit-construction-kit-dc",
+    "title": "Circuit Construction Kit: DC",
+    "expect": {
+      "subject": "general",
+      "topic": null
+    }
+  },
+  {
+    "url": "https://www.geogebra.org/m/pythag01",
+    "title": "Pythagoras Theorem Proof - GeoGebra",
+    "expect": {
+      "subject": "maths",
+      "topic": "maths.lines_angles_triangles"
+    }
+  },
+  {
+    "url": "https://www.desmos.com/calculator",
+    "title": "Desmos | Graphing Calculator",
+    "expect": {
+      "subject": "general",
+      "topic": null
+    }
+  },
+  {
+    "url": "https://www.w3schools.com/python/python_lists.asp",
+    "title": "Python Lists",
+    "expect": {
+      "subject": "computer_science",
+      "topic": "computer_science.python_data_functions"
+    }
+  },
+  {
+    "url": "https://www.w3schools.com/html/",
+    "title": "HTML Tutorial",
+    "expect": {
+      "subject": "computer_science",
+      "topic": "computer_science.web_html"
+    }
+  },
+  {
+    "url": "https://www.w3schools.com/sql/sql_join.asp",
+    "title": "SQL Joins",
+    "expect": {
+      "subject": "computer_science",
+      "topic": "computer_science.databases_sql"
+    }
+  },
+  {
+    "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript",
+    "title": "JavaScript | MDN",
+    "expect": {
+      "subject": "general",
+      "topic": null
+    }
+  },
+  {
+    "url": "https://docs.python.org/3/tutorial/index.html",
+    "title": "The Python Tutorial",
+    "expect": {
+      "subject": "computer_science",
+      "topic": "computer_science.python_basics"
+    }
+  },
+  {
+    "url": "https://www.britannica.com/event/Revolt-of-1857",
+    "title": "Indian Mutiny | Causes, Summary, & Facts | Britannica",
+    "expect": {
+      "subject": "history",
+      "topic": "history.revolt_1857"
+    }
+  },
+  {
+    "url": "https://www.britannica.com/place/Mughal-Empire",
+    "title": "Mughal Empire | History, Map, & Emperors | Britannica",
+    "expect": {
+      "subject": "history",
+      "topic": "history.mughals_regional_powers"
+    }
+  },
+  {
+    "url": "https://www.britannica.com/animal/tiger",
+    "title": "Tiger | Facts, Information, & Habitat | Britannica",
+    "expect": {
+      "subject": "general",
+      "topic": null
+    }
+  },
+  {
+    "url": "https://openstax.org/books/college-physics/pages/7-1-work-the-scientific-definition",
+    "title": "7.1 Work: The Scientific Definition - College Physics | OpenStax",
+    "expect": {
+      "subject": "general",
+      "topic": null
+    }
+  },
+  {
+    "url": "https://science.nasa.gov/solar-system/",
+    "title": "Solar System Exploration - NASA Science",
+    "expect": {
+      "subject": "science",
+      "topic": "science.space_natural_phenomena"
+    }
+  },
+  {
+    "url": "https://www.isro.gov.in/Chandrayaan3.html",
+    "title": "Chandrayaan-3",
+    "expect": {
+      "subject": "general",
+      "topic": null
+    }
+  },
+  {
+    "url": "https://nios.ac.in/online-course-material/secondary-courses.aspx",
+    "title": "Secondary Courses",
+    "expect": {
+      "subject": "general",
+      "topic": null
+    }
+  },
+  {
+    "url": "https://www.duolingo.com/learn",
+    "title": "Duolingo",
+    "expect": {
+      "subject": "general",
+      "topic": null
+    }
+  },
+  {
+    "url": "https://scratch.mit.edu/projects/editor/",
+    "title": "Scratch - Imagine, Program, Share",
+    "expect": {
+      "subject": "general",
+      "topic": null
+    }
+  },
+  {
+    "url": "https://code.org/hourofcode",
+    "title": "Hour of Code",
+    "expect": {
+      "subject": "computer_science",
+      "topic": "computer_science.problem_solving"
+    }
+  },
+  {
+    "url": "https://en.wiktionary.org/wiki/serendipity",
+    "title": "serendipity - Wiktionary, the free dictionary",
+    "expect": {
+      "subject": "general",
+      "topic": null
+    }
+  },
+  {
+    "url": "https://www.ck12.org/chemistry/balancing-chemical-equations/",
+    "title": "Balancing Chemical Equations | CK-12 Foundation",
+    "expect": {
+      "subject": "science",
+      "topic": "science.chemical_reactions"
+    }
+  },
+  {
+    "url": "https://chem.libretexts.org/Bookshelves/Physical_Chemistry/Chemical_Kinetics",
+    "title": "Chemical Kinetics - Chemistry LibreTexts",
+    "expect": {
+      "subject": "chemistry",
+      "topic": "chemistry.chemical_kinetics"
+    }
+  },
+  {
+    "url": "https://www.coursera.org/learn/machine-learning",
+    "title": "Supervised Machine Learning | Coursera",
+    "expect": {
+      "subject": "computer_science",
+      "topic": "computer_science.emerging_trends"
+    }
+  },
+  {
+    "url": "https://nptel.ac.in/courses/106106145",
+    "title": "Programming, Data Structures and Algorithms",
+    "expect": {
+      "subject": "general",
+      "topic": null
+    }
+  },
+  {
+    "url": "https://onlinecourses.swayam.gov.in/cec24_cs01/preview",
+    "title": "Database Management System",
+    "expect": {
+      "subject": "computer_science",
+      "topic": "computer_science.databases_sql"
+    }
+  },
+  {
+    "url": "https://www.mathsisfun.com/algebra/quadratic-equation.html",
+    "title": "Quadratic Equations",
+    "expect": {
+      "subject": "maths",
+      "topic": "maths.quadratic_equations"
+    }
+  },
+  {
+    "url": "https://www.physicsclassroom.com/class/newtlaws",
+    "title": "Newton's Laws of Motion",
+    "expect": {
+      "subject": "science",
+      "topic": "science.force_laws_motion"
+    }
+  },
+  {
+    "url": "https://www.wolframalpha.com/input?i=quadratic+equation+x%5E2",
+    "title": "derivative of x^2 - Wolfram|Alpha",
+    "expect": {
+      "subject": "general",
+      "topic": null
+    }
+  },
+  {
+    "url": "https://dictionary.cambridge.org/dictionary/english/photosynthesis",
+    "title": "PHOTOSYNTHESIS | English meaning - Cambridge Dictionary",
+    "expect": {
+      "subject": "biology",
+      "topic": "biology.photosynthesis"
+    }
+  },
+  {
+    "url": "https://epathshala.nic.in/",
+    "title": "ePathshala",
+    "expect": {
+      "subject": "general",
+      "topic": null
+    }
+  },
+  {
+    "url": "https://cbseacademic.nic.in/curriculum_2025.html",
+    "title": "CBSE Curriculum",
+    "expect": {
+      "subject": "general",
+      "topic": null
+    }
+  },
+  {
+    "url": "https://olabs.edu.in/?sub=1&brch=6&sim=22",
+    "title": "Ohm's Law and Resistance",
+    "expect": {
+      "subject": "science",
+      "topic": "science.electricity"
+    }
+  },
+  {
+    "url": "http://ncert.nic.in:8080/textbook/pdf/kemh105.pdf",
+    "title": "Linear Inequalities",
+    "expect": {
+      "subject": "maths",
+      "topic": "maths.inequalities_linear_programming"
+    }
+  },
+  {
+    "url": "https://hindwi.org/kavita/kabir",
+    "title": "कबीर के दोहे | हिन्दवी",
+    "expect": {
+      "subject": "hindi",
+      "topic": "hindi.kavya"
+    }
+  },
+  {
+    "url": "https://sanskritdocuments.org/doc_z_misc_major_works/subhashita.html",
+    "title": "सुभाषितानि",
+    "expect": {
+      "subject": "sanskrit",
+      "topic": "sanskrit.textbooks_literature"
+    }
+  },
+  {
+    "url": "https://kids.nationalgeographic.com/animals/mammals/facts/tiger",
+    "title": "Tiger | National Geographic Kids",
+    "expect": {
+      "subject": "general",
+      "topic": null
+    }
+  },
+  {
+    "url": "https://hi.wikipedia.org/wiki/%E0%A4%AA%E0%A5%8D%E0%A4%B0%E0%A4%95%E0%A4%BE%E0%A4%B6_%E0%A4%B8%E0%A4%82%E0%A4%B6%E0%A5%8D%E0%A4%B2%E0%A5%87%E0%A4%B7%E0%A4%A3",
+    "title": "",
+    "expect": {
+      "subject": "biology",
+      "topic": "biology.photosynthesis"
+    }
+  },
+  {
+    "url": "https://hi.wikipedia.org/wiki/%E0%A4%AE%E0%A4%B9%E0%A4%BE%E0%A4%A4%E0%A5%8D%E0%A4%AE%E0%A4%BE_%E0%A4%97%E0%A4%BE%E0%A4%82%E0%A4%A7%E0%A5%80",
+    "title": "महात्मा गांधी - विकिपीडिया",
+    "expect": {
+      "subject": "history",
+      "topic": "history.national_movement"
+    }
+  },
+  {
+    "url": "https://hi.wikipedia.org/wiki/%E0%A4%A4%E0%A4%BE%E0%A4%9C%E0%A4%AE%E0%A4%B9%E0%A4%B2",
+    "title": "ताजमहल - विकिपीडिया",
+    "expect": {
+      "subject": "general",
+      "topic": null
+    }
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=abc123",
+    "title": "प्रकाश संश्लेषण | Class 11 Biology | हिंदी में",
+    "expect": {
+      "subject": "biology",
+      "topic": "biology.photosynthesis"
+    }
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=abc123",
+    "title": "प्रकाश संश्लेषण। कक्षा 11 जीव विज्ञान",
+    "expect": {
+      "subject": "biology",
+      "topic": "biology.photosynthesis"
+    }
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=abc123",
+    "title": "भिन्न और दशमलव | कक्षा 6 गणित",
+    "expect": {
+      "subject": "maths",
+      "topic": "maths.fractions"
+    }
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=abc123",
+    "title": "भिन्न | कक्षा 6 गणित",
+    "expect": null
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=abc123",
+    "title": "फ्रांसीसी क्रांति | कक्षा 9 इतिहास",
+    "expect": {
+      "subject": "history",
+      "topic": "history.french_revolution"
+    }
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=abc123",
+    "title": "समास और समास विग्रह | Class 10 Hindi Grammar",
+    "expect": {
+      "subject": "hindi",
+      "topic": "hindi.samas"
+    }
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=abc123",
+    "title": "ओम का नियम (Ohm's Law) | Class 10 Science",
+    "expect": {
+      "subject": "science",
+      "topic": "science.electricity"
+    }
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=abc123",
+    "title": "द्विघात समीकरण | Quadratic Equations Class 10",
+    "expect": {
+      "subject": "maths",
+      "topic": "maths.quadratic_equations"
+    }
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=abc123",
+    "title": "संधि विच्छेद ट्रिक | Hindi Vyakaran",
+    "expect": {
+      "subject": "hindi",
+      "topic": "hindi.sandhi"
+    }
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=abc123",
+    "title": "अलंकार | अनुप्रास अलंकार | Class 10 Hindi",
+    "expect": {
+      "subject": "hindi",
+      "topic": "hindi.alankar"
+    }
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=abc123",
+    "title": "लट् लकार धातु रूप | संस्कृत कक्षा 8",
+    "expect": {
+      "subject": "sanskrit",
+      "topic": "sanskrit.dhatu_roop"
+    }
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=abc123",
+    "title": "जैव विविधता एवं संरक्षण | Class 12 Biology",
+    "expect": {
+      "subject": "biology",
+      "topic": "biology.biodiversity"
+    }
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=abc123",
+    "title": "भारत की जलवायु | कक्षा 9 भूगोल",
+    "expect": {
+      "subject": "geography",
+      "topic": "geography.climate_india"
+    }
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=abc123",
+    "title": "पत्र लेखन | औपचारिक पत्र का प्रारूप",
+    "expect": {
+      "subject": "hindi",
+      "topic": "hindi.lekhan"
+    }
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=abc123",
+    "title": "राष्ट्रीय आय | National Income Class 12 Economics",
+    "expect": {
+      "subject": "economics",
+      "topic": "economics.national_income"
+    }
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=abc123",
+    "title": "मुद्रा और साख | Money and Credit Class 10",
+    "expect": {
+      "subject": "economics",
+      "topic": "economics.money_credit"
+    }
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=abc123",
+    "title": "शब्द रूप और धातु रूप | संस्कृत व्याकरण",
+    "expect": {
+      "subject": "sanskrit",
+      "topic": "sanskrit.shabd_roop"
+    }
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=abc123",
+    "title": "हिंदी गाने 2026 | नए गाने",
+    "expect": null
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=abc123",
+    "title": "बिग बॉस हाइलाइट्स | Bigg Boss",
+    "expect": null
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=abc123",
+    "title": "Photosynthesis | Light reactions and Calvin cycle | Class 11",
+    "expect": {
+      "subject": "biology",
+      "topic": "biology.photosynthesis"
+    }
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=abc123",
+    "title": "Electrostatic Potential and Capacitance | Class 12 Physics One Shot",
+    "expect": {
+      "subject": "physics",
+      "topic": "physics.electrostatics"
+    }
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=abc123",
+    "title": "Linear Equations in One Variable | Class 8 Maths",
+    "expect": {
+      "subject": "maths",
+      "topic": "maths.linear_eq_one_var"
+    }
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=abc123",
+    "title": "The French Revolution Class 9 History Full Chapter",
+    "expect": {
+      "subject": "history",
+      "topic": "history.french_revolution"
+    }
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=abc123",
+    "title": "Federalism explained",
+    "expect": null
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=abc123",
+    "title": "Federalism | Class 10 | Power Sharing in Belgium and Sri Lanka",
+    "expect": {
+      "subject": "political_science",
+      "topic": "political_science.federalism_power_sharing"
+    }
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=abc123",
+    "title": "Ohm's Law Explained",
+    "expect": {
+      "subject": "science",
+      "topic": "science.electricity"
+    }
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=abc123",
+    "title": "Newton's Laws of Motion - Class 9 Science",
+    "expect": {
+      "subject": "science",
+      "topic": "science.force_laws_motion"
+    }
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=abc123",
+    "title": "Pythagoras Theorem Proof",
+    "expect": {
+      "subject": "maths",
+      "topic": "maths.lines_angles_triangles"
+    }
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=abc123",
+    "title": "Mitosis vs Meiosis",
+    "expect": {
+      "subject": "biology",
+      "topic": "biology.cell_and_division"
+    }
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=abc123",
+    "title": "Python Tutorial for Beginners - Full Course",
+    "expect": {
+      "subject": "computer_science",
+      "topic": "computer_science.python_basics"
+    }
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=abc123",
+    "title": "SQL Joins Explained",
+    "expect": {
+      "subject": "computer_science",
+      "topic": "computer_science.databases_sql"
+    }
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=abc123",
+    "title": "Journal Entries Class 11 Accountancy",
+    "expect": {
+      "subject": "accountancy",
+      "topic": "accountancy.journal_ledger"
+    }
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=abc123",
+    "title": "Principles of Management by Henri Fayol",
+    "expect": {
+      "subject": "business_studies",
+      "topic": "business_studies.management"
+    }
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=abc123",
+    "title": "Cold War Explained | Class 12 Political Science",
+    "expect": {
+      "subject": "political_science",
+      "topic": "political_science.cold_war"
+    }
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=abc123",
+    "title": "Active and Passive Voice | English Grammar",
+    "expect": {
+      "subject": "english",
+      "topic": "english.voice_speech_clauses"
+    }
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=abc123",
+    "title": "Tenses in English Grammar",
+    "expect": {
+      "subject": "english",
+      "topic": "english.tenses"
+    }
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=abc123",
+    "title": "Letter to the Editor Format Class 12",
+    "expect": {
+      "subject": "english",
+      "topic": "english.letter_writing"
+    }
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=abc123",
+    "title": "Chemical Bonding and Molecular Structure One Shot",
+    "expect": {
+      "subject": "chemistry",
+      "topic": "chemistry.chemical_bonding"
+    }
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=abc123",
+    "title": "Haloalkanes and Haloarenes Class 12 Chemistry",
+    "expect": {
+      "subject": "chemistry",
+      "topic": "chemistry.halo_alcohols"
+    }
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=abc123",
+    "title": "Nationalism in Europe Class 10 History",
+    "expect": {
+      "subject": "history",
+      "topic": "history.nationalism_europe"
+    }
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=abc123",
+    "title": "Resources and Development Class 10 Geography",
+    "expect": {
+      "subject": "geography",
+      "topic": "geography.resources_soil_water"
+    }
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=abc123",
+    "title": "Sectors of the Indian Economy | Class 10",
+    "expect": {
+      "subject": "economics",
+      "topic": "economics.development_sectors"
+    }
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=abc123",
+    "title": "Partnership Deed and Interest on Capital | Class 12",
+    "expect": {
+      "subject": "accountancy",
+      "topic": "accountancy.partnership"
+    }
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=abc123",
+    "title": "Kirchhoff's Laws and Wheatstone Bridge",
+    "expect": {
+      "subject": "physics",
+      "topic": "physics.current_electricity"
+    }
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=abc123",
+    "title": "Human Reproduction Class 12 Biology",
+    "expect": {
+      "subject": "biology",
+      "topic": "biology.human_reproduction"
+    }
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=abc123",
+    "title": "Integration by Parts | Class 12 Maths",
+    "expect": {
+      "subject": "maths",
+      "topic": "maths.integrals"
+    }
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=abc123",
+    "title": "Matrices and Determinants One Shot",
+    "expect": {
+      "subject": "maths",
+      "topic": "maths.matrices_determinants"
+    }
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=abc123",
+    "title": "Lost Spring Class 12 English Flamingo",
+    "expect": {
+      "subject": "english",
+      "topic": "english.literature_11_12"
+    }
+  },
+  {
+    "url": "https://youtu.be/xYz123",
+    "title": "Quadratic Formula Derivation",
+    "expect": {
+      "subject": "maths",
+      "topic": "maths.quadratic_equations"
+    }
+  },
+  {
+    "url": "https://m.youtube.com/watch?v=q1",
+    "title": "Balance Sheet Format Class 11",
+    "expect": {
+      "subject": "accountancy",
+      "topic": "accountancy.financial_statements"
+    }
+  },
+  {
+    "url": "https://m.youtube.com/watch?v=q2",
+    "title": "Photosynthesis",
+    "expect": null
+  },
+  {
+    "url": "https://vimeo.com/123456",
+    "title": "Trigonometric Ratios lecture",
+    "expect": {
+      "subject": "maths",
+      "topic": "maths.trigonometry"
+    }
+  },
+  {
+    "url": "https://vimeo.com/123457",
+    "title": "Wedding highlights film",
+    "expect": null
+  },
+  {
+    "url": "https://www.youtube-nocookie.com/embed/abc",
+    "title": "Human Eye and the Colourful World",
+    "expect": {
+      "subject": "science",
+      "topic": "science.light"
+    }
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=abc123",
+    "title": "Power Rangers Episode 4",
+    "expect": null
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=abc123",
+    "title": "Power ranger episode 4 full",
+    "expect": null
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=abc123",
+    "title": "Chemistry between actors in the new movie",
+    "expect": null
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=abc123",
+    "title": "Transformers: Rise of the Beasts Official Trailer",
+    "expect": null
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=abc123",
+    "title": "Pokemon Evolution Compilation",
+    "expect": null
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=abc123",
+    "title": "Monopoly board game night",
+    "expect": null
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=abc123",
+    "title": "Top 10 cell phones of 2026",
+    "expect": null
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=abc123",
+    "title": "Arijit Singh romantic songs jukebox",
+    "expect": null
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=abc123",
+    "title": "Minecraft survival episode 12",
+    "expect": null
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=abc123",
+    "title": "India vs Australia highlights",
+    "expect": null
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=abc123",
+    "title": "Funny cat videos compilation",
+    "expect": null
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=abc123",
+    "title": "Lofi beats to study to",
+    "expect": null
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=abc123",
+    "title": "Electric guitar solo cover",
+    "expect": null
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=abc123",
+    "title": "Gravity Falls season 2 recap",
+    "expect": null
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=abc123",
+    "title": "The Sound of Music full movie",
+    "expect": null
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=abc123",
+    "title": "Mahabharat episode 12",
+    "expect": null
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=abc123",
+    "title": "Energy drink taste test",
+    "expect": null
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=abc123",
+    "title": "Class reunion vlog",
+    "expect": null
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=abc123",
+    "title": "Magnet fishing gone wrong",
+    "expect": null
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=abc123",
+    "title": "Field day at school vlog",
+    "expect": null
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=abc123",
+    "title": "Kinetic sand satisfying video",
+    "expect": null
+  },
+  {
+    "url": "https://www.amazon.in/s?k=cell+phone+covers",
+    "title": "Buy cell phone covers online",
+    "expect": null
+  },
+  {
+    "url": "https://www.amazon.in/NCERT-Mathematics-Textbook-Class-10/dp/B0123",
+    "title": "NCERT Mathematics Textbook Quadratic Equations",
+    "expect": null
+  },
+  {
+    "url": "https://www.flipkart.com/photosynthesis-kit/p/itm1",
+    "title": "Photosynthesis kit for kids",
+    "expect": null
+  },
+  {
+    "url": "https://www.instagram.com/explore/",
+    "title": "Instagram",
+    "expect": null
+  },
+  {
+    "url": "https://www.facebook.com/",
+    "title": "Facebook - log in or sign up",
+    "expect": null
+  },
+  {
+    "url": "https://twitter.com/someone/status/1",
+    "title": "Quadratic equations are hard",
+    "expect": null
+  },
+  {
+    "url": "https://x.com/home",
+    "title": "Home / X",
+    "expect": null
+  },
+  {
+    "url": "https://www.ndtv.com/india-news/parliament-federalism-bill-1",
+    "title": "Parliament passes bill on federalism",
+    "expect": null
+  },
+  {
+    "url": "https://timesofindia.indiatimes.com/india/election-commission/articleshow/1.cms",
+    "title": "Election commission announces dates",
+    "expect": null
+  },
+  {
+    "url": "https://store.steampowered.com/app/289070/",
+    "title": "Sid Meier's Civilization VI",
+    "expect": null
+  },
+  {
+    "url": "https://www.roblox.com/games/1/Photosynthesis-Tycoon",
+    "title": "Photosynthesis Tycoon",
+    "expect": null
+  },
+  {
+    "url": "https://www.google.com/search?q=photosynthesis",
+    "title": "photosynthesis - Google Search",
+    "expect": null
+  },
+  {
+    "url": "https://www.bing.com/search?q=fractions",
+    "title": "fractions - Search",
+    "expect": null
+  },
+  {
+    "url": "https://www.netflix.com/title/80000001",
+    "title": "Cosmos: A Spacetime Odyssey",
+    "expect": null
+  },
+  {
+    "url": "https://www.reddit.com/r/learnmath/",
+    "title": "r/learnmath: fractions help",
+    "expect": null
+  },
+  {
+    "url": "https://www.hotstar.com/in/sports/cricket",
+    "title": "Indian Premier League",
+    "expect": null
+  },
+  {
+    "url": "https://web.whatsapp.com/",
+    "title": "WhatsApp",
+    "expect": null
+  },
+  {
+    "url": "https://fakewikipedia.org/wiki/Fraction",
+    "title": "Fraction",
+    "expect": null
+  },
+  {
+    "url": "https://wikipedia.org.evil.example/wiki/Fraction",
+    "title": "Fraction",
+    "expect": null
+  },
+  {
+    "url": "https://youtube.com.example.net/watch?v=1",
+    "title": "Photosynthesis light reactions",
+    "expect": null
+  },
+  {
+    "url": "https://notyoutube.com/watch",
+    "title": "Photosynthesis light reactions",
+    "expect": null
+  },
+  {
+    "url": "ftp://ncert.nic.in/file",
+    "title": "Quadratic Equations",
+    "expect": null
+  },
+  {
+    "url": "chrome://settings/",
+    "title": "Settings",
+    "expect": null
+  },
+  {
+    "url": "file:///home/user/fractions.pdf",
+    "title": "fractions.pdf",
+    "expect": null
+  },
+  {
+    "url": "about:blank",
+    "title": "",
+    "expect": null
+  },
+  {
+    "url": "https://en.wikipedia.org/wiki/Taj_Mahal",
+    "title": "Taj Mahal - Wikipedia",
+    "expect": {
+      "subject": "general",
+      "topic": null
+    }
+  },
+  {
+    "url": "https://en.wikipedia.org/wiki/Main_Page",
+    "title": "Wikipedia, the free encyclopedia",
+    "expect": {
+      "subject": "general",
+      "topic": null
+    }
+  },
+  {
+    "url": "https://www.khanacademy.org/",
+    "title": "Khan Academy | Free Online Courses, Lessons & Practice",
+    "expect": {
+      "subject": "general",
+      "topic": null
+    }
+  },
+  {
+    "url": "https://ncert.nic.in/textbook.php",
+    "title": "NCERT Textbooks",
+    "expect": {
+      "subject": "general",
+      "topic": null
+    }
+  },
+  {
+    "url": "https://en.wikipedia.org/wiki/Cell_(biology)",
+    "title": "Cell (biology) - Wikipedia",
+    "expect": {
+      "subject": "general",
+      "topic": null
+    }
+  },
+  {
+    "url": "https://en.wikipedia.org/wiki/Power_(physics)",
+    "title": "Power (physics) - Wikipedia",
+    "expect": {
+      "subject": "general",
+      "topic": null
+    }
+  },
+  {
+    "url": "https://en.wikipedia.org/wiki/Transformers_(film)",
+    "title": "Transformers (film) - Wikipedia",
+    "expect": {
+      "subject": "general",
+      "topic": null
+    }
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=abc123",
+    "title": "PHOTOSYNTHESIS!!! light-reactions & CALVIN-cycle",
+    "expect": {
+      "subject": "biology",
+      "topic": "biology.photosynthesis"
+    }
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=abc123",
+    "title": "Quadratic Equations",
+    "expect": {
+      "subject": "maths",
+      "topic": "maths.quadratic_equations"
+    }
+  },
+  {
+    "url": "https://en.wikipedia.org/wiki/Main_Page",
+    "title": "Ohm’s Law",
+    "expect": {
+      "subject": "science",
+      "topic": "science.electricity"
+    }
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=abc123",
+    "title": "quadratic–equations",
+    "expect": {
+      "subject": "maths",
+      "topic": "maths.quadratic_equations"
+    }
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=abc123",
+    "title": "quadraticequations",
+    "expect": null
+  },
+  {
+    "url": "https://en.wikipedia.org/wiki/Mitosis_and_ecosystem",
+    "title": "",
+    "expect": {
+      "subject": "biology",
+      "topic": "biology.cell_and_division"
+    }
+  },
+  {
+    "url": "https://en.wikipedia.org/wiki/Quadratic%20equation%2BQuadratic_formula",
+    "title": "",
+    "expect": {
+      "subject": "maths",
+      "topic": "maths.quadratic_equations"
+    }
+  },
+  {
+    "url": "https://en.wikipedia.org/wiki/%E0%A4%ZZ_bad_escape_fraction",
+    "title": "",
+    "expect": {
+      "subject": "maths",
+      "topic": "maths.fractions"
+    }
+  }
+]

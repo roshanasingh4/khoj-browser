@@ -25,6 +25,7 @@ Commands (run in order on the first CI stage; later stages run unpack/build):
 import argparse
 import base64
 import hashlib
+import json
 import os
 import platform
 import re
@@ -355,26 +356,71 @@ def cmd_smoke(args):
                check=False).returncode
 
 
+def khoj_version():
+    version = (REPO / 'khoj_version.txt').read_text().strip()
+    if not re.fullmatch(r'\d+\.\d+\.\d+', version):
+        sys.exit(f'Invalid khoj_version.txt: {version!r}')
+    return version
+
+
+def make_dmg(app, dmg):
+    """Builds a compressed DMG holding the app and an Applications symlink."""
+    staging = dmg.parent / 'dmg-staging'
+    shutil.rmtree(staging, ignore_errors=True)
+    staging.mkdir()
+    try:
+        run(['ditto', app, staging / app.name])
+        (staging / 'Applications').symlink_to('/Applications')
+        if dmg.exists():
+            dmg.unlink()
+        # hdiutil on CI runners sometimes fails with "Resource busy"; retry.
+        for attempt in range(1, 4):
+            result = run(['hdiutil', 'create', '-volname', 'Khoj', '-srcfolder', staging,
+                          '-fs', 'HFS+', '-format', 'ULFO', '-ov', dmg], check=False)
+            if result.returncode == 0:
+                break
+            if attempt == 3:
+                sys.exit(f'hdiutil create failed with exit code {result.returncode}')
+            log(f'hdiutil failed (attempt {attempt}); retrying')
+            time.sleep(15 * attempt)
+        run(['hdiutil', 'verify', dmg])
+    finally:
+        shutil.rmtree(staging, ignore_errors=True)
+
+
 def cmd_package(args):
     _, _, _, out = paths(args.workdir)
     dist = Path(args.output).resolve()
     dist.mkdir(parents=True, exist_ok=True)
-    version = chromium_version()
+    version = khoj_version()
     if IS_WIN:
-        name = f'{args.name}-{version}-windows-x64-installer.exe'
-        shutil.copy2(out / 'mini_installer.exe', dist / name)
-        artifacts = [dist / name]
+        target = 'windows-x64'
+        artifact = dist / f'{args.name}-{version}-{target}-setup.exe'
+        shutil.copy2(out / 'mini_installer.exe', artifact)
     else:
+        target = 'macos-arm64'
         app = product_name(out)
+        if app.name != 'Khoj.app':
+            log(f'warning: expected Khoj.app, found {app.name} (branding not applied?)')
         # Ad-hoc signature so the app runs on Apple Silicon; real signing comes later.
         run(['codesign', '--force', '--deep', '--sign', '-', app])
-        name = f'{args.name}-{version}-macos-arm64.zip'
-        run(['ditto', '-c', '-k', '--sequesterRsrc', '--keepParent', app, dist / name])
-        artifacts = [dist / name]
-    with open(dist / 'SHA256SUMS.txt', 'w') as sums:
-        for artifact in artifacts:
-            sums.write(f'{sha256(artifact)}  {artifact.name}\n')
-            log(f'packaged {artifact.name} ({artifact.stat().st_size / 2**20:.0f} MiB)')
+        artifact = dist / f'{args.name}-{version}-{target}.dmg'
+        make_dmg(app, artifact)
+    digest = sha256(artifact)
+    size = artifact.stat().st_size
+    with open(dist / 'SHA256SUMS.txt', 'w', newline='\n') as sums:
+        sums.write(f'{digest}  {artifact.name}\n')
+    info = {
+        'khoj_version': version,
+        'chromium_version': chromium_version(),
+        'platform': target,
+        'git_commit': os.environ.get('GITHUB_SHA', ''),
+        'artifact': {'name': artifact.name, 'size': size, 'sha256': digest},
+    }
+    with open(dist / 'build-info.json', 'w', newline='\n') as handle:
+        json.dump(info, handle, indent=2)
+        handle.write('\n')
+    log(f'packaged {artifact.name} ({size / 2**20:.0f} MiB)')
 
 
 def main():

@@ -1,0 +1,36 @@
+{{define "content"}}
+<div class="pagehead">
+  <div>
+    <h1>{{.T "groups.title"}}</h1>
+    <p class="muted">{{if .IsAdmin}}{{.T "groups.intro.admin"}}{{else}}{{.T "groups.intro.viewer"}}{{end}}</p>
+  </div>
+</div>
+{{if .IsAdmin}}
+<section class="card" aria-labelledby="newgroup-h">
+  <h2 id="newgroup-h">{{.T "groups.new"}}</h2>
+  <form method="post" action="/groups" class="form-inline">
+    <input type="hidden" name="csrf" value="{{.CSRF}}">
+    <div class="field grow">
+      <label for="name">{{.T "field.group_name"}}</label>
+      <input id="name" name="name" required maxlength="80" value="{{.Data.Name}}" aria-describedby="name-hint">
+      <p class="hint" id="name-hint">{{.T "groups.name.hint"}}</p>
+    </div>
+    <button type="submit" class="btn btn-primary">{{.T "groups.create"}}</button>
+  </form>
+</section>
+{{end}}
+{{if .Data.Groups}}
+<ul class="cards" role="list">
+  {{range .Data.Groups}}
+  <li class="card groupcard">
+    <h2><a href="/groups/{{.ID}}">{{.Name}}</a></h2>
+    <p class="muted">{{$.T "groups.devices" .DeviceCount}} · {{$.T "groups.members" .MemberCount}}</p>
+  </li>
+  {{end}}
+</ul>
+{{else}}
+<div class="card empty">
+  <p>{{if .IsAdmin}}{{.T "groups.empty.admin"}}{{else}}{{.T "groups.empty.viewer"}}{{end}}</p>
+</div>
+{{end}}
+{{end}}

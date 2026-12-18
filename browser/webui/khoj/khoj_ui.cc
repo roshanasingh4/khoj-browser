@@ -18,7 +18,11 @@
 #include "chrome/browser/khoj/khoj_strings.h"
 #include "chrome/browser/khoj/khoj_webui_resources.h"
 #include "chrome/browser/profiles/profile.h"
+#include "chrome/browser/khoj/khoj_services.h"
+#include "chrome/browser/khoj/khoj_update.h"
 #include "chrome/browser/ui/webui/khoj/khoj_guardian_handler.h"
+#include "chrome/browser/ui/webui/khoj/khoj_learning_handler.h"
+#include "chrome/browser/ui/webui/khoj/khoj_update_handler.h"
 #include "chrome/browser/search_engines/template_url_service_factory.h"
 #include "chrome/browser/search_engines/ui_thread_search_terms_data.h"
 #include "chrome/browser/ui/webui/favicon_source.h"
@@ -144,6 +148,21 @@ std::map<std::string, std::string> ProtectionStates(Profile* profile) {
   return states;
 }
 
+// The newer version for the new tab page's update notice, or empty.
+std::string AvailableUpdateVersion() {
+  UpdateChecker* checker = GetUpdateChecker();
+  if (!checker || !checker->available()) {
+    return std::string();
+  }
+  const UpdateChecker::Status status = checker->status();
+  if (status != UpdateChecker::Status::kAvailable &&
+      status != UpdateChecker::Status::kDownloaded &&
+      status != UpdateChecker::Status::kDownloadFailed) {
+    return std::string();
+  }
+  return checker->available()->version;
+}
+
 }  // namespace
 
 KhojUI::KhojUI(content::WebUI* web_ui, const std::string& host)
@@ -153,10 +172,20 @@ KhojUI::KhojUI(content::WebUI* web_ui, const std::string& host)
     SetUpSource(profile, host, kNewTabResources, kNewTabStrings,
                 {{"searchUrl", SearchUrlTemplate(profile)},
                  {"defaultShortcuts", std::string(kDefaultShortcutsJson)},
-                 {"faviconBase", "chrome://favicon2/"}});
+                 {"faviconBase", "chrome://favicon2/"},
+                 {"updateVersion", AvailableUpdateVersion()}});
     content::URLDataSource::Add(
         profile, std::make_unique<FaviconSource>(
                      profile, chrome::FaviconUrlFormat::kFavicon2));
+  } else if (host == kLearningHost) {
+    SetUpSource(profile, host, kLearningResources, kLearningStrings, {});
+    web_ui->AddMessageHandler(
+        std::make_unique<LearningHandler>(profile->GetPath()));
+  } else if (host == kUpdateHost) {
+    SetUpSource(profile, host, kUpdateResources, kUpdateStrings,
+                {{"currentVersion", std::string(kKhojVersion)},
+                 {"chromiumVersion", std::string(kChromiumVersion)}});
+    web_ui->AddMessageHandler(std::make_unique<UpdateHandler>(profile));
   } else if (host == kGuardianHost) {
     SetUpSource(profile, host, kGuardianResources, kGuardianStrings, {});
     web_ui->AddMessageHandler(std::make_unique<GuardianHandler>());
@@ -202,6 +231,30 @@ std::unique_ptr<content::WebUIController>
 KhojGuardianUIConfig::CreateWebUIController(content::WebUI* web_ui,
                                             const GURL& url) {
   return std::make_unique<KhojUI>(web_ui, kGuardianHost);
+}
+
+KhojLearningUIConfig::KhojLearningUIConfig()
+    : WebUIConfig(content::kChromeUIScheme, kLearningHost) {}
+
+bool KhojLearningUIConfig::IsWebUIEnabled(
+    content::BrowserContext* browser_context) {
+  // Incognito and Guest windows record no learning time.
+  return !Profile::FromBrowserContext(browser_context)->IsOffTheRecord();
+}
+
+std::unique_ptr<content::WebUIController>
+KhojLearningUIConfig::CreateWebUIController(content::WebUI* web_ui,
+                                            const GURL& url) {
+  return std::make_unique<KhojUI>(web_ui, kLearningHost);
+}
+
+KhojUpdateUIConfig::KhojUpdateUIConfig()
+    : WebUIConfig(content::kChromeUIScheme, kUpdateHost) {}
+
+std::unique_ptr<content::WebUIController>
+KhojUpdateUIConfig::CreateWebUIController(content::WebUI* web_ui,
+                                          const GURL& url) {
+  return std::make_unique<KhojUI>(web_ui, kUpdateHost);
 }
 
 }  // namespace khoj

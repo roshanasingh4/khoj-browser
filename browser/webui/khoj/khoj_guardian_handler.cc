@@ -12,7 +12,12 @@
 #include "base/functional/callback_helpers.h"
 #include "base/task/thread_pool.h"
 #include "base/time/time.h"
+#include "base/i18n/time_formatting.h"
+#include "base/strings/utf_string_conversions.h"
 #include "chrome/browser/browser_process.h"
+#include "chrome/browser/khoj/khoj_dashboard.h"
+#include "chrome/browser/khoj/khoj_services.h"
+#include "net/base/network_interfaces.h"
 #include "components/policy/core/common/policy_map.h"
 #include "components/policy/core/common/policy_namespace.h"
 #include "components/policy/core/common/policy_service.h"
@@ -117,6 +122,18 @@ void GuardianHandler::RegisterMessages() {
   web_ui()->RegisterMessageCallback(
       "getManagement",
       base::BindRepeating(&GuardianHandler::HandleGetManagement,
+                          base::Unretained(this)));
+  web_ui()->RegisterMessageCallback(
+      "getDashboard",
+      base::BindRepeating(&GuardianHandler::HandleGetDashboard,
+                          base::Unretained(this)));
+  web_ui()->RegisterMessageCallback(
+      "linkDashboard",
+      base::BindRepeating(&GuardianHandler::HandleLinkDashboard,
+                          base::Unretained(this)));
+  web_ui()->RegisterMessageCallback(
+      "unlinkDashboard",
+      base::BindRepeating(&GuardianHandler::HandleUnlinkDashboard,
                           base::Unretained(this)));
 }
 
@@ -273,6 +290,80 @@ void GuardianHandler::OnManagement(const std::string& callback_id,
   reply.Set("guardian", state.has_pin);
   reply.Set("organisation", HasOrganisationPolicies(state.has_pin));
   Reply(callback_id, std::move(reply));
+}
+
+void GuardianHandler::HandleGetDashboard(const base::ListValue& args) {
+  const std::string callback_id = args[0].GetString();
+  DashboardClient* client = GetDashboardClient();
+  if (!client) {
+    OnDashboardState(callback_id, DashboardState());
+    return;
+  }
+  client->GetState(base::BindOnce(&GuardianHandler::OnDashboardState,
+                                  weak_factory_.GetWeakPtr(), callback_id));
+}
+
+void GuardianHandler::OnDashboardState(const std::string& callback_id,
+                                       const DashboardState& state) {
+  base::DictValue reply;
+  reply.Set("linked", state.linked);
+  reply.Set("revoked", state.revoked);
+  reply.Set("serverName", state.server_name);
+  reply.Set("serverUrl", state.server_url);
+  reply.Set("deviceName", state.device_name);
+  reply.Set("lastReport",
+            state.last_report.is_null()
+                ? std::string()
+                : base::UTF16ToUTF8(
+                      base::TimeFormatFriendlyDateAndTime(state.last_report)));
+  // The computer's own name, as a starting point for the guardian.
+  reply.Set("suggestedDeviceName", net::GetHostName().substr(0, 64));
+  // Only the guardian may see the dashboard link details.
+  if (!unlocked_) {
+    reply.Set("serverUrl", std::string());
+    reply.Set("deviceName", std::string());
+  }
+  Reply(callback_id, std::move(reply));
+}
+
+void GuardianHandler::HandleLinkDashboard(const base::ListValue& args) {
+  const std::string callback_id = args[0].GetString();
+  DashboardClient* client = GetDashboardClient();
+  if (!unlocked_ || !client || args.size() < 4 || !args[1].is_string() ||
+      !args[2].is_string() || !args[3].is_string()) {
+    OnLinked(callback_id, "locked");
+    return;
+  }
+  client->Link(args[1].GetString(), args[2].GetString(), args[3].GetString(),
+               base::BindOnce(&GuardianHandler::OnLinked,
+                              weak_factory_.GetWeakPtr(), callback_id));
+}
+
+void GuardianHandler::OnLinked(const std::string& callback_id,
+                               const std::string& error) {
+  base::DictValue reply;
+  reply.Set("ok", error.empty());
+  if (!error.empty()) {
+    reply.Set("error", error);
+  }
+  Reply(callback_id, std::move(reply));
+}
+
+void GuardianHandler::HandleUnlinkDashboard(const base::ListValue& args) {
+  const std::string callback_id = args[0].GetString();
+  DashboardClient* client = GetDashboardClient();
+  if (!unlocked_ || !client) {
+    OnLinked(callback_id, "locked");
+    return;
+  }
+  client->Unlink(base::BindOnce(
+      [](base::WeakPtr<GuardianHandler> handler, std::string callback_id,
+         bool ok) {
+        if (handler) {
+          handler->OnLinked(callback_id, ok ? std::string() : "server");
+        }
+      },
+      weak_factory_.GetWeakPtr(), callback_id));
 }
 
 }  // namespace khoj

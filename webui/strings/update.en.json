@@ -1,0 +1,154 @@
+{
+  "title": {
+    "text": "Updates",
+    "desc": "Tab title of khoj://update."
+  },
+  "productName": {
+    "text": "Khoj",
+    "desc": "Product name."
+  },
+  "heading": {
+    "text": "Updates",
+    "desc": "Main heading."
+  },
+  "versionLine": {
+    "text": "Khoj $1, based on Chromium $2",
+    "desc": "Version line. $1 Khoj version, $2 Chromium version."
+  },
+  "lastChecked": {
+    "text": "Last checked $1.",
+    "desc": "$1 is a date and time."
+  },
+  "notConfiguredTitle": {
+    "text": "Update checks are not set up in this build",
+    "desc": "Status title."
+  },
+  "notConfiguredDetail": {
+    "text": "Download new versions from the Khoj releases page on GitHub.",
+    "desc": "Status detail."
+  },
+  "idleTitle": {
+    "text": "Khoj checks for updates once a day",
+    "desc": "Status title before the first check."
+  },
+  "checkingTitle": {
+    "text": "Checking for updates…",
+    "desc": "Status title."
+  },
+  "upToDateTitle": {
+    "text": "Khoj is up to date",
+    "desc": "Status title."
+  },
+  "availableTitle": {
+    "text": "Khoj $1 is available",
+    "desc": "Status title. $1 is the new version."
+  },
+  "criticalTitle": {
+    "text": "Important update: Khoj $1",
+    "desc": "Status title for a critical update."
+  },
+  "availableDetail": {
+    "text": "Khoj downloads the installer for this computer and checks that it is exactly the file the Khoj team published.",
+    "desc": "Status detail."
+  },
+  "noDownloadDetail": {
+    "text": "This version is not available for this computer yet.",
+    "desc": "Status detail."
+  },
+  "download": {
+    "text": "Download ($1 MB)",
+    "desc": "Button. $1 is the size in megabytes."
+  },
+  "tryAgain": {
+    "text": "Try again",
+    "desc": "Button after a failed download."
+  },
+  "downloadingTitle": {
+    "text": "Downloading Khoj $1…",
+    "desc": "Status title."
+  },
+  "downloadingDetail": {
+    "text": "You can keep browsing while it downloads.",
+    "desc": "Status detail."
+  },
+  "downloadedTitle": {
+    "text": "Khoj $1 is downloaded and checked",
+    "desc": "Status title."
+  },
+  "downloadedDetail": {
+    "text": "Saved in your Downloads folder as $1.",
+    "desc": "Status detail. $1 is a file name."
+  },
+  "showInFolder": {
+    "text": "Show in folder",
+    "desc": "Button."
+  },
+  "releaseNotes": {
+    "text": "What's new",
+    "desc": "Link to release notes."
+  },
+  "checkNow": {
+    "text": "Check now",
+    "desc": "Button."
+  },
+  "checkFailedTitle": {
+    "text": "Couldn't check for updates",
+    "desc": "Status title."
+  },
+  "checkFailedDetail": {
+    "text": "Check the internet connection and try again.",
+    "desc": "Status detail."
+  },
+  "downloadFailedTitle": {
+    "text": "The download didn't finish",
+    "desc": "Status title."
+  },
+  "downloadFailedDetail": {
+    "text": "The connection dropped, or the file was not exactly what the Khoj team published, so Khoj deleted it.",
+    "desc": "Status detail."
+  },
+  "installSteps": {
+    "text": "To install:",
+    "desc": "Heading of install steps."
+  },
+  "installWin1": {
+    "text": "Close Khoj.",
+    "desc": "Windows step 1."
+  },
+  "installWin2": {
+    "text": "Open the downloaded file. If Windows shows \"Windows protected your PC\", choose More info, then Run anyway.",
+    "desc": "Windows step 2."
+  },
+  "installWin3": {
+    "text": "Open Khoj again. Your bookmarks, settings and guardian PIN stay as they are.",
+    "desc": "Windows step 3."
+  },
+  "installMac1": {
+    "text": "Quit Khoj.",
+    "desc": "Mac step 1."
+  },
+  "installMac2": {
+    "text": "Open the downloaded file and drag Khoj into Applications, replacing the old one.",
+    "desc": "Mac step 2."
+  },
+  "installMac3": {
+    "text": "Open Khoj. If macOS blocks it, go to System Settings, then Privacy & Security, and choose Open Anyway.",
+    "desc": "Mac step 3."
+  },
+  "aboutTitle": {
+    "text": "About updates",
+    "desc": "Heading."
+  },
+  "aboutDaily": {
+    "text": "Once a day, Khoj asks GitHub whether a new version exists. The request carries no cookies and nothing that identifies you.",
+    "desc": "Explanation."
+  },
+  "aboutSigned": {
+    "text": "Khoj trusts an update only if it is signed with the Khoj team's key, and checks every downloaded file against it.",
+    "desc": "Explanation."
+  },
+  "aboutUnsigned": {
+    "text": "This early version of Khoj does not install updates by itself yet, so you install them in a few clicks.",
+    "desc": "Explanation."
+  }
+}

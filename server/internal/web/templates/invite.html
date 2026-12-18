@@ -1,0 +1,18 @@
+{{define "content"}}
+<div class="card narrow">
+  <h1>{{.T "invite.title"}}</h1>
+  <p>
+    {{if eq .Data.Invite.Role "admin"}}{{.T "invite.intro.admin"}}{{else}}{{.T "invite.intro.viewer"}}{{end}}
+    {{if .Data.Invite.GroupName}}{{.T "invite.intro.group" .Data.Invite.GroupName}}{{end}}
+  </p>
+  <form method="post" action="" class="form">
+    <input type="hidden" name="csrf" value="{{.CSRF}}">
+    <div class="field">
+      <label for="email">{{.T "field.email"}}</label>
+      <input id="email" name="email" type="email" autocomplete="username" required maxlength="254" value="{{.Data.Email}}">
+    </div>
+    {{template "newpassword" .}}
+    <button class="btn btn-primary btn-block" type="submit">{{.T "invite.submit"}}</button>
+  </form>
+</div>
+{{end}}

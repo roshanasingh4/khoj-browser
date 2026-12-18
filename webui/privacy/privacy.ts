@@ -3,10 +3,16 @@
 // found in the LICENSE file.
 
 // khoj://privacy: fills in who manages this browser (a guardian PIN, a
-// school's policies, both or neither).
+// school's policies, both or neither) and which dashboard, if any, receives
+// daily totals.
 
 import {sendWithPromise} from 'chrome://resources/js/cr.js';
 import {loadTimeData} from 'chrome://resources/js/load_time_data.js';
+
+interface Dashboard {
+  linked: boolean;
+  serverName: string;
+}
 
 interface Management {
   guardian: boolean;
@@ -26,4 +32,15 @@ async function renderManagement() {
       loadTimeData.getString(explain);
 }
 
+// Who receives daily totals, if a guardian linked a dashboard.
+async function renderDashboard() {
+  const dashboard = await sendWithPromise('getDashboard') as Dashboard;
+  if (dashboard.linked) {
+    document.getElementById('dashboard-what')!.textContent =
+        loadTimeData.getString('dashboardLinked')
+            .replace('$1', dashboard.serverName);
+  }
+}
+
 renderManagement();
+renderDashboard();

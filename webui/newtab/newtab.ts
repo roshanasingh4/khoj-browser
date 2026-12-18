@@ -215,8 +215,22 @@ function renderBezelTicks() {
   }
 }
 
+// Set by the browser when a newer Khoj is available (khoj://update).
+function renderUpdateNotice() {
+  const version = loadTimeData.valueExists('updateVersion') ?
+      loadTimeData.getString('updateVersion') :
+      '';
+  const notice = $<HTMLAnchorElement>('update-notice');
+  notice.hidden = !version;
+  if (version) {
+    notice.textContent =
+        loadTimeData.getString('updateAvailable').replace('$1', version);
+  }
+}
+
 renderGreeting();
 renderBezelTicks();
+renderUpdateNotice();
 setUpSearch();
 setUpEditing();
 renderShortcuts();

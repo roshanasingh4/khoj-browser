@@ -1,0 +1,52 @@
+{{define "title"}}{{.Data.Device.Nickname}}{{end}}
+{{define "content"}}
+{{$d := .Data.Device}}{{$g := .Data.Group}}
+<nav class="crumbs" aria-label="{{.T "nav.crumbs"}}"><a href="/groups">{{.T "nav.groups"}}</a> <span aria-hidden="true">/</span> <a href="/groups/{{$g.ID}}">{{$g.Name}}</a> <span aria-hidden="true">/</span> <span aria-current="page">{{$d.Nickname}}</span></nav>
+<div class="pagehead">
+  <div>
+    <h1>{{$d.Nickname}}</h1>
+    <p class="muted">{{.T "group.range" (.Date .Data.Summary.Range.From) (.Date .Data.Summary.Range.To)}}</p>
+  </div>
+  <div class="actions">{{template "range" .}}</div>
+</div>
+<dl class="meta">
+  <div><dt>{{.T "device.name"}}</dt><dd>{{$d.DeviceName}}</dd></div>
+  <div><dt>{{.T "col.platform"}}</dt><dd>{{.T (printf "platform.%s" $d.Platform)}}</dd></div>
+  <div><dt>{{.T "col.version"}}</dt><dd><code>{{$d.KhojVersion}}</code></dd></div>
+  <div><dt>{{.T "device.linked"}}</dt><dd>{{.Date $d.CreatedAt}}</dd></div>
+  <div><dt>{{.T "col.lastreport"}}</dt><dd>{{if $d.LastReportAt.IsZero}}{{.T "ago.never"}}{{else}}{{.DateTime $d.LastReportAt}}{{end}}</dd></div>
+</dl>
+
+{{template "summary" .}}
+
+<section class="card" aria-labelledby="days-h">
+  <h2 id="days-h">{{.T "device.days"}}</h2>
+  <div class="tablewrap">{{template "daytable" .}}</div>
+</section>
+
+{{if .IsAdmin}}
+<section class="card" aria-labelledby="dsettings-h">
+  <h2 id="dsettings-h">{{.T "device.settings"}}</h2>
+  <form method="post" action="/devices/{{$d.ID}}/rename" class="form-inline">
+    <input type="hidden" name="csrf" value="{{.CSRF}}">
+    <div class="field grow">
+      <label for="nickname">{{.T "field.nickname"}}</label>
+      <input id="nickname" name="nickname" required maxlength="64" value="{{$d.Nickname}}">
+    </div>
+    <button type="submit" class="btn btn-secondary">{{.T "action.save"}}</button>
+  </form>
+  <div class="danger">
+    <h3>{{.T "device.remove.h"}}</h3>
+    <p>{{.T "device.remove.warn"}}</p>
+    <form method="post" action="/devices/{{$d.ID}}/remove" class="form-inline">
+      <input type="hidden" name="csrf" value="{{.CSRF}}">
+      <div class="check">
+        <input type="checkbox" id="confirm-remove" name="confirm" value="yes" required>
+        <label for="confirm-remove">{{.T "device.remove.confirm" $d.Nickname}}</label>
+      </div>
+      <button type="submit" class="btn btn-danger">{{.T "device.remove"}}</button>
+    </form>
+  </div>
+</section>
+{{end}}
+{{end}}

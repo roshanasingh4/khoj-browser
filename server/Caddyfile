@@ -1,0 +1,6 @@
+# Caddy gets and renews an HTTPS certificate for KHOJ_DOMAIN automatically.
+# The domain's DNS must point at this machine, with ports 80 and 443 open.
+{$KHOJ_DOMAIN} {
+	encode zstd gzip
+	reverse_proxy khoj:8080
+}
