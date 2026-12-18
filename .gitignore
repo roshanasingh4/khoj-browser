@@ -1,0 +1,15 @@
+# Local-only planning material (never published)
+planning/
+*.local.md
+
+# Chromium checkout and build output (fetched/built in CI)
+chromium/
+src/
+out/
+build-cache/
+
+# OS / editor
+.DS_Store
+.vscode/
+.idea/
+.claude/
