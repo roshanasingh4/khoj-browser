@@ -45,12 +45,15 @@ case "$platform" in
     ;;
 
   macos)
-    # Keep only the newest Xcode and make it active.
-    xcode=$(find /Applications -maxdepth 1 -name "Xcode_*.app" | sort -V | tail -1)
+    # Keep only the newest stable Xcode and make it active. Runner images also
+    # ship symlinked aliases (e.g. Xcode_26.6.0.app -> Xcode_26.6.app), so pick
+    # real directories only and never delete the one an alias points to.
+    xcode=$(find /Applications -maxdepth 1 -type d -name "Xcode_*.app" ! -iname "*beta*" ! -iname "*release_candidate*" | sort -V | tail -1)
     [ -n "$xcode" ] || { echo "No Xcode found"; exit 1; }
+    xcode=$(cd "$xcode" && pwd -P)
     echo "Using $xcode"
-    for other in /Applications/Xcode_*.app; do
-      if [ "$other" != "$xcode" ] && [ ! -L "$other" ]; then sudo rm -rf "$other"; fi
+    find /Applications -maxdepth 1 -type d -name "Xcode_*.app" | while read -r other; do
+      if [ "$(cd "$other" && pwd -P)" != "$xcode" ]; then sudo rm -rf "$other"; fi
     done
     sudo xcode-select --switch "$xcode"
     xcrun --show-sdk-version

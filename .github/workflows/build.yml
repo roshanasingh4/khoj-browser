@@ -19,7 +19,7 @@ permissions:
 
 # One build per branch at a time; a new run cancels an older queued/running one.
 concurrency:
-  group: build-${{ github.ref }}
+  group: build-${{ github.ref }}-${{ inputs.platforms }}
   cancel-in-progress: true
 
 jobs:
