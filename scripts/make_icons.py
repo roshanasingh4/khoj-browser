@@ -9,10 +9,13 @@ replace. apply_branding.py copies the overlay over the Chromium checkout.
 
 Run on macOS (needs rsvg-convert from librsvg, plus iconutil and Xcode's
 actool for the macOS icon formats). The generated files are committed so CI
-does not need these tools.
+does not need these tools. `--only android` regenerates just the Android
+launcher icons and needs only rsvg-convert, so it also runs on Linux.
 """
 
+import argparse
 import json
+import re
 import shutil
 import struct
 import subprocess
@@ -46,7 +49,56 @@ def write_ico(dest, sizes, tmp):
     dest.write_bytes(header + entries + b''.join(images))
 
 
+# Android launcher icons: (density, legacy icon px, adaptive layer px).
+ANDROID_DENSITIES = [('mdpi', 48, 108), ('hdpi', 72, 162), ('xhdpi', 96, 216),
+                     ('xxhdpi', 144, 324), ('xxxhdpi', 192, 432)]
+ANDROID_RES = OVERLAY / 'chrome' / 'android' / 'java' / 'res_chromium_base'
+# In an adaptive icon only the middle 66 of 108 units are always visible, so
+# the round logo is drawn 70 units wide (its circle is about 66 across).
+ANDROID_LOGO_UNITS = 70
+
+
+def logo_body():
+    """The logo's drawing, without the outer <svg> element and its title."""
+    text = LOGO.read_text()
+    body = text[text.index('>', text.index('<svg')) + 1:text.rindex('</svg>')]
+    return re.sub(r'<title>.*?</title>', '', body, flags=re.S)
+
+
+def render_svg(svg, size, dest, tmp):
+    source = tmp / f'{dest.stem}_{size}.svg'
+    source.write_text(svg)
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    subprocess.run(['rsvg-convert', '-w', str(size), '-h', str(size), str(source), '-o', str(dest)],
+                   check=True)
+
+
+def android_icons(tmp):
+    """Legacy and adaptive (foreground on a white background) launcher icons."""
+    if ANDROID_RES.exists():
+        shutil.rmtree(ANDROID_RES)
+    offset = (108 - ANDROID_LOGO_UNITS) / 2
+    foreground = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108">'
+                  f'<svg x="{offset}" y="{offset}" width="{ANDROID_LOGO_UNITS}" '
+                  f'height="{ANDROID_LOGO_UNITS}" viewBox="0 0 256 256">{logo_body()}</svg></svg>')
+    background = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108">'
+                  '<rect width="108" height="108" fill="#FFFFFF"/></svg>')
+    for density, legacy, layer in ANDROID_DENSITIES:
+        folder = ANDROID_RES / f'mipmap-{density}'
+        render(legacy, folder / 'app_icon.png')
+        render_svg(foreground, layer, folder / 'layered_app_icon.png', tmp)
+        render_svg(background, layer, folder / 'layered_app_icon_background.png', tmp)
+
+
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--only', choices=['android'], help='Regenerate one set of icons')
+    args = parser.parse_args()
+    if args.only == 'android':
+        with tempfile.TemporaryDirectory() as tmp_name:
+            android_icons(Path(tmp_name))
+        list_overlay()
+        return
     if OVERLAY.exists():
         shutil.rmtree(OVERLAY)
     chromium = THEME / 'chromium'
@@ -107,6 +159,12 @@ def main():
                        check=True, stdout=subprocess.DEVNULL)
         shutil.copy2(out / 'Assets.car', mac / 'Assets.car')
 
+        android_icons(tmp)
+
+    list_overlay()
+
+
+def list_overlay():
     files = sorted(p.relative_to(OVERLAY) for p in OVERLAY.rglob('*') if p.is_file())
     print(f'Wrote {len(files)} files under {OVERLAY.relative_to(REPO)}:')
     for f in files:
