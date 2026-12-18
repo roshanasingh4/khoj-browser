@@ -170,6 +170,24 @@ def cmd_patch(args):
     branding = REPO / 'scripts' / 'apply_branding.py'
     if branding.exists():
         run([sys.executable, branding, '--src', src])
+    add_webui(src)
+
+
+def add_webui(src):
+    """Copies Khoj's WebUI code into the tree and generates its resources."""
+    dest = src / 'chrome' / 'browser' / 'ui' / 'webui' / 'khoj'
+    if dest.exists():
+        shutil.rmtree(dest)
+    shutil.copytree(REPO / 'browser' / 'webui' / 'khoj', dest)
+    # Chromium's own node and TypeScript (fetched by gclient from DEPS).
+    node = [sys.executable, src / 'third_party' / 'node' / 'node.py']
+    typescript = src / 'third_party' / 'node' / 'node_modules' / 'typescript'
+    if not typescript.is_dir():
+        sys.exit(f'TypeScript not found at {typescript}')
+    run([sys.executable, REPO / 'scripts' / 'gen_webui.py',
+         '--webui', REPO / 'webui',
+         '--out', dest / 'khoj_webui_resources.h',
+         '--node', *node, '--typescript', typescript])
 
 
 def cmd_configure(args):

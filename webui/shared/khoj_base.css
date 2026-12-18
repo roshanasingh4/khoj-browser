@@ -1,0 +1,78 @@
+/* Copyright (c) 2026 The Khoj Authors. Use of this source code is governed by a BSD-style license. */
+/* Shared design tokens and base styles for Khoj pages. */
+
+/* Tokens -------------------------------------------------------------- */
+:root {
+  --ink: #12306b;          /* Ink Navy: brand, headings */
+  --text: #1a2740;
+  --text-2: #5b6880;       /* Graphite: secondary text */
+  --paper: #f7f9fc;        /* Chalk: page */
+  --field: #ffffff;
+  --line: #d9e1ee;
+  --grid: rgb(18 48 107 / 0.045);
+  --teal: #0e9384;         /* Needle teal: focus, accents */
+  --teal-ink: #0b7a6e;
+  --hover: rgb(18 48 107 / 0.06);
+  --bezel: rgb(18 48 107 / 0.16);
+  --needle-south: #c9d5e8;
+
+  --font: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, "Nirmala UI",
+          "Kohinoor Devanagari", "Noto Sans Devanagari", "Noto Sans", sans-serif;
+  --font-display: "Segoe UI Variable Display", "Segoe UI", system-ui, -apple-system, "Nirmala UI",
+                  "Kohinoor Devanagari", "Noto Sans Devanagari", sans-serif;
+
+  /* 1.25 scale on a 16px base */
+  --step--1: 0.8125rem;
+  --step-0: 1rem;
+  --step-1: 1.25rem;
+  --step-4: clamp(2.25rem, 1.6rem + 2.6vw, 3.25rem);
+
+  color-scheme: light dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ink: #dce6ff;
+    --text: #e3e9f5;
+    --text-2: #93a1bb;
+    --paper: #0b1730;      /* Night Slate */
+    --field: #112142;
+    --line: #233761;
+    --grid: rgb(45 212 191 / 0.05);
+    --teal: #2dd4bf;
+    --teal-ink: #5eead4;
+    --hover: rgb(220 230 255 / 0.07);
+    --bezel: rgb(94 234 212 / 0.16);
+    --needle-south: #2b4068;
+  }
+}
+
+/* Base ---------------------------------------------------------------- */
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { height: 100%; }
+body {
+  margin: 0;
+  min-height: 100%;
+  background-color: var(--paper);
+  /* Squared exercise-notebook grid, fading out towards the bottom. */
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 24px 24px;
+  background-position: -1px -1px;
+  color: var(--text);
+  font: 400 var(--step-0)/1.5 var(--font);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+:lang(hi) { line-height: 1.65; }
+.visually-hidden {
+  position: absolute;
+  width: 1px; height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+:focus-visible { outline: 2px solid var(--teal); outline-offset: 3px; }
+

@@ -1,0 +1,75 @@
+/* Copyright (c) 2026 The Khoj Authors. Use of this source code is governed by a BSD-style license. */
+
+.page {
+  min-height: 100vh;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  width: min(760px, 100% - 48px);
+  margin-inline: auto;
+}
+.masthead { display: flex; align-items: center; gap: 10px; padding-block: 28px; }
+.wordmark { font: 650 var(--step-1)/1 var(--font-display); letter-spacing: -0.01em; color: var(--ink); }
+.main { padding-block: 5vh 48px; }
+
+.title {
+  margin: 0;
+  font: 600 clamp(2rem, 1.5rem + 2vw, 2.75rem)/1.1 var(--font-display);
+  letter-spacing: -0.025em;
+  color: var(--ink);
+}
+.title:lang(hi) { letter-spacing: 0; line-height: 1.3; }
+.lede { margin: 14px 0 0; max-width: 60ch; font-size: 1.125rem; color: var(--text-2); }
+
+.block { margin-top: 48px; }
+.block h2 { margin: 0 0 14px; font: 600 var(--step-1)/1.3 var(--font-display); color: var(--ink); }
+
+/* Ledger: each outgoing connection is one ruled line, like a notebook entry. */
+.ledger { margin: 0; border-top: 1.5px solid var(--line); }
+.row {
+  display: grid;
+  grid-template-columns: minmax(150px, 220px) 1fr;
+  gap: 8px 32px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--line);
+}
+.row dt { font-weight: 600; color: var(--text); }
+.row dd { margin: 0; color: var(--text-2); max-width: 60ch; }
+.row dd p { margin: 0; }
+.row .control { margin-top: 6px; }
+a { color: var(--teal-ink); text-underline-offset: 3px; }
+
+.never {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 10px 24px;
+}
+.never li {
+  position: relative;
+  padding-inline-start: 28px;
+  color: var(--text);
+}
+.never li::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: 0;
+  top: 0.35em;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 1.5px solid var(--teal);
+  background:
+    linear-gradient(45deg, transparent 45%, var(--teal) 45%, var(--teal) 55%, transparent 55%);
+}
+
+.status { display: flex; align-items: center; gap: 10px; margin: 0; font-weight: 600; }
+.dot { width: 10px; height: 10px; border-radius: 50%; background: var(--teal); }
+.muted { color: var(--text-2); max-width: 60ch; }
+
+.footer { padding-block: 24px 28px; font-size: var(--step--1); }
+
+@media (max-width: 600px) {
+  .row { grid-template-columns: 1fr; gap: 4px; }
+}

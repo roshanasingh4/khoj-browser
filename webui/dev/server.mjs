@@ -26,7 +26,9 @@ async function strings(page, lang) {
   out.textdirection = 'ltr';
   // Values the browser fills in at runtime:
   out.searchUrl = 'https://www.google.com/search?q={searchTerms}';
-  out.defaultShortcuts = await readFile(join(ROOT, page, 'default_shortcuts.json'), 'utf8');
+  try {
+    out.defaultShortcuts = await readFile(join(ROOT, page, 'default_shortcuts.json'), 'utf8');
+  } catch {}
   return out;
 }
 
@@ -38,7 +40,18 @@ createServer(async (req, res) => {
     if (path === '' ) { res.writeHead(302, {Location: '/newtab/'}); return res.end(); }
     if (path.endsWith('/')) path += path.split('/')[0] + '.html';
     if (path === 'mock/load_time_data.js') path = 'dev/load_time_data.js';
+    const page = path.split('/')[0];
+    if (path.endsWith('/strings.m.js')) {
+      const s = await strings(page, lang);
+      res.writeHead(200, {'Content-Type': 'text/javascript; charset=utf-8', 'Cache-Control': 'no-store'});
+      return res.end(`import {loadTimeData} from 'chrome://resources/js/load_time_data.js';\nloadTimeData.data = ${JSON.stringify(s)};\n`);
+    }
     let file = join(ROOT, path);
+    // Files shared by all pages live in webui/shared/.
+    try { await readFile(file); } catch {
+      const shared = join(ROOT, 'shared', path.split('/').pop());
+      try { await readFile(shared); file = shared; } catch {}
+    }
     if (!file.startsWith(ROOT)) throw Object.assign(new Error('forbidden'), {code: 403});
     if (file.endsWith('.js')) {
       try { await readFile(file); } catch { file = file.replace(/\.js$/, '.ts'); }
@@ -50,14 +63,12 @@ createServer(async (req, res) => {
       type = TYPES['.js'];
     }
     if (file.endsWith('.html')) {
-      const page = path.split('/')[0];
       const s = await strings(page, lang);
       body = body.replace(/\$i18n\{(\w+)\}/g, (_, k) => {
         if (!(k in s)) throw new Error(`Missing string ${k}`);
         return String(s[k]).replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
       });
       body = body.replace('<head>', `<head>
-  <script>window.__KHOJ_STRINGS__ = ${JSON.stringify(s)};</script>
   <script type="importmap">{"imports": {"chrome://resources/js/load_time_data.js": "/mock/load_time_data.js"}}</script>`);
     }
     res.writeHead(200, {'Content-Type': `${type}; charset=utf-8`, 'Cache-Control': 'no-store'});

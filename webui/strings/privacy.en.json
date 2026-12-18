@@ -1,0 +1,106 @@
+{
+  "title": {
+    "text": "Privacy",
+    "desc": "Tab title of khoj://privacy."
+  },
+  "productName": {
+    "text": "Khoj",
+    "desc": "Product name."
+  },
+  "heading": {
+    "text": "Your privacy in Khoj",
+    "desc": "Main heading of the privacy page."
+  },
+  "lede": {
+    "text": "Your browsing stays on this device. This page lists everything Khoj itself sends over the internet, and why.",
+    "desc": "Introduction on the privacy page."
+  },
+  "sendsTitle": {
+    "text": "What Khoj sends",
+    "desc": "Heading for the list of connections Khoj makes."
+  },
+  "safeBrowsingName": {
+    "text": "Safe Browsing",
+    "desc": "Name of the phishing and malware protection service."
+  },
+  "safeBrowsingWhat": {
+    "text": "Checks pages and downloads against Google's list of dangerous sites. Khoj sends short, scrambled pieces of web addresses, not the full addresses.",
+    "desc": "Explains what Safe Browsing sends."
+  },
+  "safeBrowsingControl": {
+    "text": "Change Safe Browsing settings",
+    "desc": "Link to Safe Browsing settings."
+  },
+  "updatesName": {
+    "text": "Security updates",
+    "desc": "Name of the security component updates."
+  },
+  "updatesWhat": {
+    "text": "Downloads security data such as lists of revoked certificates, so Khoj can spot fake websites.",
+    "desc": "Explains component updates."
+  },
+  "searchName": {
+    "text": "Your search engine",
+    "desc": "Name for the default search engine connection."
+  },
+  "searchWhat": {
+    "text": "Receives what you type in the search box when you search. Search suggestions while typing are off by default.",
+    "desc": "Explains what the search engine receives."
+  },
+  "searchControl": {
+    "text": "Choose a search engine",
+    "desc": "Link to search engine settings."
+  },
+  "sitesName": {
+    "text": "Websites you visit",
+    "desc": "Name for normal website connections."
+  },
+  "sitesWhat": {
+    "text": "Receive the usual information any browser sends when you open them.",
+    "desc": "Explains normal browsing."
+  },
+  "neverTitle": {
+    "text": "What Khoj never sends",
+    "desc": "Heading for the list of data Khoj never sends."
+  },
+  "neverHistory": {
+    "text": "Your browsing history",
+    "desc": "Item: browsing history is never sent."
+  },
+  "neverSearches": {
+    "text": "Your searches, to anyone but your search engine",
+    "desc": "Item: searches are not sent elsewhere."
+  },
+  "neverScreens": {
+    "text": "Screenshots or screen recordings",
+    "desc": "Item: no screenshots."
+  },
+  "neverKeys": {
+    "text": "What you type on websites",
+    "desc": "Item: no keystroke logging."
+  },
+  "neverAccounts": {
+    "text": "Your passwords or cookies",
+    "desc": "Item: no passwords or cookies."
+  },
+  "neverAds": {
+    "text": "Anything for advertising",
+    "desc": "Item: no advertising data."
+  },
+  "managedTitle": {
+    "text": "Parents and schools",
+    "desc": "Heading for the management status section."
+  },
+  "managedNone": {
+    "text": "No parent or school manages this browser",
+    "desc": "Status when the browser is not managed."
+  },
+  "managedExplain": {
+    "text": "If a parent or school sets up Khoj later, this section will show who manages it and exactly what they can see.",
+    "desc": "Explains management status."
+  },
+  "fullPolicy": {
+    "text": "Read the full privacy policy",
+    "desc": "Link to the full privacy policy."
+  }
+}

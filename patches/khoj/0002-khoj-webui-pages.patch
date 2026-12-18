@@ -1,0 +1,108 @@
+Subject: Khoj new tab page and khoj://privacy
+Purpose: Register Khoj's built-in pages and open the Khoj page for every
+  new tab on desktop, whatever the default search engine.
+  - search.cc: desktop NewTabURLDetails::ForProfile returns
+    chrome://khoj-new-tab/ (shown with an empty address bar, like the
+    stock NTP, because IsInstantNTPURL matches it). Incognito and Guest
+    keep Chromium's own page. Android is unchanged.
+  - chrome_web_ui_configs.cc / BUILD.gn: register the pages in
+    //chrome/browser/ui/webui/khoj (copied from browser/webui/khoj by
+    scripts/khoj_build.py, which also generates their resources).
+Origin: khoj
+License: BSD-3-Clause
+
+diff --git a/chrome/browser/search/search.cc b/chrome/browser/search/search.cc
+index 92f67ab..bb2ba66 100644
+--- a/chrome/browser/search/search.cc
++++ b/chrome/browser/search/search.cc
+@@ -100,7 +100,8 @@ enum NewTabURLState {
+   NEW_TAB_URL_MAX
+ };
+ 
+-const TemplateURL* GetDefaultSearchProviderTemplateURL(Profile* profile) {
++// Khoj: only used on Android, where the stock new tab logic remains.
++[[maybe_unused]] const TemplateURL* GetDefaultSearchProviderTemplateURL(Profile* profile) {
+   if (profile) {
+     TemplateURLService* template_url_service =
+         TemplateURLServiceFactory::GetForProfile(profile);
+@@ -145,7 +146,8 @@ bool IsNTPOrRelatedURLHelper(const GURL& url, Profile* profile) {
+                                     IsMatchingServiceWorker(url, new_tab_url));
+ }
+ 
+-bool IsURLAllowedForSupervisedUser(const GURL& url, Profile& profile) {
++// Khoj: only used on Android, where the stock new tab logic remains.
++[[maybe_unused]] bool IsURLAllowedForSupervisedUser(const GURL& url, Profile& profile) {
+   if (!profile.IsChild()) {
+     return true;
+   }
+@@ -174,9 +176,8 @@ struct NewTabURLDetails {
+       return NewTabURLDetails(GURL(), NEW_TAB_URL_INCOGNITO);
+     }
+ 
+-    const bool default_is_google = DefaultSearchProviderIsGoogle(profile);
+-
+ #if BUILDFLAG(IS_ANDROID)
++    const bool default_is_google = DefaultSearchProviderIsGoogle(profile);
+     const bool is_desktop_android = IsWebUiNtpEnabledForDesktopAndroid();
+     GURL local_url(
+         is_desktop_android ? chrome::ChromeUINewTabPageURLAsGURL() : GURL());
+@@ -194,14 +195,12 @@ struct NewTabURLDetails {
+       }
+     }
+ #else
+-    const GURL local_url(default_is_google
+-                             ? chrome::ChromeUINewTabPageURLAsGURL()
+-                             : GURL(chrome::kChromeUINewTabPageThirdPartyURL));
+-    if (default_is_google) {
+-      return NewTabURLDetails(local_url, NEW_TAB_URL_VALID);
+-    }
++    // Khoj: every new tab opens Khoj's own page (chrome://khoj-new-tab),
++    // whatever the search engine. The page searches with the default engine.
++    return NewTabURLDetails(GURL("chrome://khoj-new-tab/"), NEW_TAB_URL_VALID);
+ #endif
+ 
++#if BUILDFLAG(IS_ANDROID)
+     const TemplateURL* template_url =
+         GetDefaultSearchProviderTemplateURL(profile);
+     if (!profile || !template_url) {
+@@ -224,6 +223,7 @@ struct NewTabURLDetails {
+     }
+ 
+     return NewTabURLDetails(search_provider_url, NEW_TAB_URL_VALID);
++#endif  // BUILDFLAG(IS_ANDROID)
+   }
+ 
+   const GURL url;
+diff --git a/chrome/browser/ui/webui/BUILD.gn b/chrome/browser/ui/webui/BUILD.gn
+index c56b156..3e68833 100644
+--- a/chrome/browser/ui/webui/BUILD.gn
++++ b/chrome/browser/ui/webui/BUILD.gn
+@@ -299,6 +299,7 @@ source_set("configs") {
+ 
+   if (enable_webui_ntp) {
+     deps += [
++      "//chrome/browser/ui/webui/khoj",
+       "//chrome/browser/ui/webui/new_tab_page_third_party",
+       "//chrome/browser/ui/webui/new_tab_page_third_party:impl",
+       "//chrome/browser/ui/webui/ntp_microsoft_auth",
+diff --git a/chrome/browser/ui/webui/chrome_web_ui_configs.cc b/chrome/browser/ui/webui/chrome_web_ui_configs.cc
+index 4503ab6..7023130 100644
+--- a/chrome/browser/ui/webui/chrome_web_ui_configs.cc
++++ b/chrome/browser/ui/webui/chrome_web_ui_configs.cc
+@@ -74,6 +74,7 @@
+ #endif  // BUILDFLAG(ENABLE_WEBUI_HISTORY)
+ 
+ #if BUILDFLAG(ENABLE_WEBUI_NTP)
++#include "chrome/browser/ui/webui/khoj/khoj_ui.h"
+ #include "chrome/browser/ui/webui/new_tab_page/new_tab_page_ui.h"
+ #include "chrome/browser/ui/webui/new_tab_page_third_party/new_tab_page_third_party_ui.h"
+ #include "chrome/browser/ui/webui/side_panel/customize_chrome/customize_chrome_ui.h"
+@@ -337,6 +338,8 @@ void RegisterChromeWebUIConfigs() {
+   map.AddWebUIConfig(std::make_unique<WebRtcLogsUIConfig>());
+   map.AddWebUIConfig(std::make_unique<RegionalCapabilitiesInternalsUIConfig>());
+ #if BUILDFLAG(ENABLE_WEBUI_NTP)
++  map.AddWebUIConfig(std::make_unique<khoj::KhojNewTabUIConfig>());
++  map.AddWebUIConfig(std::make_unique<khoj::KhojPrivacyUIConfig>());
+   map.AddWebUIConfig(std::make_unique<NewTabPageUIConfig>());
+   map.AddWebUIConfig(std::make_unique<NewTabPageThirdPartyUIConfig>());
+   map.AddWebUIConfig(std::make_unique<CustomizeChromeUIConfig>());

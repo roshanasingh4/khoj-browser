@@ -1,0 +1,75 @@
+<!doctype html>
+<!-- Copyright (c) 2026 The Khoj Authors. Use of this source code is governed by a BSD-style license. -->
+<html dir="$i18n{textdirection}" lang="$i18n{language}">
+<head>
+  <meta charset="utf-8">
+  <meta name="color-scheme" content="light dark">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>$i18n{title}</title>
+  <link rel="stylesheet" href="khoj_base.css">
+  <link rel="stylesheet" href="privacy.css">
+</head>
+<body>
+  <div class="page">
+    <header class="masthead">
+      <img class="mark" src="khoj-logo.svg" alt="" width="28" height="28">
+      <span class="wordmark">$i18n{productName}</span>
+    </header>
+
+    <main class="main">
+      <h1 class="title">$i18n{heading}</h1>
+      <p class="lede">$i18n{lede}</p>
+
+      <section class="block" aria-labelledby="sends-title">
+        <h2 id="sends-title">$i18n{sendsTitle}</h2>
+        <dl class="ledger">
+          <div class="row">
+            <dt>$i18n{safeBrowsingName}</dt>
+            <dd>
+              <p>$i18n{safeBrowsingWhat}</p>
+              <p class="control"><a href="chrome://settings/security">$i18n{safeBrowsingControl}</a></p>
+            </dd>
+          </div>
+          <div class="row">
+            <dt>$i18n{updatesName}</dt>
+            <dd><p>$i18n{updatesWhat}</p></dd>
+          </div>
+          <div class="row">
+            <dt>$i18n{searchName}</dt>
+            <dd>
+              <p>$i18n{searchWhat}</p>
+              <p class="control"><a href="chrome://settings/search">$i18n{searchControl}</a></p>
+            </dd>
+          </div>
+          <div class="row">
+            <dt>$i18n{sitesName}</dt>
+            <dd><p>$i18n{sitesWhat}</p></dd>
+          </div>
+        </dl>
+      </section>
+
+      <section class="block" aria-labelledby="never-title">
+        <h2 id="never-title">$i18n{neverTitle}</h2>
+        <ul class="never">
+          <li>$i18n{neverHistory}</li>
+          <li>$i18n{neverSearches}</li>
+          <li>$i18n{neverScreens}</li>
+          <li>$i18n{neverKeys}</li>
+          <li>$i18n{neverAccounts}</li>
+          <li>$i18n{neverAds}</li>
+        </ul>
+      </section>
+
+      <section class="block" aria-labelledby="managed-title">
+        <h2 id="managed-title">$i18n{managedTitle}</h2>
+        <p class="status"><span class="dot" aria-hidden="true"></span>$i18n{managedNone}</p>
+        <p class="muted">$i18n{managedExplain}</p>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <a href="https://github.com/roshanasingh4/khoj-browser/blob/main/PRIVACY.md">$i18n{fullPolicy}</a>
+    </footer>
+  </div>
+</body>
+</html>
