@@ -17,6 +17,7 @@
 #include "base/strings/string_util.h"
 #include "base/strings/utf_string_conversions.h"
 #include "base/task/thread_pool.h"
+#include "build/build_config.h"
 #include "chrome/browser/browser_process.h"
 #include "chrome/browser/khoj/khoj_guardian.h"
 #include "chrome/browser/khoj/khoj_learning.h"
@@ -74,6 +75,8 @@ constexpr net::NetworkTrafficAnnotationTag kTrafficAnnotation =
 constexpr char kPlatform[] = "windows";
 #elif BUILDFLAG(IS_MAC)
 constexpr char kPlatform[] = "macos";
+#elif BUILDFLAG(IS_ANDROID)
+constexpr char kPlatform[] = "android";
 #else
 constexpr char kPlatform[] = "linux";
 #endif

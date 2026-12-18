@@ -1,14 +1,16 @@
 Subject: Khoj new tab page and built-in pages
 Purpose: Register Khoj's built-in pages (new tab, khoj://privacy,
-  khoj://guardian, khoj://learning, khoj://update) and open the Khoj
-  page for every new tab on desktop, whatever the default search engine.
+  khoj://guardian, khoj://learning, khoj://update) on every platform, and
+  open the Khoj page for every new tab on desktop, whatever the default
+  search engine.
   - search.cc: desktop NewTabURLDetails::ForProfile returns
     chrome://khoj-new-tab/ (shown with an empty address bar, like the
     stock NTP, because IsInstantNTPURL matches it). Incognito and Guest
-    keep Chromium's own page. Android is unchanged.
+    keep Chromium's own page. Android keeps its own new tab page.
   - chrome_web_ui_configs.cc / BUILD.gn: register the pages in
     //chrome/browser/ui/webui/khoj (copied from browser/webui/khoj by
-    scripts/khoj_build.py, which also generates their resources).
+    scripts/khoj_build.py, which also generates their resources). They
+    are registered outside ENABLE_WEBUI_NTP so Android phones have them.
 Origin: khoj
 License: BSD-3-Clause
 
@@ -75,38 +77,39 @@ index 92f67ab..bb2ba66 100644
  
    const GURL url;
 diff --git a/chrome/browser/ui/webui/BUILD.gn b/chrome/browser/ui/webui/BUILD.gn
-index c56b156..3e68833 100644
+index c56b156..320411b 100644
 --- a/chrome/browser/ui/webui/BUILD.gn
 +++ b/chrome/browser/ui/webui/BUILD.gn
-@@ -299,6 +299,7 @@ source_set("configs") {
- 
-   if (enable_webui_ntp) {
-     deps += [
-+      "//chrome/browser/ui/webui/khoj",
-       "//chrome/browser/ui/webui/new_tab_page_third_party",
-       "//chrome/browser/ui/webui/new_tab_page_third_party:impl",
-       "//chrome/browser/ui/webui/ntp_microsoft_auth",
+@@ -72,6 +72,7 @@ source_set("configs") {
+     "//chrome/browser/ui/webui/history_clusters",
+     "//chrome/browser/ui/webui/internal_debug_pages_disabled",
+     "//chrome/browser/ui/webui/interstitials",
++    "//chrome/browser/ui/webui/khoj",
+     "//chrome/browser/ui/webui/local_state",
+     "//chrome/browser/ui/webui/location_internals",
+     "//chrome/browser/ui/webui/management",
 diff --git a/chrome/browser/ui/webui/chrome_web_ui_configs.cc b/chrome/browser/ui/webui/chrome_web_ui_configs.cc
-index 4503ab6..4e16465 100644
+index 4503ab6..b82cc84 100644
 --- a/chrome/browser/ui/webui/chrome_web_ui_configs.cc
 +++ b/chrome/browser/ui/webui/chrome_web_ui_configs.cc
-@@ -74,6 +74,7 @@
- #endif  // BUILDFLAG(ENABLE_WEBUI_HISTORY)
- 
- #if BUILDFLAG(ENABLE_WEBUI_NTP)
+@@ -36,6 +36,7 @@
+ #include "chrome/browser/ui/webui/history_clusters/history_clusters_internals_ui_config.h"
+ #include "chrome/browser/ui/webui/internal_debug_pages_disabled/internal_debug_pages_disabled_ui.h"
+ #include "chrome/browser/ui/webui/interstitials/interstitial_ui.h"
 +#include "chrome/browser/ui/webui/khoj/khoj_ui.h"
- #include "chrome/browser/ui/webui/new_tab_page/new_tab_page_ui.h"
- #include "chrome/browser/ui/webui/new_tab_page_third_party/new_tab_page_third_party_ui.h"
- #include "chrome/browser/ui/webui/side_panel/customize_chrome/customize_chrome_ui.h"
-@@ -337,6 +338,11 @@ void RegisterChromeWebUIConfigs() {
+ #include "chrome/browser/ui/webui/local_state/local_state_ui.h"
+ #include "chrome/browser/ui/webui/location_internals/location_internals_ui.h"
+ #include "chrome/browser/ui/webui/management/management_ui.h"
+@@ -336,6 +337,12 @@ void RegisterChromeWebUIConfigs() {
+   map.AddWebUIConfig(std::make_unique<VersionUIConfig>());
    map.AddWebUIConfig(std::make_unique<WebRtcLogsUIConfig>());
    map.AddWebUIConfig(std::make_unique<RegionalCapabilitiesInternalsUIConfig>());
- #if BUILDFLAG(ENABLE_WEBUI_NTP)
++  // Khoj: built-in pages, on every platform (Android included).
 +  map.AddWebUIConfig(std::make_unique<khoj::KhojNewTabUIConfig>());
 +  map.AddWebUIConfig(std::make_unique<khoj::KhojPrivacyUIConfig>());
 +  map.AddWebUIConfig(std::make_unique<khoj::KhojGuardianUIConfig>());
 +  map.AddWebUIConfig(std::make_unique<khoj::KhojLearningUIConfig>());
 +  map.AddWebUIConfig(std::make_unique<khoj::KhojUpdateUIConfig>());
+ #if BUILDFLAG(ENABLE_WEBUI_NTP)
    map.AddWebUIConfig(std::make_unique<NewTabPageUIConfig>());
    map.AddWebUIConfig(std::make_unique<NewTabPageThirdPartyUIConfig>());
-   map.AddWebUIConfig(std::make_unique<CustomizeChromeUIConfig>());

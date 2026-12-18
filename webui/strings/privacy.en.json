@@ -211,6 +211,10 @@
     "text": "Kept only on this computer",
     "desc": "Section heading."
   },
+  "localTitleAndroid": {
+    "text": "Kept only on this device",
+    "desc": "Android variant of the string above, shown on phones and tablets."
+  },
   "learningName": {
     "text": "Learning time",
     "desc": "Row title."

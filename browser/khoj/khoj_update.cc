@@ -56,6 +56,8 @@ constexpr char kPlatformKey[] = "windows-x64";
 constexpr char kPlatformKey[] = "macos-arm64";
 #elif BUILDFLAG(IS_MAC)
 constexpr char kPlatformKey[] = "macos-x64";
+#elif BUILDFLAG(IS_ANDROID) && defined(ARCH_CPU_ARM64)
+constexpr char kPlatformKey[] = "android-arm64";
 #else
 constexpr char kPlatformKey[] = "unsupported";
 #endif

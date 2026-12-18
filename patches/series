@@ -6,3 +6,4 @@ khoj/0002-khoj-webui-pages.patch
 khoj/0003-khoj-safety-defaults.patch
 khoj/0004-khoj-guardian-policies.patch
 khoj/0005-khoj-background-services.patch
+khoj/0006-khoj-android-policy-loader.patch

@@ -54,6 +54,9 @@ const MAX_APPROVED = 100;
 // Approved extension ids, kept in sync with the browser.
 let approved: string[] = [];
 
+// Android has no browser extensions, so the extension controls are hidden.
+const HAS_EXTENSIONS = loadTimeData.getString('platform') !== 'android';
+
 function $<T extends HTMLElement>(id: string): T {
   const el = document.getElementById(id);
   if (!el) {
@@ -89,7 +92,7 @@ function readSettings(): Settings {
 }
 
 function renderApproved() {
-  $('approved').hidden = extensionMode() !== 'approved';
+  $('approved').hidden = !HAS_EXTENSIONS || extensionMode() !== 'approved';
   $('approved-empty').hidden = approved.length > 0;
   const list = $<HTMLUListElement>('approved-list');
   list.replaceChildren(...approved.map(id => {
@@ -377,4 +380,5 @@ $('remove-pin').addEventListener('click', async () => {
   await render();
 });
 
+$('extension-mode').hidden = !HAS_EXTENSIONS;
 render();

@@ -9,7 +9,7 @@ on:
   workflow_call:
     inputs:
       platform:
-        description: windows or macos
+        description: windows, macos or android
         type: string
         required: true
       runner:
@@ -93,11 +93,11 @@ jobs:
           retention-days: 14
           if-no-files-found: error
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce  # v7.2.0
-        if: steps.build.outputs.finished == 'true'
+        if: steps.build.outputs.finished == 'true' && inputs.platform != 'android'
         with:
           node-version: 26
       - name: Smoke tests
-        if: steps.build.outputs.finished == 'true'
+        if: steps.build.outputs.finished == 'true' && inputs.platform != 'android'
         run: python scripts/khoj_build.py --workdir "${{ env.KHOJ_WORK }}" smoke
 
   stage-2:
@@ -163,11 +163,11 @@ jobs:
           retention-days: 14
           if-no-files-found: error
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce  # v7.2.0
-        if: steps.build.outputs.finished == 'true'
+        if: steps.build.outputs.finished == 'true' && inputs.platform != 'android'
         with:
           node-version: 26
       - name: Smoke tests
-        if: steps.build.outputs.finished == 'true'
+        if: steps.build.outputs.finished == 'true' && inputs.platform != 'android'
         run: python scripts/khoj_build.py --workdir "${{ env.KHOJ_WORK }}" smoke
 
   stage-3:
@@ -233,11 +233,11 @@ jobs:
           retention-days: 14
           if-no-files-found: error
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce  # v7.2.0
-        if: steps.build.outputs.finished == 'true'
+        if: steps.build.outputs.finished == 'true' && inputs.platform != 'android'
         with:
           node-version: 26
       - name: Smoke tests
-        if: steps.build.outputs.finished == 'true'
+        if: steps.build.outputs.finished == 'true' && inputs.platform != 'android'
         run: python scripts/khoj_build.py --workdir "${{ env.KHOJ_WORK }}" smoke
 
   stage-4:
@@ -303,11 +303,11 @@ jobs:
           retention-days: 14
           if-no-files-found: error
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce  # v7.2.0
-        if: steps.build.outputs.finished == 'true'
+        if: steps.build.outputs.finished == 'true' && inputs.platform != 'android'
         with:
           node-version: 26
       - name: Smoke tests
-        if: steps.build.outputs.finished == 'true'
+        if: steps.build.outputs.finished == 'true' && inputs.platform != 'android'
         run: python scripts/khoj_build.py --workdir "${{ env.KHOJ_WORK }}" smoke
 
   stage-5:
@@ -373,11 +373,11 @@ jobs:
           retention-days: 14
           if-no-files-found: error
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce  # v7.2.0
-        if: steps.build.outputs.finished == 'true'
+        if: steps.build.outputs.finished == 'true' && inputs.platform != 'android'
         with:
           node-version: 26
       - name: Smoke tests
-        if: steps.build.outputs.finished == 'true'
+        if: steps.build.outputs.finished == 'true' && inputs.platform != 'android'
         run: python scripts/khoj_build.py --workdir "${{ env.KHOJ_WORK }}" smoke
 
   stage-6:
@@ -443,11 +443,11 @@ jobs:
           retention-days: 14
           if-no-files-found: error
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce  # v7.2.0
-        if: steps.build.outputs.finished == 'true'
+        if: steps.build.outputs.finished == 'true' && inputs.platform != 'android'
         with:
           node-version: 26
       - name: Smoke tests
-        if: steps.build.outputs.finished == 'true'
+        if: steps.build.outputs.finished == 'true' && inputs.platform != 'android'
         run: python scripts/khoj_build.py --workdir "${{ env.KHOJ_WORK }}" smoke
 
   stage-7:
@@ -513,11 +513,11 @@ jobs:
           retention-days: 14
           if-no-files-found: error
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce  # v7.2.0
-        if: steps.build.outputs.finished == 'true'
+        if: steps.build.outputs.finished == 'true' && inputs.platform != 'android'
         with:
           node-version: 26
       - name: Smoke tests
-        if: steps.build.outputs.finished == 'true'
+        if: steps.build.outputs.finished == 'true' && inputs.platform != 'android'
         run: python scripts/khoj_build.py --workdir "${{ env.KHOJ_WORK }}" smoke
 
   stage-8:
@@ -583,11 +583,11 @@ jobs:
           retention-days: 14
           if-no-files-found: error
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce  # v7.2.0
-        if: steps.build.outputs.finished == 'true'
+        if: steps.build.outputs.finished == 'true' && inputs.platform != 'android'
         with:
           node-version: 26
       - name: Smoke tests
-        if: steps.build.outputs.finished == 'true'
+        if: steps.build.outputs.finished == 'true' && inputs.platform != 'android'
         run: python scripts/khoj_build.py --workdir "${{ env.KHOJ_WORK }}" smoke
 
   stage-9:
@@ -653,11 +653,11 @@ jobs:
           retention-days: 14
           if-no-files-found: error
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce  # v7.2.0
-        if: steps.build.outputs.finished == 'true'
+        if: steps.build.outputs.finished == 'true' && inputs.platform != 'android'
         with:
           node-version: 26
       - name: Smoke tests
-        if: steps.build.outputs.finished == 'true'
+        if: steps.build.outputs.finished == 'true' && inputs.platform != 'android'
         run: python scripts/khoj_build.py --workdir "${{ env.KHOJ_WORK }}" smoke
 
   stage-10:
@@ -723,11 +723,11 @@ jobs:
           retention-days: 14
           if-no-files-found: error
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce  # v7.2.0
-        if: steps.build.outputs.finished == 'true'
+        if: steps.build.outputs.finished == 'true' && inputs.platform != 'android'
         with:
           node-version: 26
       - name: Smoke tests
-        if: steps.build.outputs.finished == 'true'
+        if: steps.build.outputs.finished == 'true' && inputs.platform != 'android'
         run: python scripts/khoj_build.py --workdir "${{ env.KHOJ_WORK }}" smoke
 
   stage-11:
@@ -793,11 +793,11 @@ jobs:
           retention-days: 14
           if-no-files-found: error
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce  # v7.2.0
-        if: steps.build.outputs.finished == 'true'
+        if: steps.build.outputs.finished == 'true' && inputs.platform != 'android'
         with:
           node-version: 26
       - name: Smoke tests
-        if: steps.build.outputs.finished == 'true'
+        if: steps.build.outputs.finished == 'true' && inputs.platform != 'android'
         run: python scripts/khoj_build.py --workdir "${{ env.KHOJ_WORK }}" smoke
 
   stage-12:
@@ -863,11 +863,11 @@ jobs:
           retention-days: 14
           if-no-files-found: error
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce  # v7.2.0
-        if: steps.build.outputs.finished == 'true'
+        if: steps.build.outputs.finished == 'true' && inputs.platform != 'android'
         with:
           node-version: 26
       - name: Smoke tests
-        if: steps.build.outputs.finished == 'true'
+        if: steps.build.outputs.finished == 'true' && inputs.platform != 'android'
         run: python scripts/khoj_build.py --workdir "${{ env.KHOJ_WORK }}" smoke
 
   result:

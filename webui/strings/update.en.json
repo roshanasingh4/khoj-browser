@@ -51,9 +51,17 @@
     "text": "Khoj downloads the installer for this computer and checks that it is exactly the file the Khoj team published.",
     "desc": "Status detail."
   },
+  "availableDetailAndroid": {
+    "text": "Khoj downloads the new version from its GitHub releases page. Android installs it only if it is signed by the Khoj team, the same as the version you have now.",
+    "desc": "Android variant of the string above, shown on phones and tablets."
+  },
   "noDownloadDetail": {
     "text": "This version is not available for this computer yet.",
     "desc": "Status detail."
+  },
+  "noDownloadDetailAndroid": {
+    "text": "This version is not available for this device yet.",
+    "desc": "Android variant of the string above, shown on phones and tablets."
   },
   "download": {
     "text": "Download ($1 MB)",
@@ -150,5 +158,9 @@
   "aboutUnsigned": {
     "text": "This early version of Khoj does not install updates by itself yet, so you install them in a few clicks.",
     "desc": "Explanation."
+  },
+  "aboutUnsignedAndroid": {
+    "text": "This early version of Khoj does not install updates by itself yet, so you install them in a few taps.",
+    "desc": "Android variant of the string above, shown on phones and tablets."
   }
 }

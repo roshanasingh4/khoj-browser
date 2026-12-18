@@ -42,4 +42,8 @@ source_set("khoj") {
     "//ui/webui",
     "//url",
   ]
+  if (is_android) {
+    # khoj://update opens the APK download in the tab.
+    deps += [ "//ui/base" ]
+  }
 }
