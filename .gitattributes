@@ -1,0 +1,8 @@
+# Keep LF everywhere (Windows CI checkouts would otherwise convert to CRLF,
+# which breaks applying patches to Chromium's LF sources).
+* text=auto eol=lf
+*.patch -text
+*.png binary
+*.ico binary
+*.icns binary
+*.car binary
