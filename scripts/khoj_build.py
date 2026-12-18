@@ -40,7 +40,11 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parent.parent
 IS_WIN = sys.platform == 'win32'
 IS_MAC = sys.platform == 'darwin'
+# The machine running the build.
 PLATFORM = 'windows' if IS_WIN else 'macos' if IS_MAC else 'linux'
+# What is built: windows and macos natively; android on a Linux host.
+# Set with --target or KHOJ_TARGET (scripts/ci/prepare_runner.sh sets it).
+TARGET = PLATFORM
 
 EXIT_TIMEOUT = 124  # build stopped at the deadline; resume in the next stage
 CHROMIUM_GIT = 'https://chromium.googlesource.com/chromium/src.git'
@@ -48,7 +52,9 @@ DEPOT_TOOLS_GIT = 'https://chromium.googlesource.com/chromium/tools/depot_tools.
 BUILD_TARGETS = {
     'windows': ['chrome', 'mini_installer'],
     'macos': ['chrome'],
+    'android': ['chrome_public_apk'],
 }
+GCLIENT_TARGET_OS = {'windows': 'win', 'macos': 'mac', 'android': 'android'}
 
 
 def log(msg):
@@ -127,7 +133,10 @@ def cmd_fetch(args):
 
     git_fetch_pinned(CHROMIUM_GIT, src, f'refs/tags/{version}')
 
-    target_os = {'windows': 'win', 'macos': 'mac'}[PLATFORM]
+    target_os = GCLIENT_TARGET_OS[TARGET]
+    # Android also needs the Linux host's dependencies, so only native
+    # builds restrict the checkout to the target OS.
+    target_os_only = 'False' if TARGET == 'android' else 'True'
     (workdir / '.gclient').write_text(f'''solutions = [
   {{
     "name": "src",
@@ -142,7 +151,7 @@ def cmd_fetch(args):
   }},
 ]
 target_os = ["{target_os}"]
-target_os_only = True
+target_os_only = {target_os_only}
 ''')
     gclient = depot_tools / ('gclient.bat' if IS_WIN else 'gclient')
     run([gclient, 'sync', '--no-history', '--force', '--reset', '--delete_unversioned_trees',
@@ -196,16 +205,34 @@ def add_webui(src):
          '--node', *node, '--typescript', typescript])
 
 
+def gn_binary(src):
+    """The gn binary that gclient installed from DEPS (the depot_tools gn
+    wrapper needs depot_tools' self-bootstrap, which is disabled here)."""
+    return src / 'buildtools' / {'windows': 'win/gn.exe', 'macos': 'mac/gn',
+                                 'linux': 'linux64/gn'}[PLATFORM]
+
+
+def ensure_host_deps(src):
+    """Installs the Linux packages an Android build needs (once per runner)."""
+    if TARGET != 'android' or os.environ.get('CI') != 'true':
+        return
+    marker = Path('/tmp/khoj-host-deps-installed')
+    if marker.exists():
+        return
+    run(['sudo', sys.executable, src / 'build' / 'install-build-deps.py',
+         '--android', '--no-prompt', '--no-arm', '--no-chromeos-fonts',
+         '--no-nacl', '--no-syms', '--no-lib32'])
+    marker.touch()
+
+
 def cmd_configure(args):
     _, depot_tools, src, out = paths(args.workdir)
     gn_args = (REPO / 'flags' / 'common.gn').read_text() + '\n'
-    gn_args += (REPO / 'flags' / f'{PLATFORM}.gn').read_text()
+    gn_args += (REPO / 'flags' / f'{TARGET}.gn').read_text()
     out.mkdir(parents=True, exist_ok=True)
     (out / 'args.gn').write_text(gn_args)
-    # Call the gn binary that gclient installed from DEPS (the depot_tools gn
-    # wrapper needs depot_tools' self-bootstrap, which is disabled here).
-    gn = src / 'buildtools' / ('win/gn.exe' if IS_WIN else 'mac/gn')
-    run([gn, 'gen', out], cwd=src, env=tool_env(depot_tools))
+    ensure_host_deps(src)
+    run([gn_binary(src), 'gen', out], cwd=src, env=tool_env(depot_tools))
 
 
 def interrupt(proc):
@@ -224,7 +251,8 @@ def interrupt(proc):
 def cmd_build(args):
     _, depot_tools, src, out = paths(args.workdir)
     ninja = src / 'third_party' / 'ninja' / ('ninja.exe' if IS_WIN else 'ninja')
-    cmd = [str(ninja), '-C', str(out), '-j', str(args.jobs)] + BUILD_TARGETS[PLATFORM]
+    cmd = [str(ninja), '-C', str(out), '-j', str(args.jobs)] + BUILD_TARGETS[TARGET]
+    ensure_host_deps(src)
     remaining = args.deadline - time.time() if args.deadline else None
     log(f'build: {" ".join(cmd)}; time left: '
         f'{"unlimited" if remaining is None else f"{remaining / 60:.0f} min"}')
@@ -267,8 +295,9 @@ def khoj_sources():
 def cmd_check(args):
     """Compiles only Khoj's own and patched C++ files (fast CI check)."""
     _, depot_tools, src, out = paths(args.workdir)
-    gn = src / 'buildtools' / ('win/gn.exe' if IS_WIN else 'mac/gn')
+    gn = gn_binary(src)
     env = tool_env(depot_tools)
+    ensure_host_deps(src)
     objects = []
     for source in khoj_sources():
         result = subprocess.run([str(gn), 'outputs', str(out), f'//{source}'],
@@ -349,6 +378,9 @@ def product_name(out):
 def cmd_smoke(args):
     """Runs scripts/smoke_test.mjs against the built browser."""
     _, _, _, out = paths(args.workdir)
+    if TARGET == 'android':
+        log('smoke tests need a desktop browser; not run for android')
+        return 0
     if IS_WIN:
         browser = out / 'chrome.exe'
     else:
@@ -397,7 +429,11 @@ def cmd_package(args):
     dist = Path(args.output).resolve()
     dist.mkdir(parents=True, exist_ok=True)
     version = khoj_version()
-    if IS_WIN:
+    if TARGET == 'android':
+        target = 'android-arm64'
+        artifact = dist / f'{args.name}-{version}-{target}.apk'
+        shutil.copy2(out / 'apks' / 'ChromePublic.apk', artifact)
+    elif IS_WIN:
         target = 'windows-x64'
         artifact = dist / f'{args.name}-{version}-{target}-setup.exe'
         shutil.copy2(out / 'mini_installer.exe', artifact)
@@ -431,6 +467,9 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__,
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('--workdir', required=True, help='Directory holding depot_tools/ and src/')
+    parser.add_argument('--target', choices=sorted(BUILD_TARGETS),
+                        default=os.environ.get('KHOJ_TARGET') or None,
+                        help='What to build (default: KHOJ_TARGET, else this machine)')
     sub = parser.add_subparsers(dest='command', required=True)
     sub.add_parser('fetch')
     sub.add_parser('patch')
@@ -451,7 +490,15 @@ def main():
     package.add_argument('--name', default='khoj')
     args = parser.parse_args()
 
-    log(f'{args.command} on {PLATFORM} ({platform.machine()})')
+    global TARGET
+    TARGET = args.target or PLATFORM
+    if TARGET not in BUILD_TARGETS:
+        sys.exit(f'Cannot build for {TARGET}; pass --target')
+    if TARGET == 'android' and PLATFORM != 'linux':
+        sys.exit('Android builds need a Linux machine')
+    if TARGET in ('windows', 'macos') and TARGET != PLATFORM:
+        sys.exit(f'{TARGET} builds need a {TARGET} machine')
+    log(f'{args.command} for {TARGET} on {PLATFORM} ({platform.machine()})')
     handler = {
         'fetch': cmd_fetch, 'patch': cmd_patch, 'configure': cmd_configure,
         'build': cmd_build, 'check': cmd_check, 'smoke': cmd_smoke, 'pack': cmd_pack, 'unpack': cmd_unpack, 'package': cmd_package,

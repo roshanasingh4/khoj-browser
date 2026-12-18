@@ -46,6 +46,7 @@ var messages = map[string]map[string]string{
 		"platform.windows": "Windows",
 		"platform.macos":   "macOS",
 		"platform.linux":   "Linux",
+		"platform.android": "Android",
 
 		"field.email":           "Email",
 		"field.password":        "Password",
@@ -308,6 +309,7 @@ var messages = map[string]map[string]string{
 		"platform.windows": "Windows",
 		"platform.macos":   "macOS",
 		"platform.linux":   "Linux",
+		"platform.android": "Android",
 
 		"field.email":           "ईमेल",
 		"field.password":        "पासवर्ड",

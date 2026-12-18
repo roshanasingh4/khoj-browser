@@ -1,0 +1,31 @@
+Subject: Keep the guardian policy loader on Android
+Purpose: khoj://guardian saves its settings as JSON policy files, which
+  ConfigDirPolicyLoader reads (patches/khoj/0004). Android phone builds
+  leave that loader out of //components/policy/core/common; keep it so
+  guardian controls work on Android too. iOS is unchanged.
+Origin: khoj
+License: BSD-3-Clause
+
+diff --git a/components/policy/core/common/BUILD.gn b/components/policy/core/common/BUILD.gn
+index 798299c..70184a1 100644
+--- a/components/policy/core/common/BUILD.gn
++++ b/components/policy/core/common/BUILD.gn
+@@ -337,9 +337,16 @@ source_set("internal") {
+       "cloud/external_policy_data_updater.h",
+       "cloud/resource_cache.cc",
+       "cloud/resource_cache.h",
+-      "config_dir_policy_loader.cc",
+-      "config_dir_policy_loader.h",
+     ]
++
++    # Khoj: guardian controls load their policy files with
++    # ConfigDirPolicyLoader on every platform (patches/khoj/0004).
++    if (is_ios) {
++      sources -= [
++        "config_dir_policy_loader.cc",
++        "config_dir_policy_loader.h",
++      ]
++    }
+   }
+   if (is_android) {
+     sources += [

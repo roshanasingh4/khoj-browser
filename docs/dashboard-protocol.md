@@ -36,7 +36,7 @@ and work once. The server stores only a hash of each code.
 
 - `pairing_code`: case-insensitive; `-` and spaces are ignored.
 - `device_name`: 1 to 64 characters. Suggested by the browser, editable by the guardian.
-- `platform`: `windows`, `macos` or `linux`.
+- `platform`: `windows`, `macos`, `linux` or `android`.
 
 `201 Created`
 

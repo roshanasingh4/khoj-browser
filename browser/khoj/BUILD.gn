@@ -76,12 +76,19 @@ source_set("services") {
     "//base:i18n",
     "//chrome/browser:browser_process",
     "//chrome/browser/profiles:profile",
-    "//chrome/browser/ui/browser_window",
-    "//components/tabs:public",
     "//content/public/browser",
     "//crypto",
     "//net",
     "//services/network/public/mojom",
     "//ui/base/idle",
   ]
+  if (is_android) {
+    # Learning time finds the tab on screen through the Android tab models.
+    deps += [ "//chrome/browser/ui/android/tab_model" ]
+  } else {
+    deps += [
+      "//chrome/browser/ui/browser_window",
+      "//components/tabs:public",
+    ]
+  }
 }

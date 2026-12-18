@@ -8,7 +8,8 @@
 2. Icons: copies branding/overlay/ over the source tree.
 3. Install identity: Windows install folder, registry/ProgIDs, Active Setup
    and toast-activator GUIDs, and the macOS profile folder, so Khoj never
-   collides with an installed Chromium.
+   collides with an installed Chromium. Also the Android app name (its
+   package name is a GN argument in flags/android.gn).
 4. User-visible strings: "Chromium" -> "Khoj" in the *chromium_strings*
    resources, re-keying every translation with GRIT's own message IDs so
    Hindi and other translations keep working.
@@ -140,6 +141,26 @@ def install_modes(src):
     log('macOS profile directory updated')
 
 
+# 3b. Android app name -------------------------------------------------------
+
+def android_names(src):
+    """The launcher name and widget titles of the Android app."""
+    path = src / 'chrome/android/java/res_chromium_base/values/channel_constants.xml'
+    edits = [
+        ('<string name="app_name" translatable="false">Chromium</string>',
+         f'<string name="app_name" translatable="false">{PRODUCT}</string>'),
+        ('<string name="bookmark_widget_title" translatable="false">Chromium bookmarks</string>',
+         f'<string name="bookmark_widget_title" translatable="false">{PRODUCT} bookmarks</string>'),
+        ('<string name="search_widget_title" translatable="false">Chromium search</string>',
+         f'<string name="search_widget_title" translatable="false">{PRODUCT} search</string>'),
+        ('<string name="quick_action_search_widget_title" translatable="false">Chromium quick action search</string>',
+         f'<string name="quick_action_search_widget_title" translatable="false">{PRODUCT} quick action search</string>'),
+    ]
+    for old, new in edits:
+        replace_exact(path, old, new)
+    log('Android app name updated')
+
+
 # 4. Strings ---------------------------------------------------------------
 def import_grit(src):
     sys.path.insert(0, str(src / 'tools' / 'grit'))
@@ -248,7 +269,7 @@ def strings(src):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--src', required=True, type=Path, help='Chromium src/ directory')
-    parser.add_argument('--only', choices=['branding', 'icons', 'install', 'strings'],
+    parser.add_argument('--only', choices=['branding', 'icons', 'install', 'android', 'strings'],
                         help='Run a single step (for testing)')
     args = parser.parse_args()
     src = args.src.resolve()
@@ -256,6 +277,7 @@ def main():
         'branding': brand_file,
         'icons': copy_overlay,
         'install': install_modes,
+        'android': android_names,
         'strings': strings,
     }
     for name, step in steps.items():

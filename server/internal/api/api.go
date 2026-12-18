@@ -159,7 +159,7 @@ type enrollResponse struct {
 	ReportIntervalHours int    `json:"report_interval_hours"`
 }
 
-var platforms = map[string]bool{"windows": true, "macos": true, "linux": true}
+var platforms = map[string]bool{"windows": true, "macos": true, "linux": true, "android": true}
 
 // ValidDeviceName reports whether s is 1 to 64 printable characters.
 func ValidDeviceName(s string) bool {

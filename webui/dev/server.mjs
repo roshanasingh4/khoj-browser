@@ -28,6 +28,13 @@ async function strings(page, lang, params = new URLSearchParams()) {
   out.searchUrl = 'https://www.google.com/search?q={searchTerms}';
   out.host = 'example-blocked-site.com';
   out.updateVersion = params.get('update') || '';
+  out.platform = params.get('platform') === 'android' ? 'android' : 'desktop';
+  if (out.platform === 'android') {
+    // As in khoj_ui.cc: "<key>Android" replaces "<key>" on Android.
+    for (const [key, value] of Object.entries(out)) {
+      if (key.length > 7 && key.endsWith('Android')) out[key.slice(0, -7)] = value;
+    }
+  }
   out.currentVersion = (await readFile(join(ROOT, '..', 'khoj_version.txt'), 'utf8')).trim();
   out.chromiumVersion = (await readFile(join(ROOT, '..', 'chromium_version.txt'), 'utf8')).trim();
   // Privacy page protections; preview one as off with ?off=youtube etc.

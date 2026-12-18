@@ -187,7 +187,7 @@ func TestEnroll(t *testing.T) {
 		{"unknown code", enrollBody("ABCD-EFGH"), 404, "code_invalid"},
 		{"malformed code", enrollBody("ABC"), 404, "code_invalid"},
 		{"missing code", `{"device_name":"x","platform":"linux","khoj_version":"0.1.0"}`, 400, "bad_request"},
-		{"bad platform", `{"pairing_code":"ABCD-EFGH","device_name":"x","platform":"android","khoj_version":"0.1.0"}`, 400, "bad_request"},
+		{"bad platform", `{"pairing_code":"ABCD-EFGH","device_name":"x","platform":"ios","khoj_version":"0.1.0"}`, 400, "bad_request"},
 		{"empty device name", `{"pairing_code":"ABCD-EFGH","device_name":"  ","platform":"linux","khoj_version":"0.1.0"}`, 400, "bad_request"},
 		{"long device name", fmt.Sprintf(`{"pairing_code":"ABCD-EFGH","device_name":%q,"platform":"linux","khoj_version":"0.1.0"}`, strings.Repeat("ab", 33)), 400, "bad_request"},
 		{"bad version", `{"pairing_code":"ABCD-EFGH","device_name":"x","platform":"linux","khoj_version":"<script>"}`, 400, "bad_request"},

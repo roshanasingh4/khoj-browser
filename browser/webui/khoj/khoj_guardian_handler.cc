@@ -14,6 +14,8 @@
 #include "base/time/time.h"
 #include "base/i18n/time_formatting.h"
 #include "base/strings/utf_string_conversions.h"
+#include "base/system/sys_info.h"
+#include "build/build_config.h"
 #include "chrome/browser/browser_process.h"
 #include "chrome/browser/khoj/khoj_dashboard.h"
 #include "chrome/browser/khoj/khoj_services.h"
@@ -316,8 +318,14 @@ void GuardianHandler::OnDashboardState(const std::string& callback_id,
                 ? std::string()
                 : base::UTF16ToUTF8(
                       base::TimeFormatFriendlyDateAndTime(state.last_report)));
-  // The computer's own name, as a starting point for the guardian.
+  // The device's own name, as a starting point for the guardian: the
+  // computer's name, or the phone or tablet model on Android.
+#if BUILDFLAG(IS_ANDROID)
+  reply.Set("suggestedDeviceName",
+            base::SysInfo::HardwareModelName().substr(0, 64));
+#else
   reply.Set("suggestedDeviceName", net::GetHostName().substr(0, 64));
+#endif
   // Only the guardian may see the dashboard link details.
   if (!unlocked_) {
     reply.Set("serverUrl", std::string());

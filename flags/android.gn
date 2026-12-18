@@ -1,0 +1,10 @@
+# Khoj: Android GN arguments (appended to common.gn). Built on Linux.
+target_os = "android"
+
+# 64-bit ARM phones and tablets (nearly every Android device sold today).
+target_cpu = "arm64"
+
+# Khoj's own app identity, so it installs next to (never over) Chromium or
+# Chrome. Matches the macOS bundle ID.
+chrome_public_manifest_package = "io.github.roshanasingh4.khoj"
+android_channel = "stable"

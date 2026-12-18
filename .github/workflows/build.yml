@@ -5,9 +5,9 @@ on:
   workflow_dispatch:
     inputs:
       platforms:
-        description: Platforms to build
+        description: Platforms to build (both = Windows and macOS)
         type: choice
-        options: [both, windows, macos]
+        options: [both, windows, macos, android, all]
         default: both
       macos_runner:
         description: macOS runner label (Apple Silicon)
@@ -24,7 +24,7 @@ concurrency:
 
 jobs:
   windows:
-    if: inputs.platforms == 'both' || inputs.platforms == 'windows'
+    if: contains(fromJSON('["both","windows","all"]'), inputs.platforms)
     uses: ./.github/workflows/staged-build.yml
     with:
       platform: windows
@@ -32,9 +32,17 @@ jobs:
       jobs: 4
 
   macos:
-    if: inputs.platforms == 'both' || inputs.platforms == 'macos'
+    if: contains(fromJSON('["both","macos","all"]'), inputs.platforms)
     uses: ./.github/workflows/staged-build.yml
     with:
       platform: macos
       runner: ${{ inputs.macos_runner }}
       jobs: 3
+
+  android:
+    if: contains(fromJSON('["android","all"]'), inputs.platforms)
+    uses: ./.github/workflows/staged-build.yml
+    with:
+      platform: android
+      runner: ubuntu-24.04
+      jobs: 4

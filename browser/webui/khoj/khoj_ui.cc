@@ -14,6 +14,7 @@
 #include "base/functional/bind.h"
 #include "base/memory/ref_counted_memory.h"
 #include "base/strings/string_util.h"
+#include "build/build_config.h"
 #include "chrome/browser/browser_process.h"
 #include "chrome/browser/khoj/khoj_strings.h"
 #include "chrome/browser/khoj/khoj_webui_resources.h"
@@ -87,6 +88,20 @@ void SetUpSource(Profile* profile,
       "style-src 'self' chrome://resources;");
 
   std::map<std::string, std::string> strings = LocalizedStrings(texts);
+#if BUILDFLAG(IS_ANDROID)
+  // A string named "<key>Android" replaces "<key>" on Android ("this device"
+  // instead of "this computer", phone-specific advice).
+  constexpr std::string_view kAndroidSuffix = "Android";
+  for (const auto& [key, value] : LocalizedStrings(texts)) {
+    if (key.size() > kAndroidSuffix.size() && key.ends_with(kAndroidSuffix)) {
+      strings[key.substr(0, key.size() - kAndroidSuffix.size())] = value;
+    }
+  }
+  // Lets pages leave out what a platform lacks (extensions on Android).
+  strings["platform"] = "android";
+#else
+  strings["platform"] = "desktop";
+#endif
   for (const auto& [key, value] : extra_strings) {
     strings[key] = value;
   }

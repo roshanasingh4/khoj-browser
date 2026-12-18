@@ -37,7 +37,7 @@ on:
   workflow_call:
     inputs:
       platform:
-        description: windows or macos
+        description: windows, macos or android
         type: string
         required: true
       runner:
@@ -136,11 +136,11 @@ def stage_job(n):
           retention-days: 14
           if-no-files-found: error
       - uses: {SETUP_NODE}
-        if: steps.build.outputs.finished == 'true'
+        if: steps.build.outputs.finished == 'true' && inputs.platform != 'android'
         with:
           node-version: 26
       - name: Smoke tests
-        if: steps.build.outputs.finished == 'true'
+        if: steps.build.outputs.finished == 'true' && inputs.platform != 'android'
         run: python scripts/khoj_build.py --workdir "${{{{ env.KHOJ_WORK }}}}" smoke
 
 '''

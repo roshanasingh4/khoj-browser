@@ -130,6 +130,7 @@ function learningMock() {
 }
 
 // khoj://update: ?state=available|upToDate|notConfigured|checkFailed|downloaded
+// (add &platform=android for the Android version of the page)
 function updateMock() {
   const params = new URLSearchParams(location.search);
   let status = params.get('state') || 'available';
