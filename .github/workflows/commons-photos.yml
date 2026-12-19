@@ -36,6 +36,11 @@ jobs:
         env:
           LIMIT: ${{ inputs.limit || '400' }}
         run: python3 scripts/commons_photos.py --out commons-photos.json --limit "$LIMIT"
+      - name: Print the list into the log
+        run: |
+          echo '----- BEGIN commons-photos.json -----'
+          cat commons-photos.json
+          echo '----- END commons-photos.json -----'
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
         with:
           name: commons-photos

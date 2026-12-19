@@ -39,7 +39,7 @@ CATEGORIES = [
 
 MIN_WIDTH = 2400
 MIN_ASPECT = 1.35  # landscape only, the new tab is wider than it is tall
-MAX_SUBCATEGORY_DEPTH = 1
+MAX_SUBCATEGORY_DEPTH = 2
 
 
 def api(params, retries=5):
