@@ -39,6 +39,8 @@
     var greet = lang === 'hi'
       ? (h < 12 ? 'सुप्रभात' : h < 17 ? 'नमस्ते' : 'शुभ संध्या')
       : (h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening');
+    var hm = String(h).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+    document.querySelectorAll('[data-clock]').forEach(function (el) { el.textContent = hm; });
     document.querySelectorAll('[data-greet]').forEach(function (el) { el.textContent = greet; });
     var loc = lang === 'hi' ? 'hi-IN' : 'en-IN';
     var day;
