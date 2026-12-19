@@ -128,11 +128,11 @@
     "desc": "Button that removes the PIN and every lock."
   },
   "removePinConfirm": {
-    "text": "Remove the PIN? Anyone using this computer will be able to change Khoj's protections.",
+    "text": "Remove the PIN? Anyone using this computer will be able to change Khoj's protections, and your blocked and allowed websites will be cleared.",
     "desc": "Confirmation before removing the PIN."
   },
   "removePinConfirmAndroid": {
-    "text": "Remove the PIN? Anyone using this device will be able to change Khoj's protections.",
+    "text": "Remove the PIN? Anyone using this device will be able to change Khoj's protections, and your blocked and allowed websites will be cleared.",
     "desc": "Android variant of the string above, shown on phones and tablets."
   },
   "pinInvalid": {
@@ -228,7 +228,7 @@
     "desc": "Heading of the dashboard section."
   },
   "dashboardExplain": {
-    "text": "Link this browser to a Khoj dashboard run by your school or family. It shares only daily totals: minutes of learning per subject, and how many sites were blocked. It never shares the sites visited, searches or history.",
+    "text": "Link this browser to a Khoj dashboard run by your school or family. It shares only daily totals: minutes of learning per subject, and how many sites were blocked. It never shares the sites visited, searches or history. If your student taps \"Ask my guardian\" on a blocked page, only that website's name, the time and their note are sent.",
     "desc": "Explains what linking to a dashboard shares."
   },
   "dashboardRevoked": {
@@ -318,5 +318,113 @@
   "dashboardErrorServer": {
     "text": "The dashboard had a problem. Try again later.",
     "desc": "Error for other server errors."
+  },
+  "sitesTitle": {
+    "text": "Websites",
+    "desc": "Heading of the websites section."
+  },
+  "sitesExplain": {
+    "text": "Block websites on this computer. If your student needs one, they can ask you from the blocked page, and you can allow it for today or always. Khoj's list of adult sites and the family filter always stay in place.",
+    "desc": "Explains the websites section."
+  },
+  "sitesExplainAndroid": {
+    "text": "Block websites on this device. If your student needs one, they can ask you from the blocked page, and you can allow it for today or always. Khoj's list of adult sites and the family filter always stay in place.",
+    "desc": "Explains the websites section. Android version."
+  },
+  "requestsTitle": {
+    "text": "Requests from your student",
+    "desc": "Heading of the list of website requests."
+  },
+  "requestPending": {
+    "text": "Waiting",
+    "desc": "Request status: no answer yet."
+  },
+  "requestApproved": {
+    "text": "Allowed",
+    "desc": "Request status: allowed."
+  },
+  "requestDenied": {
+    "text": "Not allowed",
+    "desc": "Request status: denied."
+  },
+  "requestExpired": {
+    "text": "Ended",
+    "desc": "Request status: expired."
+  },
+  "requestViaDashboard": {
+    "text": "Sent to your dashboard",
+    "desc": "Shows the request was also sent to the dashboard."
+  },
+  "requestOnDevice": {
+    "text": "On this computer",
+    "desc": "Shows the request stayed on this computer."
+  },
+  "requestOnDeviceAndroid": {
+    "text": "On this device",
+    "desc": "Shows the request stayed on this computer. Android version."
+  },
+  "allowToday": {
+    "text": "Allow today",
+    "desc": "Button: allow the site for today. Followed by the site name for screen readers."
+  },
+  "allowAlways": {
+    "text": "Always allow",
+    "desc": "Button: allow the site from now on."
+  },
+  "sayNo": {
+    "text": "Say no",
+    "desc": "Button: deny the request."
+  },
+  "blockedSitesTitle": {
+    "text": "Blocked websites",
+    "desc": "Heading of the guardian's blocked websites list."
+  },
+  "blockLabel": {
+    "text": "Block a website",
+    "desc": "Label of the field for adding a website to block."
+  },
+  "blockAdd": {
+    "text": "Block",
+    "desc": "Button: add the website to the blocked list."
+  },
+  "blockHint": {
+    "text": "For example: example.com. Its subdomains are blocked too.",
+    "desc": "Hint under the block field."
+  },
+  "blockedEmpty": {
+    "text": "You have not blocked any websites.",
+    "desc": "Shown when the blocked list is empty."
+  },
+  "unblock": {
+    "text": "Unblock",
+    "desc": "Button: remove the website from the blocked list."
+  },
+  "allowedSitesTitle": {
+    "text": "Allowed websites",
+    "desc": "Heading of the list of websites the guardian allowed."
+  },
+  "allowedEmpty": {
+    "text": "No websites allowed yet.",
+    "desc": "Shown when no website was allowed."
+  },
+  "allowedToday": {
+    "text": "Allowed for today",
+    "desc": "Scope of an approval: today only."
+  },
+  "allowedAlways": {
+    "text": "Always allowed",
+    "desc": "Scope of an approval: from now on."
+  },
+  "removeAllowed": {
+    "text": "Remove",
+    "desc": "Button: take back an approval."
+  },
+  "siteInvalid": {
+    "text": "Enter a website name, like example.com.",
+    "desc": "Error for an invalid website name."
+  },
+  "sitesFull": {
+    "text": "You can have up to $1 websites in each list. Remove some first.",
+    "desc": "Error when a list is full. $1 is the limit."
   }
 }

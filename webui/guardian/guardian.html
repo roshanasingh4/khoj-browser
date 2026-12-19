@@ -116,6 +116,39 @@
         </form>
       </section>
 
+      <!-- Unlocked: the guardian's own blocked and allowed websites -->
+      <section class="panel" id="sites" hidden aria-labelledby="sites-title">
+        <h2 id="sites-title">$i18n{sitesTitle}</h2>
+        <p class="muted">$i18n{sitesExplain}</p>
+
+        <div class="site-group" id="requests-group" hidden>
+          <h3>$i18n{requestsTitle}</h3>
+          <ul class="site-list" id="requests-list"></ul>
+        </div>
+
+        <div class="site-group">
+          <h3 id="blocked-sites-title">$i18n{blockedSitesTitle}</h3>
+          <form id="block-form" class="field-form" novalidate>
+            <label for="block-input">$i18n{blockLabel}</label>
+            <div class="field-row">
+              <input id="block-input" type="text" inputmode="url" autocomplete="off" spellcheck="false" maxlength="253" aria-describedby="block-hint">
+              <button class="secondary" type="submit">$i18n{blockAdd}</button>
+            </div>
+            <p class="hint" id="block-hint">$i18n{blockHint}</p>
+            <p class="error" id="block-error" role="alert" hidden></p>
+          </form>
+          <p class="muted" id="blocked-empty">$i18n{blockedEmpty}</p>
+          <ul class="site-list" id="blocked-list" aria-labelledby="blocked-sites-title"></ul>
+        </div>
+
+        <div class="site-group">
+          <h3 id="allowed-sites-title">$i18n{allowedSitesTitle}</h3>
+          <p class="muted" id="allowed-empty">$i18n{allowedEmpty}</p>
+          <ul class="site-list" id="allowed-list" aria-labelledby="allowed-sites-title"></ul>
+        </div>
+        <p class="status" id="sites-status" role="status"></p>
+      </section>
+
       <!-- Unlocked: link to a school or family dashboard -->
       <section class="panel" id="dashboard" hidden aria-labelledby="dashboard-title">
         <h2 id="dashboard-title">$i18n{dashboardTitle}</h2>

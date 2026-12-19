@@ -47,6 +47,29 @@ interface Result {
   retryAfterSeconds?: number;
 }
 
+// The guardian's own website lists (browser/khoj/khoj_site_rules.h).
+interface SiteRequest {
+  host: string;
+  note: string;
+  time: string;  // Localized.
+  status: 'pending'|'approved'|'denied'|'expired';
+  scope: ''|'today'|'always';
+  toDashboard: boolean;
+  blocked: boolean;  // Still on the blocked list, so a decision matters.
+}
+
+interface Sites {
+  ok: boolean;
+  error?: string;  // locked, invalid, full.
+  blocked: string[];
+  allowed: Array<{host: string, scope: 'today'|'always'}>;
+  requests: SiteRequest[];
+  maxSites: number;
+}
+
+type SiteAction =
+    'block'|'unblock'|'allowToday'|'allowAlways'|'deny'|'removeApproval';
+
 const PIN = /^[0-9]{4,12}$/;
 const EXTENSION_ID = /^[a-p]{32}$/;
 const MAX_APPROVED = 100;
@@ -179,11 +202,13 @@ async function render() {
   $('locked').hidden = !state.hasPin || state.unlocked;
   $('controls').hidden = !state.hasPin || !state.unlocked;
   $('dashboard').hidden = $('controls').hidden;
+  $('sites').hidden = $('controls').hidden;
   $('change-form').hidden = true;
   $('saved').hidden = true;
   writeSettings(state.settings);
   if (!$('dashboard').hidden) {
     await renderDashboard();
+    await renderSites(await sendWithPromise('getSites') as Sites);
   }
   if (!$('locked').hidden) {
     $<HTMLInputElement>('unlock-pin').value = '';
@@ -378,6 +403,125 @@ $('remove-pin').addEventListener('click', async () => {
   }
   await sendWithPromise('removePin');
   await render();
+});
+
+function siteButton(key: string, host: string, action: SiteAction,
+                    danger = false): HTMLButtonElement {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = danger ? 'text danger' : 'text';
+  button.textContent = loadTimeData.getString(key);
+  // "Unblock example.com", so each button makes sense on its own.
+  button.setAttribute(
+      'aria-label', `${loadTimeData.getString(key)} ${host}`);
+  button.addEventListener('click', () => changeSite(action, host));
+  return button;
+}
+
+function hostElement(host: string): HTMLElement {
+  const el = document.createElement('span');
+  el.className = 'mono site-host';
+  el.textContent = host;
+  return el;
+}
+
+const REQUEST_STATUS: Record<SiteRequest['status'], string> = {
+  pending: 'requestPending',
+  approved: 'requestApproved',
+  denied: 'requestDenied',
+  expired: 'requestExpired',
+};
+
+function renderSites(sites: Sites) {
+  if (!sites.ok && sites.error === 'locked' && !sites.blocked) {
+    return;
+  }
+  const blocked = sites.blocked || [];
+  const allowed = sites.allowed || [];
+  const requests = sites.requests || [];
+
+  $('requests-group').hidden = requests.length === 0;
+  $('requests-list').replaceChildren(...requests.map(request => {
+    const item = document.createElement('li');
+    const text = document.createElement('div');
+    text.className = 'site-text';
+    const meta = document.createElement('span');
+    meta.className = 'site-meta';
+    const via = request.toDashboard ? 'requestViaDashboard' : 'requestOnDevice';
+    meta.textContent = `${loadTimeData.getString(REQUEST_STATUS[request.status])}` +
+        ` · ${request.time} · ${loadTimeData.getString(via)}`;
+    text.append(hostElement(request.host), meta);
+    if (request.note) {
+      const note = document.createElement('q');
+      note.className = 'site-note';
+      note.textContent = request.note;
+      text.append(note);
+    }
+    item.append(text);
+    if (request.status === 'pending' && request.blocked) {
+      const buttons = document.createElement('div');
+      buttons.className = 'site-buttons';
+      buttons.append(
+          siteButton('allowToday', request.host, 'allowToday'),
+          siteButton('allowAlways', request.host, 'allowAlways'),
+          siteButton('sayNo', request.host, 'deny', true));
+      item.append(buttons);
+    }
+    return item;
+  }));
+
+  $('blocked-empty').hidden = blocked.length > 0;
+  $('blocked-list').replaceChildren(...blocked.map(host => {
+    const item = document.createElement('li');
+    item.append(hostElement(host), siteButton('unblock', host, 'unblock', true));
+    return item;
+  }));
+
+  $('allowed-empty').hidden = allowed.length > 0;
+  $('allowed-list').replaceChildren(...allowed.map(site => {
+    const item = document.createElement('li');
+    const text = document.createElement('div');
+    text.className = 'site-text';
+    const meta = document.createElement('span');
+    meta.className = 'site-meta';
+    meta.textContent = loadTimeData.getString(
+        site.scope === 'today' ? 'allowedToday' : 'allowedAlways');
+    text.append(hostElement(site.host), meta);
+    item.append(text, siteButton('removeAllowed', site.host, 'removeApproval',
+                                 true));
+    return item;
+  }));
+}
+
+async function changeSite(action: SiteAction, host: string): Promise<boolean> {
+  const sites = await sendWithPromise('changeSite', action, host) as Sites;
+  if (sites.error === 'locked') {
+    await render();
+    return false;
+  }
+  renderSites(sites);
+  $('sites-status').textContent =
+      sites.error ? '' : loadTimeData.getString('saved');
+  if (sites.error === 'full') {
+    showError('block-error', 'sitesFull', String(sites.maxSites));
+  } else if (sites.error === 'invalid') {
+    showError('block-error', 'siteInvalid');
+  }
+  return !sites.error;
+}
+
+$('block-form').addEventListener('submit', async (event) => {
+  event.preventDefault();
+  const input = $<HTMLInputElement>('block-input');
+  const value = input.value.trim();
+  hideError('block-error');
+  if (!value) {
+    showError('block-error', 'siteInvalid');
+    return;
+  }
+  if (await changeSite('block', value)) {
+    input.value = '';
+  }
 });
 
 $('extension-mode').hidden = !HAS_EXTENSIONS;
