@@ -45,8 +45,14 @@ function text(key: string, ...values: string[]): string {
   return out;
 }
 
-function isMac(): boolean {
-  return /Mac/i.test(navigator.platform);
+function installSteps(): string[] {
+  if (/Mac/i.test(navigator.platform)) {
+    return ['installMac1', 'installMac2', 'installMac3'];
+  }
+  if (/Linux/i.test(navigator.platform)) {
+    return ['installLinux1', 'installLinux2', 'installLinux3'];
+  }
+  return ['installWin1', 'installWin2', 'installWin3'];
 }
 
 function render(state: State) {
@@ -125,9 +131,7 @@ function render(state: State) {
   $('progress-fill').style.width = `${state.progress}%`;
 
   $('install').hidden = state.status !== 'downloaded';
-  const steps = isMac() ?
-      ['installMac1', 'installMac2', 'installMac3'] :
-      ['installWin1', 'installWin2', 'installWin3'];
+  const steps = installSteps();
   $('install-steps').replaceChildren(...steps.map(key => {
     const item = document.createElement('li');
     item.textContent = text(key);

@@ -13,6 +13,9 @@
 4. User-visible strings: "Chromium" -> "Khoj" in the *chromium_strings*
    resources, re-keying every translation with GRIT's own message IDs so
    Hindi and other translations keep working.
+4b. Linux: the .deb package's name, install folder, menu entry and
+   metadata, plus the profile, school policy and desktop-file names, so Khoj
+   installs next to (never over) Chromium.
 5. Management wording: Chromium's "Managed by your organization" sign,
    which guardian controls also trigger (they are policies), says
    "Protected by your guardian or school" in English and Hindi. Other
@@ -177,6 +180,79 @@ def android_names(src):
     for old, new in edits:
         replace_exact(path, old, new)
     log('Android app name updated')
+
+
+# 3c. Linux identity --------------------------------------------------------
+REPO_URL = 'https://github.com/roshanasingh4/khoj-browser'
+LINUX_PACKAGE = 'khoj-browser'
+LINUX_INFO = {
+    'PACKAGE': LINUX_PACKAGE,
+    'SNAPNAME': LINUX_PACKAGE,
+    'INSTALLDIR': '/opt/khoj',
+    'ENROLLMENTDIR': '/etc/khoj/policies/enrollment',
+    'MENUNAME': PRODUCT,
+    'SHORTDESC': 'A safe, private web browser for students',
+    'FULLDESC': ('Khoj is a web browser for students, guardians and schools. '
+                 'It keeps data on the device, filters unsafe sites and shows '
+                 'time spent learning.'),
+    'MAINTNAME': COMPANY,
+    'MAINTMAIL': 'roshanasingh4@users.noreply.github.com',
+    'PRODUCTURL': REPO_URL,
+    'DEVELOPER_NAME': COMPANY,
+    'BUGTRACKERURL': f'{REPO_URL}/issues',
+    'HELPURL': REPO_URL,
+    'RDN': BUNDLE_ID,
+}
+
+
+def linux_names(src):
+    """Package metadata (chrome/installer/linux) and Linux file names."""
+    path = src / 'chrome/installer/linux/common/chromium-browser.info'
+    lines = []
+    seen = set()
+    for line in path.read_text().splitlines():
+        key = line.split('=', 1)[0]
+        if key in LINUX_INFO:
+            line = f'{key}="{LINUX_INFO[key]}"'
+            seen.add(key)
+        lines.append(line)
+    missing = set(LINUX_INFO) - seen
+    if missing:
+        sys.exit(f'{path}: missing keys {sorted(missing)}')
+    path.write_text('\n'.join(lines) + '\n')
+
+    # Profile folder: ~/.config/khoj instead of ~/.config/chromium.
+    replace_exact(src / 'chrome/common/chrome_paths_linux.cc',
+                  'std::string data_dir_basename = "chromium";',
+                  'std::string data_dir_basename = "khoj";')
+    # School policies: /etc/khoj/policies instead of /etc/chromium/policies.
+    replace_exact(src / 'components/policy/core/common/policy_paths.cc',
+                  'const char kPolicyPath[] = "/etc/chromium/policies";',
+                  'const char kPolicyPath[] = "/etc/khoj/policies";')
+    # The .desktop file and icon the package installs are named after
+    # PACKAGE; the browser must use the same names so the taskbar shows
+    # Khoj's icon and "set as default browser" works.
+    replace_exact(src / 'base/version_info/nix/version_extra_utils.cc',
+                  'return "chromium-browser.desktop";',
+                  f'return "{LINUX_PACKAGE}.desktop";')
+    replace_exact(src / 'chrome/browser/shell_integration_linux.cc',
+                  'return "chromium-browser";', f'return "{LINUX_PACKAGE}";')
+    log('Linux package and file names updated')
+
+    # Chromium's .deb installs Google's apt signing key and adds Google's
+    # Chrome apt repository (dl.google.com) on install, and a daily cron job
+    # adds it back. Khoj has no apt repository (it updates through
+    # khoj://update), and the machine must not contact Google every day, so
+    # both are removed. Uninstalling still cleans up any old copies.
+    replace_exact(src / 'chrome/installer/linux/debian/postinst',
+                  '## MAIN ##\ninstall_key\ninstall_deb822_sources\n',
+                  '## MAIN ##\n# Khoj adds no apt repository or signing key.\n')
+    (src / 'chrome/installer/linux/common/repo.cron').write_text(
+        '#!/bin/sh\n'
+        '# Khoj adds no apt repository, so there is nothing to check.\n'
+        '# Khoj updates itself through khoj://update.\n'
+        'exit 0\n')
+    log('Linux package adds no Google apt repository')
 
 
 # 4. Strings ---------------------------------------------------------------
@@ -382,8 +458,8 @@ def management_strings(src):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--src', required=True, type=Path, help='Chromium src/ directory')
-    parser.add_argument('--only', choices=['branding', 'icons', 'install', 'android', 'strings',
-                                           'management'],
+    parser.add_argument('--only', choices=['branding', 'icons', 'install', 'android', 'linux',
+                                           'strings', 'management'],
                         help='Run a single step (for testing)')
     args = parser.parse_args()
     src = args.src.resolve()
@@ -392,6 +468,7 @@ def main():
         'icons': copy_overlay,
         'install': install_modes,
         'android': android_names,
+        'linux': linux_names,
         'strings': strings,
         'management': management_strings,
     }

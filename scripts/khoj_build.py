@@ -42,7 +42,7 @@ IS_WIN = sys.platform == 'win32'
 IS_MAC = sys.platform == 'darwin'
 # The machine running the build.
 PLATFORM = 'windows' if IS_WIN else 'macos' if IS_MAC else 'linux'
-# What is built: windows and macos natively; android on a Linux host.
+# What is built: windows, macos and linux natively; android on a Linux host.
 # Set with --target or KHOJ_TARGET (scripts/ci/prepare_runner.sh sets it).
 TARGET = PLATFORM
 
@@ -53,8 +53,11 @@ BUILD_TARGETS = {
     'windows': ['chrome', 'mini_installer'],
     'macos': ['chrome'],
     'android': ['chrome_public_apk'],
+    # The browser and its .deb installer (chrome/installer/linux).
+    'linux': ['chrome', 'chrome/installer/linux:stable_deb'],
 }
-GCLIENT_TARGET_OS = {'windows': 'win', 'macos': 'mac', 'android': 'android'}
+GCLIENT_TARGET_OS = {'windows': 'win', 'macos': 'mac', 'android': 'android',
+                     'linux': 'linux'}
 
 
 def log(msg):
@@ -182,6 +185,23 @@ def cmd_patch(args):
         run([sys.executable, branding, '--src', src])
     add_webui(src)
     write_safe_browsing_key(src)
+    if TARGET == 'macos':
+        write_mac_asset_catalog(src)
+
+
+def write_mac_asset_catalog(src):
+    """Compiles Khoj's macOS app icon catalog (Assets.car) with Xcode's actool.
+
+    Every other icon is committed in branding/overlay/; this one can only be
+    made on a Mac, so it is built here from branding/mac/AppIcon.appiconset.
+    """
+    sys.path.insert(0, str(REPO / 'scripts'))
+    import make_icons
+    dest = src / 'chrome' / 'app' / 'theme' / 'chromium' / 'mac' / 'Assets.car'
+    if not dest.exists():
+        sys.exit(f'Assets.car not found upstream: {dest}')
+    make_icons.compile_asset_catalog(dest)
+    log('macOS Assets.car rebuilt from the Khoj logo')
 
 
 SB_KEY_HEADER = 'components/safe_browsing/core/browser/db/khoj_safe_browsing_key.h'
@@ -254,14 +274,15 @@ def gn_binary(src):
 
 
 def ensure_host_deps(src):
-    """Installs the Linux packages an Android build needs (once per runner)."""
-    if TARGET != 'android' or os.environ.get('CI') != 'true':
+    """Installs the Linux packages an Android or Linux build needs (once per runner)."""
+    if TARGET not in ('android', 'linux') or os.environ.get('CI') != 'true':
         return
     marker = Path('/tmp/khoj-host-deps-installed')
     if marker.exists():
         return
+    platform_flag = '--android' if TARGET == 'android' else '--no-android'
     run(['sudo', sys.executable, src / 'build' / 'install-build-deps.py',
-         '--android', '--no-prompt', '--no-arm', '--no-chromeos-fonts',
+         platform_flag, '--no-prompt', '--no-arm', '--no-chromeos-fonts',
          '--no-nacl', '--no-syms'])
     marker.touch()
 
@@ -446,6 +467,9 @@ def cmd_smoke(args):
         return 0
     if IS_WIN:
         browser = out / 'chrome.exe'
+    elif TARGET == 'linux':
+        # CI installs the .deb first and points this at /opt/khoj/chrome.
+        browser = Path(os.environ.get('KHOJ_SMOKE_BROWSER') or out / 'chrome')
     else:
         app = product_name(out)
         browser = app / 'Contents' / 'MacOS' / app.stem
@@ -496,6 +520,16 @@ def cmd_package(args):
         target = 'android-arm64'
         artifact = dist / f'{args.name}-{version}-{target}.apk'
         shutil.copy2(out / 'apks' / 'ChromePublic.apk', artifact)
+    elif TARGET == 'linux':
+        target = 'linux-x64'
+        # chrome/installer/linux names it after PACKAGE in the .info file,
+        # which apply_branding.py sets to khoj-browser.
+        debs = sorted(out.glob('khoj-browser-stable_*_amd64.deb'))
+        if len(debs) != 1:
+            sys.exit(f'Expected one khoj-browser .deb in {out}, found {debs}: '
+                     'was branding applied?')
+        artifact = dist / f'{args.name}-{version}-{target}.deb'
+        shutil.copy2(debs[0], artifact)
     elif IS_WIN:
         target = 'windows-x64'
         artifact = dist / f'{args.name}-{version}-{target}-setup.exe'
@@ -565,7 +599,7 @@ def main():
         sys.exit(f'Cannot build for {TARGET}; pass --target')
     if TARGET == 'android' and PLATFORM != 'linux':
         sys.exit('Android builds need a Linux machine')
-    if TARGET in ('windows', 'macos') and TARGET != PLATFORM:
+    if TARGET in ('windows', 'macos', 'linux') and TARGET != PLATFORM:
         sys.exit(f'{TARGET} builds need a {TARGET} machine')
     log(f'{args.command} for {TARGET} on {PLATFORM} ({platform.machine()})')
     handler = {

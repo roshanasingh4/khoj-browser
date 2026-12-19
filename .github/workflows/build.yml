@@ -5,9 +5,9 @@ on:
   workflow_dispatch:
     inputs:
       platforms:
-        description: Platforms to build (both = Windows and macOS)
+        description: Platforms to build (both = Windows and macOS; all = every platform)
         type: choice
-        options: [both, windows, macos, android, all]
+        options: [both, windows, macos, android, linux, all]
         default: both
       macos_runner:
         description: macOS runner label (Apple Silicon)
@@ -50,6 +50,16 @@ jobs:
       platform: android
       runner: ubuntu-24.04
       jobs: 4
+
+  linux:
+    if: contains(fromJSON('["linux","all"]'), inputs.platforms)
+    uses: ./.github/workflows/staged-build.yml
+    with:
+      platform: linux
+      runner: ubuntu-24.04
+      jobs: 4
+    secrets:
+      KHOJ_SAFE_BROWSING_API_KEY: ${{ secrets.KHOJ_SAFE_BROWSING_API_KEY }}
 
   # Installs the finished APK on an emulator and checks the Khoj pages
   # (scripts/android_smoke_test.mjs). A separate job so a failure is clearly

@@ -37,7 +37,7 @@ on:
   workflow_call:
     inputs:
       platform:
-        description: windows, macos or android
+        description: windows, macos, linux or android
         type: string
         required: true
       runner:
@@ -146,6 +146,15 @@ def stage_job(n):
         if: steps.build.outputs.finished == 'true' && inputs.platform != 'android'
         with:
           node-version: 26
+      # On Linux the smoke tests run the installed package, which also tests
+      # the .deb itself and its AppArmor profile (Ubuntu 24.04 only lets
+      # programs with one use the sandbox's user namespaces).
+      - name: Install the Linux package
+        if: steps.build.outputs.finished == 'true' && inputs.platform == 'linux'
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q ./dist/khoj-*-linux-x64.deb
+          echo "KHOJ_SMOKE_BROWSER=/opt/khoj/chrome" >> "$GITHUB_ENV"
       - name: Smoke tests
         if: steps.build.outputs.finished == 'true' && inputs.platform != 'android'
         run: python scripts/khoj_build.py --workdir "${{{{ env.KHOJ_WORK }}}}" smoke

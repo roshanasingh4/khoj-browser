@@ -5,12 +5,14 @@
 """Generates Khoj's browser icons from branding/logo/khoj-logo.svg.
 
 Writes files into branding/overlay/, mirroring the Chromium source paths they
-replace. apply_branding.py copies the overlay over the Chromium checkout.
+replace. apply_branding.py copies the overlay over the Chromium checkout. The
+generated files are committed, so CI does not need these tools.
 
-Run on macOS (needs rsvg-convert from librsvg, plus iconutil and Xcode's
-actool for the macOS icon formats). The generated files are committed so CI
-does not need these tools. `--only android` regenerates just the Android
-launcher icons and needs only rsvg-convert, so it also runs on Linux.
+Needs only rsvg-convert (librsvg), so it runs on Linux or macOS. It also
+writes the PNGs of macOS's asset catalog to branding/mac/AppIcon.appiconset.
+Compiling that catalog into Assets.car needs Xcode's actool, so
+khoj_build.py does it on the macOS runner (see compile_asset_catalog).
+`--only android` regenerates just the Android launcher icons.
 """
 
 import argparse
@@ -90,6 +92,62 @@ def android_icons(tmp):
         render_svg(background, layer, folder / 'layered_app_icon_background.png', tmp)
 
 
+MAC_APPICONSET = REPO / 'branding' / 'mac' / 'AppIcon.appiconset'
+# (type, pixels) of the PNG entries in app.icns. Apple's icns format: a
+# header, then one (type, length, PNG data) entry per size.
+ICNS_ENTRIES = [('icp4', 16), ('icp5', 32), ('ic11', 32), ('ic12', 64),
+                ('ic07', 128), ('ic08', 256), ('ic13', 256), ('ic09', 512),
+                ('ic14', 512), ('ic10', 1024)]
+
+
+def write_icns(dest, tmp):
+    chunks = b''
+    for kind, size in ICNS_ENTRIES:
+        data = render(size, tmp / f'icns_{kind}.png').read_bytes()
+        chunks += kind.encode() + struct.pack('>I', 8 + len(data)) + data
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    dest.write_bytes(b'icns' + struct.pack('>I', 8 + len(chunks)) + chunks)
+
+
+def mac_appiconset():
+    """The PNGs and Contents.json of the AppIcon set in Assets.car."""
+    if MAC_APPICONSET.exists():
+        shutil.rmtree(MAC_APPICONSET)
+    images = []
+    for points in (16, 32, 128, 256, 512):
+        for scale in (1, 2):
+            px = points * scale
+            name = f'appicon_{px}.png'
+            if not (MAC_APPICONSET / name).exists():
+                render(px, MAC_APPICONSET / name)
+            images.append({'filename': name, 'idiom': 'mac', 'scale': f'{scale}x',
+                           'size': f'{points}x{points}'})
+    (MAC_APPICONSET / 'Contents.json').write_text(json.dumps(
+        {'images': images, 'info': {'author': 'xcode', 'version': 1}}, indent=2) + '\n')
+
+
+def compile_asset_catalog(dest):
+    """Compiles branding/mac/AppIcon.appiconset into dest (an Assets.car).
+
+    macOS only: needs Xcode's actool. Called by khoj_build.py's patch step.
+    """
+    with tempfile.TemporaryDirectory() as tmp_name:
+        tmp = Path(tmp_name)
+        catalog = tmp / 'Assets.xcassets'
+        catalog.mkdir()
+        (catalog / 'Contents.json').write_text(
+            json.dumps({'info': {'author': 'xcode', 'version': 1}}))
+        shutil.copytree(MAC_APPICONSET, catalog / 'AppIcon.appiconset')
+        out = tmp / 'car'
+        out.mkdir()
+        subprocess.run(['xcrun', 'actool', '--compile', str(out), '--platform', 'macosx',
+                        '--minimum-deployment-target', '12.0', '--app-icon', 'AppIcon',
+                        '--output-partial-info-plist', str(tmp / 'partial.plist'),
+                        '--output-format', 'human-readable-text', str(catalog)],
+                       check=True, stdout=subprocess.DEVNULL)
+        shutil.copy2(out / 'Assets.car', dest)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--only', choices=['android'], help='Regenerate one set of icons')
@@ -113,10 +171,15 @@ def main():
 
         # Scaled UI resources (1x and 2x).
         for scale_dir, factor in (('default_100_percent', 1), ('default_200_percent', 2)):
-            base = THEME / scale_dir / 'chromium'
             for size in (16, 32):
-                render(size * factor, base / f'product_logo_{size}.png')
-                render(size * factor, base / 'linux' / f'product_logo_{size}.png')
+                render(size * factor, THEME / scale_dir / 'chromium' / f'product_logo_{size}.png')
+
+        # Linux: window and menu icons, and the ones the .deb installs.
+        for size in (24, 48, 64, 128, 256):
+            render(size, chromium / 'linux' / f'product_logo_{size}.png')
+        for size in (16, 32):
+            render(size, THEME / 'default_100_percent' / 'chromium' / 'linux' /
+                   f'product_logo_{size}.png')
 
         # Windows.
         win = chromium / 'win'
@@ -125,39 +188,9 @@ def main():
         render(600, win / 'tiles' / 'Logo.png')
         render(176, win / 'tiles' / 'SmallLogo.png')
 
-        # macOS: .icns via iconutil, Assets.car via actool.
-        mac = chromium / 'mac'
-        iconset = tmp / 'app.iconset'
-        iconset.mkdir()
-        for size in (16, 32, 128, 256, 512):
-            render(size, iconset / f'icon_{size}x{size}.png')
-            render(size * 2, iconset / f'icon_{size}x{size}@2x.png')
-        mac.mkdir(parents=True, exist_ok=True)
-        subprocess.run(['iconutil', '-c', 'icns', str(iconset), '-o', str(mac / 'app.icns')], check=True)
-
-        catalog = tmp / 'Assets.xcassets'
-        appicon = catalog / 'AppIcon.appiconset'
-        appicon.mkdir(parents=True)
-        (catalog / 'Contents.json').write_text(json.dumps({'info': {'author': 'xcode', 'version': 1}}))
-        images = []
-        for points in (16, 32, 128, 256, 512):
-            for scale in (1, 2):
-                px = points * scale
-                name = f'appicon_{px}.png'
-                if not (appicon / name).exists():
-                    render(px, appicon / name)
-                images.append({'filename': name, 'idiom': 'mac', 'scale': f'{scale}x',
-                               'size': f'{points}x{points}'})
-        (appicon / 'Contents.json').write_text(json.dumps(
-            {'images': images, 'info': {'author': 'xcode', 'version': 1}}, indent=2))
-        out = tmp / 'car'
-        out.mkdir()
-        subprocess.run(['xcrun', 'actool', '--compile', str(out), '--platform', 'macosx',
-                        '--minimum-deployment-target', '12.0', '--app-icon', 'AppIcon',
-                        '--output-partial-info-plist', str(tmp / 'partial.plist'),
-                        '--output-format', 'human-readable-text', str(catalog)],
-                       check=True, stdout=subprocess.DEVNULL)
-        shutil.copy2(out / 'Assets.car', mac / 'Assets.car')
+        # macOS: app.icns here; Assets.car is compiled on the macOS runner.
+        write_icns(chromium / 'mac' / 'app.icns', tmp)
+        mac_appiconset()
 
         android_icons(tmp)
 

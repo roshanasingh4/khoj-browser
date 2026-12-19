@@ -96,12 +96,18 @@ class ManifestTest(Fixture):
         with self.assertRaisesRegex(mum.ManifestError, 'not found'):
             self.manifest()
 
-    def test_android_is_optional_but_desktop_is_required(self):
+    def test_android_and_linux_are_optional_but_desktop_is_required(self):
         manifest = self.manifest()
-        self.assertEqual(list(manifest['downloads']), ['windows-x64', 'macos-arm64', 'android-arm64'])
+        self.assertEqual(list(manifest['downloads']),
+                         ['windows-x64', 'macos-arm64', 'android-arm64', 'linux-x64'])
         self.assertTrue(manifest['downloads']['android-arm64']['url'].endswith(
             '/v0.2.0/khoj-0.2.0-android-arm64.apk'))
+        self.assertTrue(manifest['downloads']['linux-x64']['url'].endswith(
+            '/v0.2.0/khoj-0.2.0-linux-x64.deb'))
         (self.dir / 'khoj-0.2.0-android-arm64.apk').unlink()
+        self.assertEqual(list(self.manifest()['downloads']),
+                         ['windows-x64', 'macos-arm64', 'linux-x64'])
+        (self.dir / 'khoj-0.2.0-linux-x64.deb').unlink()
         self.assertEqual(list(self.manifest()['downloads']), ['windows-x64', 'macos-arm64'])
         broken = self.manifest()
         del broken['downloads']['macos-arm64']

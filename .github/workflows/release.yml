@@ -96,7 +96,7 @@ jobs:
             commits+=("$commit")
             found=0
             names=$(gh api "repos/$REPO/actions/runs/$run_id/artifacts?per_page=100" --jq '.artifacts[].name')
-            for platform in windows macos android; do
+            for platform in windows macos android linux; do
               if grep -qx "khoj-$platform-$run_id" <<<"$names"; then
                 [ -z "${seen[$platform]:-}" ] \
                   || fail "both run ${seen[$platform]} and run $run_id built $platform; give only one"
@@ -245,7 +245,10 @@ jobs:
           sha256sum --check --strict SHA256SUMS.txt
           optional=()
           if [ -f "khoj-$VERSION-android-arm64.apk" ]; then
-            optional=("khoj-$VERSION-android-arm64.apk" "khoj-$VERSION-android-arm64-build-info.json")
+            optional+=("khoj-$VERSION-android-arm64.apk" "khoj-$VERSION-android-arm64-build-info.json")
+          fi
+          if [ -f "khoj-$VERSION-linux-x64.deb" ]; then
+            optional+=("khoj-$VERSION-linux-x64.deb" "khoj-$VERSION-linux-x64-build-info.json")
           fi
           files=(
             "khoj-$VERSION-windows-x64-setup.exe"

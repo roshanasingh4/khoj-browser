@@ -143,6 +143,18 @@
     "text": "Open Khoj. If macOS blocks it, go to System Settings, then Privacy & Security, and choose Open Anyway.",
     "desc": "Mac step 3."
   },
+  "installLinux1": {
+    "text": "Close Khoj.",
+    "desc": "Linux step 1."
+  },
+  "installLinux2": {
+    "text": "Open the downloaded file. Your software centre installs it over the old version. You may be asked for your computer password.",
+    "desc": "Linux step 2 (Ubuntu and Debian; the file is a .deb package)."
+  },
+  "installLinux3": {
+    "text": "Open Khoj again. Your bookmarks, settings and guardian PIN stay as they are.",
+    "desc": "Linux step 3."
+  },
   "aboutTitle": {
     "text": "About updates",
     "desc": "Heading."
