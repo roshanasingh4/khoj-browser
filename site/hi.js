@@ -32,8 +32,8 @@ window.KHOJ_HI = {
   mLearnChip: "आज 1 घंटे 1 मिनट पढ़ाई",
   mNcert: "NCERT की किताबें",
   mEdit: "शॉर्टकट बदलें",
-  mPhotoTitle: "जेटी पर सूर्यास्त",
-  mPhotoFrom: "elementary OS wallpapers से",
+  mPhotoTitle: "हिमालय पर शाम की लाली",
+  mPhotoFrom: "नाटा डोल, उत्तराखंड। फ़ोटो: Shivam Maini",
   mCustomise: "रूप बदलें",
   sMaths: "गणित",
   m42: "42 मिनट",
@@ -201,5 +201,5 @@ window.KHOJ_HI = {
   fSchool: "स्कूल सेटअप",
   fServer: "डैशबोर्ड सर्वर",
   fLicense: "खोज का कोड <a href=\"https://github.com/roshanasingh4/khoj-browser/blob/main/LICENSE\" target=\"_blank\" rel=\"noopener noreferrer\" aria-describedby=\"new-tab-note\">BSD 3-Clause License</a> के तहत है। Chromium और बाकी हिस्सों के अपने लाइसेंस हैं। खोज एक स्वतंत्र प्रोजेक्ट है और Google या Chromium प्रोजेक्ट से जुड़ा नहीं है।",
-  fFonts: "फ़ॉन्ट: Fraunces, Manrope, Tiro Devanagari Hindi और Mukta, सभी SIL Open Font License के तहत, और इसी साइट से लोड होते हैं। नए टैब के चित्र में फ़ोटो, जेटी पर सूर्यास्त, elementary OS wallpapers से है और CC0 के तहत है।"
+  fFonts: "फ़ॉन्ट: Fraunces, Manrope, Tiro Devanagari Hindi और Mukta, सभी SIL Open Font License के तहत, और इसी साइट से लोड होते हैं। नए टैब के चित्र में फ़ोटो, हिमालय पर शाम की लाली, Shivam Maini की है, <a href="https://commons.wikimedia.org/wiki/File:Panorama_showing_Alpenglow_on_Himalayan_Peaks.jpg" target="_blank" rel="noopener">Wikimedia Commons</a> से, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> के तहत, काटकर छोटी की गई।"
 };
