@@ -21,9 +21,9 @@ namespace khoj {
 
 // Keeps SafeSearch and YouTube Restricted Mode at Khoj's safe defaults
 // (patches/khoj/0003) in every regular profile. Only policy, which is how a
-// guardian or school sets them, may change them: a less safe value stored in
-// the profile's own settings, whatever wrote it, is cleared as soon as it is
-// seen, so the default applies again.
+// guardian or school sets them, may lower them: whenever either is below
+// Khoj's safe value without a policy, whatever caused it, the safe value is
+// restored.
 class SafetyPrefsGuard : public ProfileManagerObserver, public ProfileObserver {
  public:
   SafetyPrefsGuard();

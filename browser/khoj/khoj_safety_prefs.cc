@@ -14,38 +14,55 @@
 #include "components/policy/core/common/policy_pref_names.h"
 #include "components/prefs/pref_change_registrar.h"
 #include "components/prefs/pref_service.h"
+#include "components/safe_search_api/safe_search_util.h"
 
 namespace khoj {
 
 namespace {
 
-constexpr std::string_view kSafetyPrefs[] = {
-    policy::policy_prefs::kForceGoogleSafeSearch,
-    policy::policy_prefs::kForceYouTubeRestrict,
+// Each pref with the least safe value Khoj allows without policy. Both grow
+// safer as their value grows (false < true; YouTube off < moderate <
+// strict). These match the defaults in patches/khoj/0003.
+struct SafetyPref {
+  std::string_view name;
+  int minimum;
+};
+constexpr SafetyPref kSafetyPrefs[] = {
+    {policy::policy_prefs::kForceGoogleSafeSearch, 1},
+    {policy::policy_prefs::kForceYouTubeRestrict,
+     safe_search_api::YOUTUBE_RESTRICT_MODERATE},
 };
 
-// Clears `name` from the profile's own settings when it holds a less safe
-// value than Khoj's default. Policy values are left alone.
-void Enforce(PrefService* prefs, std::string_view name) {
-  if (prefs->IsManagedPreference(name)) {
+int AsInt(const base::Value* value) {
+  if (!value) {
+    return 0;
+  }
+  if (value->is_bool()) {
+    return value->GetBool() ? 1 : 0;
+  }
+  return value->is_int() ? value->GetInt() : 0;
+}
+
+// Raises `pref` to Khoj's minimum when it is below it and no policy sets it.
+// Clearing a stored value is enough when the default is safe; otherwise
+// (another part of the browser replaced the default) the safe value is
+// stored.
+void Enforce(PrefService* prefs, SafetyPref pref) {
+  if (prefs->IsManagedPreference(pref.name) ||
+      AsInt(&prefs->GetValue(pref.name)) >= pref.minimum) {
     return;
   }
-  const base::Value* user_value = prefs->GetUserPrefValue(name);
-  const base::Value* default_value = prefs->GetDefaultPrefValue(name);
-  if (!user_value || !default_value ||
-      user_value->type() != default_value->type()) {
+  LOG(WARNING) << "Khoj: restoring the safe value of " << pref.name;
+  if (prefs->GetUserPrefValue(pref.name)) {
+    prefs->ClearPref(pref.name);
+  }
+  if (AsInt(&prefs->GetValue(pref.name)) >= pref.minimum) {
     return;
   }
-  // Both prefs grow safer as their value grows (false < true, and
-  // YouTube's off < moderate < strict), so a smaller value is less safe.
-  const bool less_safe =
-      user_value->is_bool()
-          ? (!user_value->GetBool() && default_value->GetBool())
-          : (user_value->is_int() &&
-             user_value->GetInt() < default_value->GetInt());
-  if (less_safe) {
-    LOG(WARNING) << "Khoj: restoring the safe default of " << name;
-    prefs->ClearPref(name);
+  if (prefs->GetValue(pref.name).is_bool()) {
+    prefs->SetBoolean(pref.name, pref.minimum != 0);
+  } else {
+    prefs->SetInteger(pref.name, pref.minimum);
   }
 }
 
@@ -89,10 +106,10 @@ void SafetyPrefsGuard::Watch(Profile* profile) {
   PrefService* prefs = profile->GetPrefs();
   auto registrar = std::make_unique<PrefChangeRegistrar>();
   registrar->Init(prefs);
-  for (std::string_view name : kSafetyPrefs) {
+  for (const SafetyPref& pref : kSafetyPrefs) {
     // `prefs` outlives the registrar, which is dropped before the profile.
-    registrar->Add(name, base::BindRepeating(&Enforce, prefs, name));
-    Enforce(prefs, name);
+    registrar->Add(pref.name, base::BindRepeating(&Enforce, prefs, pref));
+    Enforce(prefs, pref);
   }
   registrars_[profile] = std::move(registrar);
   profile_observations_.AddObservation(profile);
