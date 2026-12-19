@@ -91,7 +91,7 @@ void UpdateHandler::HandleDownload(const base::ListValue& args) {
     web_ui()->GetWebContents()->OpenURL(
         content::OpenURLParams(checker->available()->download_url,
                                content::Referrer(),
-                               WindowOpenDisposition::CURRENT_TAB,
+                               WindowOpenDisposition::kCurrentTab,
                                ui::PAGE_TRANSITION_LINK,
                                /*is_renderer_initiated=*/false),
         /*navigation_handle_callback=*/{});
