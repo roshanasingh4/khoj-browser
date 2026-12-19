@@ -3,7 +3,8 @@
 // found in the LICENSE file.
 
 // Package api implements the device API in docs/dashboard-protocol.md:
-// enrollment with a pairing code, daily-total reports and unlinking.
+// enrollment with a pairing code, daily-total reports, website requests and
+// unlinking.
 package api
 
 import (
@@ -44,7 +45,25 @@ const (
 	SchemaVersion     = 1
 	PairingCodeTTL    = 24 * time.Hour
 	deviceTokenLength = 43
+
+	MaxHostLen          = 253
+	MaxNoteLen          = 140
+	MaxPendingRequests  = 20
+	MaxStatusIDs        = 50
+	SiteRequestLimit    = 20
+	SiteRequestWindow   = time.Hour
+	RequestStatusLimit  = 120
+	RequestStatusWindow = time.Hour
 )
+
+// FeatureSiteRequests is listed in Features when the server accepts
+// website requests (POST /api/v1/site-requests).
+const FeatureSiteRequests = "site_requests"
+
+// Features are the optional protocol features this server supports. They
+// are sent in enroll and report responses; browsers ignore names they do
+// not know, and older servers send none.
+var Features = []string{FeatureSiteRequests}
 
 // Error codes.
 const (
@@ -63,19 +82,23 @@ type API struct {
 	Now      func() time.Time
 	ClientIP func(*http.Request) string
 
-	enrollLimit *ratelimit.Limiter
-	reportLimit *ratelimit.Limiter
+	enrollLimit  *ratelimit.Limiter
+	reportLimit  *ratelimit.Limiter
+	requestLimit *ratelimit.Limiter
+	statusLimit  *ratelimit.Limiter
 }
 
 // New returns an API with protocol rate limits.
 func New(st store.Store, log *slog.Logger, clientIP func(*http.Request) string) *API {
 	return &API{
-		Store:       st,
-		Log:         log,
-		Now:         time.Now,
-		ClientIP:    clientIP,
-		enrollLimit: ratelimit.New(EnrollLimit, EnrollWindow),
-		reportLimit: ratelimit.New(ReportLimit, ReportWindow),
+		Store:        st,
+		Log:          log,
+		Now:          time.Now,
+		ClientIP:     clientIP,
+		enrollLimit:  ratelimit.New(EnrollLimit, EnrollWindow),
+		reportLimit:  ratelimit.New(ReportLimit, ReportWindow),
+		requestLimit: ratelimit.New(SiteRequestLimit, SiteRequestWindow),
+		statusLimit:  ratelimit.New(RequestStatusLimit, RequestStatusWindow),
 	}
 }
 
@@ -84,6 +107,8 @@ func (a *API) SetClock(now func() time.Time) {
 	a.Now = now
 	a.enrollLimit.SetClock(now)
 	a.reportLimit.SetClock(now)
+	a.requestLimit.SetClock(now)
+	a.statusLimit.SetClock(now)
 }
 
 // Register adds the API routes to mux.
@@ -91,9 +116,12 @@ func (a *API) Register(mux *http.ServeMux) {
 	mux.HandleFunc("POST /api/v1/enroll", a.enroll)
 	mux.HandleFunc("POST /api/v1/report", a.report)
 	mux.HandleFunc("POST /api/v1/unenroll", a.unenroll)
+	mux.HandleFunc("POST /api/v1/site-requests", a.createSiteRequest)
+	mux.HandleFunc("POST /api/v1/site-requests/status", a.siteRequestStatus)
 	mux.HandleFunc("/api/", func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
-		case "/api/v1/enroll", "/api/v1/report", "/api/v1/unenroll":
+		case "/api/v1/enroll", "/api/v1/report", "/api/v1/unenroll",
+			"/api/v1/site-requests", "/api/v1/site-requests/status":
 			w.Header().Set("Allow", http.MethodPost)
 			writeError(w, http.StatusMethodNotAllowed, "method_not_allowed")
 		default:
@@ -153,10 +181,11 @@ type enrollRequest struct {
 }
 
 type enrollResponse struct {
-	DeviceID            string `json:"device_id"`
-	DeviceToken         string `json:"device_token"`
-	ServerName          string `json:"server_name"`
-	ReportIntervalHours int    `json:"report_interval_hours"`
+	DeviceID            string   `json:"device_id"`
+	DeviceToken         string   `json:"device_token"`
+	ServerName          string   `json:"server_name"`
+	ReportIntervalHours int      `json:"report_interval_hours"`
+	Features            []string `json:"features"`
 }
 
 var platforms = map[string]bool{"windows": true, "macos": true, "linux": true, "android": true}
@@ -236,6 +265,7 @@ func (a *API) enroll(w http.ResponseWriter, r *http.Request) {
 		DeviceToken:         token,
 		ServerName:          settings.ServerName,
 		ReportIntervalHours: settings.ReportIntervalHours,
+		Features:            Features,
 	})
 }
 
@@ -348,7 +378,7 @@ func (a *API) report(w http.ResponseWriter, r *http.Request) {
 		a.internal(w, "store report", err)
 		return
 	}
-	resp := map[string]int{"accepted_days": len(days)}
+	resp := map[string]any{"accepted_days": len(days), "features": Features}
 	// Repeat the report interval so a changed setting reaches devices that
 	// enrolled before it changed.
 	if settings, err := a.Store.Settings(r.Context()); err == nil {
@@ -386,4 +416,153 @@ func (a *API) healthz(w http.ResponseWriter, r *http.Request) {
 func (a *API) internal(w http.ResponseWriter, what string, err error) {
 	a.Log.Error("api error", "op", what, "err", err)
 	writeError(w, http.StatusInternalServerError, errInternal)
+}
+
+// ValidHost reports whether h is a host name as browsers write it: lower
+// case, ASCII (international names in their xn-- form), at least two
+// labels, no trailing dot, and not an IP address.
+func ValidHost(h string) bool {
+	if len(h) < 3 || len(h) > MaxHostLen {
+		return false
+	}
+	labels := strings.Split(h, ".")
+	if len(labels) < 2 {
+		return false
+	}
+	for _, l := range labels {
+		if len(l) < 1 || len(l) > 63 || l[0] == '-' || l[len(l)-1] == '-' {
+			return false
+		}
+		for i := 0; i < len(l); i++ {
+			c := l[i]
+			if !(c >= 'a' && c <= 'z' || c >= '0' && c <= '9' || c == '-') {
+				return false
+			}
+		}
+	}
+	// A top-level label of digits only would make this an IPv4 address.
+	tld := labels[len(labels)-1]
+	return strings.Trim(tld, "0123456789") != ""
+}
+
+// ValidNote reports whether s is an acceptable note: at most MaxNoteLen
+// characters on one line, with no control characters.
+func ValidNote(s string) bool {
+	if utf8.RuneCountInString(s) > MaxNoteLen {
+		return false
+	}
+	for _, r := range s {
+		if !unicode.IsPrint(r) && r != ' ' {
+			return false
+		}
+	}
+	return true
+}
+
+type siteRequestBody struct {
+	Host *string `json:"host"`
+	Note string  `json:"note"`
+}
+
+type siteRequestJSON struct {
+	RequestID string `json:"request_id"`
+	Status    string `json:"status"`
+	Scope     string `json:"scope,omitempty"`
+}
+
+// createSiteRequest stores a student's request to allow a blocked site.
+func (a *API) createSiteRequest(w http.ResponseWriter, r *http.Request) {
+	dev, ok := a.authDevice(w, r)
+	if !ok {
+		return
+	}
+	if !a.requestLimit.Allow(dev.ID) {
+		w.Header().Set("Retry-After", fmt.Sprint(int(SiteRequestWindow.Seconds())))
+		writeError(w, http.StatusTooManyRequests, errRateLimited)
+		return
+	}
+	var req siteRequestBody
+	if err := decode(w, r, &req); err != nil || req.Host == nil {
+		writeError(w, http.StatusBadRequest, errBadRequest)
+		return
+	}
+	note := strings.TrimSpace(req.Note)
+	if !ValidHost(*req.Host) || !ValidNote(note) {
+		writeError(w, http.StatusBadRequest, errBadRequest)
+		return
+	}
+	sr, err := a.Store.CreateSiteRequest(r.Context(), store.SiteRequest{
+		ID:        auth.NewUUID(),
+		DeviceID:  dev.ID,
+		Host:      *req.Host,
+		Note:      note,
+		CreatedAt: a.Now(),
+	}, MaxPendingRequests)
+	switch {
+	case errors.Is(err, store.ErrLimit):
+		writeError(w, http.StatusTooManyRequests, errRateLimited)
+		return
+	case errors.Is(err, store.ErrNotFound): // removed while we were working
+		writeError(w, http.StatusUnauthorized, errUnauthorized)
+		return
+	case err != nil:
+		a.internal(w, "create site request", err)
+		return
+	}
+	// The host is not logged: only group members see it, on the dashboard.
+	a.Log.Info("site request received", "device", dev.ID, "request", sr.ID)
+	writeJSON(w, http.StatusCreated, siteRequestJSON{RequestID: sr.ID, Status: sr.Status})
+}
+
+type statusBody struct {
+	RequestIDs []string `json:"request_ids"`
+}
+
+// siteRequestStatus tells the browser what the guardian decided.
+func (a *API) siteRequestStatus(w http.ResponseWriter, r *http.Request) {
+	dev, ok := a.authDevice(w, r)
+	if !ok {
+		return
+	}
+	if !a.statusLimit.Allow(dev.ID) {
+		w.Header().Set("Retry-After", fmt.Sprint(int(RequestStatusWindow.Seconds())))
+		writeError(w, http.StatusTooManyRequests, errRateLimited)
+		return
+	}
+	var req statusBody
+	if err := decode(w, r, &req); err != nil || len(req.RequestIDs) < 1 || len(req.RequestIDs) > MaxStatusIDs {
+		writeError(w, http.StatusBadRequest, errBadRequest)
+		return
+	}
+	for _, id := range req.RequestIDs {
+		if len(id) != 36 {
+			writeError(w, http.StatusBadRequest, errBadRequest)
+			return
+		}
+	}
+	found, err := a.Store.DeviceSiteRequests(r.Context(), dev.ID, req.RequestIDs)
+	if err != nil {
+		a.internal(w, "site request status", err)
+		return
+	}
+	byID := map[string]store.SiteRequest{}
+	for _, sr := range found {
+		byID[sr.ID] = sr
+	}
+	out := make([]siteRequestJSON, 0, len(req.RequestIDs))
+	seen := map[string]bool{}
+	for _, id := range req.RequestIDs {
+		if seen[id] {
+			continue
+		}
+		seen[id] = true
+		sr, ok := byID[id]
+		if !ok {
+			// Unknown, deleted by an admin, or older than the retention period.
+			out = append(out, siteRequestJSON{RequestID: id, Status: "expired"})
+			continue
+		}
+		out = append(out, siteRequestJSON{RequestID: id, Status: sr.Status, Scope: sr.Scope})
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"requests": out})
 }

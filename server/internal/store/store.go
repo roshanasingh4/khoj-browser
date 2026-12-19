@@ -18,6 +18,7 @@ import (
 var (
 	ErrNotFound  = errors.New("not found")
 	ErrDuplicate = errors.New("already exists")
+	ErrLimit     = errors.New("limit reached")
 )
 
 // Role is a dashboard account role.
@@ -149,6 +150,38 @@ type Scope struct {
 	DeviceID string
 }
 
+// Website request statuses.
+const (
+	RequestPending  = "pending"
+	RequestApproved = "approved"
+	RequestDenied   = "denied"
+)
+
+// Approval scopes of an approved request.
+const (
+	ScopeToday  = "today"
+	ScopeAlways = "always"
+)
+
+// SiteRequestRetention is how long website requests are kept.
+const SiteRequestRetention = 30 * 24 * time.Hour
+
+// SiteRequest is a student's request to allow a website that a guardian's
+// list blocks on their browser. It holds only the site's host name, the
+// time it arrived and an optional note from the student.
+type SiteRequest struct {
+	ID        string
+	DeviceID  string
+	Nickname  string // the device's nickname, filled by list queries
+	Host      string
+	Note      string
+	CreatedAt time.Time
+	Status    string // RequestPending, RequestApproved or RequestDenied
+	Scope     string // ScopeToday or ScopeAlways when approved, else ""
+	DecidedBy string // email of the account that decided
+	DecidedAt time.Time
+}
+
 // PurgeStats counts rows removed by Purge.
 type PurgeStats struct {
 	Days     int64
@@ -156,6 +189,7 @@ type PurgeStats struct {
 	Codes    int64
 	Invites  int64
 	Audit    int64
+	Requests int64
 }
 
 // Store is the server's persistent storage.
@@ -231,11 +265,27 @@ type Store interface {
 	DeviceMinutes(ctx context.Context, groupID int64, from, to string) (map[string]int, error)
 	ExportRows(ctx context.Context, groupID int64) ([]ExportRow, error)
 
+	// CreateSiteRequest stores a pending request. If the device already has
+	// a pending request for the same host, that request is returned with
+	// the new note instead. ErrLimit if the device already has maxPending
+	// pending requests.
+	CreateSiteRequest(ctx context.Context, r SiteRequest, maxPending int) (SiteRequest, error)
+	SiteRequest(ctx context.Context, id string) (SiteRequest, error)
+	// DeviceSiteRequests returns the device's requests among ids.
+	DeviceSiteRequests(ctx context.Context, deviceID string, ids []string) ([]SiteRequest, error)
+	// ListSiteRequests returns requests in scope that arrived at or after
+	// since, pending ones first and then newest first, at most limit.
+	ListSiteRequests(ctx context.Context, s Scope, since time.Time, onlyPending bool, limit int) ([]SiteRequest, error)
+	// DecideSiteRequest approves (with a scope) or denies a pending request.
+	// ErrNotFound if the request is unknown or already decided.
+	DecideSiteRequest(ctx context.Context, id, status, scope, by string, now time.Time) error
+
 	AddAudit(ctx context.Context, e AuditEntry) error
 	// ListAudit returns up to limit entries older than beforeID (0 for newest).
 	ListAudit(ctx context.Context, beforeID int64, limit int) ([]AuditEntry, error)
 
 	// Purge deletes daily data older than retentionDays before today,
-	// expired sessions, codes and invites, and old audit entries.
+	// expired sessions, codes and invites, old audit entries, and website
+	// requests older than SiteRequestRetention.
 	Purge(ctx context.Context, now time.Time, retentionDays int, sessionIdle, sessionMax time.Duration) (PurgeStats, error)
 }

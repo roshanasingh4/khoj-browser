@@ -32,6 +32,8 @@ explain how to open it.
 | Dashboard link | A guardian links the browser to a dashboard with a one-time code; daily totals only | Written |
 | Dashboard server | Self-hosted Go server with SQLite, English and Hindi, for a school or family | Written |
 | Update check | Daily check of a signed manifest; the user downloads and installs | Written |
+| Website requests | Friendlier block page; the guardian's own blocked list; a student asks and the guardian allows with the PIN or from the dashboard ([ADR 0021](docs/adr/0021-website-approval-requests.md)) | Written |
+| Weekly summary | Printable dashboard page per group: last 7 days per student, by subject, with the change from the week before | Written |
 | Android | arm64 phone and tablet app with the same protections, pages and learning time ([ADR 0014](docs/adr/0014-android-app.md)) | Building; release needs an Android signing key |
 | Linux | x64 `.deb` for Ubuntu and Debian, with its own profile and policy folders and no Google apt repository ([ADR 0017](docs/adr/0017-linux-build.md)) | Building |
 
@@ -41,8 +43,6 @@ Roughly in this order. Each item gets a decision record before it starts.
 
 - **Code signing** for Windows and macOS, so installs do not warn.
 - **macOS Intel** builds.
-- **Website approval requests**: a student asks, a guardian approves from the
-  dashboard.
 - **Classroom sessions**: a teacher limits sites to a lesson's list for a
   period.
 - **Distraction-free YouTube**: hide recommendations and comments, keep the

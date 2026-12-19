@@ -306,7 +306,7 @@ func TestReportReplaceAndAccess(t *testing.T) {
 	yesterday := start.AddDate(0, 0, -1).Format(time.DateOnly)
 
 	rec := e.do("POST", "/api/v1/report", report(day(yesterday, `"maths":30`, 1), day(today, `"maths":10,"science":5`, 2)), bearer(tok)...)
-	if rec.Code != 200 || !strings.HasPrefix(strings.TrimSpace(rec.Body.String()), `{"accepted_days":2,"report_interval_hours":`) {
+	if rec.Code != 200 || strings.TrimSpace(rec.Body.String()) != `{"accepted_days":2,"features":["site_requests"],"report_interval_hours":6}` {
 		t.Fatalf("first report: %d %s", rec.Code, rec.Body)
 	}
 	// Sending today again replaces it, including dropping a subject.
@@ -702,7 +702,7 @@ func TestDashboardPagesRender(t *testing.T) {
 	for _, lang := range []string{"en", "hi"} {
 		b.get("/lang/" + lang + "?next=/")
 		for _, p := range []string{"/groups", fmt.Sprintf("/groups/%d", g), fmt.Sprintf("/groups/%d?range=30", g),
-			fmt.Sprintf("/groups/%d/pairing", g), "/devices/" + dev, "/users", "/settings", "/audit", "/account"} {
+			fmt.Sprintf("/groups/%d/pairing", g), fmt.Sprintf("/groups/%d/weekly", g), "/devices/" + dev, "/users", "/settings", "/audit", "/account"} {
 			code, body, _ := b.get(p)
 			if code != 200 {
 				t.Errorf("%s %s: %d", lang, p, code)
