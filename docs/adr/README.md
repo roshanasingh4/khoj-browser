@@ -24,3 +24,4 @@ Each record explains one significant choice: the situation, the decision and wha
 | [0018](0018-low-memory-defaults.md) | Defaults for low-memory computers |
 | [0019](0019-report-a-problem.md) | "Report a problem" builds a report the user shares |
 | [0020](0020-automatic-install-for-schools.md) | Automatic install for schools (amends 0011) |
+| [0021](0021-website-approval-requests.md) | Students can ask a guardian to allow a blocked website |

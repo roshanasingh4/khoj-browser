@@ -37,6 +37,9 @@ inline constexpr char kReportHost[] = "report";
 class KhojUI : public content::WebUIController {
  public:
   KhojUI(content::WebUI* web_ui, const std::string& host);
+  // `url` is the page's address, for pages that read its query
+  // (khoj://blocked).
+  KhojUI(content::WebUI* web_ui, const std::string& host, const GURL& url);
   KhojUI(const KhojUI&) = delete;
   KhojUI& operator=(const KhojUI&) = delete;
   ~KhojUI() override;
@@ -74,6 +77,16 @@ class KhojLearningUIConfig : public content::WebUIConfig {
  public:
   KhojLearningUIConfig();
   bool IsWebUIEnabled(content::BrowserContext* browser_context) override;
+  std::unique_ptr<content::WebUIController> CreateWebUIController(
+      content::WebUI* web_ui,
+      const GURL& url) override;
+};
+
+// chrome://blocked, shown as khoj://blocked: the page Khoj opens instead of
+// a blocked site (chrome/browser/khoj/khoj_safety_throttle.h).
+class KhojBlockedUIConfig : public content::WebUIConfig {
+ public:
+  KhojBlockedUIConfig();
   std::unique_ptr<content::WebUIController> CreateWebUIController(
       content::WebUI* web_ui,
       const GURL& url) override;

@@ -153,7 +153,8 @@ func Retention(ctx context.Context, st store.Store, log *slog.Logger, now time.T
 		return err
 	}
 	log.Info("retention job finished", "retention_days", s.RetentionDays, "days_deleted", ps.Days,
-		"sessions_deleted", ps.Sessions, "codes_deleted", ps.Codes, "invites_deleted", ps.Invites, "audit_deleted", ps.Audit)
+		"sessions_deleted", ps.Sessions, "codes_deleted", ps.Codes, "invites_deleted", ps.Invites, "audit_deleted", ps.Audit,
+		"requests_deleted", ps.Requests)
 	return nil
 }
 

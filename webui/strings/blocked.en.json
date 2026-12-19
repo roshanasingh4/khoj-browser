@@ -1,7 +1,15 @@
 {
   "title": {
     "text": "Site blocked",
-    "desc": "Tab title when Khoj's family filter blocks a site."
+    "desc": "Tab title of the page shown when Khoj blocks a site."
+  },
+  "titleAndroid": {
+    "text": "Site blocked",
+    "desc": "Tab title of the page shown when Khoj blocks a site. Android version."
+  },
+  "titleAllowed": {
+    "text": "Site allowed",
+    "desc": "Tab title once a guardian has allowed the blocked site."
   },
   "productName": {
     "text": "Khoj",
@@ -9,18 +17,238 @@
   },
   "heading": {
     "text": "This site is blocked",
-    "desc": "Heading of the page shown when a site is blocked."
+    "desc": "Main heading of the blocked page."
   },
-  "explain": {
-    "text": "Khoj's family filter blocked this site because it may not be suitable for students.",
-    "desc": "Why the site is blocked."
+  "headingAllowed": {
+    "text": "This site is now allowed",
+    "desc": "Main heading once a guardian has allowed the site."
   },
-  "nextStep": {
-    "text": "If you need it for school work, ask a guardian or teacher.",
-    "desc": "What to do next."
+  "hostLabel": {
+    "text": "Website:",
+    "desc": "Screen reader label read before the blocked website's name."
+  },
+  "reasonAdult": {
+    "text": "Khoj blocks this site because it is meant for adults only.",
+    "desc": "Why the site is blocked: it is on Khoj's built-in list of adult sites. Must not describe the content."
+  },
+  "reasonFilter": {
+    "text": "Khoj's family filter stopped this site from opening. The filter keeps out sites that may be unsafe or not meant for students.",
+    "desc": "Why the site is blocked: the family filter (DNS) blocked it."
+  },
+  "reasonGuardian": {
+    "text": "Your guardian chose to block this site on this computer.",
+    "desc": "Why the site is blocked: the guardian added it to their own blocked list."
+  },
+  "reasonGuardianAndroid": {
+    "text": "Your guardian chose to block this site on this device.",
+    "desc": "Why the site is blocked: the guardian added it to their own blocked list. Android version."
+  },
+  "reasonAllowed": {
+    "text": "Your guardian allowed this site. You can open it now.",
+    "desc": "Shown once the site is no longer blocked."
+  },
+  "reasonUnknown": {
+    "text": "Khoj blocked this site.",
+    "desc": "Fallback when the reason is not known."
+  },
+  "noAskAdult": {
+    "text": "Sites like this stay blocked for everyone who uses Khoj, so they cannot be allowed from this page.",
+    "desc": "Why there is no 'Ask my guardian' button for adult sites."
+  },
+  "noAskFilter": {
+    "text": "The family filter decides this by itself, so this site cannot be allowed from this page. If you need it for school work, talk to your guardian or teacher.",
+    "desc": "Why there is no 'Ask my guardian' button for family filter blocks."
+  },
+  "noAskUnknown": {
+    "text": "If you need this site for school work, talk to your guardian or teacher.",
+    "desc": "Next step when the reason is not known."
+  },
+  "reassure": {
+    "text": "You have not done anything wrong. Blocks like this help keep browsing safe.",
+    "desc": "Reassuring line for students under the reason."
+  },
+  "actionsLabel": {
+    "text": "What you can do",
+    "desc": "Screen reader label of the group of buttons."
+  },
+  "goBack": {
+    "text": "Go back",
+    "desc": "Button: back to the previous page."
+  },
+  "newTab": {
+    "text": "Open a new tab",
+    "desc": "Button: go to the new tab page."
+  },
+  "askGuardian": {
+    "text": "Ask my guardian",
+    "desc": "Button: ask the guardian to allow this site."
+  },
+  "askTitle": {
+    "text": "Ask your guardian",
+    "desc": "Heading of the panel for asking the guardian."
+  },
+  "askExplain": {
+    "text": "If you need this site, for example for school work, your guardian can allow it.",
+    "desc": "Explains the ask panel."
+  },
+  "pinTitle": {
+    "text": "Your guardian is with you",
+    "desc": "Heading of the option where the guardian types their PIN."
+  },
+  "pinExplain": {
+    "text": "Your guardian can type their PIN here to allow this site.",
+    "desc": "Explains the PIN option."
+  },
+  "noPin": {
+    "text": "Your guardian has not set a PIN yet. They can manage blocked sites in khoj://guardian on this computer.",
+    "desc": "Shown when no guardian PIN is set."
+  },
+  "noPinAndroid": {
+    "text": "Your guardian has not set a PIN yet. They can manage blocked sites in khoj://guardian on this device.",
+    "desc": "Shown when no guardian PIN is set. Android version."
+  },
+  "scopeLegend": {
+    "text": "Allow this site",
+    "desc": "Legend of the choice between today and always."
+  },
+  "scopeToday": {
+    "text": "For today",
+    "desc": "Choice: allow only until the end of today."
+  },
+  "scopeAlways": {
+    "text": "Always",
+    "desc": "Choice: allow from now on."
+  },
+  "pinLabel": {
+    "text": "Guardian PIN",
+    "desc": "Label of the PIN field."
+  },
+  "allow": {
+    "text": "Allow and open",
+    "desc": "Button: allow the site and open it."
+  },
+  "wrongPin": {
+    "text": "That PIN is not right. Please try again.",
+    "desc": "Error for a wrong PIN."
+  },
+  "tryAgainIn": {
+    "text": "Too many wrong PINs. Try again in $1 seconds.",
+    "desc": "Error after too many wrong PINs. $1 is a number of seconds."
+  },
+  "listFull": {
+    "text": "The list of allowed sites is full. Your guardian can remove some in khoj://guardian.",
+    "desc": "Error when the allow list is full."
+  },
+  "sendTitle": {
+    "text": "Send a request",
+    "desc": "Heading of the option to send a request through the dashboard."
+  },
+  "sendExplain": {
+    "text": "Khoj will send $1 only the website name ($2), the time and your note. Your guardian can answer from their dashboard.",
+    "desc": "What a request sends. $1 is the dashboard's name, $2 the website name."
+  },
+  "noteLabel": {
+    "text": "Note for your guardian (optional)",
+    "desc": "Label of the optional note field."
+  },
+  "noteHint": {
+    "text": "For example: I need it for my science project. Up to 140 characters.",
+    "desc": "Hint under the note field."
+  },
+  "send": {
+    "text": "Send request",
+    "desc": "Button: send the request."
+  },
+  "sendUnsupported": {
+    "text": "$1 does not take website requests yet. Ask your guardian in person.",
+    "desc": "The linked dashboard is too old for requests. $1 is its name."
+  },
+  "sendNetwork": {
+    "text": "Could not reach $1. Check the internet connection and try again.",
+    "desc": "Error: the dashboard could not be reached."
+  },
+  "sendRateLimited": {
+    "text": "Too many requests for now. Please try again later.",
+    "desc": "Error: too many requests."
+  },
+  "sendNotLinked": {
+    "text": "This browser is no longer linked to a dashboard.",
+    "desc": "Error: no dashboard link."
+  },
+  "sendFailed": {
+    "text": "Something went wrong. Please try again later.",
+    "desc": "Error: any other failure."
+  },
+  "pendingTitle": {
+    "text": "Request sent",
+    "desc": "Status heading: waiting for an answer."
+  },
+  "pendingText": {
+    "text": "Sent to $1 at $2. Your guardian has not answered yet.",
+    "desc": "Status text. $1 is the dashboard's name, $2 a time."
+  },
+  "sendingText": {
+    "text": "Sending to $1. Khoj will keep trying.",
+    "desc": "Status text while the request has not reached the dashboard."
+  },
+  "yourNote": {
+    "text": "Your note: $1",
+    "desc": "Shows the student's note. $1 is the note."
+  },
+  "checkAgain": {
+    "text": "Check again",
+    "desc": "Button: ask the dashboard for an answer now."
+  },
+  "checking": {
+    "text": "Checking...",
+    "desc": "Shown while checking for an answer."
+  },
+  "stillWaiting": {
+    "text": "No answer yet.",
+    "desc": "Shown when there is still no answer."
+  },
+  "approvedTitle": {
+    "text": "Allowed",
+    "desc": "Status heading: approved."
+  },
+  "approvedToday": {
+    "text": "Your guardian allowed this site for today.",
+    "desc": "Status text: approved for today."
+  },
+  "approvedAlways": {
+    "text": "Your guardian allowed this site.",
+    "desc": "Status text: approved from now on."
+  },
+  "approvedText": {
+    "text": "Your guardian allowed this site.",
+    "desc": "Status text: approved, scope unknown."
+  },
+  "openSite": {
+    "text": "Open the site",
+    "desc": "Button: open the now allowed site."
+  },
+  "deniedTitle": {
+    "text": "Not this time",
+    "desc": "Status heading: the guardian said no."
+  },
+  "deniedText": {
+    "text": "Your guardian decided to keep this site blocked for now. You can talk to them about it.",
+    "desc": "Status text: denied."
+  },
+  "expiredTitle": {
+    "text": "No active request",
+    "desc": "Status heading: the request ran out or the approval ended."
+  },
+  "expiredText": {
+    "text": "The earlier request or approval has ended. You can ask again.",
+    "desc": "Status text: expired."
+  },
+  "askAgain": {
+    "text": "Ask again",
+    "desc": "Button: open the ask panel again."
   },
   "footer": {
-    "text": "Protected by Khoj's family filter",
+    "text": "Protected by Khoj",
     "desc": "Footer of the blocked page."
   }
 }

@@ -190,6 +190,7 @@ func (w *Web) Register(mux *http.ServeMux) {
 	mux.HandleFunc("POST /groups", w.withAdmin(w.groupCreate))
 	mux.HandleFunc("GET /groups/{id}", w.withUser(w.groupPage))
 	mux.HandleFunc("GET /groups/{id}/export.csv", w.withUser(w.groupExport))
+	mux.HandleFunc("GET /groups/{id}/weekly", w.withUser(w.weeklyPage))
 	mux.HandleFunc("POST /groups/{id}/rename", w.withAdmin(w.groupRename))
 	mux.HandleFunc("POST /groups/{id}/delete", w.withAdmin(w.groupDelete))
 	mux.HandleFunc("POST /groups/{id}/members", w.withAdmin(w.memberAdd))
@@ -201,6 +202,7 @@ func (w *Web) Register(mux *http.ServeMux) {
 	mux.HandleFunc("GET /devices/{id}", w.withUser(w.devicePage))
 	mux.HandleFunc("POST /devices/{id}/rename", w.withAdmin(w.deviceRename))
 	mux.HandleFunc("POST /devices/{id}/remove", w.withAdmin(w.deviceRemove))
+	mux.HandleFunc("POST /requests/{rid}/decide", w.withUser(w.decideRequest))
 
 	mux.HandleFunc("GET /users", w.withAdmin(w.usersPage))
 	mux.HandleFunc("POST /users/invite", w.withAdmin(w.inviteCreate))
@@ -419,6 +421,9 @@ func (p *Page) Minutes(m int) string { return formatMinutes(p.Lang, m) }
 
 // Subject returns a subject's display name.
 func (p *Page) Subject(id string) string { return subjectName(id, p.Lang) }
+
+// Change describes a week-on-week change in learning time.
+func (p *Page) Change(c weekChange) string { return formatChange(p.Lang, c) }
 
 // Ago formats a time relative to now.
 func (p *Page) Ago(t time.Time) string { return formatAgo(p.Lang, t, p.now) }

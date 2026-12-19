@@ -3,13 +3,16 @@
 # found in the LICENSE file.
 
 # Khoj's built-in pages (the new tab, khoj://privacy, khoj://guardian,
-# khoj://learning, khoj://update, khoj://welcome and khoj://report).
+# khoj://learning, khoj://update, khoj://welcome, khoj://report and
+# khoj://blocked).
 # Their files are in
 # //chrome/browser/khoj:resources, generated from webui/ by
 # scripts/gen_webui.py.
 source_set("khoj") {
   public = [ "khoj_ui.h" ]
   sources = [
+    "khoj_blocked_handler.cc",
+    "khoj_blocked_handler.h",
     "khoj_guardian_handler.cc",
     "khoj_guardian_handler.h",
     "khoj_learning_handler.cc",
@@ -32,6 +35,7 @@ source_set("khoj") {
     "//chrome/browser/khoj:guardian",
     "//chrome/browser/khoj:prefs",
     "//chrome/browser/khoj:resources",
+    "//chrome/browser/khoj:safety",
     "//chrome/browser/khoj:services",
     "//chrome/browser/profiles:profile",
     "//chrome/browser/search_engines",
@@ -45,13 +49,13 @@ source_set("khoj") {
     "//components/search_engines",
     "//net",
     "//services/network/public/mojom",
+    # Page transitions; on Android, khoj://update opens the APK download in
+    # the tab.
+    "//ui/base",
     "//ui/webui",
     "//url",
   ]
-  if (is_android) {
-    # khoj://update opens the APK download in the tab.
-    deps += [ "//ui/base" ]
-  } else {
+  if (!is_android) {
     # khoj://update restarts the browser to finish an automatic update.
     deps += [ "//chrome/browser/lifetime" ]
   }
