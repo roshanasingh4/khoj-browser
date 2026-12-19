@@ -58,7 +58,7 @@
         <h2 class="visually-hidden" id="shortcuts-title">$i18n{shortcutsTitle}</h2>
         <ul class="tiles" id="tiles"></ul>
         <div class="shortcut-actions">
-          <button type="button" class="text-button" id="edit-toggle" aria-pressed="false">$i18n{editShortcuts}</button>
+          <button type="button" class="text-button" id="edit-toggle" aria-expanded="false" aria-controls="add-tile">$i18n{editShortcuts}</button>
         </div>
         <form class="add-tile" id="add-tile" hidden>
           <input id="add-name" required maxlength="40" placeholder="$i18n{shortcutName}" aria-label="$i18n{shortcutName}">
@@ -71,7 +71,7 @@
       <div class="cards">
         <section class="card learning-card" aria-labelledby="learning-title">
           <h2 class="card-title" id="learning-title">$i18n{learningTitle}</h2>
-          <p class="learning-total" id="learning-total" aria-live="polite"></p>
+          <p class="learning-total" id="learning-total"></p>
           <ul class="subject-bars" id="subject-bars"></ul>
           <p class="card-note" id="learning-empty" hidden>$i18n{learningEmpty}</p>
           <a class="card-link" href="chrome://learning">$i18n{learningOpen}</a>

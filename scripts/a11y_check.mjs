@@ -74,22 +74,59 @@ async function unlock(page) {
 }
 
 // Each state: name, query (mock options), session (sessionStorage before
-// load), act (clicks that reach it) and announce (an element whose new text
-// must be inside a live region, so screen readers hear it).
+// load), setup and act (clicks that reach it; with announce, act is the
+// final step) and announce (an element whose new text must be inside a live
+// region that was on the page before act, so screen readers hear it).
+const DASHBOARD = {serverName: 'Sunrise Public School', serverUrl: 'https://dash.example',
+                   deviceName: 'Laptop', lastReport: ''};
+
 const STATES = {
   newtab: [
     {name: 'default'},
     {name: 'update notice', query: 'update=0.2.0'},
+    {name: 'school managed', query: 'org=1'},
     {name: 'editing shortcuts', act: p => p.click('#edit-toggle')},
+    {name: 'shortcut removed', act: async p => {
+      await p.click('#edit-toggle');
+      await p.click('.tile-remove');
+    }},
   ],
-  blocked: [{name: 'default'}],
+  welcome: [
+    {name: 'language'},
+    {name: 'guardian step', query: 'step=guardian'},
+  ],
+  blocked: [
+    {name: 'guardian list'},
+    ...['adult', 'filter', 'allowed', 'unknown'].map(reason =>
+        ({name: `reason ${reason}`, query: `reason=${reason}`})),
+    ...['pending', 'unsent', 'approved', 'denied', 'expired'].map(request =>
+        ({name: `request ${request}`, query: `request=${request}`})),
+    {name: 'no PIN, no dashboard', query: 'nopin=1&dash=none'},
+    {name: 'old dashboard', query: 'dash=old'},
+    {name: 'no back', query: 'noback=1'},
+    {name: 'ask panel', act: p => p.click('#ask')},
+    {name: 'ask panel, no PIN', query: 'nopin=1', act: p => p.click('#ask')},
+    {name: 'wrong PIN', announce: '#pin-error', setup: p => p.click('#ask'), act: async p => {
+      await p.fill('#pin', '9999'); await p.press('#pin', 'Enter');
+      await p.waitForSelector('#pin-error:not([hidden])');
+    }},
+    {name: 'send failed', announce: '#send-error', setup: p => p.click('#ask'), act: async p => {
+      await p.fill('#note', 'offline'); await p.click('#send');
+      await p.waitForSelector('#send-error:not([hidden])');
+    }},
+    {name: 'request sent', announce: '#status-title', setup: p => p.click('#ask'), act: async p => {
+      await p.fill('#note', 'For homework'); await p.click('#send');
+      await p.waitForSelector('#status:not([hidden])');
+    }},
+    {name: 'checked again', query: 'request=pending', announce: '#check-result', act: async p => {
+      await p.click('#check-again'); await p.waitForTimeout(300);
+    }},
+  ],
   privacy: [
     {name: 'default'},
     {name: 'protection off', query: 'off=youtube'},
     {name: 'school managed', query: 'org=1'},
-    {name: 'guardian and dashboard', session: {...withPin(),
-      [DASHBOARD_KEY]: {serverName: 'Sunrise Public School', serverUrl: 'https://dash.example',
-                        deviceName: 'Laptop', lastReport: ''}}},
+    {name: 'guardian and dashboard', session: {...withPin(), [DASHBOARD_KEY]: DASHBOARD}},
   ],
   guardian: [
     {name: 'set up PIN'},
@@ -103,29 +140,37 @@ const STATES = {
       await p.waitForSelector('#unlock-error:not([hidden])');
     }},
     {name: 'unlocked', session: withPin(), act: unlock},
-    {name: 'saved', session: withPin(), announce: '#saved', act: async p => {
-      await unlock(p); await p.click('#allow-incognito');
+    {name: 'saved', session: withPin(), announce: '#saved', setup: unlock, act: async p => {
+      await p.click('#allow-incognito');
       await p.waitForSelector('#saved:not([hidden])');
     }},
     {name: 'approved extensions', session: withPin({...SETTINGS, extensionMode: 'approved',
       approvedExtensions: ['abcdefghijklmnopabcdefghijklmnop']}), act: unlock},
     {name: 'extension id error', session: withPin({...SETTINGS, extensionMode: 'approved'}),
-     announce: '#approve-error', act: async p => {
-      await unlock(p); await p.fill('#approve-input', 'nope'); await p.press('#approve-input', 'Enter');
+     announce: '#approve-error', setup: unlock, act: async p => {
+      await p.fill('#approve-input', 'nope'); await p.press('#approve-input', 'Enter');
     }},
     {name: 'change PIN form', session: withPin(), act: async p => {
       await unlock(p); await p.click('#change-pin');
     }},
-    {name: 'dashboard error', session: withPin(), announce: '#dashboard-error', act: async p => {
-      await unlock(p);
+    {name: 'site blocked', session: withPin(), announce: '#sites-status', setup: unlock, act: async p => {
+      await p.fill('#block-input', 'example.org'); await p.press('#block-input', 'Enter');
+      await p.waitForTimeout(300);
+    }},
+    {name: 'site error', session: withPin(), announce: '#block-error', setup: unlock, act: async p => {
+      await p.fill('#block-input', 'not a site'); await p.press('#block-input', 'Enter');
+      await p.waitForSelector('#block-error:not([hidden])');
+    }},
+    {name: 'request allowed', session: withPin(), announce: '#sites-status', setup: unlock, act: async p => {
+      await p.click('#requests-list button'); await p.waitForTimeout(300);
+    }},
+    {name: 'dashboard error', session: withPin(), announce: '#dashboard-error', setup: unlock, act: async p => {
       await p.fill('#dashboard-server-input', 'https://dash.example');
       await p.fill('#dashboard-code-input', 'BADC-ODE1');
       await p.click('#dashboard-link');
       await p.waitForSelector('#dashboard-error:not([hidden])');
     }},
-    {name: 'dashboard linked', session: {...withPin(), [DASHBOARD_KEY]: {
-      serverName: 'Sunrise Public School', serverUrl: 'https://dash.example',
-      deviceName: 'Laptop', lastReport: ''}}, act: unlock},
+    {name: 'dashboard linked', session: {...withPin(), [DASHBOARD_KEY]: DASHBOARD}, act: unlock},
   ],
   learning: [
     {name: 'default'},
@@ -144,13 +189,19 @@ const STATES = {
       await p.waitForSelector('#cleared:not([hidden])');
     }},
   ],
+  report: [
+    {name: 'default'},
+    {name: 'guardian', query: 'guardian=1'},
+    {name: 'copied', announce: '#status', setup: p => p.fill('#summary', 'Pages load slowly'),
+     act: async p => {
+      await p.click('#copy'); await p.waitForTimeout(300);
+    }},
+  ],
   update: [
-    {name: 'available', query: 'state=available'},
-    {name: 'up to date', query: 'state=upToDate'},
-    {name: 'not configured', query: 'state=notConfigured'},
-    {name: 'check failed', query: 'state=checkFailed'},
-    {name: 'download failed', query: 'state=downloadFailed'},
-    {name: 'downloaded', query: 'state=downloaded'},
+    ...['available', 'upToDate', 'notConfigured', 'checkFailed', 'downloadFailed', 'downloaded',
+        'installing', 'restartRequired', 'installFailed'].map(state =>
+        ({name: state, query: `state=${state}`})),
+    {name: 'guardian auto install, manual update', query: 'state=available&auto=guardian&eligibility=sameChromium'},
     {name: 'checking', query: 'state=upToDate', announce: '#status-title', act: async p => {
       await p.click('#check'); await p.waitForTimeout(150);
     }},
@@ -159,6 +210,12 @@ const STATES = {
     }},
   ],
 };
+
+// Every page is also checked as Android shows it.
+for (const list of Object.values(STATES)) {
+  list.push({...list[0], name: `${list[0].name}, Android`,
+             query: [list[0].query, 'platform=android'].filter(Boolean).join('&')});
+}
 
 function pages() {
   const wanted = option('--pages')?.split(',');
@@ -193,31 +250,61 @@ async function open(browser, page, state, {lang = 'en', scheme = 'light', width 
   await tab.goto(`${BASE}/${page}/?${query}`);
   await tab.waitForLoadState('networkidle');
   await tab.waitForTimeout(250);  // Mock round trips take 120 ms.
+  if (state.setup) await state.setup(tab);
   if (state.act) await state.act(tab);
-  await tab.waitForTimeout(150);
-  return {context, tab, errors};
+  await tab.waitForTimeout(400);
+  // After a click or key press focus should stay on something, not fall
+  // back to the page because the control was hidden or redrawn.
+  const lostFocus = !!(state.setup || state.act) &&
+      await tab.evaluate(() => document.activeElement === document.body);
+  return {context, tab, errors, lostFocus};
 }
 
 const label = (state, o) =>
     `${state.name} | ${o.lang || 'en'} ${o.scheme || 'light'} ${o.width || 1280}px`;
 
 // ---------------------------------------------------------------- axe
+// axe cannot measure text contrast over a background image, and every page
+// has the faint notebook grid on <body>. The grid is 4.5% opacity, so it is
+// removed for the run; contrast is then measured against the page colour.
+// Anything axe still cannot decide is listed as "axe-review".
 async function runAxe(tab) {
+  const grid = await tab.addStyleTag({content: 'body { background-image: none !important; }'});
   await tab.addScriptTag({path: AXE});
-  return tab.evaluate(() => window.axe.run(document, {
+  const result = await tab.evaluate(() => window.axe.run(document, {
     runOnly: {type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'best-practice']},
-    resultTypes: ['violations'],
-  }).then(r => r.violations.map(v => ({
-    id: v.id, impact: v.impact, help: v.help,
-    nodes: v.nodes.map(n => ({target: n.target.join(' '),
-                              summary: n.failureSummary.split('\n').slice(1, 2).join(' ').trim()})),
-  }))));
+    resultTypes: ['violations', 'incomplete'],
+  }).then(r => {
+    const brief = (v, review) => ({
+      id: v.id, impact: v.impact, help: v.help, review,
+      nodes: v.nodes.map(n => ({target: n.target.join(' '),
+        summary: (n.failureSummary || n.any?.[0]?.message || '').split('\n')
+                     .filter(line => line && !/^Fix (any|all)/.test(line))[0]?.trim() || ''})),
+    });
+    return [...r.violations.map(v => brief(v, false)),
+            // Text inside decorative, aria-hidden drawings is not read.
+            ...r.incomplete.filter(v => v.id === 'color-contrast').map(v => ({
+              ...v, nodes: v.nodes.filter(n =>
+                  !document.querySelector(n.target.join(' '))?.closest('[aria-hidden="true"]')),
+            })).filter(v => v.nodes.length).map(v => brief(v, true))];
+  }));
+  await grid.evaluate(el => el.remove());
+  return result;
 }
 
 // ---------------------------------------------------------------- in-page checks
 // Shared page-side helpers, injected as a string so they run in the page.
 const PAGE_HELPERS = `
 window.__a11y = {
+  // In the accessibility tree: not display:none, visibility:hidden or
+  // inside [hidden]. An empty live region has no size but still counts.
+  rendered(el) {
+    if (!el.isConnected || el.closest('[hidden],[inert],[aria-hidden=true]')) return false;
+    for (let e = el; e; e = e.parentElement) {
+      if (getComputedStyle(e).display === 'none') return false;
+    }
+    return getComputedStyle(el).visibility !== 'hidden';
+  },
   visible(el) {
     if (!el.isConnected) return false;
     const s = getComputedStyle(el);
@@ -238,8 +325,12 @@ window.__a11y = {
     const seen = new Set();
     return [...document.querySelectorAll(sel)].filter(el => {
       if (el.disabled || el.tabIndex < 0 || !this.visible(el)) return false;
+      // A radio group is one Tab stop: its checked radio, else its first.
       if (el.type === 'radio' && el.name) {
         if (seen.has(el.name)) return false;
+        const group = [...document.getElementsByName(el.name)];
+        const checked = group.find(r => r.checked);
+        if (checked && checked !== el) return false;
         seen.add(el.name);
       }
       return true;
@@ -301,6 +392,7 @@ async function checkKeyboard(tab, scratch, page, state, where) {
     if (info.body) {
       if (++outside >= 2) break;
       previous = 'body';
+      rects.push(null);  // No order check across the wrap.
       continue;
     }
     if (info.d === previous) {
@@ -349,6 +441,7 @@ async function checkKeyboard(tab, scratch, page, state, where) {
   // Order: flag big upward jumps that are not a move to a new column.
   for (let i = 1; i < rects.length; i++) {
     const [a, b] = [rects[i - 1], rects[i]];
+    if (!a || !b) continue;
     if (b.top < a.top - 60 && b.left < a.right) {
       report(page, state, where, 'focus-order', `Focus moves up from ${a.d} to ${b.d}`);
     }
@@ -460,11 +553,11 @@ async function checkAnnounce(browser, page, state, where) {
   await helpers(tab);
   await tab.evaluate(() => {
     for (const el of document.querySelectorAll('[aria-live],[role=status],[role=alert],[role=log],[role=progressbar],output')) {
-      if (__a11y.visible(el)) el.dataset.a11yLiveBefore = '1';
+      if (__a11y.rendered(el)) el.dataset.a11yLiveBefore = '1';
     }
   });
   if (state.act) await state.act(tab);
-  await tab.waitForTimeout(150);
+  await tab.waitForTimeout(400);
   const r = await tab.evaluate(selector => {
     const el = document.querySelector(selector);
     if (!el || !__a11y.visible(el)) return {missing: true};
@@ -472,8 +565,10 @@ async function checkAnnounce(browser, page, state, where) {
     if (!region) return {none: true};
     const live = region.getAttribute('aria-live') ||
         (region.getAttribute('role') === 'alert' ? 'assertive' : 'polite');
+    // Focus moved onto the new text (or its region) also makes it heard.
+    const focused = region.contains(document.activeElement) || el.contains(document.activeElement);
     return {live, alert: region.getAttribute('role') === 'alert', off: live === 'off',
-            before: !!region.dataset.a11yLiveBefore || region.contains(document.querySelector('[data-a11y-live-before]'))};
+            before: !!region.dataset.a11yLiveBefore || focused};
   }, state.announce);
   if (r.missing) report(page, state.name, where, 'announce', `${state.announce} did not appear`);
   else if (r.none || r.off) report(page, state.name, where, 'announce', `${state.announce} is not in a live region`);
@@ -500,7 +595,9 @@ if (SHOTS) mkdirSync(SHOTS, {recursive: true});
 
 const jobs = [];
 for (const page of pages()) {
-  for (const state of STATES[page] || [{name: 'default'}]) {
+  const states = STATES[page] ||
+      [{name: 'default'}, {name: 'default, Android', query: 'platform=android'}];
+  for (const state of states) {
     const combos = [];
     for (const lang of QUICK ? ['en'] : ['en', 'hi']) {
       for (const scheme of QUICK ? ['light'] : ['light', 'dark']) {
@@ -514,15 +611,19 @@ for (const page of pages()) {
 await pool(jobs, 4, async ({page, state, combos}) => {
   for (const o of combos) {
     const where = label(state, o);
-    const {context, tab, errors} = await open(browser, page, state, o);
+    const {context, tab, errors, lostFocus} = await open(browser, page, state, o);
     for (const e of errors) report(page, state.name, where, 'script-error', e);
+    if (lostFocus && o.width === 1280 && o.scheme === 'light') {
+      report(page, state.name, where, 'focus-lost', 'Focus went back to the page after the action');
+    }
     if (SHOTS) {
       await tab.screenshot({fullPage: true, path: join(SHOTS,
           `${page}-${state.name.replace(/\W+/g, '-')}-${o.lang}-${o.scheme}-${o.width}.png`)});
     }
     if (!NO_AXE) {
       for (const v of await runAxe(tab)) {
-        report(page, state.name, where, `axe:${v.id}`, `${v.help} (${v.impact})`,
+        report(page, state.name, where, `${v.review ? 'axe-review' : 'axe'}:${v.id}`,
+               `${v.help}${v.impact ? ` (${v.impact})` : ''}`,
                v.nodes.map(n => `${n.target}${n.summary ? ': ' + n.summary : ''}`));
       }
     }

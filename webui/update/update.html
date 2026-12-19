@@ -20,14 +20,19 @@
       <h1 class="title">$i18n{heading}</h1>
       <p class="version" id="version"></p>
 
-      <section class="card" id="card" aria-live="polite">
+      <section class="card" id="card" aria-labelledby="status-title">
         <div class="card-icon" id="card-icon" data-kind="idle" aria-hidden="true"></div>
         <div class="card-body">
-          <h2 id="status-title"></h2>
-          <p class="muted" id="status-detail"></p>
-          <div class="progress" id="progress" hidden>
+          <!-- Read out when the status changes. -->
+          <div aria-live="polite" aria-atomic="true">
+            <h2 id="status-title" tabindex="-1"></h2>
+            <p class="muted" id="status-detail"></p>
+          </div>
+          <div class="progress" id="progress" role="progressbar" aria-labelledby="status-title"
+               aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" hidden>
             <div class="progress-fill" id="progress-fill"></div>
           </div>
+          <p class="visually-hidden" id="progress-live" aria-live="polite"></p>
           <div class="install" id="install" hidden>
             <p>$i18n{installSteps}</p>
             <ol id="install-steps"></ol>

@@ -92,15 +92,49 @@ function $<T extends HTMLElement>(id: string): T {
   return el as T;
 }
 
+// Shows an element after a short gap if it is already shown, so a live
+// region announces a repeated message ("Saved." twice) again.
+function reveal(el: HTMLElement) {
+  if (el.hidden) {
+    el.hidden = false;
+    return;
+  }
+  el.hidden = true;
+  window.setTimeout(() => {
+    el.hidden = false;
+  }, 100);
+}
+
+// Fields name their error in aria-describedby; they are marked invalid while
+// it shows.
+function errorFields(id: string): NodeListOf<HTMLElement> {
+  return document.querySelectorAll<HTMLElement>(`[aria-describedby~="${id}"]`);
+}
+
 function showError(id: string, key: string, value?: string) {
   const el = $<HTMLParagraphElement>(id);
   const text = loadTimeData.getString(key);
   el.textContent = value === undefined ? text : text.replace('$1', value);
-  el.hidden = false;
+  errorFields(id).forEach(field => field.setAttribute('aria-invalid', 'true'));
+  reveal(el);
 }
 
 function hideError(id: string) {
-  $<HTMLParagraphElement>(id).hidden = true;
+  const el = $<HTMLParagraphElement>(id);
+  el.hidden = true;
+  // Hidden text in aria-describedby would still be read.
+  el.textContent = '';
+  errorFields(id).forEach(field => field.removeAttribute('aria-invalid'));
+}
+
+// Moves focus to a heading or control when the one that had it was hidden
+// or redrawn, so keyboard and screen reader users keep their place.
+function keepFocus(target: HTMLElement) {
+  const active = document.activeElement as HTMLElement | null;
+  if (!active || active === document.body || !active.isConnected ||
+      active.closest('[hidden]') || (active as HTMLButtonElement).disabled) {
+    target.focus();
+  }
 }
 
 function extensionMode(): ExtensionMode {
@@ -182,7 +216,7 @@ async function save() {
     await render();
     return;
   }
-  $('saved').hidden = false;
+  reveal($('saved'));
 }
 
 // Checks a new PIN and its confirmation; shows an error and returns null if
@@ -191,10 +225,12 @@ function newPin(pinId: string, confirmId: string, errorId: string): string|null 
   const pin = $<HTMLInputElement>(pinId).value;
   if (!PIN.test(pin)) {
     showError(errorId, 'pinInvalid');
+    $(pinId).focus();
     return null;
   }
   if (pin !== $<HTMLInputElement>(confirmId).value) {
     showError(errorId, 'pinMismatch');
+    $(confirmId).focus();
     return null;
   }
   hideError(errorId);
@@ -210,6 +246,7 @@ async function render() {
   $('dashboard').hidden = $('controls').hidden;
   $('sites').hidden = $('controls').hidden;
   $('change-form').hidden = true;
+  $('change-pin').setAttribute('aria-expanded', 'false');
   $('saved').hidden = true;
   writeSettings(state.settings);
   if (!$('dashboard').hidden) {
@@ -224,6 +261,9 @@ async function render() {
     $<HTMLInputElement>('unlock-pin').focus();
   } else if (!$('setup').hidden) {
     $<HTMLInputElement>('setup-pin').focus();
+  } else {
+    // Just unlocked: start at the controls.
+    keepFocus($('controls-title'));
   }
 }
 
@@ -358,6 +398,9 @@ $('dashboard-form').addEventListener('submit', async (event) => {
     await renderDashboard();
   } finally {
     button.disabled = false;
+    // A disabled button loses focus; give it back (or move to the linked
+    // details once the form is gone).
+    keepFocus($('dashboard-form').hidden ? $('dashboard-title') : button);
   }
 });
 
@@ -371,6 +414,7 @@ $('dashboard-unlink').addEventListener('click', async () => {
     return;
   }
   await renderDashboard();
+  keepFocus($('dashboard-server-input'));
 });
 
 $('lock').addEventListener('click', async () => {
@@ -381,6 +425,7 @@ $('lock').addEventListener('click', async () => {
 $('change-pin').addEventListener('click', () => {
   const form = $<HTMLFormElement>('change-form');
   form.hidden = !form.hidden;
+  $('change-pin').setAttribute('aria-expanded', String(!form.hidden));
   if (!form.hidden) {
     $<HTMLInputElement>('change-pin-input').focus();
   }
@@ -400,7 +445,9 @@ $('change-form').addEventListener('submit', async (event) => {
   }
   ($('change-form') as HTMLFormElement).reset();
   $('change-form').hidden = true;
-  $('saved').hidden = false;
+  $('change-pin').setAttribute('aria-expanded', 'false');
+  $('change-pin').focus();
+  reveal($('saved'));
 });
 
 $('remove-pin').addEventListener('click', async () => {
@@ -505,9 +552,24 @@ async function changeSite(action: SiteAction, host: string): Promise<boolean> {
     await render();
     return false;
   }
+  // The lists are redrawn; remember where focus was to put it back.
+  const list = (document.activeElement as HTMLElement | null)?.closest('ul');
+  const buttons = list ? [...list.querySelectorAll('button')] : [];
+  const index = buttons.indexOf(document.activeElement as HTMLButtonElement);
   renderSites(sites);
-  $('sites-status').textContent =
-      sites.error ? '' : loadTimeData.getString('saved');
+  if (list && index >= 0) {
+    const left = [...list.querySelectorAll('button')];
+    const heading = $(list.getAttribute('aria-labelledby')!);
+    keepFocus(left[Math.min(index, left.length - 1)] ?? heading);
+  }
+  // Cleared first so a second "Saved." is announced too.
+  const status = $('sites-status');
+  status.textContent = '';
+  if (!sites.error) {
+    window.setTimeout(() => {
+      status.textContent = loadTimeData.getString('saved');
+    }, 100);
+  }
   if (sites.error === 'full') {
     showError('block-error', 'sitesFull', String(sites.maxSites));
   } else if (sites.error === 'invalid') {
