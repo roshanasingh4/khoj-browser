@@ -120,7 +120,7 @@ Pages call C++ with `cr.sendWithPromise(...)`. For local design work,
 - **Khoj button**: patch 0010 adds `kActionKhojMenu`, a pinned toolbar
   action with the Khoj logo, to every window. Its menu opens
   `khoj://learning`, `khoj://guardian` and `khoj://privacy`. Patch 0008 puts
-  it at the start of the default `toolbar.pinned_actions`. Patch 0013 lists
+  it at the start of the default `toolbar.pinned_actions`. Patch 0014 lists
   it in the side panel's Customize toolbar page, so a user who unpins it
   can pin it again. Desktop only.
 - **Managed sign**: `apply_branding.py` rewords "Managed by your
