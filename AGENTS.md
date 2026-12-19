@@ -8,7 +8,8 @@ Read [ARCHITECTURE.md](ARCHITECTURE.md) first, then the decision records in
 - **Never build Chromium locally.** All browser builds run on free GitHub
   Actions runners (`build.yml`). To check C++ quickly, run the
   `compile-check` workflow (about an hour). Android builds on Ubuntu runners
-  (`build.yml` with platforms `android` or `all`).
+  (`build.yml` with platforms `android` or `all`), and its `android-smoke`
+  job tests the APK on an emulator (`scripts/android_smoke_test.mjs`).
 - Code that differs on Android uses `BUILDFLAG(IS_ANDROID)`. Android has no
   extensions, no desktop browser windows and its own new tab page.
 - Web pages can be previewed locally without a build:

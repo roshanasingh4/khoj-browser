@@ -43,6 +43,8 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce  # v7.2.0
         with:
           node-version: 26
+      - name: Node scripts parse
+        run: for f in scripts/*.mjs; do node --check "$f"; done
       - name: WebUI generates and compiles
         run: |
           python3 scripts/gen_webui.py --out "$RUNNER_TEMP/khoj/khoj_webui_resources.h"

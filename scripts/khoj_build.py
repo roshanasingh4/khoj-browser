@@ -384,7 +384,9 @@ def cmd_smoke(args):
     """Runs scripts/smoke_test.mjs against the built browser."""
     _, _, _, out = paths(args.workdir)
     if TARGET == 'android':
-        log('smoke tests need a desktop browser; not run for android')
+        # build.yml's android-smoke job runs scripts/android_smoke_test.mjs
+        # on an emulator instead, from the uploaded APK.
+        log('android: smoke tests run in the android-smoke job (emulator)')
         return 0
     if IS_WIN:
         browser = out / 'chrome.exe'
