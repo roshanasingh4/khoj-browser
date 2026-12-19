@@ -8,6 +8,7 @@
 
 #include "chrome/browser/khoj/khoj_dashboard.h"
 #include "chrome/browser/khoj/khoj_learning.h"
+#include "chrome/browser/khoj/khoj_prefs.h"
 #include "chrome/browser/khoj/khoj_update.h"
 
 namespace khoj {
@@ -30,6 +31,8 @@ void StartServices() {
   if (g_services) {
     return;
   }
+  // The language chosen on khoj://welcome, for pages and learning labels.
+  LoadPageLanguage();
   g_services = new Services();
   g_services->learning = std::make_unique<LearningTracker>();
   g_services->dashboard =

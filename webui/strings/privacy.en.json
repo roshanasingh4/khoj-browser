@@ -230,5 +230,9 @@
   "learningControl": {
     "text": "My learning",
     "desc": "Link to khoj://learning."
+  },
+  "managedDetailsLink": {
+    "text": "See every rule your school set",
+    "desc": "Link to khoj://management, which lists every policy. Shown when a school manages the browser."
   }
 }

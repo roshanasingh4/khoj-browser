@@ -14,6 +14,7 @@ Students learn across Wikipedia, YouTube, Khan Academy, NCERT and countless othe
 - **Private**: no third-party telemetry, no advertising identifiers, no sale of data, and no full browsing history sent to anyone by default.
 - **Local-first**: safety and learning features run on the device and keep working offline. No cloud AI is required.
 - **Meaningful**: Khoj recognises on the device which NCERT subject and topic a student is studying and shows them their own learning time at `khoj://learning`, which they can see and correct. Quizzes and mastery tracking come later.
+- **Made for students**: on Windows and macOS, Khoj opens with a welcome page in Hindi or English, a new tab page with today's learning time and NCERT books by class, and a Khoj button in the toolbar for "My learning", guardian settings and privacy.
 - **Light**: designed to run on inexpensive 4 GB RAM school computers.
 
 ## Principles

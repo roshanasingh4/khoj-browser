@@ -30,8 +30,14 @@
 
   <div class="page">
     <header class="masthead">
-      <img class="mark" src="khoj-logo.svg" alt="" width="28" height="28">
-      <span class="wordmark">$i18n{productName}</span>
+      <span class="brand">
+        <img class="mark" src="khoj-logo.svg" alt="" width="28" height="28">
+        <span class="wordmark">$i18n{productName}</span>
+      </span>
+      <a class="protected" id="protected" href="chrome://privacy" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 4 5v6c0 5 3.4 9.7 8 11 4.6-1.3 8-6 8-11V5l-8-3zm-1.2 14.2-3.5-3.5 1.4-1.4 2.1 2.1 4.9-4.9 1.4 1.4-6.3 6.3z"/></svg>
+        <span id="protected-text"></span>
+      </a>
     </header>
 
     <main class="main">
@@ -41,9 +47,11 @@
       </div>
 
       <form class="search" id="search" role="search" autocomplete="off">
+        <label class="visually-hidden" for="query">$i18n{searchLabel}</label>
         <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 3a7.5 7.5 0 0 1 5.96 12.06l4.24 4.24-1.4 1.4-4.24-4.24A7.5 7.5 0 1 1 10.5 3zm0 2a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11z"/></svg>
         <input id="query" name="q" type="search" placeholder="$i18n{searchPlaceholder}"
-               aria-label="$i18n{searchLabel}" autofocus spellcheck="false" enterkeyhint="search">
+               autofocus spellcheck="false" enterkeyhint="search">
+        <button class="search-button" type="submit">$i18n{searchButton}</button>
       </form>
 
       <section class="shortcuts" aria-labelledby="shortcuts-title">
@@ -59,6 +67,26 @@
           <button type="button" class="text-button" id="reset-tiles">$i18n{resetShortcuts}</button>
         </form>
       </section>
+
+      <div class="cards">
+        <section class="card learning-card" aria-labelledby="learning-title">
+          <h2 class="card-title" id="learning-title">$i18n{learningTitle}</h2>
+          <p class="learning-total" id="learning-total" aria-live="polite"></p>
+          <ul class="subject-bars" id="subject-bars"></ul>
+          <p class="card-note" id="learning-empty" hidden>$i18n{learningEmpty}</p>
+          <a class="card-link" href="chrome://learning">$i18n{learningOpen}</a>
+        </section>
+
+        <section class="card ncert-card" aria-labelledby="ncert-title">
+          <h2 class="card-title" id="ncert-title">$i18n{ncertTitle}</h2>
+          <fieldset class="classes">
+            <legend class="card-note">$i18n{ncertChooseClass}</legend>
+            <div class="class-options" id="class-options"></div>
+          </fieldset>
+          <ul class="subjects" id="ncert-subjects" aria-label="$i18n{ncertSubjectsLabel}"></ul>
+          <a class="card-link" href="https://ncert.nic.in/textbook.php">$i18n{ncertAllBooks}</a>
+        </section>
+      </div>
     </main>
 
     <footer class="footer">
@@ -83,6 +111,13 @@
       <button type="button" class="tile-remove" hidden>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7.4 6 4.6 4.6L16.6 6 18 7.4 13.4 12l4.6 4.6-1.4 1.4-4.6-4.6L7.4 18 6 16.6l4.6-4.6L6 7.4z"/></svg>
       </button>
+    </li>
+  </template>
+  <template id="bar-template">
+    <li class="bar">
+      <span class="bar-label"></span>
+      <span class="bar-minutes"></span>
+      <span class="bar-track" aria-hidden="true"><span class="bar-fill"></span></span>
     </li>
   </template>
   <script type="module" src="strings.m.js"></script>

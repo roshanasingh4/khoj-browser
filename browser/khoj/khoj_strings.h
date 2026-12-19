@@ -14,8 +14,20 @@
 
 namespace khoj {
 
-// True when the browser UI language is Hindi.
+// The language of Khoj's own pages. kBrowser follows the browser's UI
+// language; the others are the choice made on khoj://welcome (stored in the
+// "khoj.page_language" local state pref, see khoj_prefs.h).
+enum class PageLanguage { kBrowser, kEnglish, kHindi };
+
+// Sets the language of Khoj's pages. Safe to call from any thread.
+void SetPageLanguage(PageLanguage language);
+
+// True when Khoj's pages are shown in Hindi: the language chosen on
+// khoj://welcome, or else the browser UI language. Safe on any thread.
 bool UseHindi();
+
+// True when the browser UI language is Hindi.
+bool BrowserUsesHindi();
 
 // The strings of a Khoj page in the UI language (Hindi or English), plus
 // "language" and "textdirection".

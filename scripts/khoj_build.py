@@ -319,6 +319,14 @@ def cmd_build(args):
     return 0 if code == 0 else 1
 
 
+# Files Khoj adds or patches that only exist in desktop builds.
+DESKTOP_ONLY_SOURCES = {
+    'chrome/browser/khoj/khoj_toolbar.cc',
+    'chrome/browser/ui/browser_actions.cc',
+    'chrome/browser/ui/startup/startup_browser_creator_impl.cc',
+}
+
+
 def khoj_sources():
     """Chromium-relative paths of every C++ file Khoj adds or patches."""
     files = set()
@@ -330,6 +338,8 @@ def khoj_sources():
     for patch in read_series():
         files.update(re.findall(r'^\+\+\+ b/(\S+\.(?:cc|mm))$',
                                 patch.read_text(encoding='utf-8'), flags=re.M))
+    if TARGET == 'android':
+        files -= DESKTOP_ONLY_SOURCES
     return sorted(files)
 
 
