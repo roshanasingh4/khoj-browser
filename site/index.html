@@ -1,0 +1,460 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Khoj: a free browser for students who keep asking why</title>
+  <meta name="description" content="Khoj (खोज) is a free, open-source web browser for students in Classes 6 to 12 in India. It keeps the nasty parts of the internet out, shows you where your study time went, and keeps all of it on your own computer or phone.">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#F8F6F1" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0E1526" media="(prefers-color-scheme: dark)">
+  <link rel="canonical" href="https://khojbrowser.tech/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Khoj Browser">
+  <meta property="og:title" content="Khoj: a free browser for students who keep asking why">
+  <meta property="og:description" content="Free and open source. Keeps the nasty parts of the internet out, shows you where your study time went, and keeps it all on your own device.">
+  <meta property="og:url" content="https://khojbrowser.tech/">
+  <meta property="og:image" content="https://khojbrowser.tech/img/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="The word खोज in large blue letters, with the line: For the student who keeps asking but why?">
+  <meta property="og:locale" content="en_IN">
+  <meta property="og:locale:alternate" content="hi_IN">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="img/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+  <link rel="preload" href="fonts/fraunces-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+  <script>document.documentElement.classList.add('js');try{var l=new URLSearchParams(location.search).get('lang')||localStorage.getItem('khoj-lang');if(l==='hi'){document.documentElement.lang='hi';}}catch(e){}</script>
+  <script src="hi.js" defer></script>
+  <script src="main.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main" data-i18n="skip">Skip to content</a>
+
+<svg class="sprite" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="i-kite" viewBox="0 0 80 120">
+    <path class="fill-a" d="M42 7 66 37 41 72 15 39Z"/>
+    <path d="M40 4C49 15 57 25 64 35 56 47 48 58 40 69 32 58 22 47 14 36 22 25 31 14 40 4Z"/>
+    <path d="M40 5 40 68M15 36C31 33 48 34 63 35"/>
+    <path d="M40 69C34 78 46 84 39 93 33 101 44 107 38 116"/>
+    <path d="M35 80 43 76 42 84ZM34 96 42 93 42 101Z" class="fill-b"/>
+  </symbol>
+  <symbol id="i-shield" viewBox="0 0 60 70">
+    <path class="fill-c" d="M32 7 54 15C55 37 47 54 32 64 18 54 9 38 10 16Z"/>
+    <path d="M30 4 52 12C53 34 45 51 30 61 15 51 7 35 8 13Z"/>
+    <path d="M19 33 27 41 42 24"/>
+  </symbol>
+</svg>
+
+
+<header class="topbar">
+  <div class="topbar-in">
+    <a class="brand" href="#top">
+      <img src="img/logo.svg" alt="" width="34" height="34">
+      <span class="brand-name"><span lang="en">Khoj</span> <span class="brand-deva" lang="hi">खोज</span></span>
+    </a>
+    <nav class="nav" aria-label="Sections" data-i18n-attr="aria-label:navLabel">
+      <ul>
+        <li><a href="#why" data-i18n="navWhy">The name</a></li>
+        <li><a href="#evening" data-i18n="navEvening">A school night</a></li>
+        <li><a href="#parents" data-i18n="navParents">Parents</a></li>
+        <li><a href="#privacy" data-i18n="navPrivacy">Privacy</a></li>
+        <li><a href="#faq" data-i18n="navFaq">Questions</a></li>
+      </ul>
+    </nav>
+    <div class="topbar-end">
+      <button class="lang" type="button" id="lang-toggle" aria-label="EN हिन्दी: हिन्दी में पढ़ें (Read in Hindi)">
+        <span class="lang-opt" data-l="en" aria-hidden="true">EN</span>
+        <span class="lang-opt" data-l="hi" aria-hidden="true">हिन्दी</span>
+      </button>
+      <a class="gh" href="https://github.com/roshanasingh4/khoj-browser">
+        <svg viewBox="0 0 16 16" aria-hidden="true" width="18" height="18"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+        <span data-i18n="ghShort">Code</span>
+      </a>
+      <a class="btn btn-small" href="#download" data-i18n="navDownload">Get Khoj</a>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+
+<!-- ============ PAGE 01: HERO ============ -->
+<section class="hero sheet" id="top" aria-labelledby="hero-title">
+
+  <div class="entry">
+    <p class="khoj-word" lang="hi" aria-hidden="true"><span class="khoj-ink">खोज</span>
+      <svg class="khoj-swash" viewBox="0 0 600 60" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M8 40C110 22 230 18 340 26 430 32 510 40 592 22"/></svg>
+    </p>
+    <div class="definition">
+      <p class="def-head"><b>khoj</b> <span class="ipa">/kʰoːd͡ʒ/</span> <i data-i18n="defPos">Hindi, noun</i></p>
+      <ol class="def-list">
+        <li data-i18n="def1">a search.</li>
+        <li data-i18n="def2">the thing you find at the end of one.</li>
+      </ol>
+      <a class="why-note" href="#why"><span data-i18n="whyNote">why this name?</span><svg viewBox="0 0 40 50" aria-hidden="true"><path d="M8 4C24 10 30 26 22 44M14 36 22 45 30 36"/></svg></a>
+    </div>
+  </div>
+
+  <div class="hero-grid">
+    <div class="hero-copy">
+      <h1 id="hero-title" class="display" data-i18n="heroTitle">For the student who keeps asking <span class="circled">&#8220;but why?&#8221;<svg viewBox="0 0 300 120" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M70 9C190 0 292 2 296 52 300 102 236 116 150 116 62 116 2 106 4 62 6 20 62 8 142 5"/></svg></span></h1>
+      <p class="lead" data-i18n="heroLead">Khoj is a free web browser for Classes 6 to 12. It keeps the nasty parts of the internet out, shows you where your study time really went, and keeps all of that on your own computer or phone. Not on ours. We don't have one.</p>
+      <div class="hero-actions">
+        <a class="btn" href="#download"><span data-i18n="heroCta">Get Khoj</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true" width="20" height="20"><path d="M12 4v13m0 0-5-5m5 5 5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+        <a class="hand-link" href="https://github.com/roshanasingh4/khoj-browser"><span data-i18n="heroCode">or peek at the code</span>
+          <svg viewBox="0 0 60 24" aria-hidden="true" width="46" height="18"><path d="M2 14C18 9 34 9 54 12M46 5 55 12 46 19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+      </div>
+      <p class="status-note"><span class="dot" aria-hidden="true"></span><span data-i18n="heroStatus">It isn't out yet. We're testing the first builds right now.</span></p>
+    </div>
+
+    <figure class="mock-wrap" aria-labelledby="mock-cap">
+      <div class="mock" aria-hidden="true">
+        <div class="mock-bar">
+          <span class="mock-dots"><i></i><i></i><i></i></span>
+          <span class="mock-tab"><img src="img/logo.svg" alt="" width="14" height="14"><span data-i18n="mNewTab">New Tab</span></span>
+        </div>
+        <div class="mock-tools">
+          <span class="mock-ico">&#8592;</span><span class="mock-ico">&#8594;</span><span class="mock-ico">&#8635;</span>
+          <span class="mock-omni" data-i18n="mOmni">Search or type a web address</span>
+          <span class="mock-khojbtn"><img src="img/logo.svg" alt="" width="16" height="16"></span>
+        </div>
+        <div class="mock-page">
+          <svg class="mock-bezel" viewBox="0 0 200 200"><circle cx="100" cy="100" r="96"/><circle cx="100" cy="100" r="78"/><path d="M100 4v10M100 186v10M4 100h10M186 100h10"/></svg>
+          <div class="mock-top">
+            <span class="mock-brand"><img src="img/logo.svg" alt="" width="18" height="18"><b data-i18n="mBrand">Khoj</b></span>
+            <span class="mock-badge"><svg viewBox="0 0 24 24"><path d="M12 2 4 5v6c0 5 3.4 9.7 8 11 4.6-1.3 8-6 8-11V5l-8-3zm-1.2 14.2-3.5-3.5 1.4-1.4 2.1 2.1 4.9-4.9 1.4 1.4-6.3 6.3z"/></svg><span data-i18n="mProtected">Protected by your guardian</span></span>
+          </div>
+          <p class="mock-greet" data-greet>Good evening</p>
+          <p class="mock-date" data-weekday>Tuesday</p>
+          <div class="mock-search"><svg viewBox="0 0 24 24"><path d="M10.5 3a7.5 7.5 0 0 1 5.96 12.06l4.24 4.24-1.4 1.4-4.24-4.24A7.5 7.5 0 1 1 10.5 3zm0 2a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11z"/></svg><span data-i18n="mSearch">What do you want to learn today?</span><b data-i18n="mSearchBtn">Search</b></div>
+          <ul class="mock-tiles">
+            <li><i>N</i><span>NCERT</span></li><li><i>D</i><span>DIKSHA</span></li><li><i>K</i><span>Khan Academy</span></li><li><i>W</i><span>Wikipedia</span></li><li><i>Y</i><span>YouTube</span></li>
+          </ul>
+          <div class="mock-cards">
+            <div class="mock-card">
+              <p class="mock-ct" data-i18n="mLearnTitle">Today's learning</p>
+              <p class="mock-total" data-i18n="mTotal">1 h 25 min</p>
+              <ul class="mock-bars">
+                <li style="--w:.84;--c:#1446A0"><span data-i18n="sMaths">Mathematics</span><em data-i18n="m42">42 min</em><i></i></li>
+                <li style="--w:.5;--c:#3D8B4F"><span data-i18n="sScience">Science</span><em data-i18n="m25">25 min</em><i></i></li>
+                <li style="--w:.36;--c:#F2A81D"><span data-i18n="sHistory">History</span><em data-i18n="m18">18 min</em><i></i></li>
+              </ul>
+            </div>
+            <div class="mock-card">
+              <p class="mock-ct" data-i18n="mNcert">NCERT books</p>
+              <p class="mock-note" data-i18n="mClass">Choose your class</p>
+              <p class="mock-classes"><i>6</i><i>7</i><i>8</i><i class="on">9</i><i>10</i><i>11</i><i>12</i></p>
+              <p class="mock-subjects"><i data-i18n="sMaths">Mathematics</i><i data-i18n="sScience">Science</i><i data-i18n="sEnglish">English</i><i data-i18n="sHindi">Hindi</i></p>
+            </div>
+          </div>
+          <p class="mock-foot"><span data-i18n="mMyLearning">My learning</span><span data-i18n="mNoTrack">Protected by Khoj. No tracking.</span></p>
+        </div>
+      </div>
+      <figcaption id="mock-cap" class="visually-hidden" data-i18n="mockCap">A drawing of Khoj's new tab page: a greeting, a search box, shortcuts to NCERT, DIKSHA, Khan Academy, Wikipedia and YouTube, today's study time by subject, and NCERT books by class.</figcaption>
+      <p class="note note-a" aria-hidden="true"><span data-i18n="noteA">counted on your computer. never sent anywhere</span><svg viewBox="0 0 50 44"><path d="M40 40C26 38 14 30 10 6M3 15 10 5 17 14"/></svg></p>
+      <p class="note note-b" aria-hidden="true"><span data-i18n="noteB">PIN on. Still can't see your history.</span><svg viewBox="0 0 50 44"><path d="M6 6C22 8 32 20 34 38M26 30 34 40 41 29"/></svg></p>
+    </figure>
+  </div>
+</section>
+
+<!-- ============ PAGE 02: WHY KHOJ ============ -->
+<section class="why sheet" id="why" aria-labelledby="why-title">
+  <div class="why-grid">
+    <div class="why-text">
+      <p class="eyebrow" data-i18n="whyEyebrow">A note on the name</p>
+      <h2 id="why-title" class="display-2" data-i18n="whyTitle">Why we called it <span class="marked">Khoj</span></h2>
+      <div class="why-body">
+        <p data-i18n="why1"><span lang="hi" class="deva-inline">खोज</span> (khoj) is Hindi for a search, and for the thing you find at the end of one. We liked that it means both.</p>
+        <p data-i18n="why2">That's what a good evening online should feel like. You go looking for one answer for tomorrow's test and come back knowing three things you didn't. A browser should help with the looking, keep the junk out of the way, and never sit there watching what you find.</p>
+        <p data-i18n="why3">It's also a word everyone in an Indian home already knows. Your science teacher uses it. So does your dadi. It's short, it's easy to say in English too, and it doesn't sound like a tech company.</p>
+      </div>
+    </div>
+    <div class="why-art" aria-hidden="true">
+      <button class="kite-btn" type="button" id="kite" tabindex="-1">
+        <svg class="doodle kite-big" viewBox="0 0 80 120"><use href="#i-kite"/></svg>
+      </button>
+      <p class="why-sum"><span data-i18n="whySum1">looking</span> <b>+</b> <span data-i18n="whySum2">finding</span> <b>=</b> <span lang="hi" class="deva-hand">खोज</span></p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PAGE 03: A SCHOOL NIGHT ============ -->
+<section class="evening sheet" id="evening" aria-labelledby="evening-title">
+  <header class="sec-head">
+    <p class="eyebrow" data-i18n="evEyebrow">An ordinary Tuesday</p>
+    <h2 id="evening-title" class="display-2" data-i18n="evTitle">Ever wonder where the evening went?</h2>
+    <p class="lead" data-i18n="evLead">Here's a school night with Khoj. Nothing fancy happens. That's sort of the point.</p>
+  </header>
+
+  <ol class="timeline">
+    <li class="moment reveal">
+      <p class="moment-time" data-i18n="t1">4:40 pm</p>
+      <div class="moment-card">
+        <h3 data-i18n="ev1t">You open a new tab</h3>
+        <p data-i18n="ev1">Your NCERT books for Class 9 are one click away. Today's study time says 0 min. Fair enough, you just got home.</p>
+      </div>
+    </li>
+    <li class="moment reveal">
+      <p class="moment-time" data-i18n="t2">6:15 pm</p>
+      <div class="moment-card">
+        <h3 data-i18n="ev2t">You ask the internet something</h3>
+        <p data-i18n="ev2">"Why is the sky blue?" SafeSearch is already on, so the results are about the sky. YouTube runs in Restricted Mode too.</p>
+      </div>
+    </li>
+    <li class="moment reveal">
+      <p class="moment-time" data-i18n="t3">8:50 pm</p>
+      <div class="moment-card">
+        <h3 data-i18n="ev3t">You fall down a rabbit hole (the good kind)</h3>
+        <p data-i18n="ev3">Photosynthesis on Wikipedia, then a Khan Academy video. Khoj quietly counts it as Biology. It only looks at the site name and the page title, and it does that on your computer.</p>
+      </div>
+    </li>
+    <li class="moment reveal">
+      <p class="moment-time" data-i18n="t4">9:45 pm</p>
+      <div class="moment-card">
+        <h3 data-i18n="ev4t">You check where it all went</h3>
+        <p data-i18n="ev4">My learning says 1 h 25 min. Mostly Maths, some Science, a bit of History. Got a subject wrong? Fix it. Want it gone? Delete it. It's yours.</p>
+        <ul class="mini-bars" aria-hidden="true">
+          <li style="--w:.84"><span data-i18n="sMathsShort">Maths</span><i></i><em data-i18n="m42">42 min</em></li>
+          <li style="--w:.5" class="b"><span data-i18n="sScience">Science</span><i></i><em data-i18n="m25">25 min</em></li>
+          <li style="--w:.36" class="c"><span data-i18n="sHistory">History</span><i></i><em data-i18n="m18">18 min</em></li>
+        </ul>
+      </div>
+    </li>
+  </ol>
+  <p class="aside" data-i18n="evAside"><b>For the curious:</b> Khoj checks the page in front of you every 15 seconds, only while you're actually using it, and never in private windows. It matches the site and title against a small map of 241 NCERT topics that ships inside the browser. The data is kept for 90 days, then deleted.</p>
+</section>
+
+<!-- ============ PAGE 04: PARENTS ============ -->
+<section class="parents sheet" id="parents" aria-labelledby="parents-title">
+  <header class="sec-head">
+    <p class="eyebrow" data-i18n="paEyebrow">For parents and guardians</p>
+    <h2 id="parents-title" class="display-2" data-i18n="paTitle">You want them safe. They want to be trusted. <em>Khoj does both.</em></h2>
+  </header>
+
+  <div class="parents-grid">
+    <article class="letter reveal" aria-labelledby="letter-salute">
+      <h3 id="letter-salute" class="letter-salute" data-i18n="gdTitle">Dear guardian,</h3>
+      <div class="letter-body">
+        <p data-i18n="gd1">Set a PIN at <code>khoj://guardian</code> and the protections stay on. Your child can't switch off the family filter or SafeSearch, and private windows stay shut unless you open them.</p>
+        <p data-i18n="gd2">What the PIN won't do is spy. It can't show you their history, their searches or what they type. That's on purpose. Kids who feel watched find a way around. Kids who feel trusted keep using the safe browser.</p>
+        <p data-i18n="gd3">If you'd like to see effort over time, you can link a dashboard that your school or family runs. It gets minutes per subject, per day. That's all.</p>
+      </div>
+      <p class="letter-sign"><span data-i18n="gdSign1">Warmly,</span><span class="signature" data-i18n="gdSign2">the Khoj team</span></p>
+    </article>
+
+    <div class="pin reveal">
+      <div class="pin-col pin-can">
+        <h3 data-i18n="pinCanT">The PIN can</h3>
+        <ul>
+          <li data-i18n="pinCan1">keep the family filter on</li>
+          <li data-i18n="pinCan2">keep SafeSearch and YouTube Restricted Mode on</li>
+          <li data-i18n="pinCan3">close private and guest windows</li>
+          <li data-i18n="pinCan4">choose which extensions are allowed</li>
+        </ul>
+      </div>
+      <div class="pin-col pin-cant">
+        <h3 data-i18n="pinCantT">The PIN can't</h3>
+        <ul>
+          <li data-i18n="pinCant1">see browsing history</li>
+          <li data-i18n="pinCant2">see searches</li>
+          <li data-i18n="pinCant3">see what they type</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PAGE 05: PRIVACY ============ -->
+<section class="privacy sheet" id="privacy" aria-labelledby="privacy-title">
+  <header class="sec-head privacy-head">
+    <p class="eyebrow" data-i18n="pvEyebrow">Privacy</p>
+    <h2 id="privacy-title" class="display-2" data-i18n="pvTitle">What leaves your computer <em>(it's a short list)</em></h2>
+    <p class="lead" data-i18n="pvLead">Here's every place Khoj talks to, in plain words. The same list lives inside the browser at <code>khoj://privacy</code>, so you can check it whenever you like.</p>
+  </header>
+
+  <ul class="leaves">
+    <li class="leaf reveal">
+      <h3 data-i18n="lv1t">Cloudflare, for the family filter</h3>
+      <p data-i18n="lv1">Cloudflare sees the names of sites you open, like wikipedia.org. Not the pages, not what you type. That's how it blocks the bad ones.</p>
+    </li>
+    <li class="leaf reveal">
+      <h3 data-i18n="lv2t">Google Safe Browsing</h3>
+      <p data-i18n="lv2">It keeps a list of scam and malware sites on your computer. Only when a site looks like a match does it send a short scrambled piece of the address to double-check.</p>
+    </li>
+    <li class="leaf reveal">
+      <h3 data-i18n="lv3t">GitHub, once a day</h3>
+      <p data-i18n="lv3">Khoj downloads a tiny signed file that says what the newest version is. Nothing about you goes with it.</p>
+    </li>
+    <li class="leaf reveal">
+      <h3 data-i18n="lv4t">A dashboard, only if a guardian links one</h3>
+      <p data-i18n="lv4">Minutes per subject per day, and how many pages got blocked. Never websites, never searches, never anything you type.</p>
+    </li>
+  </ul>
+
+  <details class="full-list">
+    <summary data-i18n="fullSummary">See every connection, in full</summary>
+    <div class="ledger-wrap">
+    <table class="ledger">
+      <caption class="visually-hidden" data-i18n="ledgerCap">Every connection Khoj makes, why, and whether you can turn it off</caption>
+      <thead>
+        <tr><th scope="col" data-i18n="lgCol1">Who</th><th scope="col" data-i18n="lgCol2">What they get, and why</th><th scope="col" data-i18n="lgCol3">Can you turn it off?</th></tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row" data-i18n="lg1a">Google Safe Browsing</th><td data-i18n="lg1b">Downloads lists of unsafe sites. Sends a short scrambled (hashed) piece of an address only when it matches a list. Full addresses aren't sent by default.</td><td class="mark-yes" data-i18n="lg1c">Yes, in settings</td></tr>
+        <tr><th scope="row" data-i18n="lg2a">Websites you visit</th><td data-i18n="lg2b">The usual. You're visiting them.</td><td class="mark-na" data-i18n="lg2c">Not really a setting</td></tr>
+        <tr><th scope="row" data-i18n="lg3a">Cloudflare for Families (family filter)</th><td data-i18n="lg3b">The names of sites you open, like wikipedia.org. Not the pages, not what you type.</td><td class="mark-yes" data-i18n="lg3c">Yes, unless a guardian locked it</td></tr>
+        <tr><th scope="row" data-i18n="lg4a">Your search engine</th><td data-i18n="lg4b">Your searches. That's its job.</td><td class="mark-yes" data-i18n="lg4c">Pick a different one</td></tr>
+        <tr><th scope="row" data-i18n="lg5a">Chromium component updates</th><td data-i18n="lg5b">Security bits such as lists of revoked certificates.</td><td class="mark-maybe" data-i18n="lg5c">We're still looking at this</td></tr>
+        <tr><th scope="row" data-i18n="lg6a">Khoj update check (GitHub)</th><td data-i18n="lg6b">Once a day, a small signed file naming the newest version. Nothing about you is sent.</td><td class="mark-no" data-i18n="lg6c">No. Security updates matter.</td></tr>
+        <tr><th scope="row" data-i18n="lg7a">Problem reports (GitHub)</th><td data-i18n="lg7b">Only if you choose. At <code>khoj://report</code> you see the exact report first, and it goes nowhere unless you open a GitHub issue yourself.</td><td class="mark-yes" data-i18n="lg7c">Nothing goes unless you send it</td></tr>
+        <tr><th scope="row" data-i18n="lg8a">School or family dashboard</th><td data-i18n="lg8b">Only if a guardian links one. Minutes per subject per day, and the number of blocked pages.</td><td class="mark-yes" data-i18n="lg8c">The guardian can unlink it</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p class="small-print" data-i18n="offNote">Switched off from day one: Google sign-in and sync, usage statistics, crash uploads, and search suggestions that send what you type. You can still sign in to YouTube or Google Classroom like any other website.</p>
+  </details>
+</section>
+
+<!-- ============ PAGE 06: DOWNLOAD ============ -->
+<section class="download sheet" id="download" aria-labelledby="download-title">
+  <header class="sec-head">
+    <p class="eyebrow" data-i18n="dlEyebrow">Download</p>
+    <h2 id="download-title" class="display-2" data-i18n="dlTitle">Nearly ready.</h2>
+    <p class="lead" data-i18n="dlLead">Khoj isn't out yet. We're testing the first builds right now, and when they're ready they'll appear behind these buttons. Until then, the buttons open our releases page on GitHub.</p>
+  </header>
+
+  <ul class="cards">
+    <li class="lcard reveal" data-platform="windows">
+      <p class="lcard-os">Windows</p>
+      <p class="lcard-req" data-i18n="dWinReq">64-bit PCs</p>
+      <p class="lcard-file"><code>.exe</code></p>
+      <!-- TODO: real download URL -->
+      <a class="btn btn-block" data-platform="windows" href="https://github.com/roshanasingh4/khoj-browser/releases/latest"><span data-i18n="dGet">Download</span></a>
+      <span class="yours" hidden data-i18n="dYours">Looks like your device</span>
+    </li>
+    <li class="lcard reveal" data-platform="macos">
+      <p class="lcard-os">Mac</p>
+      <p class="lcard-req" data-i18n="dMacReq">Apple silicon (M1 and newer)</p>
+      <p class="lcard-file"><code>.dmg</code></p>
+      <!-- TODO: real download URL -->
+      <a class="btn btn-block" data-platform="macos" href="https://github.com/roshanasingh4/khoj-browser/releases/latest"><span data-i18n="dGet">Download</span></a>
+      <span class="yours" hidden data-i18n="dYours">Looks like your device</span>
+    </li>
+    <li class="lcard reveal" data-platform="linux">
+      <p class="lcard-os">Linux</p>
+      <p class="lcard-req" data-i18n="dLinuxReq">Ubuntu and Debian, 64-bit</p>
+      <p class="lcard-file"><code>.deb</code></p>
+      <!-- TODO: real download URL -->
+      <a class="btn btn-block" data-platform="linux" href="https://github.com/roshanasingh4/khoj-browser/releases/latest"><span data-i18n="dGet">Download</span></a>
+      <span class="yours" hidden data-i18n="dYours">Looks like your device</span>
+    </li>
+    <li class="lcard lcard-android reveal" data-platform="android">
+      <p class="lcard-os">Android</p>
+      <p class="lcard-req" data-i18n="dAndroidReq">Phones and tablets</p>
+      <p class="lcard-file"><code>.apk</code></p>
+      <div class="apk-pair">
+        <div>
+          <!-- TODO: real download URL -->
+          <a class="btn btn-block" data-platform="android-arm64" href="https://github.com/roshanasingh4/khoj-browser/releases/latest"><span data-i18n="dGetApk64">64-bit</span></a>
+          <p class="lcard-sub" data-i18n="dApk64Note">Most phones from the last few years.</p>
+        </div>
+        <div>
+          <!-- TODO: real download URL -->
+          <a class="btn btn-block btn-ghost" data-platform="android-arm" href="https://github.com/roshanasingh4/khoj-browser/releases/latest"><span data-i18n="dGetApk32">32-bit</span></a>
+          <p class="lcard-sub" data-i18n="dApk32Note">Budget phones, often Android Go with 1 to 2 GB of memory.</p>
+        </div>
+      </div>
+      <span class="yours" hidden data-i18n="dYours">Looks like your device</span>
+    </li>
+  </ul>
+  <p class="aside" data-i18n="dlNote">A heads-up: the first builds aren't code-signed yet (the certificates cost money), so Windows and macOS will look a bit scary the first time you open Khoj. The release notes will walk you through it. If you like checking things, every release comes with a <code>SHA256SUMS.txt</code>.</p>
+</section>
+
+<!-- ============ PAGE 07: FAQ ============ -->
+<section class="faq sheet" id="faq" aria-labelledby="faq-title">
+  <header class="sec-head">
+    <p class="eyebrow" data-i18n="faqEyebrow">Questions</p>
+    <h2 id="faq-title" class="display-2" data-i18n="faqTitle">Things parents ask us</h2>
+  </header>
+  <div class="faq-list">
+    <details open><summary><span class="q">Q1.</span> <span data-i18n="q1">Is it really free?</span></summary><p data-i18n="a1">Yes. No ads, nothing to sign up for, and the code is open for anyone to read.</p></details>
+    <details><summary><span class="q">Q2.</span> <span data-i18n="q2">Can I see what my child looks at?</span></summary><p data-i18n="a2">No, and that's on purpose. You can lock the safety settings with a PIN, but their history, searches and typing stay with them.</p></details>
+    <details><summary><span class="q">Q3.</span> <span data-i18n="q3">Does it use AI?</span></summary><p data-i18n="a3">No cloud AI at all. Subjects are matched against a small list of NCERT topics that lives inside the browser and works offline.</p></details>
+    <details><summary><span class="q">Q4.</span> <span data-i18n="q4">Will it run on our old laptop?</span></summary><p data-i18n="a4">That's who we made it for: 4 GB school laptops. Memory Saver is on from the start, and Energy Saver kicks in on battery.</p></details>
+    <details><summary><span class="q">Q5.</span> <span data-i18n="q5">Can they still use YouTube and Google Classroom?</span></summary><p data-i18n="a5">Yes. They sign in like on any website. YouTube just runs in Restricted Mode.</p></details>
+    <details><summary><span class="q">Q6.</span> <span data-i18n="q6">Is it safe if it isn't from Google?</span></summary><p data-i18n="a6">Khoj is built on Chromium, the open-source engine inside Chrome, with a small set of changes on top. All of Chromium's security stays switched on. We're independent and not part of Google.</p></details>
+    <details><summary><span class="q">Q7.</span> <span data-i18n="q7">When can we get it?</span></summary><p data-i18n="a7">Soon. Keep an eye on our <a href="https://github.com/roshanasingh4/khoj-browser/releases">releases page</a>, or <a href="https://github.com/roshanasingh4/khoj-browser/issues">tell us what you need</a> in the meantime.</p></details>
+  </div>
+</section>
+
+<!-- ============ PAGE 08: SCHOOLS AND THE CURIOUS ============ -->
+<section class="extra sheet" id="schools" aria-labelledby="extra-title">
+  <header class="sec-head">
+    <p class="eyebrow" data-i18n="exEyebrow">The back pages</p>
+    <h2 id="extra-title" class="display-2" data-i18n="exTitle">For schools, and for the curious</h2>
+  </header>
+  <div class="extra-grid">
+    <article class="circular reveal" aria-labelledby="sc-sub">
+      <p class="circular-head" aria-hidden="true" data-i18n="scHead">Circular</p>
+      <dl class="circular-meta">
+        <div><dt data-i18n="scTo">To</dt><dd data-i18n="scToV">Whoever looks after the computer lab</dd></div>
+        <div><dt data-i18n="scSub">Subject</dt><dd id="sc-sub" data-i18n="scSubV">Khoj in the lab</dd></div>
+      </dl>
+      <div class="circular-body">
+        <p data-i18n="sc0">Dear colleagues,</p>
+        <p data-i18n="sc1">If you look after twenty 4 GB machines, you'll like this one. Khoj follows Chromium's usual policies, so you can lock the protections for every account in one go. There's a ready-made <code>.reg</code> file for Windows and a profile for Macs. On Linux, policies go in <code>/etc/khoj/policies</code>.</p>
+        <p data-i18n="sc2">On Windows you can let signed updates install on their own, so nobody has to go machine to machine. And if you want study totals, run the dashboard on a spare computer. It's one small program, and students show up by nickname only.</p>
+        <p data-i18n="sc3">Kindly read the setup guide before the next lab period.</p>
+      </div>
+      <a class="hand-link small" href="https://github.com/roshanasingh4/khoj-browser/blob/main/docs/school-setup.md"><span data-i18n="scLink">School setup guide</span><svg viewBox="0 0 60 24" aria-hidden="true" width="38" height="15"><path d="M2 14C18 9 34 9 54 12M46 5 55 12 46 19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+    </article>
+
+    <div class="curious reveal">
+      <h3 class="curious-title" data-i18n="cuTitle">For the curious</h3>
+      <ul class="curious-list">
+        <li><p data-i18n="cu1"><b>Updates are signed.</b> Khoj checks an Ed25519 signature against keys built into the browser, then checks the installer's size and SHA-256 before offering it.</p><a href="https://github.com/roshanasingh4/khoj-browser/blob/main/docs/update-protocol.md" data-i18n="cu1l">Update protocol</a></li>
+        <li><p data-i18n="cu2"><b>It's Chromium, lightly changed.</b> A small set of patches on top of upstream Chromium. Sandboxing, site isolation and Safe Browsing stay on.</p><a href="https://github.com/roshanasingh4/khoj-browser/tree/main/docs/adr" data-i18n="cu2l">Decision records</a></li>
+        <li><p data-i18n="cu3"><b>The NCERT map.</b> 241 topics across 15 subjects, Classes 6 to 12, with keywords in English and Hindi.</p><a href="https://github.com/roshanasingh4/khoj-browser/blob/main/browser/khoj/ncert_taxonomy.json" data-i18n="cu3l">The map itself</a></li>
+        <li><p data-i18n="cu4"><b>The dashboard.</b> One Go program with SQLite inside. It only ever receives daily totals, and deletes old ones after 400 days by default.</p><a href="https://github.com/roshanasingh4/khoj-browser/blob/main/server/README.md" data-i18n="cu4l">Run your own</a></li>
+        <li><p data-i18n="cu5"><b>Built in public.</b> Every build runs on GitHub Actions, and the privacy rules are written down.</p><a href="https://github.com/roshanasingh4/khoj-browser/blob/main/PRIVACY.md" data-i18n="cu5l">PRIVACY.md</a></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="backcover">
+  <div class="backcover-in">
+    <div class="bc-brand">
+      <p class="bc-word" lang="hi" aria-hidden="true">खोज</p>
+      <p class="bc-tag" data-i18n="bcTag">Keep asking why.</p>
+      <p class="bc-trackers"><svg aria-hidden="true" width="34" height="40"><use href="#i-shield"/></svg><span data-i18n="bcTrackers">This site has no trackers. No cookies, no analytics, and nothing loaded from anyone else's servers, not even fonts.</span></p>
+    </div>
+    <nav class="bc-links" aria-label="Khoj on GitHub" data-i18n-attr="aria-label:bcNav">
+      <h2 class="bc-h" data-i18n="bcGh">On GitHub</h2>
+      <ul>
+        <li><a href="https://github.com/roshanasingh4/khoj-browser" data-i18n="fCode">Source code</a></li>
+        <li><a href="https://github.com/roshanasingh4/khoj-browser/releases" data-i18n="fReleases">Releases</a></li>
+        <li><a href="https://github.com/roshanasingh4/khoj-browser/issues" data-i18n="fIssues">Issues and ideas</a></li>
+        <li><a href="https://github.com/roshanasingh4/khoj-browser/blob/main/ROADMAP.md" data-i18n="fRoadmap">Roadmap</a></li>
+      </ul>
+      <ul>
+        <li><a href="https://github.com/roshanasingh4/khoj-browser/blob/main/PRIVACY.md" data-i18n="fPrivacy">Privacy</a></li>
+        <li><a href="https://github.com/roshanasingh4/khoj-browser/blob/main/SECURITY.md" data-i18n="fSecurity">Security</a></li>
+        <li><a href="https://github.com/roshanasingh4/khoj-browser/blob/main/docs/school-setup.md" data-i18n="fSchool">School setup</a></li>
+        <li><a href="https://github.com/roshanasingh4/khoj-browser/blob/main/server/README.md" data-i18n="fServer">Dashboard server</a></li>
+      </ul>
+    </nav>
+    <div class="bc-legal">
+      <p data-i18n="fLicense">Khoj's code is under the <a href="https://github.com/roshanasingh4/khoj-browser/blob/main/LICENSE">BSD 3-Clause License</a>. Chromium and other parts keep their own licences. Khoj is an independent project and isn't affiliated with Google or the Chromium project.</p>
+      <p data-i18n="fFonts">Set in Fraunces, Manrope, Tiro Devanagari Hindi and Mukta, all under the SIL Open Font License and served from this site.</p>
+    </div>
+  </div>
+</footer>
+</body>
+</html>
