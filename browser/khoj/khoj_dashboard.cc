@@ -21,6 +21,8 @@
 #include "chrome/browser/browser_process.h"
 #include "chrome/browser/khoj/khoj_guardian.h"
 #include "chrome/browser/khoj/khoj_learning.h"
+#include "chrome/browser/khoj/khoj_services.h"
+#include "chrome/browser/khoj/khoj_site_rules.h"
 #include "chrome/browser/khoj/khoj_webui_resources.h"
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/browser/profiles/profile_manager.h"
@@ -46,6 +48,11 @@ constexpr base::TimeDelta kFirstReportDelay = base::Minutes(2);
 constexpr base::TimeDelta kRetryDelay = base::Minutes(30);
 constexpr base::TimeDelta kRequestTimeout = base::Seconds(30);
 constexpr char kCodeAlphabet[] = "ABCDEFGHJKMNPQRSTVWXYZ23456789";
+constexpr char kFeatureSiteRequests[] = "site_requests";
+// How often the browser asks for decisions while a request waits.
+constexpr base::TimeDelta kRequestCheckDelay = base::Minutes(3);
+// At most this many request ids per status check (the protocol's limit).
+constexpr size_t kMaxStatusIds = 50;
 
 constexpr net::NetworkTrafficAnnotationTag kTrafficAnnotation =
     net::DefineNetworkTrafficAnnotation("khoj_dashboard", R"(
@@ -55,12 +62,17 @@ constexpr net::NetworkTrafficAnnotationTag kTrafficAnnotation =
           "Sends daily totals (minutes of learning per subject and the "
           "number of blocked pages) to a dashboard run by the student's "
           "school or family, after a guardian linked the browser with a "
-          "pairing code. Never sends addresses, titles, searches or history."
+          "pairing code. Never sends addresses, titles, searches or history. "
+          "When the student asks for a blocked site from the block page, "
+          "sends that site's host name and the student's note, then asks "
+          "for the guardian's decision."
         trigger:
-          "Linking in khoj://guardian, and every few hours while linked."
+          "Linking in khoj://guardian, every few hours while linked, and "
+          "when the student taps Send on khoj://blocked."
         data:
-          "A device token, and per day: minutes per subject and the number "
-          "of blocked pages."
+          "A device token; per day: minutes per subject and the number of "
+          "blocked pages; for a website request: the host name of the "
+          "blocked site and an optional note of at most 140 characters."
         destination: OTHER
         destination_other: "The dashboard server the guardian entered."
       }
@@ -112,6 +124,7 @@ DashboardState ReadState() {
   state.last_reported_date = get("last_reported_date");
   state.report_interval_hours =
       std::clamp(dict->FindInt("report_interval_hours").value_or(6), 1, 24);
+  state.site_requests = dict->FindBool("site_requests").value_or(false);
   if (const base::Value* time = dict->Find("last_report")) {
     state.last_report = base::ValueToTime(*time).value_or(base::Time());
   }
@@ -138,6 +151,7 @@ bool WriteState(DashboardState state) {
   dict.Set("device_name", state.device_name);
   dict.Set("report_interval_hours", state.report_interval_hours);
   dict.Set("last_reported_date", state.last_reported_date);
+  dict.Set("site_requests", state.site_requests);
   if (!state.last_report.is_null()) {
     dict.Set("last_report", base::TimeToValue(state.last_report));
   }
@@ -233,6 +247,7 @@ void DashboardClient::OnLoaded(DashboardState state) {
   waiting_for_load_.clear();
   if (state_->linked) {
     ScheduleReport(kFirstReportDelay);
+    ScheduleRequestCheck();
   }
 }
 
@@ -323,6 +338,7 @@ void DashboardClient::OnEnrolled(GURL server,
   state.report_interval_hours =
       std::clamp(reply->FindInt("report_interval_hours").value_or(6), 1, 24);
   state_ = std::move(state);
+  ReadFeatures(*reply);
   Save();
   std::move(callback).Run(std::string());
   ScheduleReport(base::Seconds(5));
@@ -340,8 +356,11 @@ void DashboardClient::Unlink(base::OnceCallback<void(bool)> callback) {
          state_->device_token, base::DoNothing());
   }
   report_timer_.Stop();
+  requests_timer_.Stop();
   state_ = DashboardState();
   Save();
+  // Requests sent to that dashboard can no longer be answered.
+  GetSiteRules()->ExpireDashboardRequests();
   std::move(callback).Run(true);
 }
 
@@ -411,6 +430,7 @@ void DashboardClient::OnReported(std::string last_date,
     state_ = DashboardState();
     state_->revoked = true;
     Save();
+    GetSiteRules()->ExpireDashboardRequests();
     return;
   }
   if (status != 200) {
@@ -429,9 +449,168 @@ void DashboardClient::OnReported(std::string last_date,
             reply ? reply->FindInt("report_interval_hours") : std::nullopt) {
       state_->report_interval_hours = std::clamp(*hours, 1, 24);
     }
+    if (reply) {
+      // An upgraded server starts offering website requests here.
+      ReadFeatures(*reply);
+    }
   }
   Save();
   ScheduleReport(base::Hours(state_->report_interval_hours));
+  CheckSiteRequests(base::DoNothing());
+}
+
+void DashboardClient::ReadFeatures(const base::DictValue& reply) {
+  const base::ListValue* features = reply.FindList("features");
+  state_->site_requests = false;
+  if (!features) {
+    return;
+  }
+  for (const base::Value& feature : *features) {
+    if (feature.is_string() && feature.GetString() == kFeatureSiteRequests) {
+      state_->site_requests = true;
+    }
+  }
+}
+
+void DashboardClient::SendSiteRequest(const std::string& host,
+                                      const std::string& note,
+                                      SiteRequestCallback callback) {
+  if (!state_ || !state_->linked) {
+    std::move(callback).Run("not_linked");
+    return;
+  }
+  if (!state_->site_requests) {
+    std::move(callback).Run("unsupported");
+    return;
+  }
+  // Recorded first, so a request that cannot be sent now is sent at the
+  // next check-in.
+  GetSiteRules()->AddRequest(host, note, /*to_dashboard=*/true);
+  std::optional<SiteRequest> request = GetSiteRules()->RequestFor(host);
+  base::DictValue body;
+  body.Set("host", host);
+  body.Set("note", request ? request->note : std::string());
+  Post(GURL(state_->server_url).Resolve("api/v1/site-requests"),
+       *base::WriteJson(body), state_->device_token,
+       base::BindOnce(&DashboardClient::OnSiteRequestSent,
+                      weak_factory_.GetWeakPtr(), host, std::move(callback)));
+}
+
+void DashboardClient::OnSiteRequestSent(std::string host,
+                                        SiteRequestCallback callback,
+                                        int status,
+                                        std::optional<std::string> body) {
+  std::optional<base::DictValue> reply =
+      body ? base::JSONReader::ReadDict(*body, base::JSON_PARSE_RFC)
+           : std::nullopt;
+  const std::string* id = reply ? reply->FindString("request_id") : nullptr;
+  if (status == 201 && id && id->size() == 36) {
+    GetSiteRules()->SetServerId(host, *id);
+    ScheduleRequestCheck();
+    std::move(callback).Run(std::string());
+    return;
+  }
+  if (status == 401 && state_ && state_->linked) {
+    state_ = DashboardState();
+    state_->revoked = true;
+    Save();
+    GetSiteRules()->ExpireDashboardRequests();
+    std::move(callback).Run("not_linked");
+    return;
+  }
+  if (status == 404 && state_) {
+    // An older server without website requests.
+    state_->site_requests = false;
+    Save();
+    GetSiteRules()->ExpireDashboardRequests();
+    std::move(callback).Run("unsupported");
+    return;
+  }
+  // Kept as pending; sent again at the next check.
+  ScheduleRequestCheck();
+  std::move(callback).Run(status == 0     ? "network"
+                          : status == 429 ? "rate_limited"
+                                          : "server");
+}
+
+void DashboardClient::CheckSiteRequests(base::OnceClosure done) {
+  check_waiters_.push_back(std::move(done));
+  if (checking_) {
+    return;
+  }
+  if (!state_ || !state_->linked || !state_->site_requests) {
+    FinishCheck();
+    return;
+  }
+  std::vector<SiteRequest> pending = GetSiteRules()->PendingDashboardRequests();
+  base::ListValue ids;
+  for (const SiteRequest& request : pending) {
+    if (request.server_id.empty()) {
+      // Not accepted by the dashboard yet: send it again.
+      SendSiteRequest(request.host, request.note, base::DoNothing());
+    } else if (ids.size() < kMaxStatusIds) {
+      ids.Append(request.server_id);
+    }
+  }
+  if (ids.empty()) {
+    FinishCheck();
+    return;
+  }
+  checking_ = true;
+  base::DictValue body;
+  body.Set("request_ids", std::move(ids));
+  Post(GURL(state_->server_url).Resolve("api/v1/site-requests/status"),
+       *base::WriteJson(body), state_->device_token,
+       base::BindOnce(&DashboardClient::OnStatuses,
+                      weak_factory_.GetWeakPtr()));
+}
+
+void DashboardClient::OnStatuses(int status, std::optional<std::string> body) {
+  checking_ = false;
+  std::optional<base::DictValue> reply =
+      status == 200 && body
+          ? base::JSONReader::ReadDict(*body, base::JSON_PARSE_RFC)
+          : std::nullopt;
+  const base::ListValue* requests =
+      reply ? reply->FindList("requests") : nullptr;
+  if (requests) {
+    for (const base::Value& value : *requests) {
+      const base::DictValue* entry = value.GetIfDict();
+      const std::string* id = entry ? entry->FindString("request_id") : nullptr;
+      const std::string* decision = entry ? entry->FindString("status") : nullptr;
+      if (!id || !decision) {
+        continue;
+      }
+      const std::string* scope = entry->FindString("scope");
+      GetSiteRules()->ApplyDashboardDecision(*id, *decision,
+                                             scope ? *scope : std::string());
+    }
+  }
+  FinishCheck();
+}
+
+void DashboardClient::FinishCheck() {
+  std::vector<base::OnceClosure> waiters;
+  waiters.swap(check_waiters_);
+  for (base::OnceClosure& waiter : waiters) {
+    std::move(waiter).Run();
+  }
+  ScheduleRequestCheck();
+}
+
+void DashboardClient::ScheduleRequestCheck() {
+  if (!state_ || !state_->linked || !state_->site_requests ||
+      GetSiteRules()->PendingDashboardRequests().empty()) {
+    requests_timer_.Stop();
+    return;
+  }
+  if (requests_timer_.IsRunning()) {
+    return;
+  }
+  requests_timer_.Start(
+      FROM_HERE, kRequestCheckDelay,
+      base::BindOnce(&DashboardClient::CheckSiteRequests,
+                     weak_factory_.GetWeakPtr(), base::DoNothing()));
 }
 
 void DashboardClient::Post(const GURL& url,

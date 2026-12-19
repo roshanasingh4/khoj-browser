@@ -29,7 +29,10 @@ class SimpleURLLoader;
 // A guardian links the browser in khoj://guardian with the dashboard's
 // address and a one-time pairing code. The browser then sends daily totals
 // (minutes of learning per subject, blocked-page count) every few hours:
-// never addresses, titles, searches or history.
+// never addresses, titles, searches or history. When a student taps "Ask my
+// guardian" on a blocked page and sends a request, the browser also sends
+// that site's host name and the student's note (docs/adr/0018), and later
+// asks the dashboard for the guardian's decision.
 //
 // The link is stored in <user data dir>/Khoj Guardian/dashboard.json, next to
 // the guardian PIN, and covers every profile of this browser.
@@ -52,7 +55,13 @@ struct DashboardState {
   int report_interval_hours = 6;
   base::Time last_report;            // Null if never.
   std::string last_reported_date;    // YYYY-MM-DD of the last report.
+  // The dashboard accepts website requests (feature "site_requests").
+  bool site_requests = false;
 };
+
+// Errors for SendSiteRequest: "not_linked", "unsupported", "network",
+// "rate_limited", "server". Empty on success.
+using SiteRequestCallback = base::OnceCallback<void(const std::string& error)>;
 
 // Errors for khoj://guardian: "bad_url", "code_invalid", "network",
 // "rate_limited", "server". Empty on success.
@@ -85,6 +94,16 @@ class DashboardClient {
   // Sends today and every day since the last report.
   void ReportNow();
 
+  // Sends a student's request to allow `host` (normalized) with an
+  // optional note, and records it in SiteRules (khoj_site_rules.h).
+  void SendSiteRequest(const std::string& host,
+                       const std::string& note,
+                       SiteRequestCallback callback);
+
+  // Asks the dashboard for decisions on pending requests, and sends any
+  // that could not be sent before. Runs `done` when finished.
+  void CheckSiteRequests(base::OnceClosure done);
+
  private:
   using ResponseCallback =
       base::OnceCallback<void(int status, std::optional<std::string> body)>;
@@ -108,6 +127,16 @@ class DashboardClient {
                   int status,
                   std::optional<std::string> body);
   void Save();
+  // Reads "features" from an enroll or report reply.
+  void ReadFeatures(const base::DictValue& reply);
+  void OnSiteRequestSent(std::string host,
+                         SiteRequestCallback callback,
+                         int status,
+                         std::optional<std::string> body);
+  void OnStatuses(int status, std::optional<std::string> body);
+  void FinishCheck();
+  // Checks again soon while requests wait for an answer.
+  void ScheduleRequestCheck();
 
   raw_ptr<LearningTracker> tracker_;
   std::optional<DashboardState> state_;  // Unset until loaded.
@@ -116,6 +145,9 @@ class DashboardClient {
   std::vector<std::unique_ptr<network::SimpleURLLoader>> loaders_;
   scoped_refptr<base::SequencedTaskRunner> file_runner_;
   base::OneShotTimer report_timer_;
+  base::OneShotTimer requests_timer_;
+  bool checking_ = false;
+  std::vector<base::OnceClosure> check_waiters_;
   base::WeakPtrFactory<DashboardClient> weak_factory_{this};
 };
 

@@ -79,7 +79,8 @@ Users see them as `khoj://` addresses; internally they are still `chrome://`
 | `khoj://newtab` | New tab: search, shortcuts, today's learning time, NCERT books by class, guardian status | `LearningHandler`, `GuardianHandler` (read-only calls) |
 | `khoj://welcome` | First-run welcome: page language, then guardian setup or "Not now" | `WelcomeHandler` |
 | `khoj://privacy` | What is on, what is sent, who manages the browser | `GuardianHandler` (read-only calls) |
-| `khoj://guardian` | Guardian PIN, locks, extension mode, dashboard link | `GuardianHandler` |
+| `khoj://guardian` | Guardian PIN, locks, extension mode, blocked and allowed websites, dashboard link | `GuardianHandler` |
+| `khoj://blocked` | Why a site is blocked; go back, new tab, ask the guardian | `BlockedHandler` (opened by the safety throttle; patch 0013 registers it) |
 | `khoj://learning` | "My learning": the student's own learning time | `LearningHandler` |
 | `khoj://update` | Update check, download and (Windows, opt-in) automatic install | `UpdateHandler` |
 | `khoj://report` | "Report a problem": a plain-text report the user copies, saves or opens on GitHub | `ReportHandler` |
@@ -128,8 +129,19 @@ Pages call C++ with `cr.sendWithPromise(...)`. For local design work,
 
 - **Family DNS**: secure DNS defaults to Cloudflare for Families
   ([ADR 0005](docs/adr/0005-family-dns-cloudflare.md)).
-- **Built-in blocklist**: checked on the device by a navigation throttle,
-  which shows Khoj's block page.
+- **Built-in blocklist and the guardian's own list**: checked on the device
+  by a navigation throttle (`SafetyThrottle`). It cancels the navigation and
+  opens `khoj://blocked?host=<host>&reason=adult|filter|guardian`; the full
+  address stays in memory in the tab only. When a page fails to load and the
+  family filter's DNS answer says "blocked", the throttle shows the same page
+  with the family filter as the reason.
+- **Website approvals** ([ADR 0021](docs/adr/0021-website-approval-requests.md)):
+  `SiteRules` (`khoj_site_rules.*`) keeps the guardian's blocked list, allowed
+  sites (today or always) and the student's requests in
+  `<user data dir>/Khoj Guardian/sites.json`. Only the guardian's list can be
+  lifted, with the guardian PIN on the block page or through a linked
+  dashboard. Blocks by school policy, Safe Browsing or extensions still show
+  Chromium's own pages.
 - **SafeSearch and YouTube Restricted Mode**: Chromium's own SafeSearch code,
   extended to Bing and DuckDuckGo.
 - **Safe Browsing stays on** ([ADR 0004](docs/adr/0004-keep-safe-browsing.md)).
@@ -167,7 +179,9 @@ it (flushing data first) at shutdown. It owns three services:
 - **`DashboardClient`** (`khoj_dashboard.*`): only when a guardian links a
   dashboard. Sends daily totals per subject and the blocked-page count
   ([ADR 0010](docs/adr/0010-daily-totals-only.md),
-  [docs/dashboard-protocol.md](docs/dashboard-protocol.md)).
+  [docs/dashboard-protocol.md](docs/dashboard-protocol.md)), and a website
+  request only when the student sends one, then checks for the answer every
+  few minutes while it is pending.
 - **`UpdateChecker`** (`khoj_update.*`): once a day, downloads and verifies
   the signed update manifest; the user chooses to download and install
   ([ADR 0011](docs/adr/0011-signed-check-and-prompt-updates.md),
@@ -238,7 +252,8 @@ shows them to signed-in guardians and teachers. See
        |                                      +--> khoj://learning (student sees and corrects)
        v
  DashboardClient (only if a guardian linked one)
-       |   daily minutes per subject + blocked count, nothing else
+       |   daily minutes per subject + blocked count
+       |   + a website's name, only in a request the student sends
        v
  Self-hosted dashboard server --> guardian / teacher
 

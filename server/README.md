@@ -15,12 +15,15 @@ A linked browser sends **daily totals only**, as described in [docs/dashboard-pr
 
 It **never** sends website addresses, page titles, searches, browsing history, screenshots or anything a student types. The server has no way to ask for them.
 
+The one exception is a **website request**. If a guardian blocked a site in `khoj://guardian` and the student needs it, the student can tap *Ask my guardian* on the block page and send a request. The dashboard then receives that site's name (for example `www.example.com`, never the full address), the time, and an optional note of up to 140 characters. Nothing is sent unless the student sends it.
+
 The server also keeps as little as possible about children:
 
 - A student is known only by a **nickname** the admin chooses (for example "Ravi" or "Roll 14"). Full names, emails and dates of birth are not needed and are not asked for.
 - The browser suggests a computer name (for example "Ravi's laptop"), which the guardian can change before linking.
 - Client IP addresses are held **in memory only**, for a few minutes, to rate-limit sign-in and linking attempts. They are not logged or stored.
 - Daily totals older than the retention period (400 days by default) are deleted automatically every day.
+- Website requests are deleted 30 days after they were made, whatever the retention period.
 - Removing a browser, or unlinking it from `khoj://guardian`, deletes it and all of its data.
 
 Accounts (admins, teachers and guardians) are stored with an email and an argon2id password hash.
@@ -73,6 +76,9 @@ The image is built on a distroless base, runs as a non-root user, keeps its data
 2. **Link browsers.** On the group page choose *Link a browser*, type the student's nickname and create a pairing code (for example `K7MX-3QPA`). A code works once, within 24 hours. On the student's computer, open `khoj://guardian` in Khoj, find *School or family dashboard*, enter the dashboard address and the code, and choose *Link*.
 3. **Invite teachers and guardians.** On *People*, create an invitation link (no email is sent; copy the link and share it privately). Links work once and expire after 7 days. A **viewer** sees only the groups they are added to. An **admin** manages everything.
 4. **Look at the data.** Each group shows learning time by subject and by day for the last 7 or 30 days, and each linked browser has its own page. Charts have a table view for screen readers. *Export CSV* downloads `date, device_nickname, subject, minutes, blocked_count`.
+
+5. **Answer website requests.** Pending requests appear on the group page and on the student's page. Choose *Allow today*, *Always allow* or *Say no*; the browser picks up the answer within a few minutes. Anyone who can see the group (admins, and the teachers and guardians added to it) can answer. The guardian can review and remove allowed sites at `khoj://guardian` on the student's computer.
+6. **Weekly summary.** *Weekly summary* on a group page shows, for each student, the last 7 days: total learning time, time by subject, the change from the week before, and recent website requests. It prints cleanly (*Print*) for a parent meeting or a notice board. It uses only the daily totals the dashboard already has.
 
 The dashboard works in English and Hindi, follows the browser's language by default, and works without JavaScript.
 

@@ -32,3 +32,9 @@ document.addEventListener('click', async (e) => {
     if ('select' in el) el.select();
   }
 });
+
+// Print buttons are hidden until this file runs, as they need JavaScript.
+for (const btn of document.querySelectorAll('[data-print]')) {
+  btn.hidden = false;
+  btn.addEventListener('click', () => window.print());
+}
