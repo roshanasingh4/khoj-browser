@@ -3,7 +3,7 @@
 # found in the LICENSE file.
 
 # Khoj's built-in pages (the new tab, khoj://privacy, khoj://guardian,
-# khoj://learning and khoj://update).
+# khoj://learning, khoj://update and khoj://welcome).
 # Their files are in
 # //chrome/browser/khoj:resources, generated from webui/ by
 # scripts/gen_webui.py.
@@ -17,6 +17,8 @@ source_set("khoj") {
     "khoj_ui.cc",
     "khoj_update_handler.cc",
     "khoj_update_handler.h",
+    "khoj_welcome_handler.cc",
+    "khoj_welcome_handler.h",
   ]
   public_deps = [
     "//content/public/browser",
@@ -26,6 +28,7 @@ source_set("khoj") {
     "//base",
     "//chrome/browser:browser_process",
     "//chrome/browser/khoj:guardian",
+    "//chrome/browser/khoj:prefs",
     "//chrome/browser/khoj:resources",
     "//chrome/browser/khoj:services",
     "//chrome/browser/profiles:profile",

@@ -17,6 +17,49 @@ source_set("resources") {
   ]
 }
 
+# Khoj's prefs and the Chromium defaults it changes (browser colour, pinned
+# Khoj button, first run), registered from browser_prefs.cc
+# (patches/khoj/0007); the language of Khoj's pages; the first-run welcome
+# tab (patches/khoj/0008).
+source_set("prefs") {
+  public = [ "khoj_prefs.h" ]
+  sources = [ "khoj_prefs.cc" ]
+  public_deps = [ "//base" ]
+  deps = [
+    ":resources",
+    "//chrome/browser:browser_process",
+    "//chrome/browser/profiles:profile",
+    "//chrome/common:constants",
+    "//components/pref_registry",
+    "//components/prefs",
+  ]
+}
+
+if (!is_android) {
+  # The Khoj toolbar button and its menu (desktop only), added to the
+  # browser's actions by patches/khoj/0009.
+  source_set("toolbar") {
+    public = [ "khoj_toolbar.h" ]
+    sources = [ "khoj_toolbar.cc" ]
+    public_deps = [
+      "//base",
+      "//ui/actions",
+      "//ui/gfx",
+    ]
+    deps = [
+      ":resources",
+      "//chrome/browser/ui/browser_window",
+      "//ui/base",
+      "//ui/base/mojom",
+      "//ui/base/mojom:ui_base_types",
+      "//ui/color:color_headers",
+      "//ui/menus",
+      "//ui/views",
+      "//url",
+    ]
+  }
+}
+
 # Family filter: built-in blocklist and Khoj's blocked page.
 source_set("safety") {
   public = [ "khoj_safety_throttle.h" ]
@@ -72,6 +115,7 @@ source_set("services") {
   ]
   deps = [
     ":guardian",
+    ":prefs",
     ":resources",
     "//base:i18n",
     "//chrome/browser:browser_process",

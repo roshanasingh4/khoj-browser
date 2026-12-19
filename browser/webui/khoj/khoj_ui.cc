@@ -16,6 +16,7 @@
 #include "base/strings/string_util.h"
 #include "build/build_config.h"
 #include "chrome/browser/browser_process.h"
+#include "chrome/browser/khoj/khoj_prefs.h"
 #include "chrome/browser/khoj/khoj_strings.h"
 #include "chrome/browser/khoj/khoj_webui_resources.h"
 #include "chrome/browser/profiles/profile.h"
@@ -24,6 +25,7 @@
 #include "chrome/browser/ui/webui/khoj/khoj_guardian_handler.h"
 #include "chrome/browser/ui/webui/khoj/khoj_learning_handler.h"
 #include "chrome/browser/ui/webui/khoj/khoj_update_handler.h"
+#include "chrome/browser/ui/webui/khoj/khoj_welcome_handler.h"
 #include "chrome/browser/search_engines/template_url_service_factory.h"
 #include "chrome/browser/search_engines/ui_thread_search_terms_data.h"
 #include "chrome/browser/ui/webui/favicon_source.h"
@@ -183,15 +185,26 @@ std::string AvailableUpdateVersion() {
 KhojUI::KhojUI(content::WebUI* web_ui, const std::string& host)
     : content::WebUIController(web_ui) {
   Profile* profile = Profile::FromWebUI(web_ui);
+  // The language chosen on khoj://welcome, if any.
+  LoadPageLanguage();
   if (host == kNewTabHost) {
     SetUpSource(profile, host, kNewTabResources, kNewTabStrings,
                 {{"searchUrl", SearchUrlTemplate(profile)},
                  {"defaultShortcuts", std::string(kDefaultShortcutsJson)},
+                 {"ncertClasses", std::string(kNcertClassesJson)},
                  {"faviconBase", "chrome://favicon2/"},
                  {"updateVersion", AvailableUpdateVersion()}});
     content::URLDataSource::Add(
         profile, std::make_unique<FaviconSource>(
                      profile, chrome::FaviconUrlFormat::kFavicon2));
+    // Today's learning time and the guardian status, both read on the
+    // device.
+    web_ui->AddMessageHandler(
+        std::make_unique<LearningHandler>(profile->GetPath()));
+    web_ui->AddMessageHandler(std::make_unique<GuardianHandler>());
+  } else if (host == kWelcomeHost) {
+    SetUpSource(profile, host, kWelcomeResources, kWelcomeStrings, {});
+    web_ui->AddMessageHandler(std::make_unique<WelcomeHandler>());
   } else if (host == kLearningHost) {
     SetUpSource(profile, host, kLearningResources, kLearningStrings, {});
     web_ui->AddMessageHandler(
@@ -270,6 +283,21 @@ std::unique_ptr<content::WebUIController>
 KhojUpdateUIConfig::CreateWebUIController(content::WebUI* web_ui,
                                           const GURL& url) {
   return std::make_unique<KhojUI>(web_ui, kUpdateHost);
+}
+
+KhojWelcomeUIConfig::KhojWelcomeUIConfig()
+    : WebUIConfig(content::kChromeUIScheme, kWelcomeHost) {}
+
+bool KhojWelcomeUIConfig::IsWebUIEnabled(
+    content::BrowserContext* browser_context) {
+  // The language choice is browser-wide; Incognito and Guest cannot set it.
+  return !Profile::FromBrowserContext(browser_context)->IsOffTheRecord();
+}
+
+std::unique_ptr<content::WebUIController>
+KhojWelcomeUIConfig::CreateWebUIController(content::WebUI* web_ui,
+                                           const GURL& url) {
+  return std::make_unique<KhojUI>(web_ui, kWelcomeHost);
 }
 
 }  // namespace khoj
