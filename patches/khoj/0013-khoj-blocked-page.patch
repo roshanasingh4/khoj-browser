@@ -1,7 +1,7 @@
 Subject: Register Khoj's block page (khoj://blocked)
 Purpose: Khoj opens khoj://blocked instead of a site it blocks, so the
   page can explain why and offer "Ask my guardian" for sites on the
-  guardian's own list (docs/adr/0018-website-approval-requests.md). The
+  guardian's own list (docs/adr/0021-website-approval-requests.md). The
   page lives in //chrome/browser/ui/webui/khoj, registered here on every
   platform next to the interstitials page. khoj_ui.h is already included
   by patch 0002.

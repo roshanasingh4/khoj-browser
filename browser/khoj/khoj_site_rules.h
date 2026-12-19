@@ -19,7 +19,7 @@
 #include "base/values.h"
 
 // The guardian's own website rules, and students' requests to allow a site
-// (docs/adr/0018-website-approval-requests.md).
+// (docs/adr/0021-website-approval-requests.md).
 //
 // A guardian can block sites at khoj://guardian. When one of those sites is
 // blocked, the student can tap "Ask my guardian" on khoj://blocked. The

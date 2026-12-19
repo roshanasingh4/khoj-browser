@@ -2,7 +2,7 @@
 -- Use of this source code is governed by a BSD-style license that can be
 -- found in the LICENSE file.
 --
--- Website approval requests (docs/adr/0018-website-approval-requests.md).
+-- Website approval requests (docs/adr/0021-website-approval-requests.md).
 -- A request holds only the blocked site's host name, the time it arrived
 -- and an optional short note from the student. Requests are deleted 30 days
 -- after they arrive.
