@@ -77,7 +77,8 @@ Users see them as `khoj://` addresses; internally they are still `chrome://`
 | `khoj://privacy` | What is on, what is sent, who manages the browser | `GuardianHandler` (read-only calls) |
 | `khoj://guardian` | Guardian PIN, locks, extension mode, dashboard link | `GuardianHandler` |
 | `khoj://learning` | "My learning": the student's own learning time | `LearningHandler` |
-| `khoj://update` | Update check and download | `UpdateHandler` |
+| `khoj://update` | Update check, download and (Windows, opt-in) automatic install | `UpdateHandler` |
+| `khoj://report` | "Report a problem": a plain-text report the user copies, saves or opens on GitHub | `ReportHandler` |
 
 Each page is a folder in `webui/` (`<page>.html`, `.css`, `.ts`) with strings
 in `webui/strings/<page>.<lang>.json`. `scripts/gen_webui.py` transpiles the
@@ -139,7 +140,17 @@ it (flushing data first) at shutdown. It owns three services:
 - **`UpdateChecker`** (`khoj_update.*`): once a day, downloads and verifies
   the signed update manifest; the user chooses to download and install
   ([ADR 0011](docs/adr/0011-signed-check-and-prompt-updates.md),
-  [docs/update-protocol.md](docs/update-protocol.md)).
+  [docs/update-protocol.md](docs/update-protocol.md)). On Windows, when a
+  school policy or a guardian turns it on, it downloads, verifies and runs
+  the installer itself and asks for a restart
+  ([ADR 0020](docs/adr/0020-automatic-install-for-schools.md)).
+
+## Performance defaults
+
+Patch 0012 calls `khoj::SetLocalStateDefaults()` (`khoj_performance.*`)
+from `chrome::RegisterLocalState()`: Memory Saver on, Energy Saver on
+battery, and no background apps after the browser closes, as defaults the
+user can change ([ADR 0018](docs/adr/0018-low-memory-defaults.md)).
 
 ## Android
 

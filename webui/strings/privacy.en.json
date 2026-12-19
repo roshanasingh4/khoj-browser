@@ -230,5 +230,21 @@
   "learningControl": {
     "text": "My learning",
     "desc": "Link to khoj://learning."
+  },
+  "reportName": {
+    "text": "Problem reports (only if you choose)",
+    "desc": "Row name."
+  },
+  "reportWhat": {
+    "text": "Khoj has no crash reporting. At khoj://report you can describe a problem; Khoj shows you the exact text, with only versions and which Khoj features are on. It leaves this computer only if you copy it, save it or open it on GitHub, which then receives it.",
+    "desc": "Explanation."
+  },
+  "reportWhatAndroid": {
+    "text": "Khoj has no crash reporting. At khoj://report you can describe a problem; Khoj shows you the exact text, with only versions and which Khoj features are on. It leaves this device only if you copy it, save it or open it on GitHub, which then receives it.",
+    "desc": "Android variant of the string above, shown on phones and tablets."
+  },
+  "reportControl": {
+    "text": "Report a problem",
+    "desc": "Link to khoj://report."
   }
 }
