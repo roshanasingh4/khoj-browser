@@ -61,9 +61,18 @@ For every page and state, in English and Hindi, light and dark, at 1280 and
 360 pixels wide:
 
 - **axe-core**, with the WCAG 2.0 and 2.1 A and AA rules and axe's best
-  practices. axe cannot measure contrast over a background image, so the
-  faint notebook grid on `<body>` is removed while axe runs. Contrast axe
+  practices. axe cannot measure contrast over a background image, so
+  background images on `<body>` and the new tab photo are hidden while axe
+  runs. When a popover is open, text it covers is skipped (it is checked
+  with the popover closed) and text inside it is checked against the
+  popover's own background laid over both white and black. Contrast axe
   still cannot decide is listed as `axe-review`.
+- **Text over the new tab photos** (`photo-contrast`): for every bundled
+  photo, light and dark, 1280 and 360 pixels wide, the script hides the
+  text, takes a screenshot and compares each text colour with the pixels
+  behind it. The darkest tenth of the background must still give 4.5:1
+  (3:1 for large text). `--photo-log` prints the worst margin per photo, so
+  a new photo that only just passes is easy to see.
 - **Headings**: one `h1`, which comes first, and no skipped levels.
 - **Language**: `<html lang>` is `hi` on Hindi pages and `en` on English
   ones, and the page has a title.
@@ -116,26 +125,27 @@ violations on any page. The script's own checks found these, by page:
 | update | Whole card was a live region and was rewritten on every poll; progress bar had no role; focus lost when Check now was disabled or Download hidden | Live region holds only the title and detail and changes only when they do, `role="progressbar"` with its value, progress read out at 25, 50 and 75 percent, focus moves to the next action or the status heading | None |
 | privacy, welcome | None | | |
 
-What is left needs CSS and belongs to the page redesign:
+The page redesign (see [design.md](design.md)) fixed what was left:
 
-- **Narrow windows.** `khoj://guardian` is up to 90 pixels wider than a 320
-  or 360 pixel window: the PIN and website fields size the page's grid
-  column. Give `.page` `grid-template-columns: minmax(0, 1fr)` and the
-  fields `min-width: 0`. `khoj://learning` is 4 pixels too wide at 320
-  pixels because `.columns` uses `minmax(300px, 1fr)`; use
-  `minmax(min(300px, 100%), 1fr)`.
-- **Focus on text fields.** Fields drop the outline on focus and only
-  change the border from `--line` (#d9e1ee) to `--teal` (#0e9384), 2.9:1 in
-  the light theme (3:1 needed): `.pin-form input:focus`,
-  `.field-form input:focus` (guardian), `.pin-form input:focus`,
-  `.note-form textarea:focus` (blocked), `.sites select:focus` (learning),
-  `.search input:focus`, `.add-tile input:focus` (newtab) and the report
-  page's fields. The dark theme passes.
-- **Radio focus on khoj://blocked.** `.pin-form input:focus` also matches
-  the "today" and "always" radios, so they lose their outline and show no
-  focus at all.
-- **Shortcut names** (`.tile-name` on the new tab page) are cut off with an
-  ellipsis when text spacing is increased.
+- **Narrow windows.** `.page` uses `minmax(0, 1fr)` and the guardian
+  fields use `min-width: 0`, so khoj://guardian fits 320 and 360 pixel
+  windows. `.columns` on khoj://learning uses `minmax(min(300px, 100%), 1fr)`.
+- **Focus on text fields.** Fields keep a 2 pixel outline in the accent
+  colour on focus, and their resting border is #858c99 (3:1 on white).
+- **Radio focus on khoj://blocked.** The radios have their own
+  `:focus-visible` outline.
+- **Shortcut names** on the new tab wrap instead of being cut off.
+- **Focused headings** (the ones that take focus with `tabindex="-1"`) show
+  no outline, since they are not controls.
+
+The redesign also added popovers to the new tab (NCERT books, Customise,
+photo details). Each is a named group that takes focus when opened, comes
+next in the Tab order after its button, and closes with Escape, a click
+outside or when focus moves elsewhere.
+
+After the redesign the audit is clean: 81 page states, no findings. Text
+on the new tab photos meets WCAG AA on every bundled photo, with at least
+1.4 times the contrast needed at 1280 pixels and 1.1 times at 360 pixels.
 
 ## Manual checks on real builds
 

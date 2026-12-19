@@ -1,61 +1,32 @@
 /* Copyright (c) 2026 The Khoj Authors. Use of this source code is governed by a BSD-style license. */
 
 .page {
-  min-height: 100vh;
-  display: grid;
   grid-template-rows: auto 1fr auto;
   width: min(640px, 100% - 40px);
-  margin-inline: auto;
 }
-.masthead { display: flex; align-items: center; gap: 10px; padding-block: 28px; }
-.wordmark { font: 650 var(--step-1)/1 var(--font-display); letter-spacing: -0.01em; color: var(--ink); }
-.main { align-self: center; padding-block: 0 8vh; }
+.main { align-self: center; padding-block: 6vh 8vh; }
 .main[aria-busy="true"] .actions, .main[aria-busy="true"] .lede { visibility: hidden; }
 
-.title {
-  margin: 0;
-  font: 600 clamp(1.875rem, 1.4rem + 2vw, 2.75rem)/1.15 var(--font-display);
-  letter-spacing: -0.025em;
-  color: var(--ink);
-  overflow-wrap: anywhere;
-}
-.title:lang(hi) { letter-spacing: 0; line-height: 1.35; }
-
-/* The blocked address, set like a crossed-out line in a notebook. */
+/* The blocked address: a quiet pill. */
 .host {
-  display: inline-block;
+  display: inline-flex;
   max-width: 100%;
   margin: 18px 0 0;
-  padding: 6px 12px;
-  border-radius: 8px;
-  background: color-mix(in srgb, var(--teal) 10%, transparent);
-  color: var(--text);
-  font-weight: 600;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: var(--surface);
+  box-shadow: 0 0 0 1px var(--line);
+  color: var(--text-2);
+  font: 500 0.9375rem/1.4 ui-monospace, "Cascadia Mono", Consolas, Menlo, monospace;
   overflow-wrap: anywhere;
 }
-.host-name { text-decoration: line-through 2px color-mix(in srgb, var(--teal) 70%, transparent); }
-.lede { margin: 18px 0 0; max-width: 56ch; font-size: 1.125rem; color: var(--text); }
+.lede { margin-top: 18px; font-size: 1.125rem; color: var(--text); }
 .next { margin: 10px 0 0; max-width: 56ch; color: var(--text-2); }
 
 /* The daily time limit: two calm notes under the reason. */
 .time-notes { margin: 14px 0 0; padding-inline-start: 20px; max-width: 56ch; color: var(--text-2); }
 .time-notes li { margin: 4px 0; }
-.time-notes li::marker { color: var(--teal); }
-
-button { font: inherit; cursor: pointer; }
-.primary, .secondary {
-  min-height: 42px;
-  padding: 8px 18px;
-  border-radius: 10px;
-  font-weight: 600;
-  line-height: 1.3;
-}
-.primary { border: 1.5px solid var(--ink); background: var(--ink); color: var(--paper); }
-.primary:hover { filter: brightness(1.12); }
-.primary:disabled { opacity: 0.6; cursor: default; }
-.secondary { border: 1.5px solid var(--line); background: var(--field); color: var(--ink); }
-.secondary:hover { border-color: var(--teal); }
-button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
+.time-notes li::marker { color: var(--accent-ink); }
 
 .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 28px; }
 .row-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
@@ -64,64 +35,72 @@ button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px
 /* Status of an earlier request. */
 .status-card {
   margin-top: 28px;
-  padding: 16px 18px;
-  border: 1.5px solid var(--line);
-  border-inline-start: 4px solid var(--teal);
-  border-radius: 12px;
-  background: var(--field);
+  padding: 18px 20px;
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: inset 4px 0 0 var(--accent), 0 0 0 1px var(--line), var(--shadow);
 }
-.status-card[data-status="denied"], .status-card[data-status="expired"] { border-inline-start-color: var(--text-2); }
-.status-card h2 { margin: 0; font: 600 var(--step-1)/1.3 var(--font-display); color: var(--ink); }
-.status-card h2:focus { outline: none; }
+.status-card[data-status="denied"], .status-card[data-status="expired"] {
+  box-shadow: inset 4px 0 0 var(--field-line), 0 0 0 1px var(--line), var(--shadow);
+}
+.status-card h2 { margin: 0; font: 600 var(--step-1)/1.3 var(--font-display); color: var(--text); }
 .status-card p { margin: 6px 0 0; }
 .note-echo { color: var(--text-2); overflow-wrap: anywhere; }
 .status-card .hint:empty { display: none; }
 
-/* Asking the guardian. */
-.panel { margin-top: 36px; padding-top: 22px; border-top: 1.5px solid var(--line); }
-.panel h2 { margin: 0 0 6px; font: 600 var(--step-1)/1.3 var(--font-display); color: var(--ink); }
-.panel h2:focus { outline: none; }
-.option { margin-top: 22px; padding: 16px 18px; border: 1px solid var(--line); border-radius: 12px; background: var(--field); }
+/* Asking the guardian, or adding time: a panel under the actions. */
+.panel {
+  margin-top: 28px;
+  padding: clamp(20px, 4vw, 28px);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: 0 0 0 1px var(--line), var(--shadow);
+}
+.panel h2 { margin: 0 0 6px; font: 600 var(--step-1)/1.3 var(--font-display); color: var(--text); }
+.panel > .muted { margin: 0; }
+.option { margin-top: 20px; padding: 16px 18px; border-radius: 14px; background: var(--surface-2); }
 .option h3 { margin: 0; font-size: var(--step-0); font-weight: 650; color: var(--text); }
 .option > .muted { margin: 4px 0 0; }
-.muted, .hint { max-width: 56ch; color: var(--text-2); }
-.hint { margin: 0; font-size: var(--step--1); }
+.muted { margin: 0; }
 #send-unsupported { margin-top: 18px; }
 
-.pin-form, .note-form { display: grid; gap: 12px; margin-top: 14px; }
+.pin-form, .note-form { display: grid; gap: 12px; margin-top: 14px; min-width: 0; }
 .pin-form > label, .note-form > label { display: grid; gap: 6px; font-weight: 600; color: var(--text); }
-.pin-form input[type="password"], .note-form textarea {
-  border: 1.5px solid var(--line);
-  border-radius: 10px;
-  background: var(--paper);
-  color: var(--text);
-  font: inherit;
+.pin-form input[type="password"] {
+  width: 100%;
+  max-width: 220px;
+  min-width: 0;
+  height: 44px;
+  padding: 0 14px;
+  font-size: 1.25rem;
+  letter-spacing: 0.3em;
 }
-.pin-form input[type="password"] { max-width: 220px; height: 44px; padding: 0 14px; font-size: 1.25rem; letter-spacing: 0.3em; }
 .note-form textarea { width: 100%; padding: 10px 12px; resize: vertical; }
-.pin-form input:focus, .note-form textarea:focus { outline: none; border-color: var(--teal); box-shadow: 0 0 0 3px var(--hover); }
 .pin-form .primary, .note-form .primary { justify-self: start; }
 
-.choices { display: flex; flex-wrap: wrap; gap: 8px 20px; margin: 0; padding: 0; border: 0; }
+/* Radio choices: each has its own visible focus ring. */
+.choices { display: flex; flex-wrap: wrap; gap: 8px 20px; margin: 0; padding: 0; border: 0; min-width: 0; }
 .choices legend { padding: 0 0 6px; font-weight: 600; color: var(--text); }
 .choice { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; }
 .choice input {
   appearance: none;
+  flex: none;
   width: 20px;
   height: 20px;
   margin: 0;
-  border: 2px solid var(--text-2);
+  border: 2px solid var(--field-line);
   border-radius: 50%;
-  background: var(--field);
+  background: var(--surface);
   cursor: pointer;
 }
-.choice input:checked { border-color: var(--teal); box-shadow: inset 0 0 0 4px var(--field); background: var(--teal); }
-
-.error { margin: 0; color: #b42318; font-weight: 600; }
-@media (prefers-color-scheme: dark) { .error { color: #fda29b; } }
+.choice input:checked { border-color: var(--accent); box-shadow: inset 0 0 0 4px var(--surface); background: var(--accent); }
+.choice input:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 
 .footer { padding-block: 24px 28px; font-size: var(--step--1); color: var(--text-2); }
 
 @media (max-width: 420px) {
   .actions > button { flex: 1 1 100%; }
+}
+@media (forced-colors: active) {
+  .choice input:checked { background: Highlight; }
 }

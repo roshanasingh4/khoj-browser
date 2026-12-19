@@ -1,73 +1,65 @@
 /* Copyright (c) 2026 The Khoj Authors. Use of this source code is governed by a BSD-style license. */
 
 .page {
-  min-height: 100vh;
-  display: grid;
   grid-template-rows: auto 1fr auto;
-  width: min(760px, 100% - 48px);
-  margin-inline: auto;
+  width: min(800px, 100% - 40px);
 }
-.masthead { display: flex; align-items: center; gap: 10px; padding-block: 28px; }
-.wordmark { font: 650 var(--step-1)/1 var(--font-display); letter-spacing: -0.01em; color: var(--ink); }
 .main { padding-block: 5vh 48px; }
 
-.title {
+.block { margin-top: 44px; }
+.block h2 { margin: 0 0 14px; font: 600 var(--step-1)/1.3 var(--font-display); color: var(--text); }
+
+/* Each connection or protection is one row on a single panel. */
+.ledger {
   margin: 0;
-  font: 600 clamp(2rem, 1.5rem + 2vw, 2.75rem)/1.1 var(--font-display);
-  letter-spacing: -0.025em;
-  color: var(--ink);
+  padding: 0 clamp(16px, 3vw, 24px);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: 0 0 0 1px var(--line), var(--shadow);
 }
-.title:lang(hi) { letter-spacing: 0; line-height: 1.3; }
-.lede { margin: 14px 0 0; max-width: 60ch; font-size: 1.125rem; color: var(--text-2); }
-
-.block { margin-top: 48px; }
-.block h2 { margin: 0 0 14px; font: 600 var(--step-1)/1.3 var(--font-display); color: var(--ink); }
-
-/* Ledger: each outgoing connection is one ruled line, like a notebook entry. */
-.ledger { margin: 0; border-top: 1.5px solid var(--line); }
 .row {
   display: grid;
-  grid-template-columns: minmax(150px, 220px) 1fr;
-  gap: 8px 32px;
-  padding: 16px 0;
+  grid-template-columns: minmax(150px, 220px) minmax(0, 1fr);
+  gap: 6px 32px;
+  padding: 18px 0;
   border-bottom: 1px solid var(--line);
 }
+.row:last-child { border-bottom: 0; }
 .row dt { font-weight: 600; color: var(--text); }
 .row dd { margin: 0; color: var(--text-2); max-width: 60ch; }
 .row dd p { margin: 0; }
-.row .control { margin-top: 6px; }
-a { color: var(--teal-ink); text-underline-offset: 3px; }
+.row .control { margin-top: 6px; font-weight: 600; }
 
 .never {
   list-style: none;
   margin: 0;
-  padding: 0;
+  padding: 20px clamp(16px, 3vw, 24px);
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-  gap: 10px 24px;
+  grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr));
+  gap: 12px 28px;
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: 0 0 0 1px var(--line), var(--shadow);
 }
-.never li {
-  position: relative;
-  padding-inline-start: 28px;
-  color: var(--text);
-}
+.never li { position: relative; padding-inline-start: 28px; color: var(--text); }
+/* A small "no" mark: a ring with a slash. */
 .never li::before {
   content: "";
   position: absolute;
   inset-inline-start: 0;
-  top: 0.35em;
+  top: 0.3em;
   width: 16px;
   height: 16px;
   border-radius: 50%;
-  border: 1.5px solid var(--teal);
-  background:
-    linear-gradient(45deg, transparent 45%, var(--teal) 45%, var(--teal) 55%, transparent 55%);
+  border: 1.5px solid var(--accent-ink);
+  background: linear-gradient(45deg, transparent 44%, var(--accent-ink) 44%, var(--accent-ink) 56%, transparent 56%);
 }
 
 .status { display: flex; align-items: center; gap: 10px; margin: 0; font-weight: 600; }
-.dot { width: 10px; height: 10px; border-radius: 50%; background: var(--teal); }
+.dot { width: 10px; height: 10px; border-radius: 50%; background: var(--success); }
 .muted { color: var(--text-2); max-width: 60ch; }
 
+/* On or off, with a dot that is filled only when on. */
 .state {
   display: inline-flex;
   align-items: center;
@@ -81,15 +73,16 @@ a { color: var(--teal-ink); text-underline-offset: 3px; }
   width: 10px;
   height: 10px;
   border-radius: 50%;
-  background: var(--teal);
+  background: var(--success);
 }
-.state[data-state="off"]::before {
-  background: transparent;
-  border: 1.5px solid var(--text-2);
-}
+.state[data-state="off"]::before { background: transparent; border: 1.5px solid var(--text-2); }
 
 .footer { display: flex; flex-wrap: wrap; gap: 8px 24px; padding-block: 24px 28px; font-size: var(--step--1); }
+.footer a { font-weight: 600; }
 
 @media (max-width: 600px) {
-  .row { grid-template-columns: 1fr; gap: 4px; }
+  .row { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+}
+@media (forced-colors: active) {
+  .ledger, .never { border: 1px solid CanvasText; }
 }

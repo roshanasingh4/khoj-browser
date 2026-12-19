@@ -15,7 +15,7 @@ import {fileURLToPath} from 'node:url';
 const ROOT = resolve(fileURLToPath(new URL('..', import.meta.url)));
 const PORT = Number(process.env.PORT || 8411);
 const TYPES = {'.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript',
-               '.svg': 'image/svg+xml', '.json': 'application/json'};
+               '.svg': 'image/svg+xml', '.json': 'application/json', '.webp': 'image/webp'};
 
 // As ncert_classes() in scripts/gen_webui.py: subjects with NCERT topics in
 // each class, for the new tab page.
@@ -69,7 +69,15 @@ async function strings(page, lang, params = new URLSearchParams()) {
     out[`${name}StateId`] = isOff ? 'off' : 'on';
     out[`${name}State`] = isOff ? out.stateOff : out.stateOn;
   }
-  if (page === 'newtab') out.ncertClasses = JSON.stringify(await ncertClasses());
+  if (page === 'newtab') {
+    out.ncertClasses = JSON.stringify(await ncertClasses());
+    // As kNewTabPhotosJson; Android builds carry no photos (gen_webui.py
+    // --no-photos). Preview that with ?platform=android or ?nophotos=1.
+    const noPhotos = out.platform === 'android' || params.has('nophotos');
+    out.photos = noPhotos ? '[]' : JSON.stringify(JSON.parse(
+        await readFile(join(ROOT, 'newtab', 'photos', 'photos.json'), 'utf8')));
+    out.photoBase = '/newtab/photos/';
+  }
   try {
     out.defaultShortcuts = await readFile(join(ROOT, page, 'default_shortcuts.json'), 'utf8');
   } catch {}
@@ -104,8 +112,12 @@ createServer(async (req, res) => {
     if (file.endsWith('.js')) {
       try { await readFile(file); } catch { file = file.replace(/\.js$/, '.ts'); }
     }
-    let body = await readFile(file, 'utf8');
     let type = TYPES[extname(file)] || 'text/plain';
+    if (type.startsWith('image/') && type !== 'image/svg+xml') {
+      res.writeHead(200, {'Content-Type': type, 'Cache-Control': 'no-store'});
+      return res.end(await readFile(file));
+    }
+    let body = await readFile(file, 'utf8');
     if (file.endsWith('.ts')) {
       body = stripTypeScriptTypes(body);
       type = TYPES['.js'];

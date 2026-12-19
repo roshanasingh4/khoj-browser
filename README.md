@@ -57,4 +57,8 @@ The project is not yet ready for large outside contributions. Issues and ideas a
 
 Khoj's own code is released under the [BSD 3-Clause License](LICENSE). Chromium and other third-party components keep their own licenses.
 
+The new tab photos are CC0 or public domain; see
+[webui/newtab/photos/CREDITS.md](webui/newtab/photos/CREDITS.md) for each
+photo's author and source.
+
 Khoj is an independent project and is not affiliated with Google or the Chromium project.

@@ -1,60 +1,43 @@
 /* Copyright (c) 2026 The Khoj Authors. Use of this source code is governed by a BSD-style license. */
 
+/* A slightly stronger wash of Khoj blue than other pages: this is the
+   first thing a new user sees. */
+body {
+  background-image:
+    radial-gradient(90% 55% at 15% -5%, var(--bg-tint), transparent 70%),
+    radial-gradient(80% 50% at 95% 0%, var(--bg-tint), transparent 65%);
+}
 .page {
-  min-height: 100vh;
-  display: grid;
   grid-template-rows: auto 1fr auto;
   width: min(640px, 100% - 40px);
-  margin-inline: auto;
 }
-.masthead { display: flex; align-items: center; gap: 10px; padding-block: 28px; }
-.wordmark { font: 650 var(--step-1)/1 var(--font-display); letter-spacing: -0.01em; color: var(--ink); }
-.main { padding-block: 4vh 40px; }
+.main { align-self: center; padding-block: 5vh 40px; }
 
-/* Two dots: done, current, still to come. */
-.steps { display: flex; gap: 8px; margin: 0 0 18px; padding: 0; list-style: none; }
-.step {
-  width: 28px;
-  height: 6px;
-  border-radius: 3px;
-  background: var(--line);
-}
-.step[aria-current="step"], .step.done { background: var(--teal); }
+/* Progress: two short bars, done or current in Khoj blue. */
+.steps { display: flex; gap: 6px; margin: 0 0 16px; padding: 0; list-style: none; }
+.step { width: 28px; height: 4px; border-radius: 2px; background: var(--field-line); opacity: 0.5; }
+.step[aria-current="step"], .step.done { background: var(--accent); opacity: 1; }
 
 .card {
-  padding: clamp(22px, 4vw, 36px);
-  border: 1.5px solid var(--line);
-  border-radius: 18px;
-  background: var(--field);
-  box-shadow: 0 1px 0 rgb(18 48 107 / 0.04), 0 18px 40px -24px rgb(18 48 107 / 0.35);
+  padding: clamp(24px, 5vw, 40px);
+  border-radius: 24px;
+  background: var(--surface);
+  box-shadow: 0 0 0 1px var(--line), var(--shadow);
 }
 .eyebrow {
-  margin: 0 0 8px;
-  color: var(--teal-ink);
+  margin: 0 0 10px;
+  color: var(--accent-ink);
   font-size: var(--step--1);
   font-weight: 650;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
 }
-.eyebrow:lang(hi) { letter-spacing: 0; text-transform: none; }
-.title {
-  margin: 0;
-  font: 600 clamp(1.75rem, 1.35rem + 1.6vw, 2.4rem)/1.15 var(--font-display);
-  letter-spacing: -0.02em;
-  color: var(--ink);
-  text-wrap: balance;
-}
-.title:lang(hi) { letter-spacing: 0; line-height: 1.35; }
-.title:focus { outline: none; }
-.lede { margin: 12px 0 0; max-width: 52ch; color: var(--text-2); font-size: 1.0625rem; }
-.hint { margin: 18px 0 0; color: var(--text-2); font-size: var(--step--1); }
-.error { margin: 14px 0 0; color: #b42318; font-weight: 600; }
-@media (prefers-color-scheme: dark) { .error { color: #fda29b; } }
+.title { font-size: clamp(1.75rem, 1.35rem + 1.6vw, 2.4rem); }
+.hint { margin: 18px 0 0; }
+.error { margin: 14px 0 0; }
 
 /* Language choices --------------------------------------------------- */
 .choices {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
   gap: 12px;
   margin-top: 26px;
 }
@@ -64,60 +47,44 @@
   gap: 14px;
   min-height: 76px;
   padding: 14px 16px;
-  border: 1.5px solid var(--line);
-  border-radius: 14px;
-  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface);
   color: var(--text);
-  font: inherit;
   text-align: start;
-  cursor: pointer;
   transition: border-color 120ms ease, background-color 120ms ease;
 }
-.choice:hover { border-color: var(--teal); background: var(--hover); }
-.choice[aria-pressed="true"] { border-color: var(--teal); box-shadow: inset 0 0 0 1px var(--teal); }
+.choice:hover { background: var(--surface-2); }
+.choice[aria-pressed="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); background: var(--accent-soft); }
 .choice:disabled { cursor: progress; opacity: 0.7; }
-.choice:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
 .choice-glyph {
-  flex: none;
   display: grid;
+  flex: none;
   place-items: center;
   width: 44px;
   height: 44px;
   border-radius: 12px;
-  background: var(--ink);
-  color: var(--paper);
-  font: 650 1.375rem/1 var(--font-display);
+  background: var(--surface-2);
+  color: var(--text);
+  font: 600 1.375rem/1 var(--font-display);
 }
+.choice[aria-pressed="true"] .choice-glyph { background: var(--accent); color: var(--on-accent); }
 .choice-text { display: grid; gap: 2px; }
-.choice-name { font: 650 1.125rem/1.3 var(--font-display); color: var(--ink); }
+.choice-name { font: 650 1.0625rem/1.3 var(--font-display); color: var(--text); }
 .choice-note { color: var(--text-2); font-size: var(--step--1); }
 
 /* Guardian step ------------------------------------------------------ */
 .points { margin: 18px 0 0; padding-inline-start: 20px; color: var(--text); }
 .points li { margin: 6px 0; }
-.actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 26px; }
-.primary, .secondary {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  padding: 0 20px;
-  border-radius: 12px;
-  font-weight: 600;
-  text-decoration: none;
-}
-.primary { background: var(--ink); color: var(--paper); }
-.primary:hover { filter: brightness(1.12); }
-.secondary { border: 1.5px solid var(--line); color: var(--text); background: var(--paper); }
-.secondary:hover { border-color: var(--teal); }
-.primary:focus-visible, .secondary:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
+.points li::marker { color: var(--accent-ink); }
+.actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 26px; }
 .back { margin: 14px 0 0; }
-.back a, .footer a { color: var(--teal-ink); font-size: var(--step--1); font-weight: 600; }
-.back a:hover, .footer a:hover { text-underline-offset: 3px; }
+.back a, .footer a { font-size: var(--step--1); font-weight: 600; }
 
 .footer { padding-block: 8px 28px; text-align: center; }
 
 @media (max-width: 520px) {
-  .actions > * { flex: 1 1 100%; justify-content: center; }
+  .actions > * { flex: 1 1 100%; }
 }
 @media (forced-colors: active) {
   .step[aria-current="step"], .step.done { background: Highlight; }

@@ -76,7 +76,7 @@ Users see them as `khoj://` addresses; internally they are still `chrome://`
 
 | Address | Page | Message handler |
 |---|---|---|
-| `khoj://newtab` | New tab: search, shortcuts, today's learning time, NCERT books by class, guardian status | `LearningHandler`, `GuardianHandler` (only `getLearning` for today, `getTimeLimit` and `getManagement`) |
+| `khoj://newtab` | New tab: a daily photo or plain colour, clock, search, shortcuts, today's learning time, NCERT books by class, guardian status | `LearningHandler`, `GuardianHandler` (only `getLearning` for today, `getTimeLimit` and `getManagement`) |
 | `khoj://welcome` | First-run welcome: page language, then guardian setup or "Not now" | `WelcomeHandler` |
 | `khoj://privacy` | What is on, what is sent, who manages the browser | `GuardianHandler` (only `getManagement` and `getDashboard`) |
 | `khoj://guardian` | Guardian PIN, locks, extension mode, blocked and allowed websites, dashboard link | `GuardianHandler` |
@@ -91,6 +91,13 @@ TypeScript, checks that every `$i18n{...}` key exists in every language, and
 writes everything into one generated header. That header also carries the
 built-in blocklist, the shortcuts, the NCERT taxonomy and the version numbers,
 so no extra resource files need to be registered with Chromium.
+
+The new tab's photos (`webui/newtab/photos/`, listed in `photos.json`) are
+also embedded in that header as bytes and served by a small
+`content::URLDataSource` at `khoj://khoj-photos/<file>.webp` (WebUI data
+sources would serve WebP as HTML). Android builds pass `--no-photos`, so
+they carry no photos and the page falls back to a plain colour. The look
+of the pages is described in [docs/design.md](docs/design.md).
 
 `GuardianHandler` and `LearningHandler` take the page they serve and register
 only the messages it uses: the new tab page and `khoj://privacy` get read-only

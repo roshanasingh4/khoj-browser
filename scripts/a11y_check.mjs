@@ -16,6 +16,7 @@
 //   --no-axe           skip axe; run the keyboard and layout checks only
 //   --shots <dir>      save a screenshot of every state checked
 //   --json <file>      write every finding as JSON
+//   --photo-log        print the lowest text contrast over each new tab photo
 //
 // The repository adds no dependencies for this. It needs Playwright with its
 // Chromium (resolved like any Node module, NODE_PATH included) and a copy of
@@ -26,7 +27,7 @@
 // checked in its default state, so new pages are covered at once; add their
 // states (mock options and the clicks that reach them) to STATES.
 
-import {existsSync, mkdirSync, readdirSync, writeFileSync} from 'node:fs';
+import {existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync} from 'node:fs';
 import {createRequire} from 'node:module';
 import {dirname, join, resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -47,6 +48,7 @@ const QUICK = flag('--quick');
 const NO_AXE = flag('--no-axe');
 const SHOTS = option('--shots');
 const JSON_OUT = option('--json');
+const PHOTO_LOG = flag('--photo-log');
 if (!NO_AXE && (!AXE || !existsSync(AXE))) {
   console.error('Needs axe-core: pass --axe <axe.min.js> or set AXE_PATH ' +
                 '(npm install --prefix /tmp/axe axe-core). Use --no-axe to skip it.');
@@ -85,6 +87,16 @@ const STATES = {
     {name: 'default'},
     {name: 'update notice', query: 'update=0.2.0'},
     {name: 'school managed', query: 'org=1'},
+    {name: 'time limit', query: 'limit=guardian'},
+    {name: 'time up', query: 'limit=school&up=1'},
+    {name: 'no photos (Android)', query: 'platform=android'},
+    {name: 'NCERT books open', act: p => p.click('#ncert-toggle')},
+    {name: 'customise open', act: p => p.click('#customise-button')},
+    {name: 'photo details open', act: p => p.click('#credit-button')},
+    {name: 'plain colour', act: async p => {
+      await p.click('#customise-button');
+      await p.check('.swatch input >> nth=1');
+    }},
     {name: 'editing shortcuts', act: p => p.click('#edit-toggle')},
     {name: 'shortcut removed', act: async p => {
       await p.click('#edit-toggle');
@@ -264,14 +276,15 @@ const label = (state, o) =>
     `${state.name} | ${o.lang || 'en'} ${o.scheme || 'light'} ${o.width || 1280}px`;
 
 // ---------------------------------------------------------------- axe
-// axe cannot measure text contrast over a background image, and every page
-// has the faint notebook grid on <body>. The grid is 4.5% opacity, so it is
-// removed for the run; contrast is then measured against the page colour.
+// axe cannot measure text contrast over a background image. The pages'
+// soft tint on <body> is removed for the run, and so is the new tab photo,
+// whose contrast checkPhotoContrast() measures from the pixels instead.
 // Anything axe still cannot decide is listed as "axe-review".
 async function runAxe(tab) {
-  const grid = await tab.addStyleTag({content: 'body { background-image: none !important; }'});
+  const grid = await tab.addStyleTag({content: 'body { background-image: none !important; } ' +
+                                               '.bg-photo, .hero::before { visibility: hidden !important; }'});
   await tab.addScriptTag({path: AXE});
-  const result = await tab.evaluate(() => window.axe.run(document, {
+  const result = await tab.evaluate(photoText => window.axe.run(document, {
     runOnly: {type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'best-practice']},
     resultTypes: ['violations', 'incomplete'],
   }).then(r => {
@@ -284,10 +297,47 @@ async function runAxe(tab) {
     return [...r.violations.map(v => brief(v, false)),
             // Text inside decorative, aria-hidden drawings is not read.
             ...r.incomplete.filter(v => v.id === 'color-contrast').map(v => ({
-              ...v, nodes: v.nodes.filter(n =>
-                  !document.querySelector(n.target.join(' '))?.closest('[aria-hidden="true"]')),
+              ...v, nodes: v.nodes.filter(n => {
+                const el = document.querySelector(n.target.join(' '));
+                // Text straight on the new tab photo is measured against
+                // every photo by checkPhotoContrast instead.
+                return el && !el.closest('[aria-hidden="true"]') &&
+                    !(document.querySelector('.bg-photo') && el.matches(photoText)) &&
+                    !popoverResolves(el);
+              }),
             })).filter(v => v.nodes.length).map(v => brief(v, true))];
-  }));
+
+    // An open popover sits over the page, so axe cannot work out the
+    // background of text in it or under it. Text covered by the popover is
+    // not seen (it is checked with the popover closed). Text in the popover
+    // is checked here against the popover's own background, laid over both
+    // white and black, so it passes whatever is behind the glass.
+    function popoverResolves(el) {
+      const open = [...document.querySelectorAll('.popover:not([hidden])')];
+      if (!open.length) return false;
+      const panel = open.find(p => p.contains(el));
+      if (!panel) {
+        const r = el.getBoundingClientRect();
+        const x = r.left + r.width / 2, y = r.top + r.height / 2;
+        return document.elementsFromPoint(x, y).some(e => open.some(p => p.contains(e)));
+      }
+      const rgba = c => (c.match(/[\d.]+/g) || []).map(Number);
+      let [br, bg, bb, ba = 1] = rgba(getComputedStyle(panel).backgroundColor);
+      const [fr, fg, fb] = rgba(getComputedStyle(el).color);
+      const lum = (r, g, b) => [r, g, b].map(c => {
+        c /= 255;
+        return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+      }).reduce((a, c, i) => a + c * [0.2126, 0.7152, 0.0722][i], 0);
+      const ratio = (a, b) => (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+      const text = lum(fr, fg, fb);
+      const size = parseFloat(getComputedStyle(el).fontSize);
+      const bold = Number(getComputedStyle(el).fontWeight) >= 700;
+      const need = size >= 24 || (bold && size >= 18.66) ? 3 : 4.5;
+      return [0, 255].every(under => ratio(text, lum(
+          br * ba + under * (1 - ba), bg * ba + under * (1 - ba),
+          bb * ba + under * (1 - ba))) >= need);
+    }
+  }), PHOTO_TEXT);
   await grid.evaluate(el => el.remove());
   return result;
 }
@@ -579,6 +629,99 @@ async function checkAnnounce(browser, page, state, where) {
   await context.close();
 }
 
+// ---------------------------------------------------------------- photo contrast
+// The new tab shows a bundled photo behind white text (clock, greeting,
+// photo credit) and frosted glass. For every photo, light and dark, wide
+// and narrow, this hides the text, takes a screenshot and measures each
+// text line against the pixels behind it: the 10th percentile pixel must
+// still reach 4.5:1 (3:1 for large text). Text shadows are not counted.
+const PHOTO_TEXT = '.clock, .greeting span, .credit-title, .credit-by, .brand-name, ' +
+    '.chip span, .tile-name, .customise-text, .update-notice';
+
+async function checkPhotoContrast(browser) {
+  const photos = JSON.parse(readFileSync(join(ROOT, 'webui', 'newtab', 'photos', 'photos.json'), 'utf8'));
+  for (const photo of photos) {
+    for (const scheme of QUICK ? ['light'] : ['light', 'dark']) {
+      for (const width of QUICK ? [1280] : [1280, 360]) {
+        const where = `${photo.file} | en ${scheme} ${width}px`;
+        const state = {name: `photo ${photo.file}`, query: 'update=0.2.0&limit=guardian'};
+        const context = await browser.newContext({viewport: {width, height: width < 500 ? 780 : 800},
+                                                  colorScheme: scheme});
+        await context.addInitScript(file => localStorage.setItem(
+            'khoj.newtab.background.v1', JSON.stringify({mode: 'photo', file})), photo.file);
+        const tab = await context.newPage();
+        await tab.goto(`${BASE}/newtab/?lang=en&${state.query}`);
+        await tab.waitForLoadState('networkidle');
+        await tab.waitForTimeout(400);
+        await tab.evaluate(() => document.activeElement?.blur());
+        const lines = await tab.evaluate(selector => {
+          const out = [];
+          for (const el of document.querySelectorAll(selector)) {
+            const style = getComputedStyle(el);
+            if (!el.getClientRects().length || style.visibility === 'hidden' ||
+                el.closest('.visually-hidden')) continue;
+            const range = document.createRange();
+            range.selectNodeContents(el);
+            const size = parseFloat(style.fontSize);
+            const large = size >= 24 || (size >= 18.66 && Number(style.fontWeight) >= 700);
+            const rgb = style.color.match(/[\d.]+/g).map(Number);
+            for (const r of range.getClientRects()) {
+              if (r.width < 2 || r.height < 2) continue;
+              out.push({name: el.className || el.id || el.tagName, text: el.textContent.trim().slice(0, 30),
+                        rgb, large, x: r.x, y: r.y, w: r.width, h: r.height});
+            }
+          }
+          return out;
+        }, PHOTO_TEXT);
+        await tab.addStyleTag({content: '* { color: transparent !important; text-shadow: none !important; ' +
+                                        'caret-color: transparent !important; }'});
+        await tab.waitForTimeout(100);
+        const shot = (await tab.screenshot()).toString('base64');
+        const worst = await tab.evaluate(async ({shot, lines}) => {
+          const img = new Image();
+          img.src = `data:image/png;base64,${shot}`;
+          await img.decode();
+          const canvas = new OffscreenCanvas(img.width, img.height);
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0);
+          const lum = ([r, g, b]) => {
+            const c = v => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; };
+            return 0.2126 * c(r) + 0.7152 * c(g) + 0.0722 * c(b);
+          };
+          const results = [];
+          for (const line of lines) {
+            const x = Math.max(0, Math.floor(line.x)), y = Math.max(0, Math.floor(line.y));
+            const w = Math.min(img.width - x, Math.ceil(line.w)), h = Math.min(img.height - y, Math.ceil(line.h));
+            if (w < 1 || h < 1) continue;
+            const data = ctx.getImageData(x, y, w, h).data;
+            const text = lum(line.rgb);
+            const ratios = [];
+            for (let i = 0; i < data.length; i += 4) {
+              const bg = lum([data[i], data[i + 1], data[i + 2]]);
+              ratios.push((Math.max(text, bg) + 0.05) / (Math.min(text, bg) + 0.05));
+            }
+            ratios.sort((a, b) => a - b);
+            const p10 = ratios[Math.floor(ratios.length * 0.1)];
+            results.push({...line, p10, need: line.large ? 3 : 4.5});
+          }
+          return results;
+        }, {shot, lines});
+        for (const r of worst) {
+          if (r.p10 < r.need) {
+            report('newtab', state.name, where, 'photo-contrast',
+                   `"${r.text}" (${r.name}) is ${r.p10.toFixed(2)}:1 over the photo; needs ${r.need}:1`);
+          }
+        }
+        if (PHOTO_LOG) {
+          const min = worst.reduce((m, r) => Math.min(m, r.p10 / r.need), Infinity);
+          console.log(`photo contrast ${where}: lowest ${min.toFixed(2)}x of the minimum`);
+        }
+        await context.close();
+      }
+    }
+  }
+}
+
 // ---------------------------------------------------------------- run
 async function pool(items, size, fn) {
   const queue = [...items];
@@ -653,6 +796,7 @@ await pool(jobs, 4, async ({page, state, combos}) => {
   }
   if (state.announce) await checkAnnounce(browser, page, state, `${state.name} | en`);
 });
+if (pages().includes('newtab')) await checkPhotoContrast(browser);
 await browser.close();
 
 // ---------------------------------------------------------------- report

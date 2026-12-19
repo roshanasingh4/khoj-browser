@@ -51,6 +51,10 @@ namespace {
 
 using Files = std::map<std::string, std::string, std::less<>>;
 
+// chrome://khoj-photos serves the new tab page's background photos.
+constexpr char kPhotosHost[] = "khoj-photos";
+constexpr char kPhotosUrl[] = "chrome://khoj-photos/";
+
 constexpr char kFallbackSearchUrl[] =
     "https://www.google.com/search?q={searchTerms}";
 
@@ -87,7 +91,7 @@ void SetUpSource(Profile* profile,
   source->UseStringsJs();
   source->OverrideContentSecurityPolicy(
       network::mojom::CSPDirectiveName::ImgSrc,
-      "img-src 'self' chrome://favicon2 data:;");
+      "img-src 'self' chrome://favicon2 chrome://khoj-photos data:;");
   source->OverrideContentSecurityPolicy(
       network::mojom::CSPDirectiveName::StyleSrc,
       "style-src 'self' chrome://resources;");
@@ -139,6 +143,39 @@ void SetUpSource(Profile* profile,
           },
           files));
 }
+
+// Serves the new tab page's background photos, which are compiled into the
+// browser (kNewTabPhotos), as WebP. A WebUIDataSource serves every file whose
+// type it does not know as text/html, so the photos have their own source.
+class PhotoSource : public content::URLDataSource {
+ public:
+  PhotoSource() = default;
+  PhotoSource(const PhotoSource&) = delete;
+  PhotoSource& operator=(const PhotoSource&) = delete;
+  ~PhotoSource() override = default;
+
+  // content::URLDataSource:
+  std::string GetSource() override { return kPhotosHost; }
+
+  void StartDataRequest(const GURL& url,
+                        const content::WebContents::Getter& wc_getter,
+                        GotDataCallback callback) override {
+    const std::string path = content::URLDataSource::URLToRequestPath(url);
+    const std::string_view name =
+        std::string_view(path).substr(0, path.find('?'));
+    for (const Resource& photo : kNewTabPhotos) {
+      if (photo.path == name) {
+        std::move(callback).Run(
+            base::MakeRefCounted<base::RefCountedStaticMemory>(
+                base::as_byte_span(photo.content)));
+        return;
+      }
+    }
+    std::move(callback).Run(nullptr);
+  }
+
+  std::string GetMimeType(const GURL& url) override { return "image/webp"; }
+};
 
 // Live state of Khoj's protections for khoj://privacy: for each, an id
 // ("on"/"off", used for styling) and the localized label.
@@ -206,7 +243,12 @@ KhojUI::KhojUI(content::WebUI* web_ui,
                  {"defaultShortcuts", std::string(kDefaultShortcutsJson)},
                  {"ncertClasses", std::string(kNcertClassesJson)},
                  {"faviconBase", "chrome://favicon2/"},
-                 {"updateVersion", AvailableUpdateVersion()}});
+                 {"updateVersion", AvailableUpdateVersion()},
+                 {"photos", std::string(kNewTabPhotosJson)},
+                 {"photoBase", kPhotosUrl}});
+    if (!kNewTabPhotos.empty()) {
+      content::URLDataSource::Add(profile, std::make_unique<PhotoSource>());
+    }
     content::URLDataSource::Add(
         profile, std::make_unique<FaviconSource>(
                      profile, chrome::FaviconUrlFormat::kFavicon2));

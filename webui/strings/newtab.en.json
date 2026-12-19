@@ -43,10 +43,6 @@
     "text": "Enter a valid web address",
     "desc": "Error when the entered URL is invalid."
   },
-  "privacyLink": {
-    "text": "Protected by Khoj. No tracking.",
-    "desc": "Footer link to the khoj://privacy page."
-  },
   "searchLabel": {
     "text": "Search the web",
     "desc": "Accessible label for the new-tab search box."
@@ -79,21 +75,9 @@
     "text": "Search",
     "desc": "Button that runs the new-tab search."
   },
-  "learningTitle": {
-    "text": "Today's learning",
-    "desc": "Heading of the card with today's learning time."
-  },
   "learningTotalLabel": {
     "text": "Learning time today: $1",
     "desc": "Accessible label for today's total. $1 is a duration such as 45 min."
-  },
-  "learningEmpty": {
-    "text": "Time on learning sites today will show here. It stays on this device.",
-    "desc": "Shown when there is no learning time today."
-  },
-  "learningOpen": {
-    "text": "See all learning time",
-    "desc": "Link from the card to khoj://learning."
   },
   "minutesShort": {
     "text": "$1 min",
@@ -105,7 +89,7 @@
   },
   "ncertTitle": {
     "text": "NCERT books",
-    "desc": "Heading of the card with NCERT shortcuts."
+    "desc": "First shortcut tile; opens a choice of class and subject."
   },
   "ncertChooseClass": {
     "text": "Choose your class",
@@ -148,11 +132,103 @@
     "desc": "Footer link to khoj://report."
   },
   "timeTodayLeft": {
-    "text": "Other sites: $1 left today",
-    "desc": "Line in the learning card when a daily limit is set. $1 is the time left."
+    "text": "$1 left for other sites",
+    "desc": "Shown in the learning chip when a guardian or school set a daily limit. $1 is the time left."
   },
   "timeTodayUp": {
-    "text": "Other sites: time's up for today. Learning sites still open.",
-    "desc": "Line in the learning card when today's time for other sites is used up."
+    "text": "Time's up for other sites",
+    "desc": "Shown in the learning chip when today's time for sites that are not learning sites is used up."
+  },
+  "protectedKhoj": {
+    "text": "Protected by Khoj",
+    "desc": "Chip at the top right when no guardian or school set rules. Links to khoj://privacy."
+  },
+  "learningChip": {
+    "text": "$1 learning today",
+    "desc": "Chip at the top with today's learning time. $1 is a duration such as 45 min. Links to khoj://learning."
+  },
+  "learningChipEmpty": {
+    "text": "No learning time yet today",
+    "desc": "Learning chip when there is no learning time today."
+  },
+  "customise": {
+    "text": "Customise",
+    "desc": "Button at the bottom right that opens the background choices."
+  },
+  "background": {
+    "text": "Background",
+    "desc": "Heading of the customise panel."
+  },
+  "dailyPhoto": {
+    "text": "Photo",
+    "desc": "Group of photo choices in the customise panel."
+  },
+  "newEachDay": {
+    "text": "New each day",
+    "desc": "Choice: a different bundled photo each day."
+  },
+  "plainColour": {
+    "text": "Plain colour",
+    "desc": "Group of plain colour choices in the customise panel."
+  },
+  "colourBlue": {
+    "text": "Khoj blue",
+    "desc": "Name of a plain background colour."
+  },
+  "colourGraphite": {
+    "text": "Graphite",
+    "desc": "Name of a plain background colour (dark grey)."
+  },
+  "colourForest": {
+    "text": "Forest",
+    "desc": "Name of a plain background colour (dark green)."
+  },
+  "colourNight": {
+    "text": "Night",
+    "desc": "Name of a plain background colour (near black blue)."
+  },
+  "photosNote": {
+    "text": "Photos come with Khoj, so nothing is downloaded. Your choice stays on this device.",
+    "desc": "Note in the customise panel."
+  },
+  "photoBy": {
+    "text": "Photo: $1",
+    "desc": "Credit under the photo title. $1 is the photographer."
+  },
+  "photoFrom": {
+    "text": "From $1",
+    "desc": "Credit when the photographer is not recorded. $1 is the collection the photo came from."
+  },
+  "aboutPhoto": {
+    "text": "About this photo:",
+    "desc": "Start of the photo credit button's accessible name, read before the photo title."
+  },
+  "photoLicence": {
+    "text": "Licence: $1",
+    "desc": "Line in the photo details. $1 is the licence."
+  },
+  "licenceCc0": {
+    "text": "CC0 1.0, free to use",
+    "desc": "A photo licence."
+  },
+  "licencePublicDomain": {
+    "text": "Public domain",
+    "desc": "A photo licence."
+  },
+  "photoBundled": {
+    "text": "It comes with Khoj, so it opens without the internet.",
+    "desc": "Line in the photo details."
+  },
+  "photoSource": {
+    "text": "Photo source",
+    "desc": "Link in the photo details to the page the photo came from."
+  },
+  "ncertDone": {
+    "text": "Close",
+    "desc": "Button that closes the NCERT books choice."
+  },
+  "searchPlaceholderShort": {
+    "text": "What do you want to learn?",
+    "desc": "Shorter placeholder in the search box on narrow windows."
   }
 }
