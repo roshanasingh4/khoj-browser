@@ -7,6 +7,7 @@ package subjects
 import (
 	"os"
 	"regexp"
+	"strings"
 	"testing"
 )
 
@@ -17,7 +18,18 @@ func TestMatchesProtocol(t *testing.T) {
 	if err != nil {
 		t.Skip("protocol document not available:", err)
 	}
-	rows := regexp.MustCompile("(?m)^\\| `([a-z_]+)` \\| ([^|]+?) \\| ([^|]+?) \\|$").FindAllStringSubmatch(string(doc), -1)
+	// Only the subject table: other tables (such as the features table)
+	// have rows of the same shape.
+	text := string(doc)
+	start := strings.Index(text, "## Subject ids")
+	if start < 0 {
+		t.Fatal("protocol has no \"## Subject ids\" section")
+	}
+	text = text[start:]
+	if end := strings.Index(text[1:], "\n## "); end >= 0 {
+		text = text[:end+1]
+	}
+	rows := regexp.MustCompile("(?m)^\\| `([a-z_]+)` \\| ([^|]+?) \\| ([^|]+?) \\|$").FindAllStringSubmatch(text, -1)
 	if len(rows) != len(All) {
 		t.Fatalf("protocol lists %d subjects, server has %d", len(rows), len(All))
 	}
