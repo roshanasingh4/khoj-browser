@@ -339,11 +339,16 @@ def cmd_unpack(args):
 
 
 def product_name(out):
-    """Returns the app name GN produced (Chromium in M1, Khoj once branded)."""
-    for app in sorted(out.glob('*.app')):
-        if (app / 'Contents' / 'Info.plist').exists() and not app.name.startswith('chrome_'):
+    """Returns the browser's app bundle: Khoj.app, or Chromium.app if unbranded.
+
+    The build output also holds helper bundles such as "Khoj Helper
+    (Alerts).app", which sort before Khoj.app, so never pick one by globbing.
+    """
+    for name in ('Khoj.app', 'Chromium.app'):
+        app = out / name
+        if (app / 'Contents' / 'Info.plist').exists():
             return app
-    sys.exit('No .app bundle found in the build output')
+    sys.exit(f'Neither Khoj.app nor Chromium.app found in {out}')
 
 
 def cmd_smoke(args):
@@ -405,13 +410,17 @@ def cmd_package(args):
         target = 'macos-arm64'
         app = product_name(out)
         if app.name != 'Khoj.app':
-            log(f'warning: expected Khoj.app, found {app.name} (branding not applied?)')
+            sys.exit(f'Expected Khoj.app, found {app.name}: was branding applied?')
         # Ad-hoc signature so the app runs on Apple Silicon; real signing comes later.
         run(['codesign', '--force', '--deep', '--sign', '-', app])
         artifact = dist / f'{args.name}-{version}-{target}.dmg'
         make_dmg(app, artifact)
-    digest = sha256(artifact)
     size = artifact.stat().st_size
+    # A whole browser is well over 20 MiB; anything smaller means the wrong
+    # file was packaged, so stop before it can be uploaded or released.
+    if size < 20 * 2**20:
+        sys.exit(f'{artifact.name} is only {size} bytes; refusing to package it')
+    digest = sha256(artifact)
     with open(dist / 'SHA256SUMS.txt', 'w', newline='\n') as sums:
         sums.write(f'{digest}  {artifact.name}\n')
     info = {
