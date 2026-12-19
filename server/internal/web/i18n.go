@@ -123,6 +123,21 @@ func formatMinutes(lang string, m int) string {
 	return T(lang, "fmt.hm", m/60, m%60)
 }
 
+func formatChange(lang string, c weekChange) string {
+	switch {
+	case c.Minutes == 0 && c.HasPrev:
+		return T(lang, "change.same")
+	case !c.HasPrev && c.Minutes == 0:
+		return T(lang, "change.none")
+	case !c.HasPrev:
+		return T(lang, "change.new")
+	case c.Minutes > 0:
+		return T(lang, "change.up", formatMinutes(lang, c.Minutes), c.Percent)
+	default:
+		return T(lang, "change.down", formatMinutes(lang, -c.Minutes), -c.Percent)
+	}
+}
+
 func formatAgo(lang string, t, now time.Time) string {
 	if t.IsZero() {
 		return T(lang, "ago.never")

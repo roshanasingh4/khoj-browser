@@ -833,6 +833,127 @@ func (s *DB) ListAudit(ctx context.Context, beforeID int64, limit int) ([]store.
 	return out, rows.Err()
 }
 
+// --- website requests ---
+
+const siteRequestSelect = `SELECT r.id, r.device_id, d.nickname, r.host, r.note, r.created_at, r.status, r.scope,
+	r.decided_by, COALESCE(r.decided_at, 0) FROM site_requests r JOIN devices d ON d.id = r.device_id`
+
+func scanSiteRequest(r scanner) (store.SiteRequest, error) {
+	var q store.SiteRequest
+	var created, decided int64
+	if err := r.Scan(&q.ID, &q.DeviceID, &q.Nickname, &q.Host, &q.Note, &created, &q.Status, &q.Scope, &q.DecidedBy, &decided); err != nil {
+		return q, notFound(err)
+	}
+	q.CreatedAt = fromUnix(created)
+	if decided != 0 {
+		q.DecidedAt = fromUnix(decided)
+	}
+	return q, nil
+}
+
+func (s *DB) querySiteRequests(ctx context.Context, q string, args ...any) ([]store.SiteRequest, error) {
+	rows, err := s.db.QueryContext(ctx, q, args...)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var out []store.SiteRequest
+	for rows.Next() {
+		r, err := scanSiteRequest(rows)
+		if err != nil {
+			return nil, err
+		}
+		out = append(out, r)
+	}
+	return out, rows.Err()
+}
+
+// CreateSiteRequest stores a pending request, or refreshes the device's
+// pending request for the same host.
+func (s *DB) CreateSiteRequest(ctx context.Context, r store.SiteRequest, maxPending int) (store.SiteRequest, error) {
+	tx, err := s.db.BeginTx(ctx, nil)
+	if err != nil {
+		return r, err
+	}
+	defer tx.Rollback()
+	var existing string
+	err = tx.QueryRowContext(ctx, `SELECT id FROM site_requests WHERE device_id = ? AND host = ? AND status = 'pending'`,
+		r.DeviceID, r.Host).Scan(&existing)
+	switch {
+	case err == nil:
+		if _, err := tx.ExecContext(ctx, `UPDATE site_requests SET note = ?, created_at = ? WHERE id = ?`,
+			r.Note, unix(r.CreatedAt), existing); err != nil {
+			return r, err
+		}
+		r.ID = existing
+	case errors.Is(err, sql.ErrNoRows):
+		var pending int
+		if err := tx.QueryRowContext(ctx, `SELECT COUNT(*) FROM site_requests WHERE device_id = ? AND status = 'pending'`,
+			r.DeviceID).Scan(&pending); err != nil {
+			return r, err
+		}
+		if pending >= maxPending {
+			return r, store.ErrLimit
+		}
+		if _, err := tx.ExecContext(ctx, `INSERT INTO site_requests(id, device_id, host, note, created_at, status, scope, decided_by)
+			VALUES (?, ?, ?, ?, ?, 'pending', '', '')`, r.ID, r.DeviceID, r.Host, r.Note, unix(r.CreatedAt)); err != nil {
+			if strings.Contains(err.Error(), "FOREIGN KEY") {
+				return r, store.ErrNotFound
+			}
+			return r, err
+		}
+	default:
+		return r, err
+	}
+	r.Status, r.Scope = store.RequestPending, ""
+	r.CreatedAt = fromUnix(unix(r.CreatedAt))
+	return r, tx.Commit()
+}
+
+// SiteRequest looks a request up by id.
+func (s *DB) SiteRequest(ctx context.Context, id string) (store.SiteRequest, error) {
+	return scanSiteRequest(s.db.QueryRowContext(ctx, siteRequestSelect+` WHERE r.id = ?`, id))
+}
+
+// DeviceSiteRequests returns the device's requests among ids.
+func (s *DB) DeviceSiteRequests(ctx context.Context, deviceID string, ids []string) ([]store.SiteRequest, error) {
+	if len(ids) == 0 {
+		return nil, nil
+	}
+	args := []any{deviceID}
+	for _, id := range ids {
+		args = append(args, id)
+	}
+	marks := strings.TrimSuffix(strings.Repeat("?,", len(ids)), ",")
+	return s.querySiteRequests(ctx, siteRequestSelect+` WHERE r.device_id = ? AND r.id IN (`+marks+`)`, args...)
+}
+
+// ListSiteRequests lists requests in a group or for a device.
+func (s *DB) ListSiteRequests(ctx context.Context, sc store.Scope, since time.Time, onlyPending bool, limit int) ([]store.SiteRequest, error) {
+	w, arg := scopeWhere(sc, "r")
+	q := siteRequestSelect + ` WHERE ` + w + ` AND r.created_at >= ?`
+	if onlyPending {
+		q += ` AND r.status = 'pending'`
+	}
+	q += ` ORDER BY r.status = 'pending' DESC, r.created_at DESC, r.id LIMIT ?`
+	return s.querySiteRequests(ctx, q, arg, unix(since), limit)
+}
+
+// DecideSiteRequest records a decision on a pending request.
+func (s *DB) DecideSiteRequest(ctx context.Context, id, status, scope, by string, now time.Time) error {
+	if status != store.RequestApproved && status != store.RequestDenied {
+		return fmt.Errorf("bad status %q", status)
+	}
+	if status == store.RequestApproved && scope != store.ScopeToday && scope != store.ScopeAlways {
+		return fmt.Errorf("bad scope %q", scope)
+	}
+	if status == store.RequestDenied {
+		scope = ""
+	}
+	return affected(s.db.ExecContext(ctx, `UPDATE site_requests SET status = ?, scope = ?, decided_by = ?, decided_at = ?
+		WHERE id = ? AND status = 'pending'`, status, scope, by, unix(now), id))
+}
+
 // Purge deletes expired and out-of-retention data.
 func (s *DB) Purge(ctx context.Context, now time.Time, retentionDays int, idle, maxAge time.Duration) (store.PurgeStats, error) {
 	var st store.PurgeStats
@@ -853,6 +974,7 @@ func (s *DB) Purge(ctx context.Context, now time.Time, retentionDays int, idle, 
 		{&st.Codes, `DELETE FROM pairing_codes WHERE used_at IS NOT NULL OR expires_at <= ?`, []any{unix(now)}},
 		{&st.Invites, `DELETE FROM invites WHERE used_at IS NOT NULL OR expires_at <= ?`, []any{unix(now)}},
 		{&st.Audit, `DELETE FROM audit_log WHERE at < ?`, []any{unix(cutoffTime)}},
+		{&st.Requests, `DELETE FROM site_requests WHERE created_at < ?`, []any{unix(now.Add(-store.SiteRequestRetention))}},
 	}
 	for _, step := range steps {
 		res, err := tx.ExecContext(ctx, step.q, step.args...)
