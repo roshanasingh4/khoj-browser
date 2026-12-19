@@ -33,11 +33,17 @@ PAGES = {
     'guardian': 'Guardian',
     'learning': 'Learning',
     'update': 'Update',
+    'welcome': 'Welcome',
 }
 # Pages shown as error pages (no URL of their own): one self-contained HTML
 # string with CSS and images inlined. page name -> C++ name.
 INLINE_PAGES = {
     'blocked': 'Blocked',
+}
+# Strings for Khoj's native browser UI (the toolbar button and its menu):
+# strings only, no page. table name -> C++ name.
+STRING_TABLES = {
+    'browser': 'Browser',
 }
 SKIP = {'default_shortcuts.json'}
 SERVED = {'.html', '.css', '.js', '.svg', '.json'}
@@ -139,6 +145,23 @@ def inline_page(webui: Path, page: str) -> str:
     return text
 
 
+def ncert_classes(taxonomy: dict) -> dict:
+    """Subjects with NCERT topics in each class, for the new tab page."""
+    order = [s['id'] for s in taxonomy['subjects']]
+    by_class: dict[int, set[str]] = {}
+    for topic in taxonomy['topics']:
+        for number in topic['classes']:
+            by_class.setdefault(number, set()).add(topic['subject'])
+    used = set().union(*by_class.values()) if by_class else set()
+    return {
+        'classes': [{'class': number,
+                     'subjects': [s for s in order if s in by_class[number]]}
+                    for number in sorted(by_class)],
+        'labels': {s['id']: {'en': s['en'], 'hi': s['hi']}
+                   for s in taxonomy['subjects'] if s['id'] in used},
+    }
+
+
 def read_blocklist() -> list[str]:
     path = REPO / 'browser' / 'khoj' / 'blocklist.txt'
     domains = []
@@ -198,6 +221,13 @@ def generate(webui: Path, node: list[str], typescript: str | None) -> str:
                            f'        {cxx_literal(hi)}}},')
             out.append('};')
             out.append('')
+    for table, name in STRING_TABLES.items():
+        out.append(f'inline constexpr LocalizedText k{name}Strings[] = {{')
+        for key, en, hi in page_strings(webui, table):
+            out.append(f'    {{"{key}",\n        {cxx_literal(en)},\n'
+                       f'        {cxx_literal(hi)}}},')
+        out.append('};')
+        out.append('')
     for page, name in INLINE_PAGES.items():
         out.append(f'inline constexpr std::string_view k{name}PageHtml =')
         out.append(f'    {cxx_literal(inline_page(webui, page))};')
@@ -224,6 +254,10 @@ def generate(webui: Path, node: list[str], typescript: str | None) -> str:
     out.append('// NCERT subjects and topics (browser/khoj/ncert_taxonomy.json).')
     out.append('inline constexpr std::string_view kNcertTaxonomyJson =')
     out.append(f'    {cxx_literal(json.dumps(taxonomy, ensure_ascii=False, separators=(",", ":")))};')
+    out.append('')
+    out.append('// Subjects per NCERT class, for the new tab page (from the taxonomy).')
+    out.append('inline constexpr std::string_view kNcertClassesJson =')
+    out.append(f'    {cxx_literal(json.dumps(ncert_classes(taxonomy), ensure_ascii=False, separators=(",", ":")))};')
     out.append('')
     out.append("// Khoj's own version (khoj_version.txt) and the Chromium it is built on.")
     out.append(f'inline constexpr char kKhojVersion[] = "{read_version("khoj_version.txt", 3)}";')

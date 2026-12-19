@@ -66,6 +66,7 @@ const handlers = {
     sessionStorage.removeItem(DASH_KEY); return {ok: true};
   },
   ...learningMock(),
+  ...welcomeMock(),
   ...updateMock(),
 };
 
@@ -125,6 +126,27 @@ function learningMock() {
     getSharing() {
       return params.has('linked') ? {linked: true, serverName: 'Sunrise Public School'}
                                   : {linked: false, serverName: ''};
+    },
+  };
+}
+
+// khoj://welcome: the chosen language is kept for this tab, and the page's
+// ?lang= follows it, as the browser rebuilds the page in that language.
+function welcomeMock() {
+  const LKEY = 'khoj.dev.language';
+  return {
+    getPageLanguage() {
+      const chosen = sessionStorage.getItem(LKEY);
+      return {language: chosen || new URLSearchParams(location.search).get('lang') || 'en',
+              chosen: !!chosen};
+    },
+    setPageLanguage(language) {
+      if (language !== 'en' && language !== 'hi') return {ok: false};
+      sessionStorage.setItem(LKEY, language);
+      const url = new URL(location.href);
+      url.searchParams.set('lang', language);
+      history.replaceState(null, '', url);
+      return {ok: true};
     },
   };
 }
