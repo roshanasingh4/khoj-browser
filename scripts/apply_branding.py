@@ -13,6 +13,10 @@
 4. User-visible strings: "Chromium" -> "Khoj" in the *chromium_strings*
    resources, re-keying every translation with GRIT's own message IDs so
    Hindi and other translations keep working.
+5. Management wording: Chromium's "Managed by your organization" sign,
+   which guardian controls also trigger (they are policies), says
+   "Protected by your guardian or school" in English and Hindi. Other
+   languages keep Chromium's translation, which is still true.
 
 Every edit asserts it found what it expected; an upstream change makes this
 script fail loudly instead of producing a half-branded browser.
@@ -266,10 +270,97 @@ def strings(src):
     log(f'strings: {total_messages} messages, {total_translations} translations re-keyed')
 
 
+# 5. Management wording ----------------------------------------------------
+# (resource file, message name, English source, Hindi translation). Only the
+# messages for a manager Chromium cannot name: guardian controls (policies
+# from a folder, patches/khoj/0004) and a school's Group Policy or MDM look
+# the same to Chromium, so the wording must be true for both. Messages that
+# name a manager's domain keep Chromium's wording. Placeholders keep their
+# names; Hindi uses the .xtb form <ph name="..." />.
+MANAGEMENT_STRINGS = [
+    ('chrome/app/generated_resources.grd', 'IDS_MANAGED',
+     'Protected by your guardian or school',
+     'आपके अभिभावक या स्कूल द्वारा सुरक्षित'),
+    ('chrome/app/generated_resources.grd', 'IDS_MANAGED_WITH_HYPERLINK',
+     'Your <ph name="BEGIN_LINK">&lt;a href="$1"&gt;</ph>browser is protected'
+     '<ph name="END_LINK">&lt;/a&gt;</ph> by your guardian or school',
+     'आपके अभिभावक या स्कूल ने यह <ph name="BEGIN_LINK" />ब्राउज़र सुरक्षित'
+     '<ph name="END_LINK" /> किया है'),
+    ('chrome/app/generated_resources.grd', 'IDS_CONTROLLED_SETTING_POLICY',
+     'This setting is set by your guardian or school.',
+     'यह सेटिंग आपके अभिभावक या स्कूल ने तय की है।'),
+    ('components/components_strings.grd', 'IDS_MANAGEMENT_SUBTITLE',
+     'Your browser is protected by your guardian or school',
+     'आपका ब्राउज़र आपके अभिभावक या स्कूल द्वारा सुरक्षित है'),
+    ('chrome/app/chromium_strings.grd', 'IDS_MANAGEMENT_DIALOG_BROWSER_MANAGED',
+     f'{PRODUCT} is protected by your guardian or school',
+     f'{PRODUCT} आपके अभिभावक या स्कूल द्वारा सुरक्षित है'),
+]
+
+
+def reword(body, text):
+    """Replaces a message body, keeping its surrounding whitespace."""
+    lead = re.match(r'\s*', body).group(0)
+    trail = re.search(r'\s*$', body).group(0)
+    return lead + text + trail
+
+
+def management_strings(src):
+    grd_reader = import_grit(src)
+    for rel in sorted({entry[0] for entry in MANAGEMENT_STRINGS}):
+        overrides = {name: (en, hi) for grd_rel, name, en, hi in MANAGEMENT_STRINGS
+                     if grd_rel == rel}
+        grd = (src / rel).resolve()
+        old_ids, root = message_ids(grd_reader, grd)
+        sources, xtbs = grd_files(root, grd)
+        found = set()
+        for source in sources:
+            text = source.read_text(encoding='utf-8')
+            for name, (en, _) in overrides.items():
+                pattern = re.compile(r'(<message name="' + name + r'"[^>]*>)(.*?)(</message>)', re.S)
+                count = len(pattern.findall(text))
+                if count == 0:
+                    continue
+                if count != 1 or name in found:
+                    sys.exit(f'{rel}: {name} is defined more than once')
+                text = pattern.sub(lambda m, en=en: m.group(1) + reword(m.group(2), en) + m.group(3),
+                                   text)
+                found.add(name)
+            source.write_text(text, encoding='utf-8')
+        if found != set(overrides):
+            sys.exit(f'{rel}: messages not found: {sorted(set(overrides) - found)}')
+        new_ids, _ = message_ids(grd_reader, grd)
+        if [n for n, _ in old_ids] != [n for n, _ in new_ids]:
+            sys.exit(f'{rel}: message list changed while rewording')
+        remap = {name: (old, new) for (name, old), (_, new) in zip(old_ids, new_ids)
+                 if name in overrides}
+        for lang, xtb in xtbs.items():
+            if not xtb.exists():
+                continue
+            text = xtb.read_text(encoding='utf-8')
+            for name, (old, new) in remap.items():
+                element = re.compile(r'<translation id="' + old + r'">(.*?)</translation>', re.S)
+                if lang == 'hi':
+                    hindi = f'<translation id="{new}">{overrides[name][1]}</translation>'
+                    if element.search(text):
+                        text = element.sub(lambda m, h=hindi: h, text, count=1)
+                    else:
+                        text = text.replace('</translationbundle>',
+                                            hindi + '\n</translationbundle>', 1)
+                else:
+                    # Chromium's own translation ("managed by your
+                    # organization") stays true; keep it under the new id.
+                    text = element.sub(lambda m, n=new: f'<translation id="{n}">{m.group(1)}</translation>',
+                                       text, count=1)
+            xtb.write_text(text, encoding='utf-8')
+        log(f'{rel}: {len(remap)} management messages reworded')
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--src', required=True, type=Path, help='Chromium src/ directory')
-    parser.add_argument('--only', choices=['branding', 'icons', 'install', 'android', 'strings'],
+    parser.add_argument('--only', choices=['branding', 'icons', 'install', 'android', 'strings',
+                                           'management'],
                         help='Run a single step (for testing)')
     args = parser.parse_args()
     src = args.src.resolve()
@@ -279,6 +370,7 @@ def main():
         'install': install_modes,
         'android': android_names,
         'strings': strings,
+        'management': management_strings,
     }
     for name, step in steps.items():
         if args.only in (None, name):
