@@ -65,7 +65,7 @@
   // ---------- Scroll: reveals and top bar ----------
   function setupScroll() {
     var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    var targets = document.querySelectorAll('.reveal, .marked, .why-art');
+    var targets = document.querySelectorAll('.reveal');
     if (reduce || !('IntersectionObserver' in window)) {
       targets.forEach(function (el) { el.classList.add('in'); });
     } else {
@@ -91,17 +91,6 @@
   document.getElementById('lang-toggle').addEventListener('click', function () {
     applyLang(lang === 'hi' ? 'en' : 'hi');
   });
-  var kite = document.getElementById('kite');
-  if (kite) {
-    kite.addEventListener('click', function () {
-      kite.classList.remove('fly');
-      void kite.offsetWidth; // restart the animation
-      kite.classList.add('fly');
-    });
-    kite.addEventListener('animationend', function (e) {
-      if (e.animationName === 'fly') kite.classList.remove('fly');
-    });
-  }
   if (lang === 'hi') applyLang('hi'); else fillDynamic();
   markPlatform();
   setupScroll();
