@@ -30,6 +30,9 @@ async function renderManagement() {
       loadTimeData.getString(status);
   document.getElementById('managed-explain')!.textContent =
       loadTimeData.getString(explain);
+  // Every policy a school set is listed on khoj://management (desktop only).
+  document.getElementById('managed-details')!.hidden =
+      !m.organisation || loadTimeData.getString('platform') === 'android';
 }
 
 // Who receives daily totals, if a guardian linked a dashboard.
