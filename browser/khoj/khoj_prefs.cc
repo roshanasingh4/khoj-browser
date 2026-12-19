@@ -26,7 +26,7 @@ namespace {
 // Chromium's names for the prefs whose defaults Khoj changes. Written out
 // rather than included because their headers are behind build flags or in
 // //chrome/browser/ui; checked against Chromium 159 (see the decision record
-// docs/adr/0015-khoj-look-and-feel.md). If one is renamed upstream,
+// docs/adr/0016-khoj-look-and-feel.md). If one is renamed upstream,
 // ReplaceDefault() leaves Chromium's default in place.
 //   prefs::kFirstRunFinished (chrome/common/pref_names.h, Dice platforms)
 constexpr char kFirstRunFinishedPref[] = "browser.first_run_finished";
