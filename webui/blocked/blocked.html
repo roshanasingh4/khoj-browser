@@ -45,7 +45,8 @@
           <button class="secondary" id="check-again" type="button" hidden>$i18n{checkAgain}</button>
           <button class="secondary" id="ask-again" type="button" hidden>$i18n{askAgain}</button>
         </div>
-        <p class="hint" id="check-result" role="status"></p>
+        <!-- The paragraph hides itself when empty, so the live region wraps it. -->
+        <div role="status"><p class="hint" id="check-result"></p></div>
       </section>
 
       <nav class="actions" aria-label="$i18n{actionsLabel}">
@@ -89,7 +90,7 @@
               <label class="choice"><input type="radio" name="scope" value="always"><span>$i18n{scopeAlways}</span></label>
             </fieldset>
             <label>$i18n{pinLabel}
-              <input id="pin" type="password" inputmode="numeric" autocomplete="off" maxlength="12" required>
+              <input id="pin" aria-describedby="pin-error" type="password" inputmode="numeric" autocomplete="off" maxlength="12" required>
             </label>
             <p class="error" id="pin-error" role="alert" hidden></p>
             <button class="primary" type="submit">$i18n{allow}</button>
@@ -102,7 +103,7 @@
           <p class="muted" id="send-explain"></p>
           <form id="send-form" class="note-form" novalidate>
             <label for="note">$i18n{noteLabel}</label>
-            <textarea id="note" rows="2" maxlength="140" aria-describedby="note-hint"></textarea>
+            <textarea id="note" rows="2" maxlength="140" aria-describedby="note-hint send-error"></textarea>
             <p class="hint" id="note-hint">$i18n{noteHint}</p>
             <p class="error" id="send-error" role="alert" hidden></p>
             <button class="primary" type="submit" id="send">$i18n{send}</button>

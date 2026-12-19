@@ -109,6 +109,19 @@ function dayLabel(date: string, long: boolean): string {
       .format(value);
 }
 
+// Shows a status message in its live region; if it is already shown, after
+// a short gap, so a repeated message is announced again.
+function reveal(el: HTMLElement) {
+  if (el.hidden) {
+    el.hidden = false;
+    return;
+  }
+  el.hidden = true;
+  window.setTimeout(() => {
+    el.hidden = false;
+  }, 100);
+}
+
 function element<K extends keyof HTMLElementTagNameMap>(
     tag: K, className?: string, content?: string): HTMLElementTagNameMap[K] {
   const el = document.createElement(tag);
@@ -191,12 +204,18 @@ function renderSites(summary: Summary) {
     notLearning.value = NOT_LEARNING;
     select.append(notLearning);
     select.value = site.override;
+    select.dataset['domain'] = site.domain;
     select.addEventListener('change', async () => {
       const result = await sendWithPromise(
                          'setSiteSubject', site.domain, select.value) as Result;
       if (result.ok) {
         await render();
-        $('saved').hidden = false;
+        // The table was redrawn: return focus to this site's choice.
+        document
+            .querySelector<HTMLSelectElement>(
+                `#sites select[data-domain="${CSS.escape(site.domain)}"]`)
+            ?.focus();
+        reveal($('saved'));
       }
     });
     const domain = element('td', 'domain', site.domain);
@@ -254,7 +273,7 @@ $('clear').addEventListener('click', async () => {
   const result = await sendWithPromise('clearHistory') as Result;
   if (result.ok) {
     await render();
-    $('cleared').hidden = false;
+    reveal($('cleared'));
   }
 });
 

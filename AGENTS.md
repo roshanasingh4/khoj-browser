@@ -37,7 +37,13 @@ python3 -m unittest scripts/test_apply_branding.py   # branding string rules
 (cd server && go vet ./... && go test ./...)         # dashboard server
 ```
 
-`lint.yml` runs these on every push.
+`lint.yml` runs these on every push. After changing a web page, also run
+the accessibility audit against the preview server (needs Playwright and a
+copy of axe-core, see [docs/accessibility.md](docs/accessibility.md)):
+
+```sh
+AXE_PATH=/path/to/axe.min.js node scripts/a11y_check.mjs --pages <page>
+```
 
 ## Patches
 

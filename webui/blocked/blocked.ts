@@ -85,10 +85,30 @@ function show(id: string, visible: boolean) {
   $(id).hidden = !visible;
 }
 
+// Fields name their error in aria-describedby and are marked invalid while
+// it shows. An error already on screen is hidden for a moment first, so a
+// repeated one ("That PIN is not right" twice) is announced again.
 function showError(id: string, key: string, ...values: string[]) {
   const el = $(id);
   el.textContent = text(key, ...values);
-  el.hidden = false;
+  document.querySelectorAll(`[aria-describedby~="${id}"]`)
+      .forEach(field => field.setAttribute('aria-invalid', 'true'));
+  if (el.hidden) {
+    el.hidden = false;
+    return;
+  }
+  el.hidden = true;
+  window.setTimeout(() => {
+    el.hidden = false;
+  }, 100);
+}
+
+function hideError(id: string) {
+  const el = $(id);
+  el.hidden = true;
+  el.textContent = '';
+  document.querySelectorAll(`[aria-describedby~="${id}"]`)
+      .forEach(field => field.removeAttribute('aria-invalid'));
 }
 
 const REASON_KEYS: Record<Reason, string> = {
@@ -342,7 +362,7 @@ async function approve(event: Event) {
   const pin = $<HTMLInputElement>('pin');
   const scope = document.querySelector<HTMLInputElement>(
       'input[name="scope"]:checked')?.value || 'today';
-  $('pin-error').hidden = true;
+  hideError('pin-error');
   if (!/^[0-9]{4,12}$/.test(pin.value)) {
     showError('pin-error', 'wrongPin');
     pin.focus();
@@ -374,11 +394,15 @@ async function sendRequest(event: Event) {
   event.preventDefault();
   const note = $<HTMLTextAreaElement>('note');
   const button = $<HTMLButtonElement>('send');
-  $('send-error').hidden = true;
+  hideError('send-error');
   button.disabled = true;
   const result = await sendWithPromise(
       'sendRequest', note.value.trim().slice(0, MAX_NOTE)) as Result;
   button.disabled = false;
+  // Disabling the button took focus away from it; give it back.
+  if (document.activeElement === document.body) {
+    button.focus();
+  }
   const server = state ? state.dashboard.serverName : '';
   if (!result.ok) {
     switch (result.error) {

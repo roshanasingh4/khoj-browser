@@ -78,13 +78,13 @@
         <section class="block" aria-labelledby="sites-title">
           <h2 id="sites-title">$i18n{sitesTitle}</h2>
           <p class="muted">$i18n{sitesExplain}</p>
-          <table class="sites">
+          <table class="sites" aria-labelledby="sites-title">
             <thead>
               <tr><th scope="col">$i18n{siteColumn}</th><th scope="col" class="num">$i18n{timeColumn}</th><th scope="col">$i18n{countsAsColumn}</th></tr>
             </thead>
             <tbody id="sites"></tbody>
           </table>
-          <p class="status" id="saved" role="status" hidden>$i18n{saved}</p>
+          <div role="status"><p class="status" id="saved" hidden>$i18n{saved}</p></div>
         </section>
       </div>
 
@@ -96,7 +96,7 @@
           <li>$i18n{aboutIncognito}</li>
         </ul>
         <button class="text danger" type="button" id="clear">$i18n{clearHistory}</button>
-        <p class="status" id="cleared" role="status" hidden>$i18n{cleared}</p>
+        <div role="status"><p class="status" id="cleared" hidden>$i18n{cleared}</p></div>
       </section>
     </main>
   </div>
