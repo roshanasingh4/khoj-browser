@@ -109,14 +109,15 @@ source_set("performance") {
 
 # Background services, started at browser start (patches/khoj/0005):
 # learning time and its NCERT classifier, the daily time limit, the
-# guardian's website rules and requests, the dashboard link and the update
-# check.
+# guardian's website rules and requests, the dashboard link, the update
+# check and the guard that keeps SafeSearch on.
 source_set("services") {
   public = [
     "khoj_blocked_page.h",
     "khoj_classifier.h",
     "khoj_dashboard.h",
     "khoj_learning.h",
+    "khoj_safety_prefs.h",
     "khoj_services.h",
     "khoj_site_rules.h",
     "khoj_time_limit.h",
@@ -127,6 +128,7 @@ source_set("services") {
     "khoj_classifier.cc",
     "khoj_dashboard.cc",
     "khoj_learning.cc",
+    "khoj_safety_prefs.cc",
     "khoj_services.cc",
     "khoj_site_rules.cc",
     "khoj_time_limit.cc",
@@ -146,6 +148,9 @@ source_set("services") {
     "//base:i18n",
     "//chrome/browser:browser_process",
     "//chrome/browser/profiles:profile",
+    # SafeSearch and YouTube Restricted Mode prefs (khoj_safety_prefs.cc).
+    "//components/policy/core/common:common_constants",
+    "//components/prefs",
     "//crypto",
     "//net",
     "//services/network/public/mojom",

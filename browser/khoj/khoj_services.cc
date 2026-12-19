@@ -10,6 +10,7 @@
 #include "chrome/browser/khoj/khoj_dashboard.h"
 #include "chrome/browser/khoj/khoj_learning.h"
 #include "chrome/browser/khoj/khoj_prefs.h"
+#include "chrome/browser/khoj/khoj_safety_prefs.h"
 #include "chrome/browser/khoj/khoj_site_rules.h"
 #include "chrome/browser/khoj/khoj_time_limit.h"
 #include "chrome/browser/khoj/khoj_update.h"
@@ -23,6 +24,7 @@ struct Services {
   std::unique_ptr<TimeLimit> time_limit;
   std::unique_ptr<DashboardClient> dashboard;
   std::unique_ptr<UpdateChecker> update;
+  std::unique_ptr<SafetyPrefsGuard> safety_prefs;
 };
 
 // Owned here between StartServices() and StopServices(). A plain pointer
@@ -38,6 +40,7 @@ void StartServices() {
   // The language chosen on khoj://welcome, for pages and learning labels.
   LoadPageLanguage();
   g_services = new Services();
+  g_services->safety_prefs = std::make_unique<SafetyPrefsGuard>();
   g_services->learning = std::make_unique<LearningTracker>();
   g_services->time_limit = std::make_unique<TimeLimit>();
   g_services->dashboard =
@@ -58,6 +61,7 @@ void StopServices() {
   g_services->learning->Flush();
   g_services->time_limit->Flush();
   g_services->update.reset();
+  g_services->safety_prefs.reset();
   g_services->dashboard.reset();
   g_services->learning.reset();
   g_services->time_limit.reset();
