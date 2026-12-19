@@ -1,0 +1,47 @@
+[
+  {
+    "file": "tea-gardens.webp",
+    "title": {"en": "Amidst the tea gardens", "hi": "चाय के बागानों के बीच"},
+    "place": {"en": "", "hi": ""},
+    "author": "",
+    "collection": "Budgie Backgrounds",
+    "licence": "cc0",
+    "source": "https://github.com/BuddiesOfBudgie/budgie-backgrounds/blob/1bae134be0740d15296ab53c49427bfefa856d46/backgrounds/tea-gardens.jpg"
+  },
+  {
+    "file": "granite-ridges.webp",
+    "title": {"en": "Granite ridges", "hi": "ग्रेनाइट की चोटियाँ"},
+    "place": {"en": "Canazei, Italy", "hi": "कनाज़ेई, इटली"},
+    "author": "Benjamin Voros",
+    "collection": "elementary OS wallpapers",
+    "licence": "cc0",
+    "source": "https://unsplash.com/photos/yrwpJwDNSHE"
+  },
+  {
+    "file": "lake-sherburne.webp",
+    "title": {"en": "Lake Sherburne", "hi": "शेरबर्न झील"},
+    "place": {"en": "Glacier National Park, USA", "hi": "ग्लेशियर नेशनल पार्क, अमेरिका"},
+    "author": "US National Park Service",
+    "collection": "Budgie Backgrounds",
+    "licence": "public-domain",
+    "source": "https://github.com/BuddiesOfBudgie/budgie-backgrounds/blob/1bae134be0740d15296ab53c49427bfefa856d46/backgrounds/lake-sherburne.jpg"
+  },
+  {
+    "file": "pier-sunset.webp",
+    "title": {"en": "Sunset by the pier", "hi": "जेटी पर सूर्यास्त"},
+    "place": {"en": "", "hi": ""},
+    "author": "",
+    "collection": "elementary OS wallpapers",
+    "licence": "cc0",
+    "source": "https://unsplash.com/photos/ces8_Bo7bhQ"
+  },
+  {
+    "file": "desert-ridge.webp",
+    "title": {"en": "Walking the dunes", "hi": "रेत के टीलों पर"},
+    "place": {"en": "", "hi": ""},
+    "author": "",
+    "collection": "Budgie Backgrounds",
+    "licence": "cc0",
+    "source": "https://github.com/BuddiesOfBudgie/budgie-backgrounds/blob/1bae134be0740d15296ab53c49427bfefa856d46/backgrounds/extreme-desert-hike.jpg"
+  }
+]

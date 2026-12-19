@@ -270,10 +270,12 @@ def add_webui(src):
     typescript = src / 'third_party' / 'node' / 'node_modules' / 'typescript'
     if not typescript.is_dir():
         sys.exit(f'TypeScript not found at {typescript}')
+    # Android has its own new tab page, so it carries no new tab photos.
+    no_photos = ['--no-photos'] if is_android() else []
     run([sys.executable, REPO / 'scripts' / 'gen_webui.py',
          '--webui', REPO / 'webui',
          '--out', dest / 'khoj_webui_resources.h',
-         '--node', *node, '--typescript', typescript])
+         '--node', *node, '--typescript', typescript, *no_photos])
 
 
 def gn_binary(src):
