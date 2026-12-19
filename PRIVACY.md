@@ -24,6 +24,7 @@ Khoj is built for students. Privacy is a core design rule, not a setting.
 | Khoj update check (`github.com`) | Once a day Khoj downloads a small signed file that says what the newest version is. Nothing about you or your browsing is sent; GitHub sees an ordinary download from your internet address. By default you choose to download and install updates at `khoj://update`. On Windows, if a school or guardian turned on automatic updates, Khoj also downloads the new installer from GitHub without a click, checks it against the signed file and installs it; this sends nothing more. | The check: no (security updates matter). Automatic install: off unless a school or guardian turns it on |
 | Problem reports (`github.com`), only if you choose | Khoj has no crash reporting. At `khoj://report` you can describe a problem. Khoj shows you the exact report: your text, the Khoj, Chromium and operating system versions, and which Khoj features are on. Nothing is sent unless you choose "Open a GitHub issue", which opens GitHub with the report in the page address; it is posted publicly only when you press Submit there. You can copy or save it instead. | Nothing is sent unless you choose |
 | School or family dashboard | **Only if a guardian links one** at `khoj://guardian`. Sends daily totals only; see below. | Yes, the guardian can unlink it |
+| Website requests (to the linked dashboard) | **Only when a student taps "Ask my guardian" on a blocked page and sends the request.** Sends that site's name (for example `www.example.com`, never the full address) and an optional note of up to 140 characters. See below. | Yes: don't send one, or unlink the dashboard |
 
 Khoj removes or disables Google sign-in, sync, usage statistics (UMA/UKM) reporting, crash uploads, and remote search suggestions by default. You can still visit and sign in to Google websites such as Search, YouTube and Classroom like any other site.
 
@@ -39,6 +40,15 @@ These are on when Khoj is installed. `khoj://privacy` shows whether each one is 
 ## Speed on low-memory computers
 
 Khoj turns on Chromium's Memory Saver and, on battery, Energy Saver by default, and stops extensions from running after you close Khoj. These are settings on this device; nothing is sent. You can change them in Settings.
+
+## Blocked websites and requests
+
+A guardian can block websites of their choice at `khoj://guardian`. When a site on that list is blocked, the block page offers "Ask my guardian":
+
+- **The guardian is nearby:** they type their PIN on the block page and allow the site for today or always. Nothing is sent.
+- **A dashboard is linked:** the student can send a request. Only the site's name, the time and an optional short note go to the dashboard. The dashboard deletes requests after 30 days.
+
+Approvals never unblock Safe Browsing warnings, Khoj's built-in adult list or the family filter. The guardian's lists, approvals and the last 30 days of requests are kept in the browser profile on this device; removing the guardian PIN clears them. `khoj://guardian` shows them all, and the guardian can remove any approval there.
 
 ## Guardian PIN and school policies
 
@@ -61,7 +71,7 @@ A guardian can link Khoj to a dashboard server that a school or family runs itse
 - for each day: minutes per **subject** (for example "Maths: 42") and the **number** of pages blocked
 - the device name the guardian typed, and the Khoj version
 
-It **never** sends website addresses, page titles, search queries, page contents, screenshots, keystrokes, passwords, messages or the time of day of any visit. The exact format is public in [docs/dashboard-protocol.md](docs/dashboard-protocol.md). Students can see at `khoj://privacy` and on "My learning" whether a dashboard is linked and its name.
+It **never** sends website addresses, page titles, search queries, page contents, screenshots, keystrokes, passwords, messages or the time of day of any visit. The one exception is a website request the student chooses to send (above): the site's name, the time and their note. The exact format is public in [docs/dashboard-protocol.md](docs/dashboard-protocol.md). Students can see at `khoj://privacy` and on "My learning" whether a dashboard is linked and its name.
 
 ## Welcome page and new tab page
 

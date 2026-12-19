@@ -41,6 +41,8 @@ class GuardianHandler : public content::WebUIMessageHandler {
   void HandleGetDashboard(const base::ListValue& args);
   void HandleLinkDashboard(const base::ListValue& args);
   void HandleUnlinkDashboard(const base::ListValue& args);
+  void HandleGetSites(const base::ListValue& args);
+  void HandleChangeSite(const base::ListValue& args);
 
   void ReplyState(const std::string& callback_id, const GuardianState& state);
   void OnPinSet(const std::string& callback_id, bool ok);
@@ -51,6 +53,9 @@ class GuardianHandler : public content::WebUIMessageHandler {
                         DashboardState state);
   void OnLinked(const std::string& callback_id, const std::string& error);
   void Reply(const std::string& callback_id, base::DictValue reply);
+  // The guardian's website lists and requests (khoj_site_rules.h), or only
+  // {"ok": false} while the page is locked.
+  base::DictValue SitesReply();
 
   bool unlocked_ = false;
   base::WeakPtrFactory<GuardianHandler> weak_factory_{this};

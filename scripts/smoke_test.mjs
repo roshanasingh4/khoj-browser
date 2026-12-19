@@ -101,8 +101,19 @@ const tests = [
     name: 'A blocklisted site shows the Khoj block page',
     async run(page) {
       await page.go('https://www.pornhub.com/');
-      const text = await page.eval('document.body ? document.body.innerText : ""');
-      if (!text.includes('This site is blocked')) {
+      // Khoj cancels the navigation and then opens khoj://blocked, so the
+      // page can take a moment to appear.
+      let text = '';
+      for (let i = 0; i < 20; i++) {
+        text = await page.eval('document.body ? document.body.innerText : ""')
+              .catch(() => '');  // The page may be navigating.
+        if (text.includes('meant for adults only')) {
+          break;
+        }
+        await sleep(500);
+      }
+      if (!text.includes('This site is blocked') ||
+          !text.includes('meant for adults only')) {
         throw new Error(`page text: ${text.slice(0, 200)}`);
       }
     },

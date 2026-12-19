@@ -95,6 +95,13 @@ bool SaveGuardianSettings(const base::FilePath& dir,
 // Removes the PIN and every guardian policy.
 bool RemoveGuardian(const base::FilePath& dir);
 
+// Wrong PINs, counted for the browser session and shared by every page that
+// asks for the PIN (khoj://guardian and khoj://blocked): after 5 in a row,
+// the guardian waits 30 seconds, doubling up to an hour. UI thread.
+// Seconds left before the PIN may be tried again, or 0.
+int PinRetryAfterSeconds();
+void RecordPinAttempt(bool ok);
+
 // The policies applied while a PIN is set.
 base::DictValue GuardianPolicies(const GuardianSettings& settings);
 

@@ -9,10 +9,19 @@
   </div>
   <div class="actions">
     {{template "range" .}}
+    <a class="btn btn-secondary" href="/groups/{{$g.ID}}/weekly">{{.T "weekly.link"}}</a>
     <a class="btn btn-secondary" href="/groups/{{$g.ID}}/export.csv" download>{{.T "group.export"}}</a>
     {{if .IsAdmin}}<a class="btn btn-primary" href="/groups/{{$g.ID}}/pairing">{{.T "group.link"}}</a>{{end}}
   </div>
 </div>
+
+{{if .Data.Requests}}
+<section class="card card-attention" id="requests" aria-labelledby="requests-h">
+  <h2 id="requests-h">{{.T "requests.pending.h" (len .Data.Requests)}}</h2>
+  <p class="muted">{{.T "requests.intro"}}</p>
+  {{template "requestlist" .}}
+</section>
+{{end}}
 
 {{template "summary" .}}
 

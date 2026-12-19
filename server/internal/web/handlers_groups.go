@@ -166,6 +166,8 @@ type summary struct {
 
 type groupData struct {
 	Group      store.Group
+	Requests   []store.SiteRequest // pending only
+	Back       string
 	Devices    []deviceRow
 	Summary    summary
 	Members    []store.User
@@ -268,12 +270,16 @@ func (w *Web) renderGroup(rw http.ResponseWriter, r *http.Request, st *reqState,
 		w.internal(rw, r, "device minutes", err)
 		return
 	}
-	d := groupData{Group: g, BaseURL: w.baseURL(r)}
+	d := groupData{Group: g, BaseURL: w.baseURL(r), Back: "group"}
 	for _, dv := range devs {
 		d.Devices = append(d.Devices, deviceRow{Device: dv, Minutes: mins[dv.ID]})
 	}
 	if d.Summary, err = w.buildSummary(r, st.lang, store.Scope{GroupID: g.ID}, rg, "g"); err != nil {
 		w.internal(rw, r, "summary", err)
+		return
+	}
+	if d.Requests, err = w.st.ListSiteRequests(ctx, store.Scope{GroupID: g.ID}, w.requestsSince(), true, maxListedRequests); err != nil {
+		w.internal(rw, r, "requests", err)
 		return
 	}
 	if st.user.Role == store.RoleAdmin {
@@ -493,9 +499,11 @@ func (w *Web) pairingRevoke(rw http.ResponseWriter, r *http.Request, st *reqStat
 // --- devices ---
 
 type deviceData struct {
-	Device  store.Device
-	Group   store.Group
-	Summary summary
+	Device   store.Device
+	Group    store.Group
+	Summary  summary
+	Requests []store.SiteRequest
+	Back     string
 }
 
 func (w *Web) loadDevice(rw http.ResponseWriter, r *http.Request, st *reqState) (store.Device, store.Group, bool) {
@@ -531,7 +539,12 @@ func (w *Web) renderDevice(rw http.ResponseWriter, r *http.Request, st *reqState
 		w.internal(rw, r, "summary", err)
 		return
 	}
-	w.render(rw, r, status, "device", &Page{Nav: "groups", Error: errKey, Data: deviceData{Device: d, Group: g, Summary: sum}})
+	reqs, err := w.st.ListSiteRequests(r.Context(), store.Scope{DeviceID: d.ID}, w.requestsSince(), false, maxListedRequests)
+	if err != nil {
+		w.internal(rw, r, "requests", err)
+		return
+	}
+	w.render(rw, r, status, "device", &Page{Nav: "groups", Error: errKey, Data: deviceData{Device: d, Group: g, Summary: sum, Requests: reqs, Back: "device"}})
 }
 
 func (w *Web) deviceRename(rw http.ResponseWriter, r *http.Request, st *reqState) {

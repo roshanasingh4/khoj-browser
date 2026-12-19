@@ -1,0 +1,66 @@
+{{define "title"}}{{.T "weekly.title"}} · {{.Data.Group.Name}}{{end}}
+{{define "content"}}
+{{$d := .Data}}{{$g := $d.Group}}
+<nav class="crumbs" aria-label="{{.T "nav.crumbs"}}"><a href="/groups">{{.T "nav.groups"}}</a> <span aria-hidden="true">/</span> <a href="/groups/{{$g.ID}}">{{$g.Name}}</a> <span aria-hidden="true">/</span> <span aria-current="page">{{.T "weekly.title"}}</span></nav>
+<div class="pagehead">
+  <div>
+    <h1>{{.T "weekly.h" $g.Name}}</h1>
+    <p class="muted">{{.T "group.range" (.Date $d.From) (.Date $d.To)}} · {{.T "weekly.compared" (.Date $d.PrevFrom) (.Date $d.PrevTo)}}</p>
+  </div>
+  <div class="actions">
+    <button type="button" class="btn btn-secondary" data-print hidden>{{.T "weekly.print"}}</button>
+  </div>
+</div>
+
+{{if $d.Students}}
+<dl class="tiles tiles-3">
+  <div class="tile"><dt>{{.T "weekly.group.total"}}</dt><dd>{{.Minutes $d.GroupTotal}}</dd></div>
+  <div class="tile"><dt>{{.T "weekly.group.prev"}}</dt><dd>{{.Minutes $d.GroupPrevious}}</dd></div>
+  <div class="tile"><dt>{{.T "weekly.change"}}</dt><dd class="change">{{.Change $d.GroupChange}}</dd></div>
+</dl>
+
+{{range $d.Students}}
+<section class="card weekly-student" aria-labelledby="wk-{{.Device.ID}}">
+  <h2 id="wk-{{.Device.ID}}"><a href="/devices/{{.Device.ID}}">{{.Device.Nickname}}</a> <span class="sub muted">{{.Device.DeviceName}}</span></h2>
+  <dl class="meta">
+    <div><dt>{{$.T "weekly.total"}}</dt><dd>{{$.Minutes .Total}}</dd></div>
+    <div><dt>{{$.T "weekly.change"}}</dt><dd>{{$.Change .Change}}</dd></div>
+    <div><dt>{{$.T "tile.days"}}</dt><dd>{{$.T "tile.days.value" .ActiveDays 7}}</dd></div>
+  </dl>
+  <div class="grid-2 weekly-grid">
+    <div>
+      <h3>{{$.T "chart.subjects.h"}}</h3>
+      {{if .Subjects}}
+      <figure class="chartfig" aria-hidden="true">{{.Chart}}</figure>
+      <table class="table">
+        <caption class="sr-only">{{$.T "weekly.chart" .Device.Nickname}}</caption>
+        <thead><tr><th scope="col">{{$.T "col.subject"}}</th><th scope="col" class="num">{{$.T "col.time"}}</th><th scope="col" class="num">{{$.T "col.share"}}</th></tr></thead>
+        <tbody>
+        {{range .Subjects}}<tr><th scope="row">{{$.Subject .Subject}}</th><td class="num">{{$.Minutes .Minutes}}</td><td class="num">{{.Percent}}%</td></tr>{{end}}
+        </tbody>
+      </table>
+      {{else}}
+      <p class="empty">{{$.T "chart.empty"}}</p>
+      {{end}}
+    </div>
+    <div>
+      <h3>{{$.T "weekly.requests"}}</h3>
+      {{if .Requests}}
+      <ul class="list weekly-requests" role="list">
+        {{range .Requests}}
+        <li><span><span class="mono">{{.Host}}</span><span class="sub muted">{{$.Date .CreatedAt}}</span></span>
+          <span class="badge badge-{{.Status}}">{{$.T (printf "requests.status.%s" .Status)}}{{if .Scope}}: {{$.T (printf "requests.scope.%s" .Scope)}}{{end}}</span></li>
+        {{end}}
+      </ul>
+      {{else}}
+      <p class="empty">{{$.T "weekly.requests.none"}}</p>
+      {{end}}
+    </div>
+  </div>
+</section>
+{{end}}
+<p class="hint">{{.T "weekly.note"}}</p>
+{{else}}
+<p class="card empty">{{.T "group.nodevices"}}</p>
+{{end}}
+{{end}}
