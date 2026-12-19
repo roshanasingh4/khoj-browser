@@ -14,10 +14,19 @@
 
 namespace khoj {
 
-// Messages from khoj://learning, for the profile the page is open in.
+// Messages from khoj://learning and the new tab page, for the profile the
+// page is open in.
 class LearningHandler : public content::WebUIMessageHandler {
  public:
-  explicit LearningHandler(const base::FilePath& profile_dir);
+  // The page the handler serves. Each page gets only the messages it sends.
+  enum class Page {
+    // khoj://learning: every message.
+    kLearning,
+    // The new tab page: getLearning for today only, read only.
+    kNewTab,
+  };
+
+  LearningHandler(const base::FilePath& profile_dir, Page page);
   LearningHandler(const LearningHandler&) = delete;
   LearningHandler& operator=(const LearningHandler&) = delete;
   ~LearningHandler() override;
@@ -39,6 +48,7 @@ class LearningHandler : public content::WebUIMessageHandler {
   void ReplyOk(const std::string& callback_id, bool ok);
 
   const base::FilePath profile_dir_;
+  const Page page_;
   base::WeakPtrFactory<LearningHandler> weak_factory_{this};
 };
 

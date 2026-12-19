@@ -99,10 +99,28 @@ bool HasOrganisationPolicies(bool guardian_active) {
 
 }  // namespace
 
-GuardianHandler::GuardianHandler() = default;
+GuardianHandler::GuardianHandler(Page page) : page_(page) {}
 GuardianHandler::~GuardianHandler() = default;
 
 void GuardianHandler::RegisterMessages() {
+  // Read only, for every page: who manages this browser.
+  web_ui()->RegisterMessageCallback(
+      "getManagement",
+      base::BindRepeating(&GuardianHandler::HandleGetManagement,
+                          base::Unretained(this)));
+  if (page_ == Page::kNewTab) {
+    return;
+  }
+  // Read only: the linked dashboard. Its address and the device name are
+  // left out until the page is unlocked.
+  web_ui()->RegisterMessageCallback(
+      "getDashboard",
+      base::BindRepeating(&GuardianHandler::HandleGetDashboard,
+                          base::Unretained(this)));
+  if (page_ == Page::kPrivacy) {
+    return;
+  }
+  // khoj://guardian only: the PIN and everything it protects.
   web_ui()->RegisterMessageCallback(
       "getState", base::BindRepeating(&GuardianHandler::HandleGetState,
                                       base::Unretained(this)));
@@ -121,14 +139,6 @@ void GuardianHandler::RegisterMessages() {
   web_ui()->RegisterMessageCallback(
       "lock", base::BindRepeating(&GuardianHandler::HandleLock,
                                   base::Unretained(this)));
-  web_ui()->RegisterMessageCallback(
-      "getManagement",
-      base::BindRepeating(&GuardianHandler::HandleGetManagement,
-                          base::Unretained(this)));
-  web_ui()->RegisterMessageCallback(
-      "getDashboard",
-      base::BindRepeating(&GuardianHandler::HandleGetDashboard,
-                          base::Unretained(this)));
   web_ui()->RegisterMessageCallback(
       "linkDashboard",
       base::BindRepeating(&GuardianHandler::HandleLinkDashboard,

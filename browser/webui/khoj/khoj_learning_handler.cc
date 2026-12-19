@@ -14,8 +14,8 @@
 
 namespace khoj {
 
-LearningHandler::LearningHandler(const base::FilePath& profile_dir)
-    : profile_dir_(profile_dir) {}
+LearningHandler::LearningHandler(const base::FilePath& profile_dir, Page page)
+    : profile_dir_(profile_dir), page_(page) {}
 
 LearningHandler::~LearningHandler() = default;
 
@@ -23,6 +23,9 @@ void LearningHandler::RegisterMessages() {
   web_ui()->RegisterMessageCallback(
       "getLearning", base::BindRepeating(&LearningHandler::HandleGetLearning,
                                          base::Unretained(this)));
+  if (page_ == Page::kNewTab) {
+    return;
+  }
   web_ui()->RegisterMessageCallback(
       "setSiteSubject",
       base::BindRepeating(&LearningHandler::HandleSetSiteSubject,
@@ -50,7 +53,11 @@ void LearningHandler::ReplyOk(const std::string& callback_id, bool ok) {
 void LearningHandler::HandleGetLearning(const base::ListValue& args) {
   const std::string callback_id = args[0].GetString();
   LearningTracker* tracker = GetLearningTracker();
-  const int days = args.size() > 1 && args[1].is_int() ? args[1].GetInt() : 7;
+  int days = args.size() > 1 && args[1].is_int() ? args[1].GetInt() : 7;
+  // The new tab page shows today's learning time only.
+  if (page_ == Page::kNewTab) {
+    days = 1;
+  }
   if (!tracker) {
     Reply(callback_id, base::Value(base::DictValue()));
     return;

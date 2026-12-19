@@ -15,13 +15,24 @@
 
 namespace khoj {
 
-// Messages from khoj://guardian and khoj://privacy. Every reply is a
-// dictionary. Changing anything needs the page to be unlocked with the PIN
-// (or no PIN to be set yet); unlocking lasts until the page is closed or
-// locked again.
+// Messages from khoj://guardian, khoj://privacy and the new tab page. Every
+// reply is a dictionary. Changing anything needs the page to be unlocked with
+// the PIN (or no PIN to be set yet); unlocking lasts until the page is closed
+// or locked again.
 class GuardianHandler : public content::WebUIMessageHandler {
  public:
-  GuardianHandler();
+  // The page the handler serves. Each page gets only the messages it sends,
+  // so a compromised page cannot reach messages that change settings.
+  enum class Page {
+    // khoj://guardian: every message.
+    kGuardian,
+    // khoj://privacy: getManagement and getDashboard, both read only.
+    kPrivacy,
+    // The new tab page: getManagement only.
+    kNewTab,
+  };
+
+  explicit GuardianHandler(Page page);
   GuardianHandler(const GuardianHandler&) = delete;
   GuardianHandler& operator=(const GuardianHandler&) = delete;
   ~GuardianHandler() override;
@@ -52,6 +63,7 @@ class GuardianHandler : public content::WebUIMessageHandler {
   void OnLinked(const std::string& callback_id, const std::string& error);
   void Reply(const std::string& callback_id, base::DictValue reply);
 
+  const Page page_;
   bool unlocked_ = false;
   base::WeakPtrFactory<GuardianHandler> weak_factory_{this};
 };
