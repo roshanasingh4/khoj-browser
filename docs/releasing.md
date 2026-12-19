@@ -91,7 +91,7 @@ from the computer. Then put the printed certificate fingerprint in
 
 | Certificate SHA-256 | Created | Status |
 | --- | --- | --- |
-| (not created yet) | | |
+| `3e996a8ec3b884fe60e03b4b22944e9a43c7d1a0612a7743148862e95f587f0d` | 2026-12-19 | Active |
 
 ## Cutting a release
 

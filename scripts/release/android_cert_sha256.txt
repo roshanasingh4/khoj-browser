@@ -2,3 +2,4 @@
 # gen_android_key.py prints it. android_signing.py refuses to release an APK
 # signed by any other certificate. Never change it after the first Android
 # release: installed copies only accept updates signed by this certificate.
+3e996a8ec3b884fe60e03b4b22944e9a43c7d1a0612a7743148862e95f587f0d
