@@ -5,9 +5,8 @@
 """Compile Khoj's WebUI pages (webui/) into a C++ header.
 
 The header holds every file the pages serve, with TypeScript turned into
-JavaScript, plus the English and Hindi strings. khoj_ui.cc serves them and
-the safety throttle uses the blocked page, so Khoj needs no GRIT resource
-changes in Chromium.
+JavaScript, plus the English and Hindi strings. khoj_ui.cc serves them, so
+Khoj needs no GRIT resource changes in Chromium.
 
 Usage:
   gen_webui.py --webui webui --out <dir>/khoj_webui_resources.h
@@ -15,7 +14,6 @@ Usage:
 """
 
 import argparse
-import base64
 import json
 import re
 import shutil
@@ -33,10 +31,6 @@ PAGES = {
     'guardian': 'Guardian',
     'learning': 'Learning',
     'update': 'Update',
-}
-# Pages shown as error pages (no URL of their own): one self-contained HTML
-# string with CSS and images inlined. page name -> C++ name.
-INLINE_PAGES = {
     'blocked': 'Blocked',
 }
 SKIP = {'default_shortcuts.json'}
@@ -116,29 +110,6 @@ def page_strings(webui: Path, page: str) -> list[tuple[str, str, str]]:
     return rows
 
 
-def inline_page(webui: Path, page: str) -> str:
-    files = {}
-    for folder in ('shared', page):
-        for f in (webui / folder).iterdir():
-            files[f.name] = f
-    html = next(f for name, f in files.items() if name.endswith('.html'))
-    text = html.read_text(encoding='utf-8')
-
-    def style(match):
-        css = files[match.group(1)].read_text(encoding='utf-8')
-        return f'<style>\n{css}</style>'
-
-    def image(match):
-        data = base64.b64encode(files[match.group(1)].read_bytes()).decode()
-        return f'src="data:image/svg+xml;base64,{data}"'
-
-    text = re.sub(r'<link rel="stylesheet" href="([^"]+)">', style, text)
-    text = re.sub(r'src="([^"]+\.svg)"', image, text)
-    if re.search(r'(href|src)="(?!data:)[^"#]+"', text):
-        sys.exit(f'gen_webui: {page} still references external files')
-    return text
-
-
 def read_blocklist() -> list[str]:
     path = REPO / 'browser' / 'khoj' / 'blocklist.txt'
     domains = []
@@ -198,16 +169,6 @@ def generate(webui: Path, node: list[str], typescript: str | None) -> str:
                            f'        {cxx_literal(hi)}}},')
             out.append('};')
             out.append('')
-    for page, name in INLINE_PAGES.items():
-        out.append(f'inline constexpr std::string_view k{name}PageHtml =')
-        out.append(f'    {cxx_literal(inline_page(webui, page))};')
-        out.append('')
-        out.append(f'inline constexpr LocalizedText k{name}Strings[] = {{')
-        for key, en, hi in page_strings(webui, page):
-            out.append(f'    {{"{key}",\n        {cxx_literal(en)},\n'
-                       f'        {cxx_literal(hi)}}},')
-        out.append('};')
-        out.append('')
     out.append('// Built-in blocklist (browser/khoj/blocklist.txt).')
     out.append('inline constexpr std::string_view kBuiltInBlocklist[] = {')
     for domain in read_blocklist():

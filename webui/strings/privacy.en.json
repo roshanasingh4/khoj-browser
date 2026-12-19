@@ -204,12 +204,20 @@
     "desc": "Row text when not linked."
   },
   "dashboardLinked": {
-    "text": "Linked to $1. Every few hours, Khoj sends daily minutes of learning per subject and the number of blocked pages. Never sites, searches or history.",
+    "text": "Linked to $1. Every few hours, Khoj sends daily minutes of learning per subject and the number of blocked pages. Never history or searches, and a website's name only in a request the student sends.",
     "desc": "Row text when linked. $1 is the dashboard name."
   },
   "dashboardControl": {
     "text": "Guardian controls",
     "desc": "Link to khoj://guardian."
+  },
+  "siteRequestsName": {
+    "text": "Website requests",
+    "desc": "Row title: requests to allow a blocked site."
+  },
+  "siteRequestsWhat": {
+    "text": "Only when a student taps \"Ask my guardian\" on a blocked page and chooses to send it: the website's name (not the full address), the time and an optional note go to the linked dashboard. The dashboard deletes requests after 30 days.",
+    "desc": "What a website request sends, and when."
   },
   "localTitle": {
     "text": "Kept only on this computer",
@@ -230,5 +238,13 @@
   "learningControl": {
     "text": "My learning",
     "desc": "Link to khoj://learning."
+  },
+  "siteListsName": {
+    "text": "Blocked and allowed websites",
+    "desc": "Row title: the guardian's own website lists."
+  },
+  "siteListsWhat": {
+    "text": "The websites a guardian blocked or allowed, and the student's requests for the last 30 days. Removing the guardian PIN clears them.",
+    "desc": "What the website lists keep."
   }
 }

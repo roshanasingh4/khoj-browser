@@ -224,6 +224,27 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--teal); outl
 
 .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-top: 24px; }
 
+.site-group { margin-top: 24px; }
+.site-group h3 { margin: 0; font-size: var(--step-0); font-weight: 650; color: var(--text); }
+.site-group > .muted { margin: 8px 0 0; }
+.site-list { margin: 10px 0 0; padding: 0; list-style: none; }
+.site-list li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 4px 12px;
+  padding: 8px 0;
+  border-top: 1px solid var(--line);
+}
+.site-list li:last-child { border-bottom: 1px solid var(--line); }
+.site-text { display: grid; gap: 2px; min-width: 0; }
+.site-host { color: var(--text); font-size: var(--step-0); font-weight: 600; }
+.site-meta { color: var(--text-2); font-size: var(--step--1); }
+.site-note { color: var(--text); overflow-wrap: anywhere; }
+.site-buttons { display: flex; flex-wrap: wrap; gap: 0 8px; }
+#sites-status:empty { display: none; }
+
 .footnote { margin-top: 48px; max-width: 60ch; font-size: var(--step--1); color: var(--text-2); }
 
 @media (prefers-reduced-motion: reduce) {
