@@ -149,6 +149,10 @@ Android uses the same code with a few platform branches
 - Page strings named `<key>Android` replace `<key>` on Android (set up in
   `khoj_ui.cc`; preview with `?platform=android`). Pages read the
   `platform` string to leave out what Android lacks, such as extensions.
+- Chromium's Android strings call the browser "Chrome" even in Chromium
+  builds. `apply_branding.py` changes "Chrome" and "Google Chrome" to "Khoj"
+  in the Android string files and their translations, but leaves other
+  products (Chrome Web Store, ChromeOS) alone.
 - Patch 0006 keeps `ConfigDirPolicyLoader` in Android builds, so guardian
   settings work as on a computer.
 - `khoj://update` opens the APK download in the tab. Android installs it

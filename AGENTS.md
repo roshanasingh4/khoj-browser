@@ -26,6 +26,7 @@ python3 scripts/gen_ci_workflow.py --check           # generated workflow is cur
 python3 scripts/gen_webui.py --out /tmp/khoj/khoj_webui_resources.h
 python3 scripts/classifier_ref.py --check            # classifier test cases
 python3 -m unittest discover scripts/release         # release tools
+python3 -m unittest scripts/test_apply_branding.py   # branding string rules
 (cd server && go vet ./... && go test ./...)         # dashboard server
 ```
 

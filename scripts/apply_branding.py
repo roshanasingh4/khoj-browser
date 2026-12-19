@@ -38,10 +38,20 @@ STRING_GRDS = [
     'components/components_chromium_strings.grd',
     'extensions/strings/extensions_strings.grd',
 ]
+# Android's strings name the browser "Chrome" even in Chromium builds. Only
+# the browser's own name changes; Google products and services keep theirs.
+ANDROID_STRING_GRDS = [
+    'chrome/browser/ui/android/strings/android_chrome_strings.grd',
+    'components/browser_ui/strings/android/browser_ui_strings.grd',
+]
 
 # Transliterations of "Chromium" used by translations, per language.
 TRANSLITERATIONS = {
     'hi': ['क्रोमियम'],
+}
+# Transliterations of "Chrome", for the Android strings.
+ANDROID_TRANSLITERATIONS = {
+    'hi': ['क्रोम'],
 }
 
 # The link naming the Chromium open-source project (About page credit) keeps
@@ -49,6 +59,10 @@ TRANSLITERATIONS = {
 PROTECT_SOURCE = re.compile(r'(<ph name="BEGIN_LINK_CHROMIUM">.*?</ph>)Chromium(<ph name="END_LINK_CHROMIUM">)', re.S)
 PROTECT_XTB = re.compile(r'(<ph name="BEGIN_LINK_CHROMIUM"\s*/>)([^<]*)(<ph name="END_LINK_CHROMIUM"\s*/>)')
 WORD = re.compile(r'\bChromium\b')
+# "Chrome" or "Google Chrome" as the browser's name, but not in names such as
+# ChromeOS, Chrome OS, Chrome Web Store, Chrome Enterprise or Chrome Remote
+# Desktop, which are other products.
+CHROME_WORD = re.compile(r'(?:\bGoogle )?\bChrome\b(?![ -]?(?:OS\b|Web Store|Enterprise|Remote Desktop|book))')
 SENTINEL = '\uE000KHOJ_KEEP\uE000'
 
 
@@ -207,19 +221,26 @@ def grd_files(root, grd_path):
     return sources, xtbs
 
 
-def rebrand_source(text):
+def rebrand_text(text, word):
+    """Replaces the brand word in message text, leaving <ex> examples alone."""
+    parts = re.split(r'(<ex>.*?</ex>)', text, flags=re.S)
+    return ''.join(part if part.startswith('<ex>') else word.sub(PRODUCT, part) for part in parts)
+
+
+def rebrand_source(text, word=WORD):
     def message(match):
         body = PROTECT_SOURCE.sub(lambda m: m.group(1) + SENTINEL + m.group(2), match.group(2))
-        body = WORD.sub(PRODUCT, body).replace(SENTINEL, 'Chromium')
+        body = rebrand_text(body, word).replace(SENTINEL, 'Chromium')
         return match.group(1) + body + match.group(3)
     return re.sub(r'(<message\b[^>]*>)(.*?)(</message>)', message, text, flags=re.S)
 
 
-def rebrand_translation(text, lang):
+def rebrand_translation(text, lang, word=WORD, transliterations=None):
     text = PROTECT_XTB.sub(lambda m: m.group(1) + SENTINEL + m.group(3), text)
-    text = WORD.sub(PRODUCT, text)
-    for word in TRANSLITERATIONS.get(lang.split('-')[0], []):
-        text = text.replace(word, PRODUCT)
+    text = word.sub(PRODUCT, text)
+    table = TRANSLITERATIONS if transliterations is None else transliterations
+    for native in table.get(lang.split('-')[0], []):
+        text = text.replace(native, PRODUCT)
     return text
 
 
@@ -233,12 +254,14 @@ def restore_protected(original, rebranded):
 def strings(src):
     grd_reader = import_grit(src)
     total_messages = total_translations = 0
-    for rel in STRING_GRDS:
+    jobs = [(rel, WORD, TRANSLITERATIONS) for rel in STRING_GRDS]
+    jobs += [(rel, CHROME_WORD, ANDROID_TRANSLITERATIONS) for rel in ANDROID_STRING_GRDS]
+    for rel, word, transliterations in jobs:
         grd = (src / rel).resolve()
         old_ids, root = message_ids(grd_reader, grd)
         sources, xtbs = grd_files(root, grd)
         for source in sources:
-            source.write_text(rebrand_source(source.read_text(encoding='utf-8')), encoding='utf-8')
+            source.write_text(rebrand_source(source.read_text(encoding='utf-8'), word), encoding='utf-8')
         new_ids, _ = message_ids(grd_reader, grd)
         if [n for n, _ in old_ids] != [n for n, _ in new_ids]:
             sys.exit(f'{rel}: message list changed while rebranding')
@@ -251,12 +274,12 @@ def strings(src):
                 continue
             text = xtb.read_text(encoding='utf-8')
 
-            def retarget(match, lang=lang):
+            def retarget(match, lang=lang, word=word, transliterations=transliterations):
                 old_id, body = match.group(1), match.group(2)
                 if old_id not in remap:
                     return match.group(0)
                 new_id = remap[old_id]
-                new_body = restore_protected(body, rebrand_translation(body, lang))
+                new_body = restore_protected(body, rebrand_translation(body, lang, word, transliterations))
                 return f'<translation id="{new_id}">{new_body}</translation>'
 
             updated = pattern.sub(retarget, text)
