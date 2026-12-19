@@ -49,3 +49,68 @@ jobs:
         run: python scripts/khoj_build.py --workdir "${{ env.KHOJ_WORK }}" configure
       - name: Compile Khoj files
         run: python scripts/khoj_build.py --workdir "${{ env.KHOJ_WORK }}" check --jobs 4
+
+  android:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 330
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Prepare runner
+        run: bash scripts/ci/prepare_runner.sh android
+      - name: Fetch Chromium source
+        run: python scripts/khoj_build.py --workdir "${{ env.KHOJ_WORK }}" fetch
+      - name: Apply Khoj patches
+        run: python scripts/khoj_build.py --workdir "${{ env.KHOJ_WORK }}" patch
+      - name: Configure
+        run: python scripts/khoj_build.py --workdir "${{ env.KHOJ_WORK }}" configure
+      - name: Compile Khoj files
+        run: python scripts/khoj_build.py --workdir "${{ env.KHOJ_WORK }}" check --jobs 4
+
+  linux:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 330
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Prepare runner
+        run: bash scripts/ci/prepare_runner.sh linux
+      - name: Fetch Chromium source
+        run: python scripts/khoj_build.py --workdir "${{ env.KHOJ_WORK }}" fetch
+      - name: Apply Khoj patches
+        run: python scripts/khoj_build.py --workdir "${{ env.KHOJ_WORK }}" patch
+      - name: Configure
+        run: python scripts/khoj_build.py --workdir "${{ env.KHOJ_WORK }}" configure
+      - name: Compile Khoj files
+        run: python scripts/khoj_build.py --workdir "${{ env.KHOJ_WORK }}" check --jobs 4
+
+  # 32-bit Android: catches size and integer-width mistakes that only show
+  # on a 32-bit target.
+  android-arm:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 330
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Prepare runner
+        run: bash scripts/ci/prepare_runner.sh android-arm
+      - name: Fetch Chromium source
+        run: python scripts/khoj_build.py --workdir "${{ env.KHOJ_WORK }}" fetch
+      - name: Apply Khoj patches
+        run: python scripts/khoj_build.py --workdir "${{ env.KHOJ_WORK }}" patch
+      - name: Configure
+        run: python scripts/khoj_build.py --workdir "${{ env.KHOJ_WORK }}" configure
+      - name: Compile Khoj files
+        run: python scripts/khoj_build.py --workdir "${{ env.KHOJ_WORK }}" check --jobs 4

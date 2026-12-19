@@ -6,8 +6,11 @@
 
 #include <memory>
 
+#include "base/no_destructor.h"
 #include "chrome/browser/khoj/khoj_dashboard.h"
 #include "chrome/browser/khoj/khoj_learning.h"
+#include "chrome/browser/khoj/khoj_prefs.h"
+#include "chrome/browser/khoj/khoj_site_rules.h"
 #include "chrome/browser/khoj/khoj_update.h"
 
 namespace khoj {
@@ -30,12 +33,15 @@ void StartServices() {
   if (g_services) {
     return;
   }
+  // The language chosen on khoj://welcome, for pages and learning labels.
+  LoadPageLanguage();
   g_services = new Services();
   g_services->learning = std::make_unique<LearningTracker>();
   g_services->dashboard =
       std::make_unique<DashboardClient>(g_services->learning.get());
   g_services->update = std::make_unique<UpdateChecker>();
   g_services->learning->Start();
+  GetSiteRules();
   g_services->dashboard->Start();
   g_services->update->Start();
 }
@@ -59,6 +65,19 @@ LearningTracker* GetLearningTracker() {
 
 DashboardClient* GetDashboardClient() {
   return g_services ? g_services->dashboard.get() : nullptr;
+}
+
+SiteRules* GetSiteRules() {
+  // Created on first use, which can come before StartServices(): tabs that
+  // are restored at start-up are checked against the guardian's list too.
+  // Never destroyed; its last file write finishes before shutdown.
+  static base::NoDestructor<SiteRules> rules;
+  static bool started = false;
+  if (!started) {
+    started = true;
+    rules->Start();
+  }
+  return rules.get();
 }
 
 UpdateChecker* GetUpdateChecker() {

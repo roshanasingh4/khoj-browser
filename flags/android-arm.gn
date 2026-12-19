@@ -1,0 +1,13 @@
+# Khoj: 32-bit Android GN arguments (appended to common.gn). Built on Linux.
+target_os = "android"
+
+# 32-bit ARM, for budget phones (often Android Go devices with 1 to 2 GB of
+# memory) that run only 32-bit apps. Chromium treats these as low-end
+# devices and optimises the build for size and memory.
+target_cpu = "arm"
+
+# The same app identity as the 64-bit build (flags/android.gn): one app, two
+# builds. Chromium gives each build its own version code, so Android
+# installs the right one and updates keep working.
+chrome_public_manifest_package = "io.github.roshanasingh4.khoj"
+android_channel = "stable"

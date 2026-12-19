@@ -1,0 +1,54 @@
+Subject: Open khoj://welcome on the first start of a new profile
+Purpose: Khoj's welcome page asks for the language of Khoj's pages (Hindi
+  or English) and whether a guardian is setting up the browser. It opens
+  once, on the first start of a new regular profile, in place of What's New
+  and the new tab page (Chromium's first-run screen is already skipped by
+  patch 0008). Command-line URLs, Incognito, Guest and crash recovery keep
+  Chromium's behaviour.
+  - startup_browser_creator_impl.cc: DetermineStartupTabs() asks
+    khoj::TakeWelcomeTab(), which checks Profile::IsNewProfile() and a
+    profile pref so the page opens only once.
+  - BUILD.gn: //chrome/browser/ui/startup depends on
+    //chrome/browser/khoj:prefs.
+Origin: khoj
+License: BSD-3-Clause
+
+diff --git a/chrome/browser/ui/startup/BUILD.gn b/chrome/browser/ui/startup/BUILD.gn
+index 8318ebe..a7d9263 100644
+--- a/chrome/browser/ui/startup/BUILD.gn
++++ b/chrome/browser/ui/startup/BUILD.gn
+@@ -223,6 +223,7 @@ source_set("impl") {
+       "//chrome/browser/custom_handlers",
+       "//chrome/browser/extensions",
+       "//chrome/browser/headless:command_processor",
++      "//chrome/browser/khoj:prefs",
+       "//chrome/browser/lifetime",
+       "//chrome/browser/obsolete_system",
+       "//chrome/browser/prefs",
+diff --git a/chrome/browser/ui/startup/startup_browser_creator_impl.cc b/chrome/browser/ui/startup/startup_browser_creator_impl.cc
+index 76fae29..09bbebf 100644
+--- a/chrome/browser/ui/startup/startup_browser_creator_impl.cc
++++ b/chrome/browser/ui/startup/startup_browser_creator_impl.cc
+@@ -26,6 +26,7 @@
+ #include "chrome/browser/custom_handlers/protocol_handler_registry_factory.h"
+ #include "chrome/browser/defaults.h"
+ #include "chrome/browser/headless/headless_command_processor.h"
++#include "chrome/browser/khoj/khoj_prefs.h"
+ #include "chrome/browser/lifetime/application_lifetime_desktop.h"
+ #include "chrome/browser/prefs/session_startup_pref.h"
+ #include "chrome/browser/profiles/keep_alive/profile_keep_alive_types.h"
+@@ -675,6 +676,14 @@ StartupBrowserCreatorImpl::DetermineStartupTabs(
+       return {std::move(distribution_tabs), launch_result};
+     }
+ 
++    // Khoj: the first start of a new profile opens khoj://welcome (language,
++    // then guardian setup) instead of What's New and the new tab page.
++    if (khoj::TakeWelcomeTab(profile_)) {
++      AppendTabs(StartupTabs({StartupTab(GURL(khoj::kWelcomeURL))}), &tabs);
++      AppendTabs(pinned_tabs, &tabs);
++      return {std::move(tabs), launch_result};
++    }
++
+     // Whether a first run experience was or will be shown as part of this
+     // startup.
+     bool has_first_run_experience = false;

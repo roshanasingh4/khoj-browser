@@ -14,15 +14,21 @@
 #include "base/functional/bind.h"
 #include "base/memory/ref_counted_memory.h"
 #include "base/strings/string_util.h"
+#include "build/build_config.h"
 #include "chrome/browser/browser_process.h"
+#include "chrome/browser/khoj/khoj_prefs.h"
 #include "chrome/browser/khoj/khoj_strings.h"
 #include "chrome/browser/khoj/khoj_webui_resources.h"
 #include "chrome/browser/profiles/profile.h"
+#include "chrome/browser/khoj/khoj_safety_throttle.h"
 #include "chrome/browser/khoj/khoj_services.h"
 #include "chrome/browser/khoj/khoj_update.h"
+#include "chrome/browser/ui/webui/khoj/khoj_blocked_handler.h"
 #include "chrome/browser/ui/webui/khoj/khoj_guardian_handler.h"
 #include "chrome/browser/ui/webui/khoj/khoj_learning_handler.h"
+#include "chrome/browser/ui/webui/khoj/khoj_report_handler.h"
 #include "chrome/browser/ui/webui/khoj/khoj_update_handler.h"
+#include "chrome/browser/ui/webui/khoj/khoj_welcome_handler.h"
 #include "chrome/browser/search_engines/template_url_service_factory.h"
 #include "chrome/browser/search_engines/ui_thread_search_terms_data.h"
 #include "chrome/browser/ui/webui/favicon_source.h"
@@ -87,6 +93,20 @@ void SetUpSource(Profile* profile,
       "style-src 'self' chrome://resources;");
 
   std::map<std::string, std::string> strings = LocalizedStrings(texts);
+#if BUILDFLAG(IS_ANDROID)
+  // A string named "<key>Android" replaces "<key>" on Android ("this device"
+  // instead of "this computer", phone-specific advice).
+  constexpr std::string_view kAndroidSuffix = "Android";
+  for (const auto& [key, value] : LocalizedStrings(texts)) {
+    if (key.size() > kAndroidSuffix.size() && key.ends_with(kAndroidSuffix)) {
+      strings[key.substr(0, key.size() - kAndroidSuffix.size())] = value;
+    }
+  }
+  // Lets pages leave out what a platform lacks (extensions on Android).
+  strings["platform"] = "android";
+#else
+  strings["platform"] = "desktop";
+#endif
   for (const auto& [key, value] : extra_strings) {
     strings[key] = value;
   }
@@ -157,7 +177,9 @@ std::string AvailableUpdateVersion() {
   const UpdateChecker::Status status = checker->status();
   if (status != UpdateChecker::Status::kAvailable &&
       status != UpdateChecker::Status::kDownloaded &&
-      status != UpdateChecker::Status::kDownloadFailed) {
+      status != UpdateChecker::Status::kDownloadFailed &&
+      status != UpdateChecker::Status::kInstallFailed &&
+      status != UpdateChecker::Status::kRestartRequired) {
     return std::string();
   }
   return checker->available()->version;
@@ -166,17 +188,36 @@ std::string AvailableUpdateVersion() {
 }  // namespace
 
 KhojUI::KhojUI(content::WebUI* web_ui, const std::string& host)
+    : KhojUI(web_ui, host, GURL()) {}
+
+KhojUI::KhojUI(content::WebUI* web_ui,
+               const std::string& host,
+               const GURL& url)
     : content::WebUIController(web_ui) {
   Profile* profile = Profile::FromWebUI(web_ui);
-  if (host == kNewTabHost) {
+  // The language chosen on khoj://welcome, if any.
+  LoadPageLanguage();
+  if (host == kBlockedHost) {
+    SetUpSource(profile, host, kBlockedResources, kBlockedStrings, {});
+    web_ui->AddMessageHandler(std::make_unique<BlockedHandler>(url));
+  } else if (host == kNewTabHost) {
     SetUpSource(profile, host, kNewTabResources, kNewTabStrings,
                 {{"searchUrl", SearchUrlTemplate(profile)},
                  {"defaultShortcuts", std::string(kDefaultShortcutsJson)},
+                 {"ncertClasses", std::string(kNcertClassesJson)},
                  {"faviconBase", "chrome://favicon2/"},
                  {"updateVersion", AvailableUpdateVersion()}});
     content::URLDataSource::Add(
         profile, std::make_unique<FaviconSource>(
                      profile, chrome::FaviconUrlFormat::kFavicon2));
+    // Today's learning time and the guardian status, both read on the
+    // device.
+    web_ui->AddMessageHandler(
+        std::make_unique<LearningHandler>(profile->GetPath()));
+    web_ui->AddMessageHandler(std::make_unique<GuardianHandler>());
+  } else if (host == kWelcomeHost) {
+    SetUpSource(profile, host, kWelcomeResources, kWelcomeStrings, {});
+    web_ui->AddMessageHandler(std::make_unique<WelcomeHandler>());
   } else if (host == kLearningHost) {
     SetUpSource(profile, host, kLearningResources, kLearningStrings, {});
     web_ui->AddMessageHandler(
@@ -187,8 +228,13 @@ KhojUI::KhojUI(content::WebUI* web_ui, const std::string& host)
                  {"chromiumVersion", std::string(kChromiumVersion)}});
     web_ui->AddMessageHandler(std::make_unique<UpdateHandler>(profile));
   } else if (host == kGuardianHost) {
-    SetUpSource(profile, host, kGuardianResources, kGuardianStrings, {});
+    SetUpSource(profile, host, kGuardianResources, kGuardianStrings,
+                {{"autoInstallSupported",
+                  AutoInstallSupportedOnPlatform() ? "true" : "false"}});
     web_ui->AddMessageHandler(std::make_unique<GuardianHandler>());
+  } else if (host == kReportHost) {
+    SetUpSource(profile, host, kReportResources, kReportStrings, {});
+    web_ui->AddMessageHandler(std::make_unique<ReportHandler>(profile));
   } else {
     SetUpSource(profile, host, kPrivacyResources, kPrivacyStrings,
                 ProtectionStates(profile));
@@ -248,6 +294,15 @@ KhojLearningUIConfig::CreateWebUIController(content::WebUI* web_ui,
   return std::make_unique<KhojUI>(web_ui, kLearningHost);
 }
 
+KhojBlockedUIConfig::KhojBlockedUIConfig()
+    : WebUIConfig(content::kChromeUIScheme, kBlockedHost) {}
+
+std::unique_ptr<content::WebUIController>
+KhojBlockedUIConfig::CreateWebUIController(content::WebUI* web_ui,
+                                           const GURL& url) {
+  return std::make_unique<KhojUI>(web_ui, kBlockedHost, url);
+}
+
 KhojUpdateUIConfig::KhojUpdateUIConfig()
     : WebUIConfig(content::kChromeUIScheme, kUpdateHost) {}
 
@@ -255,6 +310,30 @@ std::unique_ptr<content::WebUIController>
 KhojUpdateUIConfig::CreateWebUIController(content::WebUI* web_ui,
                                           const GURL& url) {
   return std::make_unique<KhojUI>(web_ui, kUpdateHost);
+}
+
+KhojWelcomeUIConfig::KhojWelcomeUIConfig()
+    : WebUIConfig(content::kChromeUIScheme, kWelcomeHost) {}
+
+bool KhojWelcomeUIConfig::IsWebUIEnabled(
+    content::BrowserContext* browser_context) {
+  // The language choice is browser-wide; Incognito and Guest cannot set it.
+  return !Profile::FromBrowserContext(browser_context)->IsOffTheRecord();
+}
+
+std::unique_ptr<content::WebUIController>
+KhojWelcomeUIConfig::CreateWebUIController(content::WebUI* web_ui,
+                                           const GURL& url) {
+  return std::make_unique<KhojUI>(web_ui, kWelcomeHost);
+}
+
+KhojReportUIConfig::KhojReportUIConfig()
+    : WebUIConfig(content::kChromeUIScheme, kReportHost) {}
+
+std::unique_ptr<content::WebUIController>
+KhojReportUIConfig::CreateWebUIController(content::WebUI* web_ui,
+                                          const GURL& url) {
+  return std::make_unique<KhojUI>(web_ui, kReportHost);
 }
 
 }  // namespace khoj

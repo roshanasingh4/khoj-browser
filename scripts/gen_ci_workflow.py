@@ -37,7 +37,7 @@ on:
   workflow_call:
     inputs:
       platform:
-        description: windows or macos
+        description: windows, macos, linux, android or android-arm
         type: string
         required: true
       runner:
@@ -48,6 +48,10 @@ on:
         description: Parallel compile jobs
         type: number
         required: true
+    secrets:
+      KHOJ_SAFE_BROWSING_API_KEY:
+        description: Google API key restricted to the Safe Browsing API
+        required: false
     outputs:
       finished:
         description: "true when a stage finished the build"
@@ -78,6 +82,9 @@ def stage_job(n):
     prepare = '''      - name: Fetch Chromium source
         run: python scripts/khoj_build.py --workdir "${{ env.KHOJ_WORK }}" fetch
       - name: Apply Khoj patches
+        # Only this step sees the Safe Browsing key (patches/khoj/0007).
+        env:
+          KHOJ_SAFE_BROWSING_API_KEY: ${{ secrets.KHOJ_SAFE_BROWSING_API_KEY }}
         run: python scripts/khoj_build.py --workdir "${{ env.KHOJ_WORK }}" patch
       - name: Configure
         run: python scripts/khoj_build.py --workdir "${{ env.KHOJ_WORK }}" configure
@@ -136,11 +143,20 @@ def stage_job(n):
           retention-days: 14
           if-no-files-found: error
       - uses: {SETUP_NODE}
-        if: steps.build.outputs.finished == 'true'
+        if: steps.build.outputs.finished == 'true' && !startsWith(inputs.platform, 'android')
         with:
           node-version: 26
+      # On Linux the smoke tests run the installed package, which also tests
+      # the .deb itself and its AppArmor profile (Ubuntu 24.04 only lets
+      # programs with one use the sandbox's user namespaces).
+      - name: Install the Linux package
+        if: steps.build.outputs.finished == 'true' && inputs.platform == 'linux'
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q ./dist/khoj-*-linux-x64.deb
+          echo "KHOJ_SMOKE_BROWSER=/opt/khoj/chrome" >> "$GITHUB_ENV"
       - name: Smoke tests
-        if: steps.build.outputs.finished == 'true'
+        if: steps.build.outputs.finished == 'true' && !startsWith(inputs.platform, 'android')
         run: python scripts/khoj_build.py --workdir "${{{{ env.KHOJ_WORK }}}}" smoke
 
 '''

@@ -74,5 +74,77 @@
   "updateAvailable": {
     "text": "Khoj $1 is available. Update now",
     "desc": "Notice when an update is available. $1 is the version."
+  },
+  "searchButton": {
+    "text": "Search",
+    "desc": "Button that runs the new-tab search."
+  },
+  "learningTitle": {
+    "text": "Today's learning",
+    "desc": "Heading of the card with today's learning time."
+  },
+  "learningTotalLabel": {
+    "text": "Learning time today: $1",
+    "desc": "Accessible label for today's total. $1 is a duration such as 45 min."
+  },
+  "learningEmpty": {
+    "text": "Time on learning sites today will show here. It stays on this device.",
+    "desc": "Shown when there is no learning time today."
+  },
+  "learningOpen": {
+    "text": "See all learning time",
+    "desc": "Link from the card to khoj://learning."
+  },
+  "minutesShort": {
+    "text": "$1 min",
+    "desc": "A duration in minutes. $1 is a number."
+  },
+  "hoursMinutesShort": {
+    "text": "$1 h $2 min",
+    "desc": "A duration. $1 is hours and $2 is minutes."
+  },
+  "ncertTitle": {
+    "text": "NCERT books",
+    "desc": "Heading of the card with NCERT shortcuts."
+  },
+  "ncertChooseClass": {
+    "text": "Choose your class",
+    "desc": "Label for the class choice on the NCERT card."
+  },
+  "ncertClassLabel": {
+    "text": "Class $1",
+    "desc": "Accessible label for a class button. $1 is the class number."
+  },
+  "ncertSubjectsLabel": {
+    "text": "Subjects",
+    "desc": "Accessible label for the list of subjects."
+  },
+  "ncertSubjectLabel": {
+    "text": "Search for $1 books for class $2",
+    "desc": "Accessible label for a subject link. $1 is the subject, $2 the class."
+  },
+  "ncertQuery": {
+    "text": "NCERT class $1 $2 book",
+    "desc": "Search typed for a subject. $1 is the class number, $2 the subject."
+  },
+  "ncertAllBooks": {
+    "text": "All NCERT textbooks",
+    "desc": "Link to the NCERT textbook site."
+  },
+  "protectedGuardian": {
+    "text": "Protected by your guardian",
+    "desc": "Badge when a guardian set up Khoj. Links to khoj://privacy."
+  },
+  "protectedSchool": {
+    "text": "Protected by your school",
+    "desc": "Badge when a school manages the browser."
+  },
+  "protectedBoth": {
+    "text": "Protected by your guardian and school",
+    "desc": "Badge when both a guardian and a school set rules."
+  },
+  "reportLink": {
+    "text": "Report a problem",
+    "desc": "Footer link to khoj://report."
   }
 }

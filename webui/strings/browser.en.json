@@ -1,0 +1,22 @@
+{
+  "toolbarButton": {
+    "text": "Khoj",
+    "desc": "Name of the Khoj button in the browser toolbar."
+  },
+  "toolbarTooltip": {
+    "text": "Khoj: learning time, guardian settings and privacy",
+    "desc": "Tooltip and accessible description of the Khoj toolbar button."
+  },
+  "menuLearning": {
+    "text": "Learning time",
+    "desc": "Menu item that opens khoj://learning."
+  },
+  "menuGuardian": {
+    "text": "Guardian settings",
+    "desc": "Menu item that opens khoj://guardian."
+  },
+  "menuPrivacy": {
+    "text": "Privacy",
+    "desc": "Menu item that opens khoj://privacy."
+  }
+}

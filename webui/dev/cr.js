@@ -66,7 +66,11 @@ const handlers = {
     sessionStorage.removeItem(DASH_KEY); return {ok: true};
   },
   ...learningMock(),
+  ...welcomeMock(),
   ...updateMock(),
+  ...reportMock(),
+  ...blockedMock(),
+  ...sitesMock(),
 };
 
 // khoj://learning: sample data; preview the empty state with ?empty=1 and a
@@ -129,21 +133,58 @@ function learningMock() {
   };
 }
 
+// khoj://welcome: the chosen language is kept for this tab, and the page's
+// ?lang= follows it, as the browser rebuilds the page in that language.
+function welcomeMock() {
+  const LKEY = 'khoj.dev.language';
+  return {
+    getPageLanguage() {
+      const chosen = sessionStorage.getItem(LKEY);
+      return {language: chosen || new URLSearchParams(location.search).get('lang') || 'en',
+              chosen: !!chosen};
+    },
+    setPageLanguage(language) {
+      if (language !== 'en' && language !== 'hi') return {ok: false};
+      sessionStorage.setItem(LKEY, language);
+      const url = new URL(location.href);
+      url.searchParams.set('lang', language);
+      history.replaceState(null, '', url);
+      return {ok: true};
+    },
+  };
+}
+
 // khoj://update: ?state=available|upToDate|notConfigured|checkFailed|downloaded
+//   |installing|restartRequired|installFailed
+// Automatic install: &auto=school|guardian|schoolOff, and for an update that
+// must be installed by hand &eligibility=sameChromium|notPerUser.
+// (add &platform=android for the Android version of the page)
 function updateMock() {
   const params = new URLSearchParams(location.search);
   let status = params.get('state') || 'available';
-  let progress = 0;
+  let progress = status === 'installing' ? 40 : 0;
+  const withVersion = ['available', 'downloading', 'downloaded', 'downloadFailed',
+                       'installing', 'restartRequired', 'installFailed'];
+  const failed = status === 'installFailed';
   const base = () => ({status, currentVersion: '0.1.0', lastChecked: '18 Dec 2026, 4:05 pm',
     progress, fileName: status === 'downloaded' ? 'khoj-0.2.0-windows-x64-setup.exe' : '',
-    ...(['available', 'downloading', 'downloaded', 'downloadFailed'].includes(status) ? {
+    ...(withVersion.includes(status) ? {
       version: '0.2.0', released: '2026-12-20', critical: false, canDownload: true, sizeMb: 142,
-      notesUrl: 'https://github.com/roshanasingh4/khoj-browser/releases/tag/v0.2.0'} : {})});
+      notesUrl: 'https://github.com/roshanasingh4/khoj-browser/releases/tag/v0.2.0'} : {}),
+    autoInstall: {
+      supported: params.get('platform') !== 'android',
+      setting: params.get('auto') || (status === 'installing' || status === 'restartRequired' || failed ? 'school' : 'off'),
+      eligibility: params.get('eligibility') || 'eligible',
+      restartVersion: status === 'restartRequired' ? '0.2.0' : '',
+      nextRetry: failed ? '19 Dec 2026, 6:05 pm' : '',
+      log: failed ? [{time: '19 Dec 2026, 4:05 pm', code: 'download'},
+                     {time: '19 Dec 2026, 5:05 pm', code: 'mismatch'}] : [],
+    }});
   return {
     getStatus() {
-      if (status === 'downloading') {
+      if (status === 'downloading' || status === 'installing') {
         progress = Math.min(100, progress + 9);
-        if (progress >= 100) status = 'downloaded';
+        if (progress >= 100) status = status === 'installing' ? 'restartRequired' : 'downloaded';
       }
       if (status === 'checking') status = 'available';
       return base();
@@ -151,6 +192,126 @@ function updateMock() {
     checkNow() { status = 'checking'; return base(); },
     download() { status = 'downloading'; progress = 0; return base(); },
     showInFolder() { return base(); },
+    restart() { return base(); },
+  };
+}
+
+// khoj://report: browser facts for the report. ?guardian=1 previews a
+// guardian PIN with approved extensions and a linked dashboard.
+function reportMock() {
+  const params = new URLSearchParams(location.search);
+  const android = params.get('platform') === 'android';
+  const guardian = params.has('guardian');
+  return {
+    getReportInfo() {
+      return {khojVersion: '0.1.0', chromiumVersion: '159.0.8154.113',
+              os: android ? 'Android' : 'Windows NT', osVersion: android ? '14' : '10.0.22631',
+              arch: android ? 'arm64' : 'x86_64', guardian,
+              extensionMode: android ? 'unavailable' : (guardian ? 'approved' : 'all'),
+              dashboard: guardian, familyDns: true, safeBrowsing: true};
+    },
+  };
+}
+
+// khoj://blocked (BlockedHandler): ?reason=adult|filter|guardian|allowed|unknown
+// (default guardian), ?dash=linked|old|none (default linked),
+// ?request=pending|unsent|approved|denied|expired, ?nopin=1, ?noback=1.
+// The guardian PIN is 1234; a note containing "offline" fails to send.
+function blockedMock() {
+  const params = new URLSearchParams(location.search);
+  const RKEY = 'khoj.dev.blocked';
+  const hi = params.get('lang') === 'hi';
+  let reason = params.get('reason') || 'guardian';
+  const dash = params.get('dash') || 'linked';
+  const requestParam = params.get('request');
+  const load = () => {
+    const stored = JSON.parse(sessionStorage.getItem(RKEY) || 'null');
+    if (stored) return stored;
+    if (!requestParam) return null;
+    return {status: requestParam === 'unsent' ? 'pending' : requestParam,
+            scope: requestParam === 'approved' ? 'today' : '',
+            note: requestParam === 'denied' ? '' : 'I need it for my science project.',
+            time: hi ? '10:15 am' : '10:15 am', toDashboard: true,
+            sent: requestParam !== 'unsent'};
+  };
+  if (requestParam === 'approved') reason = 'allowed';
+  let failures = 0;
+  const state = () => {
+    const request = load();
+    return {host: 'videos.example-site.com', reason, canAsk: reason === 'guardian',
+            hasPin: !params.has('nopin'), canGoBack: !params.has('noback'),
+            retryAfterSeconds: 0,
+            dashboard: {linked: dash !== 'none', acceptsRequests: dash === 'linked',
+                        serverName: dash === 'none' ? '' : 'Sunrise Public School'},
+            ...(request ? {request} : {})};
+  };
+  return {
+    getBlockState() { return state(); },
+    checkAgain() { return state(); },
+    approveWithPin(pin, scope) {
+      if (reason !== 'guardian') return {ok: false, error: 'not_blocked'};
+      if (pin !== '1234') {
+        failures++;
+        return {ok: false, error: 'wrong_pin', retryAfterSeconds: failures >= 5 ? 30 : 0};
+      }
+      reason = 'allowed';
+      sessionStorage.removeItem(RKEY);
+      return {ok: true, scope};
+    },
+    sendRequest(note) {
+      if (dash === 'none') return {ok: false, error: 'not_linked'};
+      if (dash === 'old') return {ok: false, error: 'unsupported'};
+      if (/offline/i.test(note)) return {ok: false, error: 'network'};
+      sessionStorage.setItem(RKEY, JSON.stringify({status: 'pending', scope: '', note,
+          time: new Date().toLocaleTimeString(hi ? 'hi-IN' : 'en-IN', {hour: 'numeric', minute: '2-digit'}),
+          toDashboard: true, sent: true}));
+      return {ok: true};
+    },
+    openSite() { location.search = params.toString().replace(/reason=\w+/, '') + '&reason=allowed'; return {ok: true}; },
+    goBack() { return {ok: true}; },
+    newTab() { location.href = '/newtab/' + location.search; return {ok: true}; },
+  };
+}
+
+// khoj://guardian websites panel (GuardianHandler getSites/changeSite).
+function sitesMock() {
+  const SKEY = 'khoj.dev.sites';
+  const load = () => JSON.parse(sessionStorage.getItem(SKEY) || 'null') || {
+    blocked: ['example-games.com', 'videos.example-site.com'],
+    allowed: [{host: 'chat.example-site.com', scope: 'today'}],
+    requests: [
+      {host: 'videos.example-site.com', note: 'I need it for my science project.', time: '10:15 am',
+       status: 'pending', scope: '', toDashboard: true, blocked: true},
+      {host: 'example-games.com', note: '', time: '17 Dec, 6:40 pm', status: 'denied', scope: '',
+       toDashboard: false, blocked: true}],
+  };
+  const save = s => sessionStorage.setItem(SKEY, JSON.stringify(s));
+  const reply = s => ({ok: true, ...s, maxSites: 500});
+  return {
+    getSites() { return unlocked ? reply(load()) : {ok: false, error: 'locked'}; },
+    changeSite(action, host) {
+      if (!unlocked) return {ok: false, error: 'locked'};
+      const s = load();
+      host = String(host).trim().toLowerCase().replace(/^https?:\/\//, '').split('/')[0];
+      if (!/^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(host)) return {ok: false, error: 'invalid'};
+      const decide = (status, scope) => s.requests.forEach(r => {
+        if (r.host === host && r.status === 'pending') { r.status = status; r.scope = scope; }
+      });
+      const unallow = () => { s.allowed = s.allowed.filter(a => a.host !== host); };
+      switch (action) {
+        case 'block': if (!s.blocked.includes(host)) s.blocked.push(host); unallow(); break;
+        case 'unblock': s.blocked = s.blocked.filter(b => b !== host); break;
+        case 'allowToday': case 'allowAlways': {
+          const scope = action === 'allowToday' ? 'today' : 'always';
+          unallow(); s.allowed.push({host, scope}); decide('approved', scope); break;
+        }
+        case 'deny': decide('denied', ''); break;
+        case 'removeApproval': unallow(); break;
+      }
+      s.requests.forEach(r => { r.blocked = s.blocked.includes(r.host) && !s.allowed.some(a => a.host === r.host); });
+      save(s);
+      return reply(s);
+    },
   };
 }
 

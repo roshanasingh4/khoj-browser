@@ -14,9 +14,12 @@
 #include "base/time/time.h"
 #include "base/i18n/time_formatting.h"
 #include "base/strings/utf_string_conversions.h"
+#include "base/system/sys_info.h"
+#include "build/build_config.h"
 #include "chrome/browser/browser_process.h"
 #include "chrome/browser/khoj/khoj_dashboard.h"
 #include "chrome/browser/khoj/khoj_services.h"
+#include "chrome/browser/khoj/khoj_site_rules.h"
 #include "net/base/network_interfaces.h"
 #include "components/policy/core/common/policy_map.h"
 #include "components/policy/core/common/policy_namespace.h"
@@ -31,39 +34,6 @@ namespace {
 constexpr base::TaskTraits kFileTaskTraits = {
     base::MayBlock(), base::TaskPriority::USER_BLOCKING,
     base::TaskShutdownBehavior::BLOCK_SHUTDOWN};
-
-// Wrong PINs: after 5 in a row, wait 30 seconds, doubling up to an hour.
-// Kept for the browser session, across pages.
-struct Attempts {
-  int failures = 0;
-  base::TimeTicks retry_at;
-};
-
-Attempts& GetAttempts() {
-  // Trivially destructible, so a plain function-local static is fine.
-  static Attempts attempts;
-  return attempts;
-}
-
-int RetryAfterSeconds() {
-  const base::TimeDelta left = GetAttempts().retry_at - base::TimeTicks::Now();
-  return left.is_positive() ? static_cast<int>(left.InSecondsF()) + 1 : 0;
-}
-
-void RecordAttempt(bool ok) {
-  Attempts& attempts = GetAttempts();
-  if (ok) {
-    attempts = Attempts();
-    return;
-  }
-  ++attempts.failures;
-  if (attempts.failures >= 5) {
-    const int doublings = std::min(attempts.failures - 5, 7);
-    attempts.retry_at = base::TimeTicks::Now() +
-                        std::min(base::Seconds(30) * (1 << doublings),
-                                 base::Hours(1));
-  }
-}
 
 // Re-reads every policy source so a guardian change applies right away.
 void RefreshPolicies() {
@@ -132,6 +102,12 @@ void GuardianHandler::RegisterMessages() {
       base::BindRepeating(&GuardianHandler::HandleLinkDashboard,
                           base::Unretained(this)));
   web_ui()->RegisterMessageCallback(
+      "getSites", base::BindRepeating(&GuardianHandler::HandleGetSites,
+                                      base::Unretained(this)));
+  web_ui()->RegisterMessageCallback(
+      "changeSite", base::BindRepeating(&GuardianHandler::HandleChangeSite,
+                                        base::Unretained(this)));
+  web_ui()->RegisterMessageCallback(
       "unlinkDashboard",
       base::BindRepeating(&GuardianHandler::HandleUnlinkDashboard,
                           base::Unretained(this)));
@@ -161,7 +137,7 @@ void GuardianHandler::ReplyState(const std::string& callback_id,
   reply.Set("hasPin", state.has_pin);
   reply.Set("unlocked", unlocked_);
   reply.Set("settings", SettingsToDict(state.settings));
-  reply.Set("retryAfterSeconds", RetryAfterSeconds());
+  reply.Set("retryAfterSeconds", PinRetryAfterSeconds());
   reply.Set("organisation", HasOrganisationPolicies(state.has_pin));
   Reply(callback_id, std::move(reply));
 }
@@ -199,7 +175,7 @@ void GuardianHandler::OnPinSet(const std::string& callback_id, bool ok) {
 void GuardianHandler::HandleUnlock(const base::ListValue& args) {
   const std::string callback_id = args[0].GetString();
   const std::string pin = args[1].GetString();
-  if (RetryAfterSeconds() > 0) {
+  if (PinRetryAfterSeconds() > 0) {
     OnVerified(callback_id, false);
     return;
   }
@@ -211,7 +187,7 @@ void GuardianHandler::HandleUnlock(const base::ListValue& args) {
       base::BindOnce(
           [](base::WeakPtr<GuardianHandler> handler, std::string callback_id,
              bool ok) {
-            RecordAttempt(ok);
+            RecordPinAttempt(ok);
             if (handler) {
               handler->OnVerified(callback_id, ok);
             }
@@ -223,7 +199,7 @@ void GuardianHandler::OnVerified(const std::string& callback_id, bool ok) {
   unlocked_ = ok;
   base::DictValue reply;
   reply.Set("ok", ok);
-  reply.Set("retryAfterSeconds", RetryAfterSeconds());
+  reply.Set("retryAfterSeconds", PinRetryAfterSeconds());
   Reply(callback_id, std::move(reply));
 }
 
@@ -255,8 +231,18 @@ void GuardianHandler::HandleRemovePin(const base::ListValue& args) {
   base::ThreadPool::PostTaskAndReplyWithResult(
       FROM_HERE, kFileTaskTraits,
       base::BindOnce([] { return RemoveGuardian(GuardianDir()); }),
-      base::BindOnce(&GuardianHandler::OnWritten, weak_factory_.GetWeakPtr(),
-                     callback_id));
+      base::BindOnce(
+          [](base::WeakPtr<GuardianHandler> handler, std::string callback_id,
+             bool ok) {
+            if (ok) {
+              // The guardian's website lists and approvals go with the PIN.
+              GetSiteRules()->Clear();
+            }
+            if (handler) {
+              handler->OnWritten(callback_id, ok);
+            }
+          },
+          weak_factory_.GetWeakPtr(), callback_id));
 }
 
 void GuardianHandler::OnWritten(const std::string& callback_id, bool ok) {
@@ -316,8 +302,14 @@ void GuardianHandler::OnDashboardState(const std::string& callback_id,
                 ? std::string()
                 : base::UTF16ToUTF8(
                       base::TimeFormatFriendlyDateAndTime(state.last_report)));
-  // The computer's own name, as a starting point for the guardian.
+  // The device's own name, as a starting point for the guardian: the
+  // computer's name, or the phone or tablet model on Android.
+#if BUILDFLAG(IS_ANDROID)
+  reply.Set("suggestedDeviceName",
+            base::SysInfo::HardwareModelName().substr(0, 64));
+#else
   reply.Set("suggestedDeviceName", net::GetHostName().substr(0, 64));
+#endif
   // Only the guardian may see the dashboard link details.
   if (!unlocked_) {
     reply.Set("serverUrl", std::string());
@@ -364,6 +356,121 @@ void GuardianHandler::HandleUnlinkDashboard(const base::ListValue& args) {
         }
       },
       weak_factory_.GetWeakPtr(), callback_id));
+}
+
+base::DictValue GuardianHandler::SitesReply() {
+  base::DictValue reply;
+  reply.Set("ok", unlocked_);
+  if (!unlocked_) {
+    return reply;
+  }
+  const SiteLists lists = GetSiteRules()->lists();
+  base::ListValue blocked;
+  for (const std::string& host : lists.blocked) {
+    blocked.Append(host);
+  }
+  base::ListValue allowed;
+  for (const std::string& host : lists.allowed) {
+    base::DictValue entry;
+    entry.Set("host", host);
+    entry.Set("scope", "always");
+    allowed.Append(std::move(entry));
+  }
+  for (const std::string& host : lists.today) {
+    base::DictValue entry;
+    entry.Set("host", host);
+    entry.Set("scope", "today");
+    allowed.Append(std::move(entry));
+  }
+  base::ListValue requests;
+  for (const SiteRequest& request : lists.requests) {
+    base::DictValue entry;
+    entry.Set("host", request.host);
+    entry.Set("note", request.note);
+    entry.Set("time", base::UTF16ToUTF8(
+                          base::TimeFormatFriendlyDateAndTime(request.created)));
+    const char* status = "pending";
+    switch (request.status) {
+      case SiteRequest::Status::kPending:
+        break;
+      case SiteRequest::Status::kApproved:
+        status = "approved";
+        break;
+      case SiteRequest::Status::kDenied:
+        status = "denied";
+        break;
+      case SiteRequest::Status::kExpired:
+        status = "expired";
+        break;
+    }
+    entry.Set("status", status);
+    entry.Set("scope", !request.scope ? ""
+                       : *request.scope == ApprovalScope::kToday ? "today"
+                                                                 : "always");
+    entry.Set("toDashboard", request.to_dashboard);
+    // Still blocked by the guardian's list, so a decision here matters.
+    entry.Set("blocked", GetSiteRules()->IsBlockedByGuardian(request.host));
+    requests.Append(std::move(entry));
+  }
+  reply.Set("blocked", std::move(blocked));
+  reply.Set("allowed", std::move(allowed));
+  reply.Set("requests", std::move(requests));
+  reply.Set("maxSites", static_cast<int>(kMaxSiteRules));
+  return reply;
+}
+
+void GuardianHandler::HandleGetSites(const base::ListValue& args) {
+  const std::string callback_id = args[0].GetString();
+  GetSiteRules()->WhenLoaded(base::BindOnce(
+      [](base::WeakPtr<GuardianHandler> handler, std::string callback_id) {
+        if (handler) {
+          handler->Reply(callback_id, handler->SitesReply());
+        }
+      },
+      weak_factory_.GetWeakPtr(), callback_id));
+}
+
+// [callbackId, action, host]. Actions: "block", "unblock", "allowToday",
+// "allowAlways", "deny", "removeApproval". Replies with the lists, plus
+// "error": "locked", "invalid" or "full".
+void GuardianHandler::HandleChangeSite(const base::ListValue& args) {
+  const std::string callback_id = args[0].GetString();
+  if (!unlocked_ || !GetSiteRules()->loaded() || args.size() < 3 ||
+      !args[1].is_string() || !args[2].is_string()) {
+    base::DictValue reply = SitesReply();
+    reply.Set("error", "locked");
+    Reply(callback_id, std::move(reply));
+    return;
+  }
+  const std::string action = args[1].GetString();
+  const std::string host = NormalizeSiteHost(args[2].GetString());
+  SiteRules* rules = GetSiteRules();
+  std::string error;
+  if (host.empty()) {
+    error = "invalid";
+  } else if (action == "block") {
+    if (!rules->AddBlocked(host)) {
+      error = "full";
+    }
+  } else if (action == "unblock") {
+    rules->RemoveBlocked(host);
+  } else if (action == "allowToday" || action == "allowAlways") {
+    if (!rules->Approve(host, action == "allowToday" ? ApprovalScope::kToday
+                                                    : ApprovalScope::kAlways)) {
+      error = "full";
+    }
+  } else if (action == "deny") {
+    rules->Deny(host);
+  } else if (action == "removeApproval") {
+    rules->RemoveApproval(host);
+  } else {
+    error = "invalid";
+  }
+  base::DictValue reply = SitesReply();
+  if (!error.empty()) {
+    reply.Set("error", error);
+  }
+  Reply(callback_id, std::move(reply));
 }
 
 }  // namespace khoj

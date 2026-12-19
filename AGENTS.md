@@ -7,10 +7,21 @@ Read [ARCHITECTURE.md](ARCHITECTURE.md) first, then the decision records in
 
 - **Never build Chromium locally.** All browser builds run on free GitHub
   Actions runners (`build.yml`). To check C++ quickly, run the
-  `compile-check` workflow (about an hour).
+  `compile-check` workflow (about an hour). Android builds on Ubuntu runners
+  (`build.yml` with platforms `android` or `all`), and its `android-smoke`
+  job tests the APK on an emulator (`scripts/android_smoke_test.mjs`).
+  The 32-bit Android build for budget phones is platform `android-arm`.
+  Linux x64 also builds on Ubuntu (platforms `linux` or `all`); its smoke
+  test installs the `.deb` and runs the installed browser.
+- App icons come from `scripts/make_icons.py` (needs `rsvg-convert`) and are
+  committed under `branding/`. Only macOS's `Assets.car` is compiled during
+  the macOS build, because it needs Xcode.
+- Code that differs on Android uses `BUILDFLAG(IS_ANDROID)`. Android has no
+  extensions, no desktop browser windows and its own new tab page.
 - Web pages can be previewed locally without a build:
   `node webui/dev/server.mjs`, then open `http://localhost:8411/<page>/`.
-  Add `?lang=hi` for Hindi, and the page's mock options (see `webui/dev/cr.js`).
+  Add `?lang=hi` for Hindi, `?platform=android` for the Android version, and
+  the page's mock options (see `webui/dev/cr.js`).
 - `.github/workflows/staged-build.yml` is generated. Edit
   `scripts/gen_ci_workflow.py` and regenerate; never edit it by hand.
 
@@ -22,6 +33,7 @@ python3 scripts/gen_ci_workflow.py --check           # generated workflow is cur
 python3 scripts/gen_webui.py --out /tmp/khoj/khoj_webui_resources.h
 python3 scripts/classifier_ref.py --check            # classifier test cases
 python3 -m unittest discover scripts/release         # release tools
+python3 -m unittest scripts/test_apply_branding.py   # branding string rules
 (cd server && go vet ./... && go test ./...)         # dashboard server
 ```
 

@@ -1,0 +1,76 @@
+<!doctype html>
+<!-- Copyright (c) 2026 The Khoj Authors. Use of this source code is governed by a BSD-style license. -->
+<html dir="$i18n{textdirection}" lang="$i18n{language}">
+<head>
+  <meta charset="utf-8">
+  <meta name="color-scheme" content="light dark">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>$i18n{title}</title>
+  <link rel="stylesheet" href="khoj_base.css">
+  <link rel="stylesheet" href="welcome.css">
+</head>
+<body>
+  <div class="page">
+    <header class="masthead">
+      <img class="mark" src="khoj-logo.svg" alt="" width="28" height="28">
+      <span class="wordmark">$i18n{productName}</span>
+    </header>
+
+    <main class="main">
+      <ol class="steps" aria-label="$i18n{stepsLabel}">
+        <li class="step" id="step-dot-language"><span class="visually-hidden">$i18n{stepLanguageName}</span></li>
+        <li class="step" id="step-dot-guardian"><span class="visually-hidden">$i18n{stepGuardianName}</span></li>
+      </ol>
+
+      <!-- Step 1: the language of Khoj's pages. -->
+      <section class="card" id="step-language" aria-labelledby="language-title">
+        <p class="eyebrow" id="language-step">$i18n{stepOneOfTwo}</p>
+        <h1 class="title" id="language-title" tabindex="-1">$i18n{welcomeTitle}</h1>
+        <p class="lede">$i18n{languageLede}</p>
+        <div class="choices" role="group" aria-labelledby="language-title">
+          <button type="button" class="choice" data-language="hi" lang="hi" aria-pressed="false">
+            <span class="choice-glyph" aria-hidden="true">अ</span>
+            <span class="choice-text">
+              <span class="choice-name">$i18n{languageHindi}</span>
+              <span class="choice-note">$i18n{languageHindiNote}</span>
+            </span>
+          </button>
+          <button type="button" class="choice" data-language="en" lang="en" aria-pressed="false">
+            <span class="choice-glyph" aria-hidden="true">A</span>
+            <span class="choice-text">
+              <span class="choice-name">$i18n{languageEnglish}</span>
+              <span class="choice-note">$i18n{languageEnglishNote}</span>
+            </span>
+          </button>
+        </div>
+        <p class="hint">$i18n{languageHint}</p>
+        <p class="error" id="language-error" role="alert" hidden>$i18n{languageError}</p>
+      </section>
+
+      <!-- Step 2: guardian setup, or not now. -->
+      <section class="card" id="step-guardian" aria-labelledby="guardian-title" hidden>
+        <p class="eyebrow">$i18n{stepTwoOfTwo}</p>
+        <h1 class="title" id="guardian-title" tabindex="-1">$i18n{guardianTitle}</h1>
+        <p class="lede">$i18n{guardianLede}</p>
+        <ul class="points">
+          <li>$i18n{guardianPointFilter}</li>
+          <li>$i18n{guardianPointPin}</li>
+          <li>$i18n{guardianPointPrivate}</li>
+        </ul>
+        <div class="actions">
+          <a class="primary" href="chrome://guardian">$i18n{guardianYes}</a>
+          <a class="secondary" href="chrome://newtab">$i18n{guardianNotNow}</a>
+        </div>
+        <p class="hint">$i18n{guardianLater}</p>
+        <p class="back"><a href="?step=language" id="back-to-language">$i18n{changeLanguage}</a></p>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <a href="chrome://privacy">$i18n{privacyLink}</a>
+    </footer>
+  </div>
+  <script type="module" src="strings.m.js"></script>
+  <script type="module" src="welcome.js"></script>
+</body>
+</html>

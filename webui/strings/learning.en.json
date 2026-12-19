@@ -15,6 +15,10 @@
     "text": "Time you spent learning in Khoj, worked out on this computer. If something looks wrong, you can correct it.",
     "desc": "Introduction."
   },
+  "ledeAndroid": {
+    "text": "Time you spent learning in Khoj, worked out on this device. If something looks wrong, you can correct it.",
+    "desc": "Android variant of the string above, shown on phones and tablets."
+  },
   "rangeLabel": {
     "text": "Time period",
     "desc": "Label of the 7/30 day switch."
@@ -119,6 +123,10 @@
     "text": "Nothing on this page leaves this computer.",
     "desc": "Sharing notice when not linked."
   },
+  "notSharedAndroid": {
+    "text": "Nothing on this page leaves this device.",
+    "desc": "Android variant of the string above, shown on phones and tablets."
+  },
   "aboutTitle": {
     "text": "How this works",
     "desc": "Heading of the explanation."
@@ -127,13 +135,25 @@
     "text": "Time counts while a learning page is in front and you are using the computer, or while a lesson video plays.",
     "desc": "How time is measured."
   },
+  "aboutMeasuredAndroid": {
+    "text": "Time counts while a learning page is open on screen in Khoj.",
+    "desc": "Android variant of the string above, shown on phones and tablets."
+  },
   "aboutStored": {
     "text": "Khoj keeps sites, subjects and topics for 90 days on this computer. It never keeps page addresses, titles or searches.",
     "desc": "What is stored."
   },
+  "aboutStoredAndroid": {
+    "text": "Khoj keeps sites, subjects and topics for 90 days on this device. It never keeps page addresses, titles or searches.",
+    "desc": "Android variant of the string above, shown on phones and tablets."
+  },
   "aboutIncognito": {
     "text": "Incognito and Guest windows are never counted.",
     "desc": "Incognito note."
+  },
+  "aboutIncognitoAndroid": {
+    "text": "Incognito tabs are never counted.",
+    "desc": "Android variant of the string above, shown on phones and tablets."
   },
   "clearHistory": {
     "text": "Delete my learning history",
@@ -142,6 +162,10 @@
   "clearConfirm": {
     "text": "Delete all learning time on this computer? This can't be undone.",
     "desc": "Confirmation before deleting."
+  },
+  "clearConfirmAndroid": {
+    "text": "Delete all learning time on this device? This can't be undone.",
+    "desc": "Android variant of the string above, shown on phones and tablets."
   },
   "cleared": {
     "text": "Deleted.",

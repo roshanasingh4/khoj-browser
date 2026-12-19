@@ -27,10 +27,19 @@ inline constexpr char kGuardianHost[] = "guardian";
 inline constexpr char kLearningHost[] = "learning";
 // chrome://update, shown as khoj://update.
 inline constexpr char kUpdateHost[] = "update";
+// chrome://welcome, shown as khoj://welcome: opened on the first start of a
+// new profile (patches/khoj/0008).
+inline constexpr char kWelcomeHost[] = "welcome";
+
+// chrome://report, shown as khoj://report ("Report a problem").
+inline constexpr char kReportHost[] = "report";
 
 class KhojUI : public content::WebUIController {
  public:
   KhojUI(content::WebUI* web_ui, const std::string& host);
+  // `url` is the page's address, for pages that read its query
+  // (khoj://blocked).
+  KhojUI(content::WebUI* web_ui, const std::string& host, const GURL& url);
   KhojUI(const KhojUI&) = delete;
   KhojUI& operator=(const KhojUI&) = delete;
   ~KhojUI() override;
@@ -73,9 +82,36 @@ class KhojLearningUIConfig : public content::WebUIConfig {
       const GURL& url) override;
 };
 
+// chrome://blocked, shown as khoj://blocked: the page Khoj opens instead of
+// a blocked site (chrome/browser/khoj/khoj_safety_throttle.h).
+class KhojBlockedUIConfig : public content::WebUIConfig {
+ public:
+  KhojBlockedUIConfig();
+  std::unique_ptr<content::WebUIController> CreateWebUIController(
+      content::WebUI* web_ui,
+      const GURL& url) override;
+};
+
 class KhojUpdateUIConfig : public content::WebUIConfig {
  public:
   KhojUpdateUIConfig();
+  std::unique_ptr<content::WebUIController> CreateWebUIController(
+      content::WebUI* web_ui,
+      const GURL& url) override;
+};
+
+class KhojWelcomeUIConfig : public content::WebUIConfig {
+ public:
+  KhojWelcomeUIConfig();
+  bool IsWebUIEnabled(content::BrowserContext* browser_context) override;
+  std::unique_ptr<content::WebUIController> CreateWebUIController(
+      content::WebUI* web_ui,
+      const GURL& url) override;
+};
+
+class KhojReportUIConfig : public content::WebUIConfig {
+ public:
+  KhojReportUIConfig();
   std::unique_ptr<content::WebUIController> CreateWebUIController(
       content::WebUI* web_ui,
       const GURL& url) override;

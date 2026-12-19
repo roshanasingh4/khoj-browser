@@ -8,10 +8,18 @@
 2. Icons: copies branding/overlay/ over the source tree.
 3. Install identity: Windows install folder, registry/ProgIDs, Active Setup
    and toast-activator GUIDs, and the macOS profile folder, so Khoj never
-   collides with an installed Chromium.
+   collides with an installed Chromium. Also the Android app name (its
+   package name is a GN argument in flags/android.gn).
 4. User-visible strings: "Chromium" -> "Khoj" in the *chromium_strings*
    resources, re-keying every translation with GRIT's own message IDs so
    Hindi and other translations keep working.
+4b. Linux: the .deb package's name, install folder, menu entry and
+   metadata, plus the profile, school policy and desktop-file names, so Khoj
+   installs next to (never over) Chromium.
+5. Management wording: Chromium's "Managed by your organization" sign,
+   which guardian controls also trigger (they are policies), says
+   "Protected by your guardian or school" in English and Hindi. Other
+   languages keep Chromium's translation, which is still true.
 
 Every edit asserts it found what it expected; an upstream change makes this
 script fail loudly instead of producing a half-branded browser.
@@ -37,10 +45,20 @@ STRING_GRDS = [
     'components/components_chromium_strings.grd',
     'extensions/strings/extensions_strings.grd',
 ]
+# Android's strings name the browser "Chrome" even in Chromium builds. Only
+# the browser's own name changes; Google products and services keep theirs.
+ANDROID_STRING_GRDS = [
+    'chrome/browser/ui/android/strings/android_chrome_strings.grd',
+    'components/browser_ui/strings/android/browser_ui_strings.grd',
+]
 
 # Transliterations of "Chromium" used by translations, per language.
 TRANSLITERATIONS = {
     'hi': ['क्रोमियम'],
+}
+# Transliterations of "Chrome", for the Android strings.
+ANDROID_TRANSLITERATIONS = {
+    'hi': ['क्रोम'],
 }
 
 # The link naming the Chromium open-source project (About page credit) keeps
@@ -48,6 +66,10 @@ TRANSLITERATIONS = {
 PROTECT_SOURCE = re.compile(r'(<ph name="BEGIN_LINK_CHROMIUM">.*?</ph>)Chromium(<ph name="END_LINK_CHROMIUM">)', re.S)
 PROTECT_XTB = re.compile(r'(<ph name="BEGIN_LINK_CHROMIUM"\s*/>)([^<]*)(<ph name="END_LINK_CHROMIUM"\s*/>)')
 WORD = re.compile(r'\bChromium\b')
+# "Chrome" or "Google Chrome" as the browser's name, but not in names such as
+# ChromeOS, Chrome OS, Chrome Web Store, Chrome Enterprise or Chrome Remote
+# Desktop, which are other products.
+CHROME_WORD = re.compile(r'(?:\bGoogle )?\bChrome\b(?![ -]?(?:OS\b|Web Store|Enterprise|Remote Desktop|book))')
 SENTINEL = '\uE000KHOJ_KEEP\uE000'
 
 
@@ -140,6 +162,99 @@ def install_modes(src):
     log('macOS profile directory updated')
 
 
+# 3b. Android app name -------------------------------------------------------
+
+def android_names(src):
+    """The launcher name and widget titles of the Android app."""
+    path = src / 'chrome/android/java/res_chromium_base/values/channel_constants.xml'
+    edits = [
+        ('<string name="app_name" translatable="false">Chromium</string>',
+         f'<string name="app_name" translatable="false">{PRODUCT}</string>'),
+        ('<string name="bookmark_widget_title" translatable="false">Chromium bookmarks</string>',
+         f'<string name="bookmark_widget_title" translatable="false">{PRODUCT} bookmarks</string>'),
+        ('<string name="search_widget_title" translatable="false">Chromium search</string>',
+         f'<string name="search_widget_title" translatable="false">{PRODUCT} search</string>'),
+        ('<string name="quick_action_search_widget_title" translatable="false">Chromium quick action search</string>',
+         f'<string name="quick_action_search_widget_title" translatable="false">{PRODUCT} quick action search</string>'),
+    ]
+    for old, new in edits:
+        replace_exact(path, old, new)
+    log('Android app name updated')
+
+
+# 3c. Linux identity --------------------------------------------------------
+REPO_URL = 'https://github.com/roshanasingh4/khoj-browser'
+LINUX_PACKAGE = 'khoj-browser'
+LINUX_INFO = {
+    'PACKAGE': LINUX_PACKAGE,
+    'SNAPNAME': LINUX_PACKAGE,
+    'INSTALLDIR': '/opt/khoj',
+    'ENROLLMENTDIR': '/etc/khoj/policies/enrollment',
+    'MENUNAME': PRODUCT,
+    'SHORTDESC': 'A safe, private web browser for students',
+    'FULLDESC': ('Khoj is a web browser for students, guardians and schools. '
+                 'It keeps data on the device, filters unsafe sites and shows '
+                 'time spent learning.'),
+    'MAINTNAME': COMPANY,
+    'MAINTMAIL': 'roshanasingh4@users.noreply.github.com',
+    'PRODUCTURL': REPO_URL,
+    'DEVELOPER_NAME': COMPANY,
+    'BUGTRACKERURL': f'{REPO_URL}/issues',
+    'HELPURL': REPO_URL,
+    'RDN': BUNDLE_ID,
+}
+
+
+def linux_names(src):
+    """Package metadata (chrome/installer/linux) and Linux file names."""
+    path = src / 'chrome/installer/linux/common/chromium-browser.info'
+    lines = []
+    seen = set()
+    for line in path.read_text().splitlines():
+        key = line.split('=', 1)[0]
+        if key in LINUX_INFO:
+            line = f'{key}="{LINUX_INFO[key]}"'
+            seen.add(key)
+        lines.append(line)
+    missing = set(LINUX_INFO) - seen
+    if missing:
+        sys.exit(f'{path}: missing keys {sorted(missing)}')
+    path.write_text('\n'.join(lines) + '\n')
+
+    # Profile folder: ~/.config/khoj instead of ~/.config/chromium.
+    replace_exact(src / 'chrome/common/chrome_paths_linux.cc',
+                  'std::string data_dir_basename = "chromium";',
+                  'std::string data_dir_basename = "khoj";')
+    # School policies: /etc/khoj/policies instead of /etc/chromium/policies.
+    replace_exact(src / 'components/policy/core/common/policy_paths.cc',
+                  'const char kPolicyPath[] = "/etc/chromium/policies";',
+                  'const char kPolicyPath[] = "/etc/khoj/policies";')
+    # The .desktop file and icon the package installs are named after
+    # PACKAGE; the browser must use the same names so the taskbar shows
+    # Khoj's icon and "set as default browser" works.
+    replace_exact(src / 'base/version_info/nix/version_extra_utils.cc',
+                  'return "chromium-browser.desktop";',
+                  f'return "{LINUX_PACKAGE}.desktop";')
+    replace_exact(src / 'chrome/browser/shell_integration_linux.cc',
+                  'return "chromium-browser";', f'return "{LINUX_PACKAGE}";')
+    log('Linux package and file names updated')
+
+    # Chromium's .deb installs Google's apt signing key and adds Google's
+    # Chrome apt repository (dl.google.com) on install, and a daily cron job
+    # adds it back. Khoj has no apt repository (it updates through
+    # khoj://update), and the machine must not contact Google every day, so
+    # both are removed. Uninstalling still cleans up any old copies.
+    replace_exact(src / 'chrome/installer/linux/debian/postinst',
+                  '## MAIN ##\ninstall_key\ninstall_deb822_sources\n',
+                  '## MAIN ##\n# Khoj adds no apt repository or signing key.\n')
+    (src / 'chrome/installer/linux/common/repo.cron').write_text(
+        '#!/bin/sh\n'
+        '# Khoj adds no apt repository, so there is nothing to check.\n'
+        '# Khoj updates itself through khoj://update.\n'
+        'exit 0\n')
+    log('Linux package adds no Google apt repository')
+
+
 # 4. Strings ---------------------------------------------------------------
 def import_grit(src):
     sys.path.insert(0, str(src / 'tools' / 'grit'))
@@ -186,19 +301,26 @@ def grd_files(root, grd_path):
     return sources, xtbs
 
 
-def rebrand_source(text):
+def rebrand_text(text, word):
+    """Replaces the brand word in message text, leaving <ex> examples alone."""
+    parts = re.split(r'(<ex>.*?</ex>)', text, flags=re.S)
+    return ''.join(part if part.startswith('<ex>') else word.sub(PRODUCT, part) for part in parts)
+
+
+def rebrand_source(text, word=WORD):
     def message(match):
         body = PROTECT_SOURCE.sub(lambda m: m.group(1) + SENTINEL + m.group(2), match.group(2))
-        body = WORD.sub(PRODUCT, body).replace(SENTINEL, 'Chromium')
+        body = rebrand_text(body, word).replace(SENTINEL, 'Chromium')
         return match.group(1) + body + match.group(3)
     return re.sub(r'(<message\b[^>]*>)(.*?)(</message>)', message, text, flags=re.S)
 
 
-def rebrand_translation(text, lang):
+def rebrand_translation(text, lang, word=WORD, transliterations=None):
     text = PROTECT_XTB.sub(lambda m: m.group(1) + SENTINEL + m.group(3), text)
-    text = WORD.sub(PRODUCT, text)
-    for word in TRANSLITERATIONS.get(lang.split('-')[0], []):
-        text = text.replace(word, PRODUCT)
+    text = word.sub(PRODUCT, text)
+    table = TRANSLITERATIONS if transliterations is None else transliterations
+    for native in table.get(lang.split('-')[0], []):
+        text = text.replace(native, PRODUCT)
     return text
 
 
@@ -212,12 +334,14 @@ def restore_protected(original, rebranded):
 def strings(src):
     grd_reader = import_grit(src)
     total_messages = total_translations = 0
-    for rel in STRING_GRDS:
+    jobs = [(rel, WORD, TRANSLITERATIONS) for rel in STRING_GRDS]
+    jobs += [(rel, CHROME_WORD, ANDROID_TRANSLITERATIONS) for rel in ANDROID_STRING_GRDS]
+    for rel, word, transliterations in jobs:
         grd = (src / rel).resolve()
         old_ids, root = message_ids(grd_reader, grd)
         sources, xtbs = grd_files(root, grd)
         for source in sources:
-            source.write_text(rebrand_source(source.read_text(encoding='utf-8')), encoding='utf-8')
+            source.write_text(rebrand_source(source.read_text(encoding='utf-8'), word), encoding='utf-8')
         new_ids, _ = message_ids(grd_reader, grd)
         if [n for n, _ in old_ids] != [n for n, _ in new_ids]:
             sys.exit(f'{rel}: message list changed while rebranding')
@@ -230,12 +354,12 @@ def strings(src):
                 continue
             text = xtb.read_text(encoding='utf-8')
 
-            def retarget(match, lang=lang):
+            def retarget(match, lang=lang, word=word, transliterations=transliterations):
                 old_id, body = match.group(1), match.group(2)
                 if old_id not in remap:
                     return match.group(0)
                 new_id = remap[old_id]
-                new_body = restore_protected(body, rebrand_translation(body, lang))
+                new_body = restore_protected(body, rebrand_translation(body, lang, word, transliterations))
                 return f'<translation id="{new_id}">{new_body}</translation>'
 
             updated = pattern.sub(retarget, text)
@@ -245,10 +369,97 @@ def strings(src):
     log(f'strings: {total_messages} messages, {total_translations} translations re-keyed')
 
 
+# 5. Management wording ----------------------------------------------------
+# (resource file, message name, English source, Hindi translation). Only the
+# messages for a manager Chromium cannot name: guardian controls (policies
+# from a folder, patches/khoj/0004) and a school's Group Policy or MDM look
+# the same to Chromium, so the wording must be true for both. Messages that
+# name a manager's domain keep Chromium's wording. Placeholders keep their
+# names; Hindi uses the .xtb form <ph name="..." />.
+MANAGEMENT_STRINGS = [
+    ('chrome/app/generated_resources.grd', 'IDS_MANAGED',
+     'Protected by your guardian or school',
+     'आपके अभिभावक या स्कूल द्वारा सुरक्षित'),
+    ('chrome/app/generated_resources.grd', 'IDS_MANAGED_WITH_HYPERLINK',
+     'Your <ph name="BEGIN_LINK">&lt;a href="$1"&gt;</ph>browser is protected'
+     '<ph name="END_LINK">&lt;/a&gt;</ph> by your guardian or school',
+     'आपके अभिभावक या स्कूल ने यह <ph name="BEGIN_LINK" />ब्राउज़र सुरक्षित'
+     '<ph name="END_LINK" /> किया है'),
+    ('chrome/app/generated_resources.grd', 'IDS_CONTROLLED_SETTING_POLICY',
+     'This setting is set by your guardian or school.',
+     'यह सेटिंग आपके अभिभावक या स्कूल ने तय की है।'),
+    ('components/components_strings.grd', 'IDS_MANAGEMENT_SUBTITLE',
+     'Your browser is protected by your guardian or school',
+     'आपका ब्राउज़र आपके अभिभावक या स्कूल द्वारा सुरक्षित है'),
+    ('chrome/app/chromium_strings.grd', 'IDS_MANAGEMENT_DIALOG_BROWSER_MANAGED',
+     f'{PRODUCT} is protected by your guardian or school',
+     f'{PRODUCT} आपके अभिभावक या स्कूल द्वारा सुरक्षित है'),
+]
+
+
+def reword(body, text):
+    """Replaces a message body, keeping its surrounding whitespace."""
+    lead = re.match(r'\s*', body).group(0)
+    trail = re.search(r'\s*$', body).group(0)
+    return lead + text + trail
+
+
+def management_strings(src):
+    grd_reader = import_grit(src)
+    for rel in sorted({entry[0] for entry in MANAGEMENT_STRINGS}):
+        overrides = {name: (en, hi) for grd_rel, name, en, hi in MANAGEMENT_STRINGS
+                     if grd_rel == rel}
+        grd = (src / rel).resolve()
+        old_ids, root = message_ids(grd_reader, grd)
+        sources, xtbs = grd_files(root, grd)
+        found = set()
+        for source in sources:
+            text = source.read_text(encoding='utf-8')
+            for name, (en, _) in overrides.items():
+                pattern = re.compile(r'(<message name="' + name + r'"[^>]*>)(.*?)(</message>)', re.S)
+                count = len(pattern.findall(text))
+                if count == 0:
+                    continue
+                if count != 1 or name in found:
+                    sys.exit(f'{rel}: {name} is defined more than once')
+                text = pattern.sub(lambda m, en=en: m.group(1) + reword(m.group(2), en) + m.group(3),
+                                   text)
+                found.add(name)
+            source.write_text(text, encoding='utf-8')
+        if found != set(overrides):
+            sys.exit(f'{rel}: messages not found: {sorted(set(overrides) - found)}')
+        new_ids, _ = message_ids(grd_reader, grd)
+        if [n for n, _ in old_ids] != [n for n, _ in new_ids]:
+            sys.exit(f'{rel}: message list changed while rewording')
+        remap = {name: (old, new) for (name, old), (_, new) in zip(old_ids, new_ids)
+                 if name in overrides}
+        for lang, xtb in xtbs.items():
+            if not xtb.exists():
+                continue
+            text = xtb.read_text(encoding='utf-8')
+            for name, (old, new) in remap.items():
+                element = re.compile(r'<translation id="' + old + r'">(.*?)</translation>', re.S)
+                if lang == 'hi':
+                    hindi = f'<translation id="{new}">{overrides[name][1]}</translation>'
+                    if element.search(text):
+                        text = element.sub(lambda m, h=hindi: h, text, count=1)
+                    else:
+                        text = text.replace('</translationbundle>',
+                                            hindi + '\n</translationbundle>', 1)
+                else:
+                    # Chromium's own translation ("managed by your
+                    # organization") stays true; keep it under the new id.
+                    text = element.sub(lambda m, n=new: f'<translation id="{n}">{m.group(1)}</translation>',
+                                       text, count=1)
+            xtb.write_text(text, encoding='utf-8')
+        log(f'{rel}: {len(remap)} management messages reworded')
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--src', required=True, type=Path, help='Chromium src/ directory')
-    parser.add_argument('--only', choices=['branding', 'icons', 'install', 'strings'],
+    parser.add_argument('--only', choices=['branding', 'icons', 'install', 'android', 'linux',
+                                           'strings', 'management'],
                         help='Run a single step (for testing)')
     args = parser.parse_args()
     src = args.src.resolve()
@@ -256,7 +467,10 @@ def main():
         'branding': brand_file,
         'icons': copy_overlay,
         'install': install_modes,
+        'android': android_names,
+        'linux': linux_names,
         'strings': strings,
+        'management': management_strings,
     }
     for name, step in steps.items():
         if args.only in (None, name):

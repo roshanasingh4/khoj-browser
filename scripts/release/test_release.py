@@ -96,6 +96,32 @@ class ManifestTest(Fixture):
         with self.assertRaisesRegex(mum.ManifestError, 'not found'):
             self.manifest()
 
+    def test_android_and_linux_are_optional_but_desktop_is_required(self):
+        manifest = self.manifest()
+        self.assertEqual(list(manifest['downloads']),
+                         ['windows-x64', 'macos-arm64', 'android-arm64', 'linux-x64',
+                          'android-arm'])
+        self.assertTrue(manifest['downloads']['android-arm']['url'].endswith(
+            '/v0.2.0/khoj-0.2.0-android-arm.apk'))
+        (self.dir / 'khoj-0.2.0-android-arm.apk').unlink()
+        self.assertTrue(manifest['downloads']['android-arm64']['url'].endswith(
+            '/v0.2.0/khoj-0.2.0-android-arm64.apk'))
+        self.assertTrue(manifest['downloads']['linux-x64']['url'].endswith(
+            '/v0.2.0/khoj-0.2.0-linux-x64.deb'))
+        (self.dir / 'khoj-0.2.0-android-arm64.apk').unlink()
+        self.assertEqual(list(self.manifest()['downloads']),
+                         ['windows-x64', 'macos-arm64', 'linux-x64'])
+        (self.dir / 'khoj-0.2.0-linux-x64.deb').unlink()
+        self.assertEqual(list(self.manifest()['downloads']), ['windows-x64', 'macos-arm64'])
+        broken = self.manifest()
+        del broken['downloads']['macos-arm64']
+        with self.assertRaisesRegex(mum.ManifestError, 'must include macos-arm64'):
+            mum.validate_manifest(broken)
+        swapped = self.manifest()
+        swapped['downloads'] = dict(reversed(list(swapped['downloads'].items())))
+        with self.assertRaisesRegex(mum.ManifestError, 'in that order'):
+            mum.validate_manifest(swapped)
+
     def test_bad_version_and_tag_rejected(self):
         for version, tag in [('0.2', 'v0.2'), ('0.2.0-beta', 'v0.2.0-beta'), ('01.2.0', 'v01.2.0'),
                              ('0.2.0', '0.2.0'), ('0.2.0', 'v0.3.0')]:
@@ -218,7 +244,7 @@ class SignTest(Fixture):
 class AssembleTest(unittest.TestCase):
     COMMIT = 'a' * 40
 
-    def make_build(self, root, platform, commit=None, version=VERSION):
+    def make_build(self, root, platform, commit=None, version=VERSION, safe_browsing=True):
         name = mum.PLATFORMS[platform].format(version=version)
         directory = root / platform
         directory.mkdir(parents=True)
@@ -227,7 +253,7 @@ class AssembleTest(unittest.TestCase):
         (directory / name).write_bytes(content)
         (directory / 'SHA256SUMS.txt').write_text(f'{digest}  {name}\n')
         info = {'khoj_version': version, 'chromium_version': CHROMIUM, 'platform': platform,
-                'git_commit': commit or self.COMMIT,
+                'git_commit': commit or self.COMMIT, 'safe_browsing': safe_browsing,
                 'artifact': {'name': name, 'size': len(content), 'sha256': digest}}
         (directory / 'build-info.json').write_text(json.dumps(info))
 
@@ -260,7 +286,100 @@ class AssembleTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             self.make_build(root / 'in', 'windows-x64')
-            self.assertIn('needs every platform', self.assemble(root).stderr)
+            self.assertIn("a release needs ['windows-x64', 'macos-arm64']", self.assemble(root).stderr)
+
+    def test_rejects_build_without_safe_browsing(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self.make_build(root / 'in', 'windows-x64', safe_browsing=False)
+            self.make_build(root / 'in', 'macos-arm64')
+            self.assertIn('Safe Browsing does not work', self.assemble(root).stderr)
+
+    def test_android_is_optional_and_builds_may_differ(self):
+        other = 'c' * 40
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self.make_build(root / 'in', 'windows-x64')
+            self.make_build(root / 'in', 'macos-arm64', commit=other)
+            result = subprocess.run([sys.executable, str(HERE / 'assemble_release.py'),
+                                     '--input', str(root / 'in'), '--output', str(root / 'out'),
+                                     '--version', VERSION, '--commit', other,
+                                     '--build-commit', self.COMMIT, '--build-commit', other],
+                                    capture_output=True, text=True)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            manifest = json.loads((root / 'out' / 'update.json').read_text())
+            self.assertEqual(list(manifest['downloads']), ['windows-x64', 'macos-arm64'])
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for platform in mum.PLATFORMS:
+                self.make_build(root / 'in', platform)
+            self.assertEqual(self.assemble(root).returncode, 0)
+            manifest = json.loads((root / 'out' / 'update.json').read_text())
+            self.assertEqual(list(manifest['downloads']), list(mum.PLATFORMS))
+
+
+FAKE_APKSIGNER = """#!/usr/bin/env python3
+import sys
+args = sys.argv[1:]
+if args[0] == 'sign':
+    assert args[args.index('--ks-pass') + 1] == 'env:KHOJ_ANDROID_KEYSTORE_PASSWORD'
+    data = open(args[-1], 'rb').read()
+    open(args[args.index('--out') + 1], 'wb').write(data + b'signed')
+else:
+    print('Signer #1 certificate SHA-256 digest: ' + FPR)
+"""
+
+
+class AndroidSigningTest(unittest.TestCase):
+    PIN = 'ab' * 32
+
+    def run_signing(self, root, pin=PIN, signer=PIN, keystore='a2V5', platform='android-arm64'):
+        directory = root / 'android'
+        if not directory.exists():
+            AssembleTest.make_build(AssembleTest(), root, platform)
+            (root / platform).rename(directory)
+        tool = root / 'apksigner'
+        tool.write_text(FAKE_APKSIGNER.replace('FPR', repr(signer)))
+        tool.chmod(0o755)
+        pin_file = root / 'pin.txt'
+        pin_file.write_text(f'# comment\n{pin}\n')
+        env = dict(os.environ, APKSIGNER=str(tool), KHOJ_ANDROID_KEYSTORE=keystore,
+                   KHOJ_ANDROID_KEYSTORE_PASSWORD='pw')
+        code = ('import sys; from pathlib import Path; import android_signing as s; '
+                f's.PIN_FILE = Path({str(pin_file)!r}); s.main()')
+        return subprocess.run([sys.executable, '-c', code, str(directory)], env=env, cwd=HERE,
+                              capture_output=True, text=True)
+
+    @unittest.skipUnless(os.name == 'posix', 'fake apksigner is a script')
+    def test_signs_and_updates_build_info(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            result = self.run_signing(root)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            info = json.loads((root / 'android' / 'build-info.json').read_text())
+            self.assertEqual(info['signer_sha256'], self.PIN)
+            apk = root / 'android' / info['artifact']['name']
+            self.assertTrue(apk.read_bytes().endswith(b'signed'))
+            self.assertEqual(mum.read_sums(root / 'android' / 'SHA256SUMS.txt'),
+                             {apk.name: mum.file_sha256(apk)})
+            self.assertIn('already signed', self.run_signing(root).stderr)
+
+    @unittest.skipUnless(os.name == 'posix', 'fake apksigner is a script')
+    def test_signs_32_bit_build_and_refuses_other_platforms(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            result = self.run_signing(Path(tmp), platform='android-arm')
+            self.assertEqual(result.returncode, 0, result.stderr)
+        with tempfile.TemporaryDirectory() as tmp:
+            self.assertIn('not one of', self.run_signing(Path(tmp), platform='linux-x64').stderr)
+
+    @unittest.skipUnless(os.name == 'posix', 'fake apksigner is a script')
+    def test_refuses_wrong_signer_missing_key_or_pin(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            self.assertIn('expected only the pinned', self.run_signing(Path(tmp), signer='cd' * 32).stderr)
+        with tempfile.TemporaryDirectory() as tmp:
+            self.assertIn('never released with the test key', self.run_signing(Path(tmp), keystore='').stderr)
+        with tempfile.TemporaryDirectory() as tmp:
+            self.assertIn('no fingerprint yet', self.run_signing(Path(tmp), pin='').stderr)
 
 
 class KeyGenTest(unittest.TestCase):

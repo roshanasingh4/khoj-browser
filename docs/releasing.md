@@ -11,6 +11,7 @@ Release assets for version `X.Y.Z` (tag `vX.Y.Z`):
 | --- | --- |
 | `khoj-X.Y.Z-windows-x64-setup.exe` | Windows installer (Chromium's `mini_installer`, branded Khoj) |
 | `khoj-X.Y.Z-macos-arm64.dmg` | macOS disk image with `Khoj.app` and an `Applications` link |
+| `khoj-X.Y.Z-linux-x64.deb` | Linux package for Ubuntu and Debian (optional, see below) |
 | `khoj-X.Y.Z-<platform>-build-info.json` | Khoj and Chromium versions, git commit, installer size and SHA-256 |
 | `SHA256SUMS.txt` | SHA-256 of the installers and build-info files |
 | `update.json` | Update manifest read by Khoj's update checker |
@@ -18,6 +19,25 @@ Release assets for version `X.Y.Z` (tag `vX.Y.Z`):
 
 Builds are not code-signed yet (the macOS app has only an ad-hoc signature).
 The update manifest is signed with Khoj's own update key.
+
+Linux is optional in a release too: it is included when one of the build
+runs built it (`platforms: linux` or `all`), as `khoj-X.Y.Z-linux-x64.deb`
+plus its build-info file ([ADR 0017](adr/0017-linux-build.md)).
+
+Android is optional in a release: it is included when one of the build runs
+built it, as `khoj-X.Y.Z-android-arm64.apk` plus its build-info file. The
+32-bit APK for budget phones (`platforms: android-arm`) is optional in the
+same way, as `khoj-X.Y.Z-android-arm.apk`, and is re-signed with the same
+key. Build
+runs produce an APK signed with Chromium's public test key, which must never
+be published, because anyone could sign an "update" with that key. The
+release workflow re-signs it with Khoj's own Android key
+(`scripts/release/android_signing.py`) and checks that the signer is exactly
+the certificate in `scripts/release/android_cert_sha256.txt`; with no key or
+no pinned certificate it stops ([ADR 0014](adr/0014-android-app.md)).
+
+Android installs an update only if it is signed with the same key as the
+installed app. The Android key can therefore never be changed or lost.
 
 ## One-time setup: the update signing key
 
@@ -58,16 +78,51 @@ Do this once, on a trusted computer (not in CI, not in a cloud container).
 | --- | --- | --- | --- |
 | 1 | `ReqFnyyLAJTG4CbqjyvaMhl9+Bey6bqT58qnadK7CnY=` | 0.1.0 and later | Active (created 2026-12-18) |
 
+## One-time setup: the Safe Browsing key
+
+Safe Browsing needs a Google API key ([ADR 0015](adr/0015-safe-browsing-key.md)).
+In the Google Cloud console, create a project, enable the **Safe Browsing
+API**, and create an API key restricted to that API only. Save it as the
+repository secret `KHOJ_SAFE_BROWSING_API_KEY`
+(`gh secret set KHOJ_SAFE_BROWSING_API_KEY --repo roshanasingh4/khoj-browser`,
+which reads the value from the terminal). Builds without it record
+`"safe_browsing": false`, and the release workflow refuses them.
+
+## One-time setup: the Android signing key
+
+Do this once, on a trusted computer with `gh` signed in:
+
+```sh
+python3 -m venv ~/.khoj-release && . ~/.khoj-release/bin/activate
+pip install --require-hashes -r scripts/release/requirements.txt
+python3 scripts/release/gen_android_key.py ~/khoj-android-key-backup
+```
+
+It creates an RSA-4096 key with a 30-year certificate, sets the
+`KHOJ_ANDROID_KEYSTORE` and `KHOJ_ANDROID_KEYSTORE_PASSWORD` secrets, and
+writes a backup folder (the keystore, its password and a README). It refuses
+to run if the secrets already exist. GitHub secrets cannot be read back, so
+the backup is the only copy that can be recovered: move it to safe offline
+storage, such as a password manager and an encrypted USB drive, and delete it
+from the computer. Then put the printed certificate fingerprint in
+`scripts/release/android_cert_sha256.txt` and the table below, and commit.
+
+| Certificate SHA-256 | Created | Status |
+| --- | --- | --- |
+| `3e996a8ec3b884fe60e03b4b22944e9a43c7d1a0612a7743148862e95f587f0d` | 2026-12-19 | Active |
+
 ## Cutting a release
 
 1. Set `khoj_version.txt` to the new version (`MAJOR.MINOR.PATCH`, greater
    than the last release; Khoj only offers updates to higher versions) on
    `main`.
-2. Run the **build** workflow on `main` with platforms `both` and wait for it
-   to succeed (smoke tests included). Note its run ID (the number in the run's
-   URL, `.../actions/runs/<id>`).
+2. Run the **build** workflow on `main` with platforms `both` (or `all` to
+   include Android) and wait for it to succeed (smoke tests included). Note
+   its run ID (the number in the run's URL, `.../actions/runs/<id>`). If one
+   platform had to be rebuilt, note that run's ID too.
 3. Run the **release** workflow (Actions, release, Run workflow) with:
-   - `build_run_id`: the run ID from step 2;
+   - `build_run_ids`: the run IDs from step 2, separated by spaces. Each
+     platform must come from exactly one run;
    - `version`: leave empty to use `khoj_version.txt`;
    - `draft`: leave checked;
    - `critical`: only for urgent security fixes.
@@ -75,7 +130,7 @@ Do this once, on a trusted computer (not in CI, not in a cloud container).
    Or from the command line:
 
    ```sh
-   gh workflow run release.yml -f build_run_id=<id>
+   gh workflow run release.yml -f build_run_ids='<id> [<id> ...]'
    ```
 
 4. Review the draft on the Releases page (notes, assets, checksums), then
@@ -87,13 +142,21 @@ Do this once, on a trusted computer (not in CI, not in a cloud container).
 
 What the release workflow checks before publishing anything:
 
-- the run is a successful run of `build.yml` in this repository, on the
-  default branch, and no release or conflicting tag `vX.Y.Z` exists;
+- every run is a successful run of `build.yml` in this repository, on the
+  default branch; the release is tagged at the newest of their commits, and
+  each other commit must be an ancestor of it; no release or conflicting tag
+  `vX.Y.Z` exists;
 - the `KHOJ_UPDATE_SIGNING_KEY` secret is set (it fails with a clear error
   otherwise);
 - each platform artifact matches its own `SHA256SUMS.txt` and
-  `build-info.json`, and was built as Khoj `X.Y.Z` from the run's commit;
-  both platforms are present and built from the same Chromium version;
+  `build-info.json`, and was built as Khoj `X.Y.Z` from one of the runs'
+  commits; Windows and macOS are present, and all platforms were built from
+  the same Chromium version;
+- every platform's `build-info.json` says Safe Browsing works
+  (`"safe_browsing": true`); builds without the Safe Browsing key, and
+  Android for now, are refused;
+- an Android APK is signed with Khoj's Android key, and only by the pinned
+  certificate;
 - `update.json` follows the protocol (URLs, sizes, SHA-256, at most 16 KiB),
   and its signature verifies; when `browser/khoj/khoj_update_key.h` exists at
   the build commit, the signing key must be one of the keys built into

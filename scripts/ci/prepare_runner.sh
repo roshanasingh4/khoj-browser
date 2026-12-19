@@ -10,7 +10,7 @@
 # Parts adapted from ungoogled-chromium-windows/-macos CI (BSD-3-Clause).
 set -euo pipefail
 
-platform="${1:?usage: prepare_runner.sh windows|macos}"
+platform="${1:?usage: prepare_runner.sh windows|macos|android|android-arm|linux}"
 
 report_disk() { echo "::group::Disk ($1)"; df -h 2>/dev/null || true; echo "::endgroup::"; }
 report_disk "before cleanup"
@@ -63,6 +63,41 @@ case "$platform" in
     command -v zstd >/dev/null || brew install zstd
     echo "KHOJ_WORK=$HOME/k" >> "$GITHUB_ENV"
     echo "KHOJ_CKPT=$HOME/ckpt" >> "$GITHUB_ENV"
+    ;;
+
+  android|android-arm|linux)
+    # Android and Linux are built on Ubuntu. Chromium brings its own clang,
+    # sysroot, Android SDK, NDK and JDK, so the runner's copies and other
+    # unused tools go.
+    sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /usr/local/.ghcup \
+      /opt/hostedtoolcache/CodeQL /usr/local/share/boost /usr/local/share/powershell \
+      /usr/local/share/chromium /usr/local/lib/node_modules /opt/microsoft /opt/google \
+      /usr/lib/jvm /usr/share/swift /opt/az "$AGENT_TOOLSDIRECTORY/go" \
+      "$AGENT_TOOLSDIRECTORY/PyPy" "$AGENT_TOOLSDIRECTORY/Ruby" 2>/dev/null || true
+    sudo docker image prune --all --force >/dev/null 2>&1 || true
+    command -v zstd >/dev/null || { sudo apt-get update -q && sudo apt-get install -y -q zstd; }
+
+    # The source and build go on the bigger disk, the checkpoint on the other.
+    root_free=$(df --output=avail -B1 / | tail -1)
+    mnt_free=$(df --output=avail -B1 /mnt 2>/dev/null | tail -1 || echo 0)
+    if [ "${mnt_free:-0}" -gt "$root_free" ]; then
+      work=/mnt/k; ckpt="$HOME/ckpt"
+    else
+      work="$HOME/k"; ckpt=/mnt/ckpt
+    fi
+    sudo mkdir -p "$work" "$ckpt"
+    sudo chown "$(id -u):$(id -g)" "$work" "$ckpt"
+
+    # Linking Chrome needs more memory than the runner has; add swap.
+    if [ ! -f /mnt/khoj.swap ]; then
+      sudo fallocate -l 8G /mnt/khoj.swap && sudo chmod 600 /mnt/khoj.swap &&
+        sudo mkswap /mnt/khoj.swap >/dev/null && sudo swapon /mnt/khoj.swap || true
+    fi
+    free -h
+
+    echo "KHOJ_TARGET=$platform" >> "$GITHUB_ENV"
+    echo "KHOJ_WORK=$work" >> "$GITHUB_ENV"
+    echo "KHOJ_CKPT=$ckpt" >> "$GITHUB_ENV"
     ;;
 
   *) echo "Unknown platform: $platform"; exit 1 ;;

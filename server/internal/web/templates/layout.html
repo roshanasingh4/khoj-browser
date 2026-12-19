@@ -131,3 +131,28 @@
 <p class="empty">{{.T "chart.empty"}}</p>
 {{end}}
 {{end}}
+{{define "requestlist"}}
+{{$back := .Data.Back}}
+<ul class="requests" role="list">
+  {{range .Data.Requests}}
+  <li class="request request-{{.Status}}">
+    <div class="request-main">
+      <p class="request-host"><span class="mono">{{.Host}}</span>{{if eq $back "group"}} <span class="muted">· <a href="/devices/{{.DeviceID}}#requests">{{.Nickname}}</a></span>{{end}}</p>
+      {{if .Note}}<p class="request-note"><span class="sr-only">{{$.T "requests.note"}}: </span>&ldquo;{{.Note}}&rdquo;</p>{{end}}
+      <p class="request-meta muted"><time datetime="{{.CreatedAt.Format "2006-01-02T15:04:05Z07:00"}}">{{$.DateTime .CreatedAt}}</time>
+        · <span class="badge badge-{{.Status}}">{{$.T (printf "requests.status.%s" .Status)}}{{if .Scope}}: {{$.T (printf "requests.scope.%s" .Scope)}}{{end}}</span>
+        {{if .DecidedBy}}<span>{{$.T "requests.by" .DecidedBy}}</span>{{end}}</p>
+    </div>
+    {{if eq .Status "pending"}}
+    <form method="post" action="/requests/{{.ID}}/decide" class="request-actions" aria-label="{{$.T "requests.decide" .Host}}">
+      <input type="hidden" name="csrf" value="{{$.CSRF}}">
+      <input type="hidden" name="back" value="{{$back}}">
+      <button type="submit" name="decision" value="today" class="btn btn-small btn-primary">{{$.T "requests.today"}}<span class="sr-only"> {{.Host}}</span></button>
+      <button type="submit" name="decision" value="always" class="btn btn-small btn-secondary">{{$.T "requests.always"}}<span class="sr-only"> {{.Host}}</span></button>
+      <button type="submit" name="decision" value="deny" class="btn btn-small btn-danger-ghost">{{$.T "requests.deny"}}<span class="sr-only"> {{.Host}}</span></button>
+    </form>
+    {{end}}
+  </li>
+  {{end}}
+</ul>
+{{end}}

@@ -1,0 +1,77 @@
+Subject: Khoj button in the desktop toolbar
+Purpose: One toolbar button with the Khoj logo that opens a small menu:
+  Learning time (khoj://learning), Guardian settings (khoj://guardian)
+  and Privacy (khoj://privacy). It uses Chromium's pinned toolbar actions,
+  so users can unpin it like any pinned button. It is pinned by default
+  (patch 0008). The action, icon and menu are Khoj code
+  (//chrome/browser/khoj:toolbar); this patch only hooks them in.
+  - chrome_action_id.h: kActionKhojMenu, a pinnable toolbar action id
+    (its string name is what toolbar.pinned_actions stores)
+  - browser_actions.cc: adds the action to every window; its callback
+    finds the button (or the overflow button) to anchor the menu to
+  - BUILD.gn: :browser_actions_impl depends on
+    //chrome/browser/khoj:toolbar
+Origin: khoj
+License: BSD-3-Clause
+
+diff --git a/chrome/browser/ui/BUILD.gn b/chrome/browser/ui/BUILD.gn
+index 8efc130..571d9b1 100644
+--- a/chrome/browser/ui/BUILD.gn
++++ b/chrome/browser/ui/BUILD.gn
+@@ -323,6 +323,7 @@ if (!is_android) {
+       "//chrome/browser/history_clusters",
+       "//chrome/browser/indigo",
+       "//chrome/browser/indigo/resources:indigo_strings",
++      "//chrome/browser/khoj:toolbar",
+       "//chrome/browser/media/router:media_router_feature",
+       "//chrome/browser/multistep_filter/ui",
+       "//chrome/browser/prefs",
+diff --git a/chrome/browser/ui/actions/chrome_action_id.h b/chrome/browser/ui/actions/chrome_action_id.h
+index 04e3111..9170206 100644
+--- a/chrome/browser/ui/actions/chrome_action_id.h
++++ b/chrome/browser/ui/actions/chrome_action_id.h
+@@ -400,6 +400,8 @@
+   E(kActionWalletReminderNotice) \
+   E(kActionGmailOtpOptIn) \
+   E(kActionTtcToolbar) \
++  /* Khoj: the Khoj toolbar button (chrome/browser/khoj/khoj_toolbar.h). */ \
++  E(kActionKhojMenu) \
+ 
+ #define SUBMENU_ACTION_IDS                                                     \
+   E(kActionAppMenuRoot)                                                        \
+diff --git a/chrome/browser/ui/browser_actions.cc b/chrome/browser/ui/browser_actions.cc
+index 66af63a..baa142c 100644
+--- a/chrome/browser/ui/browser_actions.cc
++++ b/chrome/browser/ui/browser_actions.cc
+@@ -41,6 +41,7 @@
+ #include "chrome/browser/glic/resources/grit/glic_browser_resources.h"
+ #include "chrome/browser/history_clusters/history_clusters_side_panel_utils.h"
+ #include "chrome/browser/indigo/indigo_page_action_controller.h"
++#include "chrome/browser/khoj/khoj_toolbar.h"
+ #include "chrome/browser/lifetime/application_lifetime.h"
+ #include "chrome/browser/media/router/media_router_feature.h"
+ #include "chrome/browser/prefs/incognito_mode_prefs.h"
+@@ -2059,6 +2060,23 @@ void BrowserActions::InitializeToolbarAndMiscActions() {
+   BrowserWindowInterface* const bwi = base::to_address(bwi_);
+   TabStripModel* const tab_strip_model = bwi_->GetTabStripModel();
+ 
++  // Khoj: the Khoj button opens a menu with Learning time, Guardian settings
++  // and Privacy (chrome/browser/khoj/khoj_toolbar.h).
++  root_action_item_->AddChild(khoj::CreateToolbarAction(
++      kActionKhojMenu,
++      base::BindRepeating(
++          [](BrowserWindowInterface* bwi, actions::ActionItem* item,
++             actions::ActionInvocationContext context) {
++            BrowserView* const browser_view =
++                BrowserView::GetBrowserViewForBrowser(bwi);
++            khoj::ShowToolbarMenu(
++                bwi, browser_view ? browser_view->toolbar_button_provider()
++                                        ->GetBubbleAnchor(kActionKhojMenu)
++                                        .GetIfView()
++                                  : nullptr);
++          },
++          bwi)));
++
+   root_action_item_->AddChild(
+       actions::ActionItem::Builder(
+           base::BindRepeating(

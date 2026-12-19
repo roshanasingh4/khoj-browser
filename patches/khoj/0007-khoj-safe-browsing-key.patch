@@ -1,0 +1,47 @@
+Subject: Give Safe Browsing its own API key
+Purpose: Google's Safe Browsing servers refuse requests without an API key,
+  and Khoj ships no Google API key (flags/common.gn), so Safe Browsing never
+  downloaded its lists. Read a Safe Browsing-only key from
+  khoj_safe_browsing_key.h, which scripts/khoj_build.py generates from the
+  KHOJ_SAFE_BROWSING_API_KEY secret. The general Google API key stays empty,
+  so no other Google service is switched on. See docs/adr/0015.
+Origin: khoj
+License: BSD-3-Clause
+
+diff --git a/components/safe_browsing/core/browser/db/BUILD.gn b/components/safe_browsing/core/browser/db/BUILD.gn
+index c3bda09..7707ae7 100644
+--- a/components/safe_browsing/core/browser/db/BUILD.gn
++++ b/components/safe_browsing/core/browser/db/BUILD.gn
+@@ -206,6 +206,7 @@ static_library("sb_local_database_manager") {
+ 
+ source_set("sb_protocol_config") {
+   sources = [
++    "khoj_safe_browsing_key.h",
+     "sb_protocol_config.cc",
+     "sb_protocol_config.h",
+   ]
+diff --git a/components/safe_browsing/core/browser/db/sb_protocol_config.cc b/components/safe_browsing/core/browser/db/sb_protocol_config.cc
+index 4412035..a3ede31 100644
+--- a/components/safe_browsing/core/browser/db/sb_protocol_config.cc
++++ b/components/safe_browsing/core/browser/db/sb_protocol_config.cc
+@@ -6,8 +6,8 @@
+ 
+ #include <string>
+ 
++#include "components/safe_browsing/core/browser/db/khoj_safe_browsing_key.h"
+ #include "components/version_info/version_info.h"
+-#include "google_apis/google_api_keys.h"
+ 
+ namespace safe_browsing {
+ 
+@@ -26,8 +26,9 @@ SBProtocolConfig::~SBProtocolConfig() = default;
+ 
+ SBProtocolConfig GetSBProtocolConfig(const std::string& client_name,
+                                      bool disable_auto_update) {
++  // Khoj: Safe Browsing has its own key, so no other Google API is enabled.
+   return SBProtocolConfig(client_name, disable_auto_update,
+-                          google_apis::GetAPIKey(),
++                          khoj::kSafeBrowsingApiKey,
+                           std::string(version_info::GetVersionNumber()));
+ }
+ 

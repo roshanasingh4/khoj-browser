@@ -10,7 +10,9 @@ installer is checked against its SHA256SUMS.txt and build-info.json, and
 build-info must name the expected Khoj version and git commit.
 
 The output directory receives:
-  khoj-<v>-windows-x64-setup.exe, khoj-<v>-macos-arm64.dmg
+  khoj-<v>-windows-x64-setup.exe, khoj-<v>-macos-arm64.dmg and, when built,
+  khoj-<v>-android-arm64.apk and khoj-<v>-android-arm.apk (signed by
+  android_signing.py first) and khoj-<v>-linux-x64.deb
   khoj-<v>-<platform>-build-info.json
   SHA256SUMS.txt     (installers and build-info files)
   update.json        (unsigned; sign with sign_update_manifest.py)
@@ -35,7 +37,7 @@ def fail(message):
     sys.exit(f'error: {message}')
 
 
-def check_platform_dir(directory, version, commit):
+def check_platform_dir(directory, version, commits):
     sums_path = directory / 'SHA256SUMS.txt'
     info_path = directory / 'build-info.json'
     for path in (sums_path, info_path):
@@ -63,8 +65,13 @@ def check_platform_dir(directory, version, commit):
     expected_name = mum.PLATFORMS[platform].format(version=version)
     if info.get('khoj_version') != version:
         fail(f'{info_path}: built as Khoj {info.get("khoj_version")!r}, releasing {version!r}')
-    if info.get('git_commit') != commit:
-        fail(f'{info_path}: built from {info.get("git_commit")!r}, but the build run is {commit!r}')
+    if info.get('git_commit') not in commits:
+        fail(f'{info_path}: built from {info.get("git_commit")!r}, which is not one of the '
+             f'build runs\' commits {sorted(commits)}')
+    if info.get('safe_browsing') is not True:
+        fail(f'{info_path}: Safe Browsing does not work in this {platform} build (no Safe Browsing '
+             'API key, or not supported on the platform yet); Khoj is never released without it. '
+             'See docs/adr/0015-safe-browsing-key.md.')
     artifact = info.get('artifact') or {}
     if artifact.get('name') != expected_name:
         fail(f'{info_path}: artifact is {artifact.get("name")!r}, expected {expected_name!r}')
@@ -94,35 +101,40 @@ def main():
     parser.add_argument('--input', required=True, type=Path)
     parser.add_argument('--output', required=True, type=Path)
     parser.add_argument('--version', required=True)
-    parser.add_argument('--commit', required=True, help='Head commit of the build run')
+    parser.add_argument('--commit', required=True, help='Commit the release is tagged at')
+    parser.add_argument('--build-commit', action='append', default=[],
+                        help='Head commit of a build run (repeat for each run; default: --commit). '
+                             'The workflow checks each one is an ancestor of --commit.')
     parser.add_argument('--critical', action='store_true')
     parser.add_argument('--notes-template', type=Path, default=HERE / 'release_notes.md')
     args = parser.parse_args()
 
     if not mum.VERSION_RE.fullmatch(args.version):
         fail(f'version must be MAJOR.MINOR.PATCH, got {args.version!r}')
-    if not re.fullmatch(r'[0-9a-f]{40}', args.commit):
-        fail(f'commit must be a full SHA, got {args.commit!r}')
+    commits = set(args.build_commit) or {args.commit}
+    for commit in commits | {args.commit}:
+        if not re.fullmatch(r'[0-9a-f]{40}', commit):
+            fail(f'commit must be a full SHA, got {commit!r}')
     if args.output.exists() and any(args.output.iterdir()):
         fail(f'{args.output} is not empty')
     args.output.mkdir(parents=True, exist_ok=True)
 
     found = {}
     for directory in sorted(p for p in args.input.iterdir() if p.is_dir()):
-        platform, info, installer = check_platform_dir(directory, args.version, args.commit)
+        platform, info, installer = check_platform_dir(directory, args.version, commits)
         if platform in found:
             fail(f'two artifacts for {platform}')
         found[platform] = (info, installer)
-    missing = set(mum.PLATFORMS) - set(found)
+    missing = set(mum.REQUIRED_PLATFORMS) - set(found)
     if missing:
-        fail(f'no build for {sorted(missing)}; a release needs every platform')
+        fail(f'no build for {sorted(missing)}; a release needs {list(mum.REQUIRED_PLATFORMS)}')
     chromium = {info['chromium_version'] for info, _ in found.values()}
     if len(chromium) != 1:
         fail(f'platforms were built from different Chromium versions: {sorted(chromium)}')
     chromium = chromium.pop()
 
     names = []
-    for platform in mum.PLATFORMS:
+    for platform in (p for p in mum.PLATFORMS if p in found):
         info, installer = found[platform]
         shutil.copy2(installer, args.output / installer.name)
         info_name = f'khoj-{args.version}-{platform}-build-info.json'
