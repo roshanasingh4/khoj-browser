@@ -74,6 +74,8 @@ body {
   background:
     linear-gradient(to bottom, rgb(6 10 18 / var(--scrim-top)) 0, rgb(6 10 18 / 0) 22%),
     linear-gradient(to top, rgb(6 10 18 / var(--scrim-bottom)) 0, rgb(6 10 18 / 0) 26%),
+    /* Extra shade in the corner behind the photo credit, for bright photos. */
+    radial-gradient(ellipse 520px 220px at 0 100%, rgb(6 10 18 / 0.4), rgb(6 10 18 / 0) 100%),
     radial-gradient(ellipse 70% 55% at 50% 40%,
                     rgb(6 10 18 / calc(var(--scrim-mid) + 0.1)) 0,
                     rgb(6 10 18 / var(--scrim-mid)) 60%,

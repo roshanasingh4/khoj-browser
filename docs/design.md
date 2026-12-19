@@ -65,8 +65,8 @@ semibold with slightly tight letter spacing; body text is regular at
   colours, system colours are used throughout.
 
 Photos live in `webui/newtab/photos/` with `photos.json` and `CREDITS.md`.
-Only CC0 or public-domain photos are allowed; `gen_webui.py` checks each
-entry. See `CREDITS.md` there to add or replace one.
+Only CC0, public-domain and CC BY photos are allowed (no ShareAlike or
+NonCommercial); `gen_webui.py` checks each entry. See `CREDITS.md` there to add or replace one.
 
 ## Focus
 

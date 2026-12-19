@@ -1,47 +1,92 @@
 [
   {
-    "file": "tea-gardens.webp",
-    "title": {"en": "Amidst the tea gardens", "hi": "चाय के बागानों के बीच"},
-    "place": {"en": "", "hi": ""},
-    "author": "",
-    "collection": "Budgie Backgrounds",
-    "licence": "cc0",
-    "source": "https://github.com/BuddiesOfBudgie/budgie-backgrounds/blob/1bae134be0740d15296ab53c49427bfefa856d46/backgrounds/tea-gardens.jpg"
+    "file": "himalaya-alpenglow.webp",
+    "title": {
+      "en": "Evening light on the Himalaya",
+      "hi": "हिमालय पर शाम की लाली"
+    },
+    "place": {
+      "en": "Nata Dol, Uttarakhand",
+      "hi": "नाटा डोल, उत्तराखंड"
+    },
+    "author": "Shivam Maini",
+    "collection": "Wikimedia Commons",
+    "licence": "cc-by-4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Panorama_showing_Alpenglow_on_Himalayan_Peaks.jpg"
   },
   {
-    "file": "granite-ridges.webp",
-    "title": {"en": "Granite ridges", "hi": "ग्रेनाइट की चोटियाँ"},
-    "place": {"en": "Canazei, Italy", "hi": "कनाज़ेई, इटली"},
-    "author": "Benjamin Voros",
-    "collection": "elementary OS wallpapers",
-    "licence": "cc0",
-    "source": "https://unsplash.com/photos/yrwpJwDNSHE"
+    "file": "darjeeling-tea.webp",
+    "title": {
+      "en": "Tea gardens on the hills",
+      "hi": "पहाड़ियों पर चाय के बागान"
+    },
+    "place": {
+      "en": "Darjeeling, West Bengal",
+      "hi": "दार्जिलिंग, पश्चिम बंगाल"
+    },
+    "author": "Vyacheslav Argenberg",
+    "collection": "Wikimedia Commons",
+    "licence": "cc-by-4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Darjeeling,_India,_Tea_plantations_on_hills.jpg"
   },
   {
-    "file": "lake-sherburne.webp",
-    "title": {"en": "Lake Sherburne", "hi": "शेरबर्न झील"},
-    "place": {"en": "Glacier National Park, USA", "hi": "ग्लेशियर नेशनल पार्क, अमेरिका"},
-    "author": "US National Park Service",
-    "collection": "Budgie Backgrounds",
-    "licence": "public-domain",
-    "source": "https://github.com/BuddiesOfBudgie/budgie-backgrounds/blob/1bae134be0740d15296ab53c49427bfefa856d46/backgrounds/lake-sherburne.jpg"
+    "file": "andaman-sea.webp",
+    "title": {
+      "en": "Andaman Sea",
+      "hi": "अंडमान सागर"
+    },
+    "place": {
+      "en": "Havelock Island, Andamans",
+      "hi": "हैवलॉक द्वीप, अंडमान"
+    },
+    "author": "Vyacheslav Argenberg",
+    "collection": "Wikimedia Commons",
+    "licence": "cc-by-4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Andaman_Sea,_Andaman_Islands.jpg"
   },
   {
-    "file": "pier-sunset.webp",
-    "title": {"en": "Sunset by the pier", "hi": "जेटी पर सूर्यास्त"},
-    "place": {"en": "", "hi": ""},
-    "author": "",
-    "collection": "elementary OS wallpapers",
-    "licence": "cc0",
-    "source": "https://unsplash.com/photos/ces8_Bo7bhQ"
+    "file": "kerala-houseboats.webp",
+    "title": {
+      "en": "Houseboats on the backwaters",
+      "hi": "बैकवॉटर में हाउसबोट"
+    },
+    "place": {
+      "en": "Kerala",
+      "hi": "केरल"
+    },
+    "author": "Vyacheslav Argenberg",
+    "collection": "Wikimedia Commons",
+    "licence": "cc-by-4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Kerala_backwaters,_Houseboats,_India.jpg"
   },
   {
-    "file": "desert-ridge.webp",
-    "title": {"en": "Walking the dunes", "hi": "रेत के टीलों पर"},
-    "place": {"en": "", "hi": ""},
-    "author": "",
-    "collection": "Budgie Backgrounds",
-    "licence": "cc0",
-    "source": "https://github.com/BuddiesOfBudgie/budgie-backgrounds/blob/1bae134be0740d15296ab53c49427bfefa856d46/backgrounds/extreme-desert-hike.jpg"
+    "file": "havelock-mangrove.webp",
+    "title": {
+      "en": "A mangrove tree on the beach",
+      "hi": "समुद्र तट पर मैंग्रोव का पेड़"
+    },
+    "place": {
+      "en": "Havelock Island, Andamans",
+      "hi": "हैवलॉक द्वीप, अंडमान"
+    },
+    "author": "Vyacheslav Argenberg",
+    "collection": "Wikimedia Commons",
+    "licence": "cc-by-4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Havelock_Island,_Mangrove_tree_on_the_beach,_Andaman_Islands.jpg"
+  },
+  {
+    "file": "nako-lake.webp",
+    "title": {
+      "en": "Nako Lake",
+      "hi": "नाको झील"
+    },
+    "place": {
+      "en": "Kinnaur, Himachal Pradesh",
+      "hi": "किन्नौर, हिमाचल प्रदेश"
+    },
+    "author": "Snotch",
+    "collection": "Wikimedia Commons",
+    "licence": "cc-by-2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Nako_Lake_and_Nako_Village,_Himachal_Pradesh.jpg"
   }
 ]

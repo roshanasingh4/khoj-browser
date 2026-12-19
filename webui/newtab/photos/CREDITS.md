@@ -2,21 +2,25 @@
 
 These photos are bundled with Khoj and shown behind the new tab page, one
 each day. They load from the browser itself; nothing is downloaded. Only
-photos that are CC0 or in the public domain are accepted here
-(`scripts/gen_webui.py` refuses any other licence).
+photos that are CC0, in the public domain, or CC BY (2.0, 3.0 or 4.0) are
+accepted here; `scripts/gen_webui.py` refuses any other licence. ShareAlike
+and NonCommercial licences are not accepted.
 
-They are placeholders. None is confirmed to be a photo of India, and the
-original photo pages on Wikimedia Commons and Unsplash have not been checked
-yet. Replace them with verified photos of India before a stable release.
+All of them are photos of India from Wikimedia Commons, chosen from its
+Featured, Quality and Valued image categories for India. The list was made
+by `scripts/commons_photos.py` and the files were prepared by
+`scripts/commons_photo_prep.py` (the `commons-photos` workflow).
 
 ## Adding or replacing a photo
 
 1. Resize the photo to 1920 pixels wide, save it as WebP (quality about 75,
-   metadata stripped) and keep it under 250 KB. Put it in this folder.
+   metadata stripped) and keep it under 300 KB. Put it in this folder.
 2. Add an entry to `photos.json`: the file name, a short title and the place
    (English and Hindi; leave the place empty if it is not known), the
    photographer (`author`, empty if not recorded), the collection it came
-   from, the licence (`cc0` or `public-domain`) and the page it came from.
+   from, the licence (`cc0`, `public-domain`, `cc-by-2.0`, `cc-by-3.0` or
+   `cc-by-4.0`) and the page it came from. CC BY photos need the
+   photographer's name in `author`.
 3. Add a row to the table below.
 4. Check that the clock and greeting stay readable: run the accessibility
    audit (`docs/accessibility.md`), which measures the text contrast over
@@ -24,24 +28,18 @@ yet. Replace them with verified photos of India before a stable release.
 
 The page shows the photos in the order of `photos.json`, one per day.
 
-## Where these came from
+## Credits
 
-Every photo comes from an open-source desktop project that redistributes it
-in its own Git repository under a written licence statement:
+Each photo was cropped to 3:2 and resized to 1920 by 1280 pixels for Khoj,
+and saved as WebP. The new tab shows each photo's title, place,
+photographer, licence and a link to its Commons page, which together meet
+the CC BY attribution terms.
 
-- Budgie Backgrounds,
-  https://github.com/BuddiesOfBudgie/budgie-backgrounds (commit
-  1bae134be0740d15296ab53c49427bfefa856d46). Its `LICENSE` is CC0 1.0 and
-  its README says every image was reviewed as compliant with that licence.
-- elementary OS wallpapers, https://github.com/elementary/wallpapers
-  (commit e5d614c1ad9190c2b2568f88ee9614a787c686ed). Its `debian/copyright`
-  (branch `deb-packaging`) says Unsplash photos published before 8 June 2017
-  are CC0.
-
-| File | Title | Author | Licence | Source |
+| File | Title | Photographer | Licence | Source |
 |---|---|---|---|---|
-| `tea-gardens.webp` | Amidst the tea gardens | Not recorded (added to Budgie from Wikimedia Commons; camera data uses the India time zone, place not recorded) | CC0 1.0 | https://github.com/BuddiesOfBudgie/budgie-backgrounds/blob/1bae134be0740d15296ab53c49427bfefa856d46/backgrounds/tea-gardens.jpg |
-| `granite-ridges.webp` | Granite ridges, Canazei, Italy | Benjamin Voros | CC0 1.0 (Unsplash, before 8 June 2017) | https://unsplash.com/photos/yrwpJwDNSHE |
-| `lake-sherburne.webp` | Lake Sherburne, Glacier National Park, USA | US National Park Service | Public domain (US federal work) | https://github.com/BuddiesOfBudgie/budgie-backgrounds/blob/1bae134be0740d15296ab53c49427bfefa856d46/backgrounds/lake-sherburne.jpg |
-| `pier-sunset.webp` | Sunset by the pier | Not recorded | CC0 1.0 (Unsplash, before 8 June 2017) | https://unsplash.com/photos/ces8_Bo7bhQ |
-| `desert-ridge.webp` | Walking the dunes | Not recorded (added to Budgie from Wikimedia Commons as "Extreme Desert Hike") | CC0 1.0 | https://github.com/BuddiesOfBudgie/budgie-backgrounds/blob/1bae134be0740d15296ab53c49427bfefa856d46/backgrounds/extreme-desert-hike.jpg |
+| `himalaya-alpenglow.webp` | Evening light on the Himalaya, Nata Dol, Uttarakhand | Shivam Maini | CC BY 4.0 (https://creativecommons.org/licenses/by/4.0) | https://commons.wikimedia.org/wiki/File:Panorama_showing_Alpenglow_on_Himalayan_Peaks.jpg |
+| `darjeeling-tea.webp` | Tea gardens on the hills, Darjeeling, West Bengal | Vyacheslav Argenberg | CC BY 4.0 (https://creativecommons.org/licenses/by/4.0) | https://commons.wikimedia.org/wiki/File:Darjeeling,_India,_Tea_plantations_on_hills.jpg |
+| `andaman-sea.webp` | Andaman Sea, Havelock Island, Andamans | Vyacheslav Argenberg | CC BY 4.0 (https://creativecommons.org/licenses/by/4.0) | https://commons.wikimedia.org/wiki/File:Andaman_Sea,_Andaman_Islands.jpg |
+| `kerala-houseboats.webp` | Houseboats on the backwaters, Kerala | Vyacheslav Argenberg | CC BY 4.0 (https://creativecommons.org/licenses/by/4.0) | https://commons.wikimedia.org/wiki/File:Kerala_backwaters,_Houseboats,_India.jpg |
+| `havelock-mangrove.webp` | A mangrove tree on the beach, Havelock Island, Andamans | Vyacheslav Argenberg | CC BY 4.0 (https://creativecommons.org/licenses/by/4.0) | https://commons.wikimedia.org/wiki/File:Havelock_Island,_Mangrove_tree_on_the_beach,_Andaman_Islands.jpg |
+| `nako-lake.webp` | Nako Lake, Kinnaur, Himachal Pradesh | Snotch | CC BY 2.0 (https://creativecommons.org/licenses/by/2.0) | https://commons.wikimedia.org/wiki/File:Nako_Lake_and_Nako_Village,_Himachal_Pradesh.jpg |
