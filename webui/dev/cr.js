@@ -68,6 +68,7 @@ const handlers = {
   ...learningMock(),
   ...welcomeMock(),
   ...updateMock(),
+  ...reportMock(),
 };
 
 // khoj://learning: sample data; preview the empty state with ?empty=1 and a
@@ -152,21 +153,36 @@ function welcomeMock() {
 }
 
 // khoj://update: ?state=available|upToDate|notConfigured|checkFailed|downloaded
+//   |installing|restartRequired|installFailed
+// Automatic install: &auto=school|guardian|schoolOff, and for an update that
+// must be installed by hand &eligibility=sameChromium|notPerUser.
 // (add &platform=android for the Android version of the page)
 function updateMock() {
   const params = new URLSearchParams(location.search);
   let status = params.get('state') || 'available';
-  let progress = 0;
+  let progress = status === 'installing' ? 40 : 0;
+  const withVersion = ['available', 'downloading', 'downloaded', 'downloadFailed',
+                       'installing', 'restartRequired', 'installFailed'];
+  const failed = status === 'installFailed';
   const base = () => ({status, currentVersion: '0.1.0', lastChecked: '18 Dec 2026, 4:05 pm',
     progress, fileName: status === 'downloaded' ? 'khoj-0.2.0-windows-x64-setup.exe' : '',
-    ...(['available', 'downloading', 'downloaded', 'downloadFailed'].includes(status) ? {
+    ...(withVersion.includes(status) ? {
       version: '0.2.0', released: '2026-12-20', critical: false, canDownload: true, sizeMb: 142,
-      notesUrl: 'https://github.com/roshanasingh4/khoj-browser/releases/tag/v0.2.0'} : {})});
+      notesUrl: 'https://github.com/roshanasingh4/khoj-browser/releases/tag/v0.2.0'} : {}),
+    autoInstall: {
+      supported: params.get('platform') !== 'android',
+      setting: params.get('auto') || (status === 'installing' || status === 'restartRequired' || failed ? 'school' : 'off'),
+      eligibility: params.get('eligibility') || 'eligible',
+      restartVersion: status === 'restartRequired' ? '0.2.0' : '',
+      nextRetry: failed ? '19 Dec 2026, 6:05 pm' : '',
+      log: failed ? [{time: '19 Dec 2026, 4:05 pm', code: 'download'},
+                     {time: '19 Dec 2026, 5:05 pm', code: 'mismatch'}] : [],
+    }});
   return {
     getStatus() {
-      if (status === 'downloading') {
+      if (status === 'downloading' || status === 'installing') {
         progress = Math.min(100, progress + 9);
-        if (progress >= 100) status = 'downloaded';
+        if (progress >= 100) status = status === 'installing' ? 'restartRequired' : 'downloaded';
       }
       if (status === 'checking') status = 'available';
       return base();
@@ -174,6 +190,24 @@ function updateMock() {
     checkNow() { status = 'checking'; return base(); },
     download() { status = 'downloading'; progress = 0; return base(); },
     showInFolder() { return base(); },
+    restart() { return base(); },
+  };
+}
+
+// khoj://report: browser facts for the report. ?guardian=1 previews a
+// guardian PIN with approved extensions and a linked dashboard.
+function reportMock() {
+  const params = new URLSearchParams(location.search);
+  const android = params.get('platform') === 'android';
+  const guardian = params.has('guardian');
+  return {
+    getReportInfo() {
+      return {khojVersion: '0.1.0', chromiumVersion: '159.0.8154.113',
+              os: android ? 'Android' : 'Windows NT', osVersion: android ? '14' : '10.0.22631',
+              arch: android ? 'arm64' : 'x86_64', guardian,
+              extensionMode: android ? 'unavailable' : (guardian ? 'approved' : 'all'),
+              dashboard: guardian, familyDns: true, safeBrowsing: true};
+    },
   };
 }
 

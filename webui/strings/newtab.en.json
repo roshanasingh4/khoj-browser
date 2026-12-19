@@ -142,5 +142,9 @@
   "protectedBoth": {
     "text": "Protected by your guardian and school",
     "desc": "Badge when both a guardian and a school set rules."
+  },
+  "reportLink": {
+    "text": "Report a problem",
+    "desc": "Footer link to khoj://report."
   }
 }

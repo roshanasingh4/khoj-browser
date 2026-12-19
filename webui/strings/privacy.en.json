@@ -188,7 +188,7 @@
     "desc": "Row title."
   },
   "khojUpdateWhat": {
-    "text": "Once a day, asks GitHub whether a newer version of Khoj exists. Sends no cookies and nothing that identifies you.",
+    "text": "Once a day, asks GitHub whether a newer version of Khoj exists. Sends no cookies and nothing that identifies you. If a school or guardian turned on automatic updates, it also downloads the new installer from GitHub without a click.",
     "desc": "Row text."
   },
   "khojUpdateControl": {
@@ -234,5 +234,21 @@
   "managedDetailsLink": {
     "text": "See every rule your school set",
     "desc": "Link to khoj://management, which lists every policy. Shown when a school manages the browser."
+  },
+  "reportName": {
+    "text": "Problem reports (only if you choose)",
+    "desc": "Row name."
+  },
+  "reportWhat": {
+    "text": "Khoj has no crash reporting. At khoj://report you can describe a problem; Khoj shows you the exact text, with only versions and which Khoj features are on. It leaves this computer only if you copy it, save it or open it on GitHub, which then receives it.",
+    "desc": "Explanation."
+  },
+  "reportWhatAndroid": {
+    "text": "Khoj has no crash reporting. At khoj://report you can describe a problem; Khoj shows you the exact text, with only versions and which Khoj features are on. It leaves this device only if you copy it, save it or open it on GitHub, which then receives it.",
+    "desc": "Android variant of the string above, shown on phones and tablets."
+  },
+  "reportControl": {
+    "text": "Report a problem",
+    "desc": "Link to khoj://report."
   }
 }

@@ -1,0 +1,266 @@
+{
+  "title": {
+    "text": "Report a problem",
+    "desc": "Tab title of khoj://report."
+  },
+  "productName": {
+    "text": "Khoj",
+    "desc": "Product name."
+  },
+  "heading": {
+    "text": "Report a problem",
+    "desc": "Main heading."
+  },
+  "lede": {
+    "text": "Khoj never sends crash reports or usage data by itself. If something isn't working, describe it here. Khoj makes a short text report on this computer. You read it first, then choose to copy it, save it or open it on GitHub.",
+    "desc": "Introduction."
+  },
+  "ledeAndroid": {
+    "text": "Khoj never sends crash reports or usage data by itself. If something isn't working, describe it here. Khoj makes a short text report on this device. You read it first, then choose to copy it, save it or open it on GitHub.",
+    "desc": "Android variant of the string above, shown on phones and tablets."
+  },
+  "describeTitle": {
+    "text": "Describe the problem",
+    "desc": "Heading of the form."
+  },
+  "personalWarning": {
+    "text": "Please don't write your name, passwords, addresses of websites you visited or anything else personal. Reports on GitHub are public.",
+    "desc": "Warning above the form."
+  },
+  "summaryLabel": {
+    "text": "Short summary",
+    "desc": "Label of a one-line text box."
+  },
+  "summaryHint": {
+    "text": "For example: Videos stop after a few seconds.",
+    "desc": "Hint under the summary box."
+  },
+  "detailsLabel": {
+    "text": "What happened?",
+    "desc": "Label of a text box."
+  },
+  "detailsHint": {
+    "text": "What did you expect, and what happened instead?",
+    "desc": "Hint under the box."
+  },
+  "stepsLabel": {
+    "text": "Steps to make it happen again (optional)",
+    "desc": "Label of a text box."
+  },
+  "stepsHint": {
+    "text": "For example: 1. Open a new tab. 2. Search for fractions. 3. Open the first video.",
+    "desc": "Hint under the box."
+  },
+  "previewTitle": {
+    "text": "Your report",
+    "desc": "Heading above the report text."
+  },
+  "previewExplain": {
+    "text": "This is the exact text. Nothing else is added, and nothing leaves this computer unless you copy, save or open it.",
+    "desc": "Explanation."
+  },
+  "previewExplainAndroid": {
+    "text": "This is the exact text. Nothing else is added, and nothing leaves this device unless you copy, save or open it.",
+    "desc": "Android variant of the string above, shown on phones and tablets."
+  },
+  "copy": {
+    "text": "Copy report",
+    "desc": "Button."
+  },
+  "save": {
+    "text": "Save as a text file",
+    "desc": "Button."
+  },
+  "github": {
+    "text": "Open a GitHub issue",
+    "desc": "Button that opens GitHub in a new tab."
+  },
+  "githubExplain": {
+    "text": "\"Open a GitHub issue\" opens GitHub in a new tab with this report filled in. GitHub receives the text in the page address when it opens; nothing is posted until you press Submit there, and you need a GitHub account. You can also save the file and give it to your guardian or teacher.",
+    "desc": "Explanation under the buttons."
+  },
+  "copied": {
+    "text": "Copied. You can paste the report anywhere.",
+    "desc": "Status message."
+  },
+  "copyFailed": {
+    "text": "Couldn't copy. Select the report text and copy it yourself.",
+    "desc": "Status message."
+  },
+  "saved": {
+    "text": "Saved to your Downloads folder as khoj-problem-report.txt.",
+    "desc": "Status message."
+  },
+  "githubOpened": {
+    "text": "GitHub opened in a new tab. Check the report there, then press Submit.",
+    "desc": "Status message."
+  },
+  "tooLong": {
+    "text": "The report is too long for a link, so Khoj copied it. Paste it into the issue on GitHub.",
+    "desc": "Status message."
+  },
+  "reportPasteHere": {
+    "text": "Paste the report from khoj://report here.",
+    "desc": "Text put in a GitHub issue when the report is too long for a link. Stays in English."
+  },
+  "loadFailed": {
+    "text": "Couldn't read the browser details. The report has your description only.",
+    "desc": "Status message."
+  },
+  "contentsTitle": {
+    "text": "What a report contains",
+    "desc": "Heading."
+  },
+  "includesTitle": {
+    "text": "Included",
+    "desc": "Heading of a list."
+  },
+  "includesVersions": {
+    "text": "The Khoj and Chromium versions, and the name and version of the operating system",
+    "desc": "List item."
+  },
+  "includesFeatures": {
+    "text": "Whether a guardian PIN, extension limits, a dashboard link, the family filter and Safe Browsing are on",
+    "desc": "List item."
+  },
+  "includesText": {
+    "text": "What you typed above",
+    "desc": "List item."
+  },
+  "neverTitle": {
+    "text": "Never included",
+    "desc": "Heading of a list."
+  },
+  "neverHistory": {
+    "text": "Your history or the addresses of websites",
+    "desc": "List item."
+  },
+  "neverCookies": {
+    "text": "Cookies, passwords or what you type on websites",
+    "desc": "List item."
+  },
+  "neverNames": {
+    "text": "Your name, the computer's name or file locations",
+    "desc": "List item."
+  },
+  "neverNamesAndroid": {
+    "text": "Your name, the device's name or file locations",
+    "desc": "Android variant of the string above, shown on phones and tablets."
+  },
+  "neverDashboard": {
+    "text": "The dashboard's address, its name or its link codes",
+    "desc": "List item."
+  },
+  "noCrashReports": {
+    "text": "Khoj has no crash reporting. This page is the only way problems reach the Khoj team, and only when you choose.",
+    "desc": "Note."
+  },
+  "privacyLink": {
+    "text": "Your privacy in Khoj",
+    "desc": "Footer link to khoj://privacy."
+  },
+  "reportHeading": {
+    "text": "Khoj problem report",
+    "desc": "First line of the report text. The report text stays in English in every language so the Khoj team can read it."
+  },
+  "reportDefaultTitle": {
+    "text": "Problem report",
+    "desc": "GitHub issue title when no summary was typed. Stays in English."
+  },
+  "reportSummary": {
+    "text": "Summary",
+    "desc": "Report text label. Stays in English."
+  },
+  "reportDetails": {
+    "text": "What happened",
+    "desc": "Report text label. Stays in English."
+  },
+  "reportSteps": {
+    "text": "Steps to reproduce",
+    "desc": "Report text label. Stays in English."
+  },
+  "reportNotGiven": {
+    "text": "(not given)",
+    "desc": "Report text for an empty field. Stays in English."
+  },
+  "reportAbout": {
+    "text": "About this browser",
+    "desc": "Report text heading. Stays in English."
+  },
+  "reportNoInfo": {
+    "text": "(not available)",
+    "desc": "Report text when the browser details could not be read. Stays in English."
+  },
+  "reportKhoj": {
+    "text": "Khoj version",
+    "desc": "Report text label. Stays in English."
+  },
+  "reportChromium": {
+    "text": "Chromium version",
+    "desc": "Report text label. Stays in English."
+  },
+  "reportPlatform": {
+    "text": "Platform",
+    "desc": "Report text label. Stays in English."
+  },
+  "reportGuardian": {
+    "text": "Guardian PIN set",
+    "desc": "Report text label. Stays in English."
+  },
+  "reportExtensions": {
+    "text": "Extensions",
+    "desc": "Report text label. Stays in English."
+  },
+  "reportDashboard": {
+    "text": "Dashboard linked",
+    "desc": "Report text label. Stays in English."
+  },
+  "reportFamilyDns": {
+    "text": "Family filter (DNS)",
+    "desc": "Report text label. Stays in English."
+  },
+  "reportSafeBrowsing": {
+    "text": "Safe Browsing",
+    "desc": "Report text label. Stays in English."
+  },
+  "reportYes": {
+    "text": "yes",
+    "desc": "Report text value. Stays in English."
+  },
+  "reportNo": {
+    "text": "no",
+    "desc": "Report text value. Stays in English."
+  },
+  "reportOn": {
+    "text": "on",
+    "desc": "Report text value. Stays in English."
+  },
+  "reportOff": {
+    "text": "off",
+    "desc": "Report text value. Stays in English."
+  },
+  "reportExtAll": {
+    "text": "all allowed",
+    "desc": "Report text value. Stays in English."
+  },
+  "reportExtApproved": {
+    "text": "only approved",
+    "desc": "Report text value. Stays in English."
+  },
+  "reportExtNone": {
+    "text": "none",
+    "desc": "Report text value. Stays in English."
+  },
+  "reportExtUnavailable": {
+    "text": "not available on Android",
+    "desc": "Report text value. Stays in English."
+  },
+  "reportSbAndroid": {
+    "text": "(setting; not working on Android yet)",
+    "desc": "Report text note. Stays in English."
+  },
+  "reportFooter": {
+    "text": "Made on the device by khoj://report. It contains only the text above.",
+    "desc": "Last line of the report text. Stays in English."
+  }
+}

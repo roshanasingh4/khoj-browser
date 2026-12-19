@@ -23,3 +23,9 @@ Windows Registry Editor Version 5.00
 "1"="*"
 
 [HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Chromium\ExtensionInstallAllowlist]
+
+; Khoj's own setting (not a Chromium policy): install Khoj updates
+; automatically on per-user installs. 1 = on, 0 = off. See
+; docs/school-setup.md, "Automatic updates".
+[HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Khoj]
+"AutoInstallUpdates"=dword:00000001

@@ -53,6 +53,7 @@ async function strings(page, lang, params = new URLSearchParams()) {
   out.host = 'example-blocked-site.com';
   out.updateVersion = params.get('update') || '';
   out.platform = params.get('platform') === 'android' ? 'android' : 'desktop';
+  out.autoInstallSupported = out.platform === 'android' ? 'false' : 'true';
   if (out.platform === 'android') {
     // As in khoj_ui.cc: "<key>Android" replaces "<key>" on Android.
     for (const [key, value] of Object.entries(out)) {
