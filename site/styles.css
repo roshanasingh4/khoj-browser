@@ -169,7 +169,7 @@ html:lang(hi) .display-2 { max-width: 18ch; }
 /* ---------- Top bar ---------- */
 .topbar {
   position: sticky; top: 0; z-index: 30;
-  background: color-mix(in srgb, var(--paper) 92%, transparent);
+  background: var(--paper);
   border-bottom: 1px solid transparent;
   transition: border-color .3s;
 }
@@ -215,7 +215,7 @@ html:not(:lang(hi)) .lang-opt[data-l="en"], html:lang(hi) .lang-opt[data-l="hi"]
 @media (prefers-color-scheme: dark) { .btn { --b: #2F64C8; box-shadow: 3px 4px 0 #050C20; } .btn:hover { box-shadow: 5px 6px 0 #050C20 !important; } }
 .btn:hover { transform: translate(-1px, -1px); box-shadow: 5px 6px 0 var(--ink-deep); }
 .btn:active { transform: translate(2px, 3px); box-shadow: 1px 1px 0 var(--ink-deep); }
-.btn-small { padding: 9px 16px; font-size: 14px; box-shadow: 2px 3px 0 var(--ink-deep); }
+.btn-small { padding: 9px 16px; font-size: 14px; white-space: nowrap; box-shadow: 2px 3px 0 var(--ink-deep); }
 .btn-block { width: 100%; }
 .btn-ghost { background: transparent; color: var(--ink); border: 2px solid var(--ink); box-shadow: 3px 4px 0 var(--ink-soft); }
 @media (prefers-color-scheme: dark) { .btn-ghost { background: transparent; color: var(--ink); box-shadow: 3px 4px 0 var(--ink-soft); } }
