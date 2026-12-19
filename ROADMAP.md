@@ -32,7 +32,7 @@ explain how to open it.
 | Dashboard link | A guardian links the browser to a dashboard with a one-time code; daily totals only | Written |
 | Dashboard server | Self-hosted Go server with SQLite, English and Hindi, for a school or family | Written |
 | Update check | Daily check of a signed manifest; the user downloads and installs | Written |
-| Website requests | Friendlier block page; the guardian's own blocked list; a student asks and the guardian allows with the PIN or from the dashboard ([ADR 0018](docs/adr/0021-website-approval-requests.md)) | Written |
+| Website requests | Friendlier block page; the guardian's own blocked list; a student asks and the guardian allows with the PIN or from the dashboard ([ADR 0021](docs/adr/0021-website-approval-requests.md)) | Written |
 | Weekly summary | Printable dashboard page per group: last 7 days per student, by subject, with the change from the week before | Written |
 | Android | arm64 phone and tablet app with the same protections, pages and learning time ([ADR 0014](docs/adr/0014-android-app.md)) | Building; release needs an Android signing key |
 
