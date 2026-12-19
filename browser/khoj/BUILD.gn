@@ -151,6 +151,7 @@ source_set("services") {
     # SafeSearch and YouTube Restricted Mode prefs (khoj_safety_prefs.cc).
     "//components/policy/core/common:common_constants",
     "//components/prefs",
+    "//components/safe_search_api",
     "//crypto",
     "//net",
     "//services/network/public/mojom",
