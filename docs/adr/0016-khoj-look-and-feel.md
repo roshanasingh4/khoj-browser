@@ -59,8 +59,8 @@ exactly who set rules and what they can see.
 - Existing profiles keep their colour and see no welcome page.
 - The welcome page does not open when Khoj is first started with web
   addresses on the command line.
-- If a user unpins the Khoj button, it is not offered in Chromium's
-  "Customize toolbar" list; the pages are still reachable from the new tab
-  page and by address. Adding it there would need a larger patch.
+- A user who unpins the Khoj button can pin it again from the Customize
+  toolbar list in the side panel, where patch 0013 lists it under
+  "Your Khoj".
 - Android is unchanged: it has no desktop toolbar or first-run screen, and
   its own new tab page.

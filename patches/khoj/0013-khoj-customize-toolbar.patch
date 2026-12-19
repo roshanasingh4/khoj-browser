@@ -1,0 +1,59 @@
+Subject: Khoj button in the Customize toolbar list
+Purpose: The Khoj toolbar button (patch 0010) is pinned by default and can
+  be unpinned like any pinned button. Chromium's Customize toolbar page
+  (side panel, Customize, Toolbar) only lists actions it knows, so once
+  unpinned the button could not be pinned again. This patch lists it
+  under "Your Khoj" (Chromium's "Your Chromium" category, renamed by
+  scripts/apply_branding.py) with the action item's own name and logo,
+  so it needs no new string.
+  - customize_toolbar.mojom: ActionId kKhojMenu, added at the end
+  - customize_toolbar_handler.cc: maps kKhojMenu to and from
+    kActionKhojMenu and adds the action to ListActions()
+Origin: khoj
+License: BSD-3-Clause
+
+diff --git a/chrome/browser/ui/webui/side_panel/customize_chrome/customize_toolbar/customize_toolbar.mojom b/chrome/browser/ui/webui/side_panel/customize_chrome/customize_toolbar/customize_toolbar.mojom
+index 16b87ad..19f2f52 100644
+--- a/chrome/browser/ui/webui/side_panel/customize_chrome/customize_toolbar/customize_toolbar.mojom
++++ b/chrome/browser/ui/webui/side_panel/customize_chrome/customize_toolbar/customize_toolbar.mojom
+@@ -36,6 +36,8 @@ enum ActionId {
+   kContextualTasks,
+   kTtc,
+   kShowTabsFromOtherDevices,
++  // Khoj: the Khoj toolbar button (chrome/browser/khoj/khoj_toolbar.h).
++  kKhojMenu,
+ };
+ 
+ // Unique identifiers for categories the actions can belong to.
+diff --git a/chrome/browser/ui/webui/side_panel/customize_chrome/customize_toolbar/customize_toolbar_handler.cc b/chrome/browser/ui/webui/side_panel/customize_chrome/customize_toolbar/customize_toolbar_handler.cc
+index fad5216..0cb53ab 100644
+--- a/chrome/browser/ui/webui/side_panel/customize_chrome/customize_toolbar/customize_toolbar_handler.cc
++++ b/chrome/browser/ui/webui/side_panel/customize_chrome/customize_toolbar/customize_toolbar_handler.cc
+@@ -141,6 +141,8 @@ MojoActionForChromeAction(actions::ActionId action_id) {
+     case kActionSidePanelShowTabsFromOtherDevices:
+       return side_panel::customize_chrome::mojom::ActionId::
+           kShowTabsFromOtherDevices;
++    case kActionKhojMenu:
++      return side_panel::customize_chrome::mojom::ActionId::kKhojMenu;
+     default:
+       return std::nullopt;
+   }
+@@ -206,6 +208,8 @@ std::optional<actions::ActionId> ChromeActionForMojoAction(
+       return kActionSidePanelShowContextualTasks;
+     case side_panel::customize_chrome::mojom::ActionId::kTtc:
+       return kActionTtcToolbar;
++    case side_panel::customize_chrome::mojom::ActionId::kKhojMenu:
++      return kActionKhojMenu;
+     default:
+       return std::nullopt;
+   }
+@@ -371,6 +375,9 @@ void CustomizeToolbarHandler::ListActions(ListActionsCallback callback) {
+   add_action(kActionNewIncognitoWindow,
+              side_panel::customize_chrome::mojom::CategoryId::kNavigation);
+ 
++  // Khoj: list the Khoj button so it can be pinned again after unpinning.
++  add_action(kActionKhojMenu,
++             side_panel::customize_chrome::mojom::CategoryId::kYourChrome);
+   add_action(kActionShowPasswordsBubbleOrPage,
+              side_panel::customize_chrome::mojom::CategoryId::kYourChrome);
+   add_action(kActionShowPaymentsBubbleOrPage,
