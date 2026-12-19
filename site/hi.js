@@ -161,7 +161,8 @@ window.KHOJ_HI = {
   q6: "Google का नहीं है, तो क्या ये सुरक्षित है?",
   a6: "खोज Chromium पर बना है, वही ओपन-सोर्स इंजन जो Chrome के अंदर है, ऊपर से थोड़े बदलाव के साथ। Chromium की सारी सुरक्षा चालू रहती है। हम स्वतंत्र हैं, Google का हिस्सा नहीं।",
   q7: "ये कब मिलेगा?",
-  a7: "जल्द ही। हमारा <a href=\"https://github.com/roshanasingh4/khoj-browser/releases\">रिलीज़ पेज</a> देखते रहिए, या तब तक <a href=\"https://github.com/roshanasingh4/khoj-browser/issues\">हमें बताइए कि आपको क्या चाहिए</a>।",
+  newTabNote: "नए टैब में खुलता है",
+  a7: "जल्द ही। हमारा <a href=\"https://github.com/roshanasingh4/khoj-browser/releases\" target=\"_blank\" rel=\"noopener noreferrer\" aria-describedby=\"new-tab-note\">रिलीज़ पेज</a> देखते रहिए, या तब तक <a href=\"https://github.com/roshanasingh4/khoj-browser/issues\" target=\"_blank\" rel=\"noopener noreferrer\" aria-describedby=\"new-tab-note\">हमें बताइए कि आपको क्या चाहिए</a>।",
 
   exEyebrow: "आखिरी पन्ने",
   exTitle: "स्कूलों के लिए, और जो गहराई में जाना चाहें",
@@ -199,6 +200,6 @@ window.KHOJ_HI = {
   fSecurity: "सुरक्षा",
   fSchool: "स्कूल सेटअप",
   fServer: "डैशबोर्ड सर्वर",
-  fLicense: "खोज का कोड <a href=\"https://github.com/roshanasingh4/khoj-browser/blob/main/LICENSE\">BSD 3-Clause License</a> के तहत है। Chromium और बाकी हिस्सों के अपने लाइसेंस हैं। खोज एक स्वतंत्र प्रोजेक्ट है और Google या Chromium प्रोजेक्ट से जुड़ा नहीं है।",
+  fLicense: "खोज का कोड <a href=\"https://github.com/roshanasingh4/khoj-browser/blob/main/LICENSE\" target=\"_blank\" rel=\"noopener noreferrer\" aria-describedby=\"new-tab-note\">BSD 3-Clause License</a> के तहत है। Chromium और बाकी हिस्सों के अपने लाइसेंस हैं। खोज एक स्वतंत्र प्रोजेक्ट है और Google या Chromium प्रोजेक्ट से जुड़ा नहीं है।",
   fFonts: "फ़ॉन्ट: Fraunces, Manrope, Tiro Devanagari Hindi और Mukta, सभी SIL Open Font License के तहत, और इसी साइट से लोड होते हैं। नए टैब के चित्र में फ़ोटो, जेटी पर सूर्यास्त, elementary OS wallpapers से है और CC0 के तहत है।"
 };
