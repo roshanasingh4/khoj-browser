@@ -37,6 +37,9 @@ on free GitHub Actions runners ([ADR 0001](0001-build-on-github-actions.md)).
 - Android release APKs need Khoj's own signing key. Test builds are signed
   with Chromium's public debug key and must not be shared as releases: anyone
   could sign an "update" with that key.
-- Smoke tests run only on Windows and macOS for now.
+- Smoke tests run on an Android emulator in CI (`android-smoke` in
+  `build.yml`). The APK is arm64 only, so the free x86_64 runners run it
+  through the emulator's ARM translation; this is slower than a phone and
+  checks the pages and startup, not performance.
 - A student who can uninstall apps can remove Khoj. Device-level controls are
   for the family or school to set up; Khoj does not try to manage the phone.
