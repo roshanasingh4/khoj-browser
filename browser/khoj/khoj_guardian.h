@@ -59,6 +59,9 @@ struct GuardianSettings {
   ExtensionMode extension_mode = ExtensionMode::kAll;
   // Extension ids allowed in kApproved mode: sorted, unique, valid.
   std::vector<std::string> approved_extensions;
+  // Install Khoj updates automatically (Windows, per-user installs; see
+  // khoj_update.h). Not a Chromium policy: read by the update checker.
+  bool auto_install_updates = false;
 };
 
 // True for a Chrome Web Store extension id: 32 letters from a to p.

@@ -98,6 +98,13 @@ source_set("services") {
     "//services/network/public/mojom",
     "//ui/base/idle",
   ]
+  if (is_win) {
+    # Automatic install: the per-user install check and the installer.
+    deps += [
+      "//chrome/common:constants",
+      "//chrome/install_static:install_static_util",
+    ]
+  }
   if (is_android) {
     # Learning time finds the tab on screen through the Android tab models.
     deps += [ "//chrome/browser/ui/android/tab_model" ]

@@ -144,6 +144,7 @@ base::DictValue SettingsToDict(const GuardianSettings& settings) {
     approved.Append(id);
   }
   dict.Set("approvedExtensions", std::move(approved));
+  dict.Set("autoInstallUpdates", settings.auto_install_updates);
   return dict;
 }
 
@@ -153,6 +154,9 @@ GuardianSettings SettingsFromDict(const base::DictValue& dict) {
       dict.FindBool("familyFilter").value_or(settings.family_filter);
   settings.allow_incognito =
       dict.FindBool("allowIncognito").value_or(settings.allow_incognito);
+  settings.auto_install_updates =
+      dict.FindBool("autoInstallUpdates")
+          .value_or(settings.auto_install_updates);
   if (const std::string* mode = dict.FindString("extensionMode")) {
     if (*mode == kModeApproved) {
       settings.extension_mode = ExtensionMode::kApproved;
