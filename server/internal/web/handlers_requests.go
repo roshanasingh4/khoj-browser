@@ -15,7 +15,7 @@ import (
 	"github.com/roshanasingh4/khoj-browser/server/internal/store"
 )
 
-// Website requests (docs/adr/0018-website-approval-requests.md) and the
+// Website requests (docs/adr/0021-website-approval-requests.md) and the
 // weekly summary. Any member of a group, and any admin, may decide a
 // request from a browser in that group.
 

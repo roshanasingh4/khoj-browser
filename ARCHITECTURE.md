@@ -76,7 +76,7 @@ Users see them as `khoj://` addresses; internally they are still `chrome://`
 | `khoj://newtab` | New tab with search and shortcuts | (none) |
 | `khoj://privacy` | What is on, what is sent, who manages the browser | `GuardianHandler` (read-only calls) |
 | `khoj://guardian` | Guardian PIN, locks, extension mode, blocked and allowed websites, dashboard link | `GuardianHandler` |
-| `khoj://blocked` | Why a site is blocked; go back, new tab, ask the guardian | `BlockedHandler` (opened by the safety throttle; patch 0012 registers it) |
+| `khoj://blocked` | Why a site is blocked; go back, new tab, ask the guardian | `BlockedHandler` (opened by the safety throttle; patch 0013 registers it) |
 | `khoj://learning` | "My learning": the student's own learning time | `LearningHandler` |
 | `khoj://update` | Update check and download | `UpdateHandler` |
 
@@ -103,7 +103,7 @@ Pages call C++ with `cr.sendWithPromise(...)`. For local design work,
   address stays in memory in the tab only. When a page fails to load and the
   family filter's DNS answer says "blocked", the throttle shows the same page
   with the family filter as the reason.
-- **Website approvals** ([ADR 0018](docs/adr/0018-website-approval-requests.md)):
+- **Website approvals** ([ADR 0021](docs/adr/0021-website-approval-requests.md)):
   `SiteRules` (`khoj_site_rules.*`) keeps the guardian's blocked list, allowed
   sites (today or always) and the student's requests in
   `<user data dir>/Khoj Guardian/sites.json`. Only the guardian's list can be
