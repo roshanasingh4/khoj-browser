@@ -48,8 +48,10 @@ SKIP = {'default_shortcuts.json'}
 SERVED = {'.html', '.css', '.js', '.svg', '.json'}
 CHUNK = 2000  # bytes per string literal piece; keeps every compiler happy
 
-# New tab background photos: only licences that need nothing from us.
-PHOTO_LICENCES = {'cc0', 'public-domain'}
+# New tab background photos: licences that let us ship them inside the
+# browser. CC BY needs the photographer credited, which the new tab does.
+# No ShareAlike or NonCommercial.
+PHOTO_LICENCES = {'cc0', 'public-domain', 'cc-by-2.0', 'cc-by-3.0', 'cc-by-4.0'}
 PHOTO_MAX_BYTES = 300 * 1024
 
 
@@ -110,6 +112,8 @@ def read_photos(webui: Path) -> tuple[list[dict], list[tuple[str, bytes]]]:
             sys.exit(f'gen_webui: {where}: source must be an https:// URL')
         if not entry.get('author') and not entry.get('collection'):
             sys.exit(f'gen_webui: {where}: needs an author or a collection')
+        if entry['licence'].startswith('cc-by') and not entry.get('author'):
+            sys.exit(f'gen_webui: {where}: CC BY photos must name the author')
         data = (folder / name).read_bytes()
         if not data.startswith(b'RIFF') or data[8:12] != b'WEBP':
             sys.exit(f'gen_webui: {where}: not a WebP file')

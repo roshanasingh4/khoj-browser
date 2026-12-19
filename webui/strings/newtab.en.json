@@ -211,6 +211,18 @@
     "text": "CC0 1.0, free to use",
     "desc": "A photo licence."
   },
+  "licenceCcBy20": {
+    "text": "CC BY 2.0. Cropped and resized for Khoj.",
+    "desc": "A photo licence, with a note that Khoj changed the photo's size."
+  },
+  "licenceCcBy30": {
+    "text": "CC BY 3.0. Cropped and resized for Khoj.",
+    "desc": "A photo licence, with a note that Khoj changed the photo's size."
+  },
+  "licenceCcBy40": {
+    "text": "CC BY 4.0. Cropped and resized for Khoj.",
+    "desc": "A photo licence, with a note that Khoj changed the photo's size."
+  },
   "licencePublicDomain": {
     "text": "Public domain",
     "desc": "A photo licence."

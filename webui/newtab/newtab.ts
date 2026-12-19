@@ -43,6 +43,15 @@ interface NcertClasses {
   labels: Record<string, {en: string, hi: string}>;
 }
 
+// The string that names each photo licence.
+const LICENCE_STRINGS: Record<Photo['licence'], string> = {
+  'cc0': 'licenceCc0',
+  'public-domain': 'licencePublicDomain',
+  'cc-by-2.0': 'licenceCcBy20',
+  'cc-by-3.0': 'licenceCcBy30',
+  'cc-by-4.0': 'licenceCcBy40',
+};
+
 // One bundled photo (webui/newtab/photos/photos.json).
 interface Photo {
   file: string;
@@ -50,7 +59,7 @@ interface Photo {
   place: {en: string, hi: string};
   author: string;
   collection: string;
-  licence: 'cc0'|'public-domain';
+  licence: 'cc0'|'public-domain'|'cc-by-2.0'|'cc-by-3.0'|'cc-by-4.0';
   source: string;
 }
 
@@ -622,7 +631,7 @@ function applyBackground(list: Photo[], choice: Background) {
       `${by}. ${text('photoFrom', photo.collection)}` : by;
   $<HTMLParagraphElement>('credit-card-licence').textContent = text(
       'photoLicence',
-      loadTimeData.getString(photo.licence === 'cc0' ? 'licenceCc0' : 'licencePublicDomain'));
+      loadTimeData.getString(LICENCE_STRINGS[photo.licence]));
   $<HTMLAnchorElement>('credit-card-source').href = photo.source;
 }
 
