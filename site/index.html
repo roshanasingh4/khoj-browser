@@ -35,13 +35,6 @@
 <a class="skip" href="#main" data-i18n="skip">Skip to content</a>
 
 <svg class="sprite" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
-  <symbol id="i-kite" viewBox="0 0 80 120">
-    <path class="fill-a" d="M42 7 66 37 41 72 15 39Z"/>
-    <path d="M40 4C49 15 57 25 64 35 56 47 48 58 40 69 32 58 22 47 14 36 22 25 31 14 40 4Z"/>
-    <path d="M40 5 40 68M15 36C31 33 48 34 63 35"/>
-    <path d="M40 69C34 78 46 84 39 93 33 101 44 107 38 116"/>
-    <path d="M35 80 43 76 42 84ZM34 96 42 93 42 101Z" class="fill-b"/>
-  </symbol>
   <symbol id="i-shield" viewBox="0 0 60 70">
     <path class="fill-c" d="M32 7 54 15C55 37 47 54 32 64 18 54 9 38 10 16Z"/>
     <path d="M30 4 52 12C53 34 45 51 30 61 15 51 7 35 8 13Z"/>
@@ -84,34 +77,19 @@
 <!-- ============ PAGE 01: HERO ============ -->
 <section class="hero sheet" id="top" aria-labelledby="hero-title">
 
-  <div class="entry">
-    <p class="khoj-word" lang="hi" aria-hidden="true"><span class="khoj-ink">खोज</span>
-      <svg class="khoj-swash" viewBox="0 0 600 60" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M8 40C110 22 230 18 340 26 430 32 510 40 592 22"/></svg>
-    </p>
-    <div class="definition">
-      <p class="def-head"><b>khoj</b> <span class="ipa">/kʰoːd͡ʒ/</span> <i data-i18n="defPos">Hindi, noun</i></p>
-      <ol class="def-list">
-        <li data-i18n="def1">a search.</li>
-        <li data-i18n="def2">the thing you find at the end of one.</li>
-      </ol>
-      <a class="why-note" href="#why"><span data-i18n="whyNote">why this name?</span><svg viewBox="0 0 40 50" aria-hidden="true"><path d="M8 4C24 10 30 26 22 44M14 36 22 45 30 36"/></svg></a>
-    </div>
-  </div>
-
-  <div class="hero-grid">
-    <div class="hero-copy">
-      <h1 id="hero-title" class="display" data-i18n="heroTitle">For the student who keeps asking <span class="circled">&#8220;but why?&#8221;<svg viewBox="0 0 300 120" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M70 9C190 0 292 2 296 52 300 102 236 116 150 116 62 116 2 106 4 62 6 20 62 8 142 5"/></svg></span></h1>
+  <div class="hero-copy">
+      <p class="pill"><span class="dot" aria-hidden="true"></span><span data-i18n="heroStatus">It isn't out yet. We're testing the first builds right now.</span></p>
+      <h1 id="hero-title" class="display" data-i18n="heroTitle">For the student who keeps asking <span class="accent">&#8220;but why?&#8221;</span></h1>
       <p class="lead" data-i18n="heroLead">Khoj is a free web browser for Classes 6 to 12. It keeps the nasty parts of the internet out, shows you where your study time really went, and keeps all of that on your own computer or phone. Not on ours. We don't have one.</p>
       <div class="hero-actions">
         <a class="btn" href="#download"><span data-i18n="heroCta">Get Khoj</span>
           <svg viewBox="0 0 24 24" aria-hidden="true" width="20" height="20"><path d="M12 4v13m0 0-5-5m5 5 5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
-        <a class="hand-link" href="https://github.com/roshanasingh4/khoj-browser" target="_blank" rel="noopener noreferrer" aria-describedby="new-tab-note"><span data-i18n="heroCode">or peek at the code</span>
-          <svg viewBox="0 0 60 24" aria-hidden="true" width="46" height="18"><path d="M2 14C18 9 34 9 54 12M46 5 55 12 46 19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+        <a class="arrow-link" href="https://github.com/roshanasingh4/khoj-browser" target="_blank" rel="noopener noreferrer" aria-describedby="new-tab-note"><span data-i18n="heroCode">or peek at the code</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true" width="18" height="18"><path d="M5 12h14m-6-6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
       </div>
-      <p class="status-note"><span class="dot" aria-hidden="true"></span><span data-i18n="heroStatus">It isn't out yet. We're testing the first builds right now.</span></p>
-    </div>
+  </div>
 
-    <figure class="mock-wrap" aria-labelledby="mock-cap">
+  <figure class="mock-wrap" aria-labelledby="mock-cap">
       <div class="mock" aria-hidden="true">
         <div class="mock-bar">
           <span class="mock-dots"><i></i><i></i><i></i></span>
@@ -152,10 +130,7 @@
         </div>
       </div>
       <figcaption id="mock-cap" class="visually-hidden" data-i18n="mockCap">A drawing of Khoj's new tab page: a calm photo behind frosted glass, the time and a greeting, a search box that asks what you want to learn today, shortcuts to NCERT books, NCERT, DIKSHA, Khan Academy, Wikipedia and YouTube, today's learning time, and a note that a guardian set it up.</figcaption>
-      <p class="note note-a" aria-hidden="true"><span data-i18n="noteA">Photos come with Khoj. Nothing to download.</span><svg viewBox="0 0 50 44"><path d="M40 40C26 38 14 30 10 6M3 15 10 5 17 14"/></svg></p>
-      <p class="note note-b" aria-hidden="true"><span data-i18n="noteB">PIN on. Still can't see your history.</span><svg viewBox="0 0 50 44"><path d="M6 6C22 8 32 20 34 38M26 30 34 40 41 29"/></svg></p>
-    </figure>
-  </div>
+  </figure>
 </section>
 
 <!-- ============ PAGE 02: WHY KHOJ ============ -->
@@ -163,24 +138,28 @@
   <div class="why-grid">
     <div class="why-text">
       <p class="eyebrow" data-i18n="whyEyebrow">A note on the name</p>
-      <h2 id="why-title" class="display-2" data-i18n="whyTitle">Why we called it <span class="marked">Khoj</span></h2>
+      <h2 id="why-title" class="display-2" data-i18n="whyTitle">Why we called it <span class="accent">Khoj</span></h2>
       <div class="why-body">
         <p data-i18n="why1"><span lang="hi" class="deva-inline">खोज</span> (khoj) is Hindi for a search, and for the thing you find at the end of one. We liked that it means both.</p>
         <p data-i18n="why2">That's what a good evening online should feel like. You go looking for one answer for tomorrow's test and come back knowing three things you didn't. A browser should help with the looking, keep the junk out of the way, and never sit there watching what you find.</p>
         <p data-i18n="why3">It's also a word everyone in an Indian home already knows. Your science teacher uses it. So does your dadi. It's short, it's easy to say in English too, and it doesn't sound like a tech company.</p>
       </div>
     </div>
-    <div class="why-art" aria-hidden="true">
-      <button class="kite-btn" type="button" id="kite" tabindex="-1">
-        <svg class="doodle kite-big" viewBox="0 0 80 120"><use href="#i-kite"/></svg>
-      </button>
-      <p class="why-sum"><span data-i18n="whySum1">looking</span> <b>+</b> <span data-i18n="whySum2">finding</span> <b>=</b> <span lang="hi" class="deva-hand">खोज</span></p>
+    <div class="why-art">
+      <div class="dict">
+        <p class="dict-word" lang="hi" aria-hidden="true">खोज</p>
+        <p class="def-head"><b>khoj</b> <span class="ipa">/kʰoːd͡ʒ/</span> <i data-i18n="defPos">Hindi, noun</i></p>
+        <ol class="def-list">
+          <li data-i18n="def1">a search.</li>
+          <li data-i18n="def2">the thing you find at the end of one.</li>
+        </ol>
+      </div>
     </div>
   </div>
 </section>
 
 <!-- ============ PAGE 03: A SCHOOL NIGHT ============ -->
-<section class="evening sheet" id="evening" aria-labelledby="evening-title">
+<section class="evening sheet band" id="evening" aria-labelledby="evening-title">
   <header class="sec-head">
     <p class="eyebrow" data-i18n="evEyebrow">An ordinary Tuesday</p>
     <h2 id="evening-title" class="display-2" data-i18n="evTitle">Ever wonder where the evening went?</h2>
@@ -266,7 +245,7 @@
 </section>
 
 <!-- ============ PAGE 05: PRIVACY ============ -->
-<section class="privacy sheet" id="privacy" aria-labelledby="privacy-title">
+<section class="privacy sheet band" id="privacy" aria-labelledby="privacy-title">
   <header class="sec-head privacy-head">
     <p class="eyebrow" data-i18n="pvEyebrow">Privacy</p>
     <h2 id="privacy-title" class="display-2" data-i18n="pvTitle">What leaves your computer <em>(it's a short list)</em></h2>
@@ -294,7 +273,7 @@
 
   <details class="full-list">
     <summary data-i18n="fullSummary">See every connection, in full</summary>
-    <div class="ledger-wrap">
+    <div class="ledger-wrap" tabindex="0" role="region" aria-label="Every connection Khoj makes, why, and whether you can turn it off" data-i18n-attr="aria-label:ledgerCap">
     <table class="ledger">
       <caption class="visually-hidden" data-i18n="ledgerCap">Every connection Khoj makes, why, and whether you can turn it off</caption>
       <thead>
@@ -350,9 +329,11 @@
       <span class="yours" hidden data-i18n="dYours">Looks like your device</span>
     </li>
     <li class="lcard lcard-android reveal" data-platform="android">
-      <p class="lcard-os">Android</p>
-      <p class="lcard-req" data-i18n="dAndroidReq">Phones and tablets</p>
-      <p class="lcard-file"><code>.apk</code></p>
+      <div class="lcard-info">
+        <p class="lcard-os">Android</p>
+        <p class="lcard-req" data-i18n="dAndroidReq">Phones and tablets</p>
+        <p class="lcard-file"><code>.apk</code></p>
+      </div>
       <div class="apk-pair">
         <div>
           <!-- TODO: real download URL -->
@@ -373,6 +354,7 @@
 
 <!-- ============ PAGE 07: FAQ ============ -->
 <section class="faq sheet" id="faq" aria-labelledby="faq-title">
+  <div class="faq-wrap">
   <header class="sec-head">
     <p class="eyebrow" data-i18n="faqEyebrow">Questions</p>
     <h2 id="faq-title" class="display-2" data-i18n="faqTitle">Things parents ask us</h2>
@@ -385,6 +367,7 @@
     <details><summary><span class="q">Q5.</span> <span data-i18n="q5">Can they still use YouTube and Google Classroom?</span></summary><p data-i18n="a5">Yes. They sign in like on any website. YouTube just runs in Restricted Mode.</p></details>
     <details><summary><span class="q">Q6.</span> <span data-i18n="q6">Is it safe if it isn't from Google?</span></summary><p data-i18n="a6">Khoj is built on Chromium, the open-source engine inside Chrome, with a small set of changes on top. All of Chromium's security stays switched on. We're independent and not part of Google.</p></details>
     <details><summary><span class="q">Q7.</span> <span data-i18n="q7">When can we get it?</span></summary><p data-i18n="a7">Soon. Keep an eye on our <a href="https://github.com/roshanasingh4/khoj-browser/releases" target="_blank" rel="noopener noreferrer" aria-describedby="new-tab-note">releases page</a>, or <a href="https://github.com/roshanasingh4/khoj-browser/issues" target="_blank" rel="noopener noreferrer" aria-describedby="new-tab-note">tell us what you need</a> in the meantime.</p></details>
+  </div>
   </div>
 </section>
 
@@ -407,7 +390,7 @@
         <p data-i18n="sc2">On Windows you can let signed updates install on their own, so nobody has to go machine to machine. And if you want study totals, run the dashboard on a spare computer. It's one small program, and students show up by nickname only.</p>
         <p data-i18n="sc3">Kindly read the setup guide before the next lab period.</p>
       </div>
-      <a class="hand-link small" href="https://github.com/roshanasingh4/khoj-browser/blob/main/docs/school-setup.md" target="_blank" rel="noopener noreferrer" aria-describedby="new-tab-note"><span data-i18n="scLink">School setup guide</span><svg viewBox="0 0 60 24" aria-hidden="true" width="38" height="15"><path d="M2 14C18 9 34 9 54 12M46 5 55 12 46 19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+      <a class="arrow-link" href="https://github.com/roshanasingh4/khoj-browser/blob/main/docs/school-setup.md" target="_blank" rel="noopener noreferrer" aria-describedby="new-tab-note"><span data-i18n="scLink">School setup guide</span><svg viewBox="0 0 24 24" aria-hidden="true" width="18" height="18"><path d="M5 12h14m-6-6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
     </article>
 
     <div class="curious reveal">
@@ -452,7 +435,7 @@
       <p data-i18n="fFonts">Set in Fraunces, Manrope, Tiro Devanagari Hindi and Mukta, all under the SIL Open Font License and served from this site. The photo in the new tab drawing, Sunset by the pier, comes from elementary OS wallpapers under CC0.</p>
     </div>
   </div>
-</footer>
   <span id="new-tab-note" class="visually-hidden" data-i18n="newTabNote">Opens in a new tab</span>
+</footer>
 </body>
 </html>

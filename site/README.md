@@ -10,7 +10,7 @@ scripts are all served from this folder.
 | --- | --- |
 | `index.html` | The page, with English text in the markup |
 | `hi.js` | Hindi text, keyed by the `data-i18n` attributes in `index.html` |
-| `main.js` | Language switch, date-dependent text, the "looks like your device" hint, scroll reveals and the kite |
+| `main.js` | Language switch, date-dependent text, the "looks like your device" badge and scroll reveals |
 | `styles.css` | All styles, light and dark |
 | `fonts/` | Self-hosted fonts and their licences |
 | `img/` | Logo, favicons, the social preview image (`og.png`) and the photo in the new tab drawing (`newtab-pier.webp`) |
@@ -18,12 +18,14 @@ scripts are all served from this folder.
 
 ## The idea
 
-Calm paper, blue ink, and one red circle around a question. The page opens
-with the dictionary meaning of खोज (a search, and the thing you find at the
-end of one), then explains the name, walks through an ordinary school night,
-speaks to guardians, lists exactly what leaves the computer, and ends with
-downloads and short answers. It stays quiet on purpose: thin lines, few
-decorations, nothing that looks like a toy.
+Calm and plain, in the same style as Khoj's new tab. Everything sits in one
+centred container, so every section shares the same left and right edges.
+White cards on a warm off-white page, one blue for actions and links, and
+tinted bands to separate sections. The page opens with the promise and a
+drawing of the new tab, then explains the name (with the dictionary entry
+for खोज), walks through an ordinary school night, speaks to guardians, lists
+exactly what leaves the computer, and ends with downloads and short answers.
+No hand-drawn marks or toys.
 
 ## Preview
 
