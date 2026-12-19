@@ -60,7 +60,7 @@ exactly who set rules and what they can see.
 - The welcome page does not open when Khoj is first started with web
   addresses on the command line.
 - A user who unpins the Khoj button can pin it again from the Customize
-  toolbar list in the side panel, where patch 0013 lists it under
+  toolbar list in the side panel, where patch 0014 lists it under
   "Your Khoj".
 - Android is unchanged: it has no desktop toolbar or first-run screen, and
   its own new tab page.
