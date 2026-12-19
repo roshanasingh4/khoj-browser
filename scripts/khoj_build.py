@@ -355,6 +355,11 @@ def cmd_check(args):
                                 cwd=src, env=env, capture_output=True, text=True)
         outputs = [line.strip() for line in result.stdout.splitlines()
                    if line.strip().endswith(('.o', '.obj'))]
+        # gn also lists copies built by secondary toolchains (on Android, the
+        # 32-bit android_clang_arm one). The browser never builds those, and
+        # they need Google's AFDO profile, which Khoj does not download. Keep
+        # the default toolchain's objects, whose paths start with obj/.
+        outputs = [o for o in outputs if o.startswith('obj/')] or outputs
         if result.returncode or not outputs:
             sys.exit(f'No object file for {source} (is it in a BUILD.gn?)\n'
                      f'{result.stdout}{result.stderr}')
