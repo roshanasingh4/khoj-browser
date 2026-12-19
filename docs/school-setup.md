@@ -49,6 +49,7 @@ What the recommended set does:
 
 Notes:
 
+- **Linux.** Put JSON policy files in `/etc/khoj/policies/managed/` (for example `sudo cp khoj-recommended-policies.json /etc/khoj/policies/managed/`). Khoj uses its own folder, so other Chromium browsers on the computer are not affected.
 - **Windows registry key.** Khoj reads `HKLM\SOFTWARE\Policies\Chromium`. Other Chromium builds installed on the same PC read the same key.
 - **Secure DNS on managed Windows PCs.** When a PC is joined to a domain, Chromium turns secure DNS off unless a policy sets it. The recommended set does set it, which keeps the family filter on.
 - **Order.** Operating-system policies take priority over a guardian PIN. `khoj://privacy` and `khoj://guardian` tell students and guardians when a school or organisation manages the browser.

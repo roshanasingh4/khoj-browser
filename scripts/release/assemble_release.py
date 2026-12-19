@@ -11,7 +11,8 @@ build-info must name the expected Khoj version and git commit.
 
 The output directory receives:
   khoj-<v>-windows-x64-setup.exe, khoj-<v>-macos-arm64.dmg and, when built,
-  khoj-<v>-android-arm64.apk (signed by android_signing.py first)
+  khoj-<v>-android-arm64.apk (signed by android_signing.py first) and
+  khoj-<v>-linux-x64.deb
   khoj-<v>-<platform>-build-info.json
   SHA256SUMS.txt     (installers and build-info files)
   update.json        (unsigned; sign with sign_update_manifest.py)

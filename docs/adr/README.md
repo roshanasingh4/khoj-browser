@@ -20,3 +20,4 @@ Each record explains one significant choice: the situation, the decision and wha
 | [0014](0014-android-app.md) | Khoj for Android phones and tablets |
 | [0015](0015-safe-browsing-key.md) | Safe Browsing gets its own Google API key |
 | [0016](0016-khoj-look-and-feel.md) | Khoj looks like its own product on computers |
+| [0017](0017-linux-build.md) | Khoj for Linux computers |

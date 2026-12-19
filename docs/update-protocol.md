@@ -42,8 +42,8 @@ The requests carry no cookies and no identifiers.
 
 - `version` is Khoj's own version (`khoj_version.txt`), `MAJOR.MINOR.PATCH`.
   Khoj offers an update only when it is greater than its own version.
-- `downloads` keys are platforms: `windows-x64`, `macos-arm64` and
-  `android-arm64`. A release may leave a platform out; Khoj then says the
+- `downloads` keys are platforms, in this order: `windows-x64`,
+  `macos-arm64`, `android-arm64` and `linux-x64`. A release may leave a platform out; Khoj then says the
   version is not available for this device yet.
 - Download `url`s must start with
   `https://github.com/roshanasingh4/khoj-browser/releases/download/`.

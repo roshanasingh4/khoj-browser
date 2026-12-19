@@ -1,0 +1,5 @@
+# Khoj: Linux GN arguments (appended to common.gn). Built on Ubuntu.
+target_os = "linux"
+
+# 64-bit Intel and AMD computers.
+target_cpu = "x64"

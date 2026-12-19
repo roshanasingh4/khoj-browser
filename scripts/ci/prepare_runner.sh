@@ -10,7 +10,7 @@
 # Parts adapted from ungoogled-chromium-windows/-macos CI (BSD-3-Clause).
 set -euo pipefail
 
-platform="${1:?usage: prepare_runner.sh windows|macos|android}"
+platform="${1:?usage: prepare_runner.sh windows|macos|android|linux}"
 
 report_disk() { echo "::group::Disk ($1)"; df -h 2>/dev/null || true; echo "::endgroup::"; }
 report_disk "before cleanup"
@@ -65,9 +65,10 @@ case "$platform" in
     echo "KHOJ_CKPT=$HOME/ckpt" >> "$GITHUB_ENV"
     ;;
 
-  android)
-    # Android is built on Ubuntu. Chromium brings its own Android SDK, NDK,
-    # JDK and clang, so the runner's copies and other unused tools go.
+  android|linux)
+    # Android and Linux are built on Ubuntu. Chromium brings its own clang,
+    # sysroot, Android SDK, NDK and JDK, so the runner's copies and other
+    # unused tools go.
     sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /usr/local/.ghcup \
       /opt/hostedtoolcache/CodeQL /usr/local/share/boost /usr/local/share/powershell \
       /usr/local/share/chromium /usr/local/lib/node_modules /opt/microsoft /opt/google \
@@ -87,14 +88,14 @@ case "$platform" in
     sudo mkdir -p "$work" "$ckpt"
     sudo chown "$(id -u):$(id -g)" "$work" "$ckpt"
 
-    # Linking Chrome for Android needs more memory than the runner has; add swap.
+    # Linking Chrome needs more memory than the runner has; add swap.
     if [ ! -f /mnt/khoj.swap ]; then
       sudo fallocate -l 8G /mnt/khoj.swap && sudo chmod 600 /mnt/khoj.swap &&
         sudo mkswap /mnt/khoj.swap >/dev/null && sudo swapon /mnt/khoj.swap || true
     fi
     free -h
 
-    echo "KHOJ_TARGET=android" >> "$GITHUB_ENV"
+    echo "KHOJ_TARGET=$platform" >> "$GITHUB_ENV"
     echo "KHOJ_WORK=$work" >> "$GITHUB_ENV"
     echo "KHOJ_CKPT=$ckpt" >> "$GITHUB_ENV"
     ;;

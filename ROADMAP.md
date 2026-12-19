@@ -33,6 +33,7 @@ explain how to open it.
 | Dashboard server | Self-hosted Go server with SQLite, English and Hindi, for a school or family | Written |
 | Update check | Daily check of a signed manifest; the user downloads and installs | Written |
 | Android | arm64 phone and tablet app with the same protections, pages and learning time ([ADR 0014](docs/adr/0014-android-app.md)) | Building; release needs an Android signing key |
+| Linux | x64 `.deb` for Ubuntu and Debian, with its own profile and policy folders and no Google apt repository ([ADR 0017](docs/adr/0017-linux-build.md)) | Building |
 
 ## Later
 
@@ -52,7 +53,7 @@ Roughly in this order. Each item gets a decision record before it starts.
   studied, spaced revision, and mastery estimates the student can see and
   correct. No cloud AI.
 - **Postgres** support in the dashboard server for larger schools.
-- **Windows ARM64, Linux.**
+- **Windows ARM64, Linux ARM64**, and RPM packages for Linux.
 - **More Indian languages** after English and Hindi.
 
 ## Things Khoj will not do
