@@ -4,7 +4,12 @@ Khoj Browser is built on Chromium. Its users are mostly students, so security is
 
 ## Supported versions
 
-Khoj is in early development and has no stable release yet. Once releases begin, only the latest release will receive security fixes.
+Only the latest Khoj release receives security fixes. Each release follows a recent stable Chromium version, so older Khoj versions quickly miss Chromium's security fixes; please update when `khoj://update` says a new version is ready.
+
+| Version | Supported |
+|---|---|
+| Latest release on the [Releases page](https://github.com/roshanasingh4/khoj-browser/releases/latest) | Yes |
+| Any earlier release | No |
 
 ## Reporting a vulnerability
 
@@ -25,4 +30,4 @@ You can expect an acknowledgement within 7 days. Vulnerabilities that come from 
 ## Current limitations
 
 - Builds are **not yet code-signed**. Windows SmartScreen and macOS Gatekeeper will show warnings. Code signing is required before any school pilot.
-- There is **no automatic update** mechanism yet. Users must install new versions manually until one is added.
+- **Updates are a signed check.** Once a day Khoj fetches a release manifest signed with Ed25519 and checks every downloaded installer's size and SHA-256 against it (see [docs/update-protocol.md](docs/update-protocol.md)). By default users install updates themselves. On Windows, a school or guardian can turn on automatic install for per-user installs; Khoj runs an installer only if it matches the signed manifest exactly ([ADR 0020](docs/adr/0020-automatic-install-for-schools.md)). The update signing key is a repository secret. macOS, Linux and Android updates are installed by the user.

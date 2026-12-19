@@ -45,5 +45,8 @@ source_set("khoj") {
   if (is_android) {
     # khoj://update opens the APK download in the tab.
     deps += [ "//ui/base" ]
+  } else {
+    # khoj://update restarts the browser to finish an automatic update.
+    deps += [ "//chrome/browser/lifetime" ]
   }
 }

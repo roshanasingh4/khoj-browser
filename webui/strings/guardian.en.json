@@ -107,6 +107,14 @@
     "text": "Incognito windows don't keep history on this computer.",
     "desc": "Explains the Incognito switch."
   },
+  "autoInstall": {
+    "text": "Install Khoj updates automatically",
+    "desc": "Guardian switch (Windows only)."
+  },
+  "autoInstallExplain": {
+    "text": "Khoj downloads each new version, checks that it is exactly what the Khoj team signed, and installs it. Your student restarts Khoj to finish.",
+    "desc": "Explains the automatic install switch."
+  },
   "allowIncognitoExplainAndroid": {
     "text": "Incognito tabs don't keep history on this device.",
     "desc": "Android variant of the string above, shown on phones and tablets."

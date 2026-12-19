@@ -13,6 +13,7 @@ type ExtensionMode = 'all'|'approved'|'none';
 interface Settings {
   familyFilter: boolean;
   allowIncognito: boolean;
+  autoInstallUpdates?: boolean;
   extensionMode: ExtensionMode;
   approvedExtensions: string[];
 }
@@ -56,6 +57,9 @@ let approved: string[] = [];
 
 // Android has no browser extensions, so the extension controls are hidden.
 const HAS_EXTENSIONS = loadTimeData.getString('platform') !== 'android';
+// Automatic install of Khoj updates (Windows only; khoj_update.h).
+const HAS_AUTO_INSTALL =
+    loadTimeData.getString('autoInstallSupported') === 'true';
 
 function $<T extends HTMLElement>(id: string): T {
   const el = document.getElementById(id);
@@ -86,6 +90,7 @@ function readSettings(): Settings {
   return {
     familyFilter: $<HTMLInputElement>('family-filter').checked,
     allowIncognito: $<HTMLInputElement>('allow-incognito').checked,
+    autoInstallUpdates: $<HTMLInputElement>('auto-install').checked,
     extensionMode: extensionMode(),
     approvedExtensions: [...approved],
   };
@@ -118,6 +123,7 @@ function renderApproved() {
 function writeSettings(settings: Settings) {
   $<HTMLInputElement>('family-filter').checked = settings.familyFilter;
   $<HTMLInputElement>('allow-incognito').checked = settings.allowIncognito;
+  $<HTMLInputElement>('auto-install').checked = !!settings.autoInstallUpdates;
   for (const radio of document.querySelectorAll<HTMLInputElement>(
            'input[name="extension-mode"]')) {
     radio.checked = radio.value === settings.extensionMode;
@@ -235,7 +241,7 @@ $('unlock-form').addEventListener('submit', async (event) => {
   }
 });
 
-for (const id of ['family-filter', 'allow-incognito']) {
+for (const id of ['family-filter', 'allow-incognito', 'auto-install']) {
   $<HTMLInputElement>(id).addEventListener('change', save);
 }
 
@@ -381,4 +387,5 @@ $('remove-pin').addEventListener('click', async () => {
 });
 
 $('extension-mode').hidden = !HAS_EXTENSIONS;
+$('auto-install-row').hidden = !HAS_AUTO_INSTALL;
 render();

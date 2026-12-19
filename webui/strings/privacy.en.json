@@ -188,7 +188,7 @@
     "desc": "Row title."
   },
   "khojUpdateWhat": {
-    "text": "Once a day, asks GitHub whether a newer version of Khoj exists. Sends no cookies and nothing that identifies you.",
+    "text": "Once a day, asks GitHub whether a newer version of Khoj exists. Sends no cookies and nothing that identifies you. If a school or guardian turned on automatic updates, it also downloads the new installer from GitHub without a click.",
     "desc": "Row text."
   },
   "khojUpdateControl": {

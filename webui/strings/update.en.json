@@ -156,11 +156,107 @@
     "desc": "Explanation."
   },
   "aboutUnsigned": {
-    "text": "This early version of Khoj does not install updates by itself yet, so you install them in a few clicks.",
+    "text": "On Windows, Khoj installs updates by itself when a school or guardian turns this on. Otherwise you install them in a few clicks.",
     "desc": "Explanation."
   },
   "aboutUnsignedAndroid": {
-    "text": "This early version of Khoj does not install updates by itself yet, so you install them in a few taps.",
+    "text": "Android lets an app install updates only after you agree, so you install them in a few taps.",
     "desc": "Android variant of the string above, shown on phones and tablets."
+  },
+  "installingTitle": {
+    "text": "Installing Khoj $1…",
+    "desc": "Status title while an automatic update downloads and installs. $1 is the new version."
+  },
+  "installingDetail": {
+    "text": "Khoj checks the download against the Khoj team's signature, then installs it. You can keep browsing.",
+    "desc": "Status detail."
+  },
+  "restartTitle": {
+    "text": "Restart to finish updating",
+    "desc": "Status title after an automatic install."
+  },
+  "restartDetail": {
+    "text": "Khoj $1 is installed. Restart Khoj to start using it. Your tabs open again after the restart.",
+    "desc": "Status detail. $1 is the new version."
+  },
+  "restartNow": {
+    "text": "Restart now",
+    "desc": "Button that restarts the browser."
+  },
+  "installFailedTitle": {
+    "text": "The automatic update didn't finish",
+    "desc": "Status title."
+  },
+  "installFailedDetail": {
+    "text": "Khoj will try again around $1. The update log below says what went wrong.",
+    "desc": "Status detail. $1 is a date and time."
+  },
+  "tryNow": {
+    "text": "Try now",
+    "desc": "Button that retries an automatic update."
+  },
+  "autoSchool": {
+    "text": "Updates install automatically on this computer. Your school turned this on.",
+    "desc": "Note on the page."
+  },
+  "autoGuardian": {
+    "text": "Updates install automatically on this computer. Your guardian turned this on.",
+    "desc": "Note on the page."
+  },
+  "autoSchoolOff": {
+    "text": "Your school turned off automatic updates on this computer, so they are installed by hand.",
+    "desc": "Note on the page."
+  },
+  "autoSameChromium": {
+    "text": "This update has to be installed by hand, because it keeps the same Chromium version. Download it below.",
+    "desc": "Shown when automatic install is on but this release cannot be installed while Khoj runs."
+  },
+  "autoNotPerUser": {
+    "text": "Khoj is installed for all users of this computer, so an administrator installs updates.",
+    "desc": "Shown when automatic install is on but Khoj was installed for all users."
+  },
+  "logTitle": {
+    "text": "Update log",
+    "desc": "Heading of a list of automatic update errors."
+  },
+  "logcheck": {
+    "text": "Couldn't reach GitHub to check for updates.",
+    "desc": "Log entry."
+  },
+  "logsignature": {
+    "text": "The update information was not signed with the Khoj team's key, so Khoj ignored it.",
+    "desc": "Log entry."
+  },
+  "logmanifest": {
+    "text": "The update information was not in the expected form, so Khoj ignored it.",
+    "desc": "Log entry."
+  },
+  "logfolder": {
+    "text": "Couldn't prepare a folder for the download.",
+    "desc": "Log entry."
+  },
+  "logdownload": {
+    "text": "The download didn't finish.",
+    "desc": "Log entry."
+  },
+  "logmismatch": {
+    "text": "The downloaded file was not exactly what the Khoj team published, so Khoj deleted it without running it.",
+    "desc": "Log entry."
+  },
+  "loglaunch": {
+    "text": "Couldn't start the installer.",
+    "desc": "Log entry."
+  },
+  "logtimeout": {
+    "text": "The installer took too long.",
+    "desc": "Log entry."
+  },
+  "loginstaller": {
+    "text": "The installer stopped with error $1.",
+    "desc": "Log entry. $1 is an error number."
+  },
+  "reportLink": {
+    "text": "Report a problem",
+    "desc": "Link to khoj://report."
   }
 }
