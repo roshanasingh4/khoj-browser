@@ -58,6 +58,8 @@ constexpr char kPlatformKey[] = "macos-arm64";
 constexpr char kPlatformKey[] = "macos-x64";
 #elif BUILDFLAG(IS_ANDROID) && defined(ARCH_CPU_ARM64)
 constexpr char kPlatformKey[] = "android-arm64";
+#elif BUILDFLAG(IS_ANDROID) && defined(ARCH_CPU_ARMEL)
+constexpr char kPlatformKey[] = "android-arm";
 #elif BUILDFLAG(IS_LINUX) && defined(ARCH_CPU_X86_64)
 constexpr char kPlatformKey[] = "linux-x64";
 #else

@@ -42,7 +42,8 @@ IS_WIN = sys.platform == 'win32'
 IS_MAC = sys.platform == 'darwin'
 # The machine running the build.
 PLATFORM = 'windows' if IS_WIN else 'macos' if IS_MAC else 'linux'
-# What is built: windows, macos and linux natively; android on a Linux host.
+# What is built: windows, macos and linux natively; android (arm64) and
+# android-arm (32-bit, for budget phones) on a Linux host.
 # Set with --target or KHOJ_TARGET (scripts/ci/prepare_runner.sh sets it).
 TARGET = PLATFORM
 
@@ -53,11 +54,16 @@ BUILD_TARGETS = {
     'windows': ['chrome', 'mini_installer'],
     'macos': ['chrome'],
     'android': ['chrome_public_apk'],
+    'android-arm': ['chrome_public_apk'],
     # The browser and its .deb installer (chrome/installer/linux).
     'linux': ['chrome', 'chrome/installer/linux:stable_deb'],
 }
 GCLIENT_TARGET_OS = {'windows': 'win', 'macos': 'mac', 'android': 'android',
-                     'linux': 'linux'}
+                     'android-arm': 'android', 'linux': 'linux'}
+
+
+def is_android():
+    return TARGET in ('android', 'android-arm')
 
 
 def log(msg):
@@ -139,7 +145,11 @@ def cmd_fetch(args):
     target_os = GCLIENT_TARGET_OS[TARGET]
     # Android also needs the Linux host's dependencies, so only native
     # builds restrict the checkout to the target OS.
-    target_os_only = 'False' if TARGET == 'android' else 'True'
+    target_os_only = 'False' if is_android() else 'True'
+    # 32-bit Android counts as a low-end device, and Chromium's release
+    # build for it expects Google's AFDO profile (a compile-time speed
+    # profile; nothing from it reaches users' devices or sends data).
+    pgo_profiles = 'True' if TARGET == 'android-arm' else 'False'
     (workdir / '.gclient').write_text(f'''solutions = [
   {{
     "name": "src",
@@ -149,7 +159,7 @@ def cmd_fetch(args):
       "src/third_party/angle/third_party/VK-GL-CTS/src": None,
     }},
     "custom_vars": {{
-      "checkout_pgo_profiles": False,
+      "checkout_pgo_profiles": {pgo_profiles},
     }},
   }},
 ]
@@ -235,7 +245,7 @@ def write_safe_browsing_key(src):
 
 def safe_browsing_ready(src):
     """True when this build's Safe Browsing can download its lists."""
-    if TARGET == 'android':
+    if is_android():
         # Android checks pages through Google Play services' private code,
         # which Chromium builds lack (docs/adr/0015), so the key does not help.
         return False
@@ -275,12 +285,12 @@ def gn_binary(src):
 
 def ensure_host_deps(src):
     """Installs the Linux packages an Android or Linux build needs (once per runner)."""
-    if TARGET not in ('android', 'linux') or os.environ.get('CI') != 'true':
+    if not (is_android() or TARGET == 'linux') or os.environ.get('CI') != 'true':
         return
     marker = Path('/tmp/khoj-host-deps-installed')
     if marker.exists():
         return
-    platform_flag = '--android' if TARGET == 'android' else '--no-android'
+    platform_flag = '--android' if is_android() else '--no-android'
     run(['sudo', sys.executable, src / 'build' / 'install-build-deps.py',
          platform_flag, '--no-prompt', '--no-arm', '--no-chromeos-fonts',
          '--no-nacl', '--no-syms'])
@@ -359,7 +369,7 @@ def khoj_sources():
     for patch in read_series():
         files.update(re.findall(r'^\+\+\+ b/(\S+\.(?:cc|mm))$',
                                 patch.read_text(encoding='utf-8'), flags=re.M))
-    if TARGET == 'android':
+    if is_android():
         files -= DESKTOP_ONLY_SOURCES
     return sorted(files)
 
@@ -460,7 +470,7 @@ def product_name(out):
 def cmd_smoke(args):
     """Runs scripts/smoke_test.mjs against the built browser."""
     _, _, _, out = paths(args.workdir)
-    if TARGET == 'android':
+    if is_android():
         # build.yml's android-smoke job runs scripts/android_smoke_test.mjs
         # on an emulator instead, from the uploaded APK.
         log('android: smoke tests run in the android-smoke job (emulator)')
@@ -516,8 +526,8 @@ def cmd_package(args):
     dist = Path(args.output).resolve()
     dist.mkdir(parents=True, exist_ok=True)
     version = khoj_version()
-    if TARGET == 'android':
-        target = 'android-arm64'
+    if is_android():
+        target = 'android-arm64' if TARGET == 'android' else 'android-arm'
         artifact = dist / f'{args.name}-{version}-{target}.apk'
         shutil.copy2(out / 'apks' / 'ChromePublic.apk', artifact)
     elif TARGET == 'linux':
@@ -597,7 +607,7 @@ def main():
     TARGET = args.target or PLATFORM
     if TARGET not in BUILD_TARGETS:
         sys.exit(f'Cannot build for {TARGET}; pass --target')
-    if TARGET == 'android' and PLATFORM != 'linux':
+    if is_android() and PLATFORM != 'linux':
         sys.exit('Android builds need a Linux machine')
     if TARGET in ('windows', 'macos', 'linux') and TARGET != PLATFORM:
         sys.exit(f'{TARGET} builds need a {TARGET} machine')

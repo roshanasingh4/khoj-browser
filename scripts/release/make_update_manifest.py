@@ -38,6 +38,7 @@ PLATFORMS = {
     'macos-arm64': 'khoj-{version}-macos-arm64.dmg',
     'android-arm64': 'khoj-{version}-android-arm64.apk',
     'linux-x64': 'khoj-{version}-linux-x64.deb',
+    'android-arm': 'khoj-{version}-android-arm.apk',
 }
 # Every release must include these; the others are added when they were built.
 REQUIRED_PLATFORMS = ('windows-x64', 'macos-arm64')

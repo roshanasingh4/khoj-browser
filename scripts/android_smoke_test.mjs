@@ -13,8 +13,10 @@
 // test, logcat and the crash log, for debugging a failed run. adb is taken
 // from $ADB, then $ANDROID_HOME/platform-tools, then PATH.
 //
-// The device must run arm64 apps: a real arm64 phone, or an x86_64 emulator
-// image with ARM translation (see the android-smoke job in build.yml).
+// The device must run the APK's ABI: arm64-v8a for khoj-*-android-arm64.apk,
+// armeabi-v7a for the 32-bit khoj-*-android-arm.apk. A real phone works, or
+// an x86_64 emulator image with ARM translation, which runs both (see the
+// android-smoke jobs in build.yml).
 // Network tests (SafeSearch) need internet access; everything else runs
 // offline.
 //
@@ -203,8 +205,9 @@ async function installAndStart() {
   console.log(`Device: Android ${await getprop('ro.build.version.release')} ` +
               `(API ${await getprop('ro.build.version.sdk')}, ` +
               `${await getprop('ro.build.type')}), ABIs ${abis}`);
-  if (!abis.split(',').includes('arm64-v8a')) {
-    throw new Error('This device cannot run arm64-v8a apps; use an image with ARM translation');
+  const abi = /-android-arm\.apk$/.test(apk) ? 'armeabi-v7a' : 'arm64-v8a';
+  if (!abis.split(',').includes(abi)) {
+    throw new Error(`This device cannot run ${abi} apps; use an image with ARM translation`);
   }
 
   // A fresh install gives a fresh profile, like smoke_test.mjs's new

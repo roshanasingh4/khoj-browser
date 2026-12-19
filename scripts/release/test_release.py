@@ -99,7 +99,11 @@ class ManifestTest(Fixture):
     def test_android_and_linux_are_optional_but_desktop_is_required(self):
         manifest = self.manifest()
         self.assertEqual(list(manifest['downloads']),
-                         ['windows-x64', 'macos-arm64', 'android-arm64', 'linux-x64'])
+                         ['windows-x64', 'macos-arm64', 'android-arm64', 'linux-x64',
+                          'android-arm'])
+        self.assertTrue(manifest['downloads']['android-arm']['url'].endswith(
+            '/v0.2.0/khoj-0.2.0-android-arm.apk'))
+        (self.dir / 'khoj-0.2.0-android-arm.apk').unlink()
         self.assertTrue(manifest['downloads']['android-arm64']['url'].endswith(
             '/v0.2.0/khoj-0.2.0-android-arm64.apk'))
         self.assertTrue(manifest['downloads']['linux-x64']['url'].endswith(
@@ -329,11 +333,11 @@ else:
 class AndroidSigningTest(unittest.TestCase):
     PIN = 'ab' * 32
 
-    def run_signing(self, root, pin=PIN, signer=PIN, keystore='a2V5'):
+    def run_signing(self, root, pin=PIN, signer=PIN, keystore='a2V5', platform='android-arm64'):
         directory = root / 'android'
         if not directory.exists():
-            AssembleTest.make_build(AssembleTest(), root, 'android-arm64')
-            (root / 'android-arm64').rename(directory)
+            AssembleTest.make_build(AssembleTest(), root, platform)
+            (root / platform).rename(directory)
         tool = root / 'apksigner'
         tool.write_text(FAKE_APKSIGNER.replace('FPR', repr(signer)))
         tool.chmod(0o755)
@@ -359,6 +363,14 @@ class AndroidSigningTest(unittest.TestCase):
             self.assertEqual(mum.read_sums(root / 'android' / 'SHA256SUMS.txt'),
                              {apk.name: mum.file_sha256(apk)})
             self.assertIn('already signed', self.run_signing(root).stderr)
+
+    @unittest.skipUnless(os.name == 'posix', 'fake apksigner is a script')
+    def test_signs_32_bit_build_and_refuses_other_platforms(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            result = self.run_signing(Path(tmp), platform='android-arm')
+            self.assertEqual(result.returncode, 0, result.stderr)
+        with tempfile.TemporaryDirectory() as tmp:
+            self.assertIn('not one of', self.run_signing(Path(tmp), platform='linux-x64').stderr)
 
     @unittest.skipUnless(os.name == 'posix', 'fake apksigner is a script')
     def test_refuses_wrong_signer_missing_key_or_pin(self):

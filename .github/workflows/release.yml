@@ -96,7 +96,7 @@ jobs:
             commits+=("$commit")
             found=0
             names=$(gh api "repos/$REPO/actions/runs/$run_id/artifacts?per_page=100" --jq '.artifacts[].name')
-            for platform in windows macos android linux; do
+            for platform in windows macos android android-arm linux; do
               if grep -qx "khoj-$platform-$run_id" <<<"$names"; then
                 [ -z "${seen[$platform]:-}" ] \
                   || fail "both run ${seen[$platform]} and run $run_id built $platform; give only one"
@@ -146,6 +146,7 @@ jobs:
             echo "commit=$target"
             echo "build_commits=${commits[*]}"
             echo "android=$([ -n "${seen[android]:-}" ] && echo true || echo false)"
+            echo "android_arm=$([ -n "${seen[android-arm]:-}" ] && echo true || echo false)"
           } >> "$GITHUB_OUTPUT"
 
       - name: Download the builds
@@ -175,6 +176,13 @@ jobs:
           KHOJ_ANDROID_KEYSTORE: ${{ secrets.KHOJ_ANDROID_KEYSTORE }}
           KHOJ_ANDROID_KEYSTORE_PASSWORD: ${{ secrets.KHOJ_ANDROID_KEYSTORE_PASSWORD }}
         run: python scripts/release/android_signing.py "$RUNNER_TEMP/builds/android"
+
+      - name: Sign the 32-bit Android app with Khoj's key
+        if: steps.check.outputs.android_arm == 'true'
+        env:
+          KHOJ_ANDROID_KEYSTORE: ${{ secrets.KHOJ_ANDROID_KEYSTORE }}
+          KHOJ_ANDROID_KEYSTORE_PASSWORD: ${{ secrets.KHOJ_ANDROID_KEYSTORE_PASSWORD }}
+        run: python scripts/release/android_signing.py "$RUNNER_TEMP/builds/android-arm"
 
       - name: Verify artifacts and assemble the release
         env:
@@ -246,6 +254,9 @@ jobs:
           optional=()
           if [ -f "khoj-$VERSION-android-arm64.apk" ]; then
             optional+=("khoj-$VERSION-android-arm64.apk" "khoj-$VERSION-android-arm64-build-info.json")
+          fi
+          if [ -f "khoj-$VERSION-android-arm.apk" ]; then
+            optional+=("khoj-$VERSION-android-arm.apk" "khoj-$VERSION-android-arm-build-info.json")
           fi
           if [ -f "khoj-$VERSION-linux-x64.deb" ]; then
             optional+=("khoj-$VERSION-linux-x64.deb" "khoj-$VERSION-linux-x64-build-info.json")
