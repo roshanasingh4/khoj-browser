@@ -17,21 +17,23 @@ source_set("resources") {
   ]
 }
 
-# Family filter: built-in blocklist and Khoj's blocked page.
+# Family filter, built-in blocklist and the guardian's website list: opens
+# Khoj's block page (khoj://blocked).
 source_set("safety") {
   public = [ "khoj_safety_throttle.h" ]
   sources = [ "khoj_safety_throttle.cc" ]
   public_deps = [
+    ":services",
     "//base",
     "//content/public/browser",
     "//net",
+    "//url",
   ]
   deps = [
     ":resources",
-    ":services",
     "//services/network/public/cpp",
     "//services/network/public/mojom",
-    "//url",
+    "//ui/base",
   ]
 }
 
@@ -47,14 +49,15 @@ source_set("guardian") {
 }
 
 # Background services, started at browser start (patches/khoj/0005):
-# learning time and its NCERT classifier, the dashboard link and the update
-# check.
+# learning time and its NCERT classifier, the guardian's website rules and
+# requests, the dashboard link and the update check.
 source_set("services") {
   public = [
     "khoj_classifier.h",
     "khoj_dashboard.h",
     "khoj_learning.h",
     "khoj_services.h",
+    "khoj_site_rules.h",
     "khoj_update.h",
   ]
   sources = [
@@ -62,6 +65,7 @@ source_set("services") {
     "khoj_dashboard.cc",
     "khoj_learning.cc",
     "khoj_services.cc",
+    "khoj_site_rules.cc",
     "khoj_update.cc",
     "khoj_update_key.h",
   ]

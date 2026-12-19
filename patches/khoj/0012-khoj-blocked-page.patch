@@ -1,0 +1,24 @@
+Subject: Register Khoj's block page (khoj://blocked)
+Purpose: Khoj opens khoj://blocked instead of a site it blocks, so the
+  page can explain why and offer "Ask my guardian" for sites on the
+  guardian's own list (docs/adr/0018-website-approval-requests.md). The
+  page lives in //chrome/browser/ui/webui/khoj, registered here on every
+  platform next to the interstitials page. khoj_ui.h is already included
+  by patch 0002.
+Origin: khoj
+License: BSD-3-Clause
+
+diff --git a/chrome/browser/ui/webui/chrome_web_ui_configs.cc b/chrome/browser/ui/webui/chrome_web_ui_configs.cc
+index 4503ab6..fcf57f0 100644
+--- a/chrome/browser/ui/webui/chrome_web_ui_configs.cc
++++ b/chrome/browser/ui/webui/chrome_web_ui_configs.cc
+@@ -303,6 +303,9 @@ void RegisterChromeWebUIConfigs() {
+           history_clusters_internals::HistoryClustersInternalsUIConfig>());
+   map.AddWebUIConfig(std::make_unique<InternalDebugPagesDisabledUIConfig>());
+   map.AddWebUIConfig(std::make_unique<InterstitialUIConfig>());
++  // Khoj: the page shown instead of a blocked site (khoj://blocked), on
++  // every platform. khoj_ui.h is included by patch 0002.
++  map.AddWebUIConfig(std::make_unique<khoj::KhojBlockedUIConfig>());
+   map.AddWebUIConfig(std::make_unique<LocalStateUIConfig>());
+   map.AddWebUIConfig(std::make_unique<LocationInternalsUIConfig>());
+   map.AddWebUIConfig(std::make_unique<ManagementUIConfig>());
