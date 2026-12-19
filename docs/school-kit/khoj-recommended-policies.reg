@@ -29,3 +29,10 @@ Windows Registry Editor Version 5.00
 ; docs/school-setup.md, "Automatic updates".
 [HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Khoj]
 "AutoInstallUpdates"=dword:00000001
+; Khoj's own setting (not a Chromium policy): a daily limit, in minutes, for
+; sites that are not learning sites. 0 turns limits off, even a guardian's.
+; WeekendTimeLimitMinutes is for Saturday and Sunday (0 = no limit). Off
+; unless you remove the semicolons. See docs/school-setup.md, "Daily time
+; limit". 0x3c is 60 minutes, 0x78 is 120.
+;"DailyTimeLimitMinutes"=dword:0000003c
+;"WeekendTimeLimitMinutes"=dword:00000078

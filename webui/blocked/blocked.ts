@@ -11,8 +11,12 @@ import {loadTimeData} from 'chrome://resources/js/load_time_data.js';
 
 // adult: Khoj's built-in list. filter: the family filter (DNS).
 // guardian: the guardian's own list. allowed: a guardian list block that
-// has since been lifted. unknown: anything else.
-type Reason = 'adult'|'filter'|'guardian'|'allowed'|'unknown';
+// has since been lifted. timelimit: today's time for sites that are not
+// learning sites is used up (browser/khoj/khoj_time_limit.h).
+// timeAvailable: there is time again (added, or a new day). unknown:
+// anything else.
+type Reason = 'adult'|'filter'|'guardian'|'allowed'|'timelimit'|
+    'timeAvailable'|'unknown';
 type Status = 'pending'|'approved'|'denied'|'expired';
 
 interface SiteRequest {
@@ -24,6 +28,17 @@ interface SiteRequest {
   sent: boolean;
 }
 
+// The daily time limit (TimeLimit::GetStatus()).
+interface TimeLimit {
+  source?: 'none'|'guardian'|'school'|'schoolOff';
+  active?: boolean;
+  limitMinutes?: number;
+  extraMinutes?: number;
+  remainingMinutes?: number;
+  timeUp?: boolean;
+  canAddTime?: boolean;
+}
+
 interface State {
   host: string;
   reason: Reason;
@@ -33,6 +48,7 @@ interface State {
   retryAfterSeconds: number;
   dashboard: {linked: boolean, acceptsRequests: boolean, serverName: string};
   request?: SiteRequest;
+  timeLimit?: TimeLimit;
 }
 
 interface Result {
@@ -80,8 +96,23 @@ const REASON_KEYS: Record<Reason, string> = {
   filter: 'reasonFilter',
   guardian: 'reasonGuardian',
   allowed: 'reasonAllowed',
+  timelimit: 'reasonTimeUp',
+  timeAvailable: 'reasonTimeAvailable',
   unknown: 'reasonUnknown',
 };
+
+// "1 h 30 min", "45 min" (localized units).
+function duration(minutes: number): string {
+  const hours = Math.floor(minutes / 60);
+  const rest = minutes % 60;
+  if (hours === 0) {
+    return text('minutesShort', String(rest));
+  }
+  if (rest === 0) {
+    return text('hoursShort', String(hours));
+  }
+  return text('hoursMinutesShort', String(hours), String(rest));
+}
 
 // Why the "Ask my guardian" button is missing, for blocks it cannot lift.
 const NO_ASK_KEYS: Record<Reason, string> = {
@@ -89,10 +120,30 @@ const NO_ASK_KEYS: Record<Reason, string> = {
   filter: 'noAskFilter',
   guardian: '',
   allowed: '',
+  timelimit: '',
+  timeAvailable: '',
   unknown: 'noAskUnknown',
 };
 
 function renderStatus(s: State) {
+  if (s.reason === 'timelimit') {
+    show('status', false);
+    return;
+  }
+  if (s.reason === 'timeAvailable') {
+    // Time was added, or a new day began: straight back to the site.
+    const left = s.timeLimit?.remainingMinutes || 0;
+    $('status').dataset['status'] = 'approved';
+    $('status-title').textContent = left > 0 ?
+        text('timeAvailableTitle', duration(left)) : text('approvedTitle');
+    $('status-text').textContent = text('timeAvailableText');
+    show('status-note', false);
+    show('open-site', true);
+    show('check-again', false);
+    show('ask-again', false);
+    show('status', true);
+    return;
+  }
   const request = s.request;
   const allowed = s.reason === 'allowed';
   // An on-device approval leaves no request, only the allowed state.
@@ -148,14 +199,29 @@ function render(s: State) {
   $('main').removeAttribute('aria-busy');
   $('host').textContent = s.host;
   show('host-line', !!s.host);
-  const allowed = s.reason === 'allowed';
-  $('heading').textContent = text(allowed ? 'headingAllowed' : 'heading');
-  document.title = text(allowed ? 'titleAllowed' : 'title');
-  $('reason').textContent = text(REASON_KEYS[s.reason] || 'reasonUnknown');
+  const allowed = s.reason === 'allowed' || s.reason === 'timeAvailable';
+  const timeUp = s.reason === 'timelimit';
+  const limit = s.timeLimit || {};
+  $('heading').textContent = text(
+      timeUp ? 'headingTimeUp' :
+      s.reason === 'timeAvailable' ? 'headingTimeAvailable' :
+      allowed ? 'headingAllowed' : 'heading');
+  document.title = text(
+      timeUp ? 'titleTimeUp' :
+      s.reason === 'timeAvailable' ? 'titleTimeAvailable' :
+      allowed ? 'titleAllowed' : 'title');
+  if (timeUp) {
+    // For a school's limit, the line under the notes says who set it.
+    const key = limit.extraMinutes ? 'reasonTimeUpExtra' : 'reasonTimeUp';
+    $('reason').textContent = text(key, duration(limit.limitMinutes || 0));
+  } else {
+    $('reason').textContent = text(REASON_KEYS[s.reason] || 'reasonUnknown');
+  }
+  renderTimeLimit(s);
   const noAsk = NO_ASK_KEYS[s.reason] || '';
   $('why-no-ask').textContent = noAsk ? text(noAsk) : '';
   show('why-no-ask', !!noAsk);
-  show('reassure', !allowed);
+  show('reassure', !allowed && !timeUp);
   show('go-back', s.canGoBack);
   // Without "Go back" the new tab button leads.
   $('new-tab').className = s.canGoBack ? 'secondary' : 'primary';
@@ -190,6 +256,69 @@ function render(s: State) {
   window.clearTimeout(pollTimer);
   if (pending) {
     pollTimer = window.setTimeout(refresh, POLL_MS);
+  }
+}
+
+// Time's up: what still works, and adding time with the guardian's PIN.
+function renderTimeLimit(s: State) {
+  const timeUp = s.reason === 'timelimit';
+  const limit = s.timeLimit || {};
+  const canAdd = timeUp && !!limit.canAddTime && s.hasPin;
+  show('time-notes', timeUp);
+  show('add-time', canAdd);
+  const noAdd = $('time-no-add');
+  const noAddKey = !timeUp || canAdd ? '' :
+      limit.source === 'school' ? 'noAddSchool' :
+      limit.source === 'guardian' ? 'noAddMax' : '';
+  noAdd.textContent = noAddKey ? text(noAddKey) : '';
+  noAdd.hidden = !noAddKey;
+  if (!canAdd) {
+    closeTime();
+  }
+  if (timeUp && s.retryAfterSeconds > 0) {
+    showError('time-error', 'tryAgainIn', String(s.retryAfterSeconds));
+  }
+}
+
+function openTime() {
+  $('add-time').setAttribute('aria-expanded', 'true');
+  show('time-panel', true);
+  $('time-title').focus();
+}
+
+function closeTime() {
+  $('add-time').setAttribute('aria-expanded', 'false');
+  show('time-panel', false);
+}
+
+async function addTime(event: Event) {
+  event.preventDefault();
+  const pin = $<HTMLInputElement>('time-pin');
+  const minutes = Number(document.querySelector<HTMLInputElement>(
+      'input[name="minutes"]:checked')?.value || 15);
+  $('time-error').hidden = true;
+  if (!/^[0-9]{4,12}$/.test(pin.value)) {
+    showError('time-error', 'wrongPin');
+    pin.focus();
+    return;
+  }
+  const result =
+      await sendWithPromise('addTime', pin.value, minutes) as Result;
+  pin.value = '';
+  if (result.ok) {
+    // Straight back to the page the student was on.
+    await sendWithPromise('openSite');
+    return;
+  }
+  if (result.error === 'wrong_pin') {
+    if (result.retryAfterSeconds && result.retryAfterSeconds > 0) {
+      showError('time-error', 'tryAgainIn', String(result.retryAfterSeconds));
+    } else {
+      showError('time-error', 'wrongPin');
+    }
+    pin.focus();
+  } else {
+    await refresh();
   }
 }
 
@@ -299,6 +428,14 @@ function init() {
     }
   });
   $('ask-again').addEventListener('click', openAsk);
+  $('add-time').addEventListener('click', () => {
+    if ($('add-time').getAttribute('aria-expanded') === 'true') {
+      closeTime();
+    } else {
+      openTime();
+    }
+  });
+  $('time-form').addEventListener('submit', addTime);
   $('check-again').addEventListener('click', checkAgain);
   $('pin-form').addEventListener('submit', approve);
   $('send-form').addEventListener('submit', sendRequest);

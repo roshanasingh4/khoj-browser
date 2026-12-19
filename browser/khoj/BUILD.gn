@@ -108,28 +108,34 @@ source_set("performance") {
 }
 
 # Background services, started at browser start (patches/khoj/0005):
-# learning time and its NCERT classifier, the guardian's website rules and
-# requests, the dashboard link and the update check.
+# learning time and its NCERT classifier, the daily time limit, the
+# guardian's website rules and requests, the dashboard link and the update
+# check.
 source_set("services") {
   public = [
+    "khoj_blocked_page.h",
     "khoj_classifier.h",
     "khoj_dashboard.h",
     "khoj_learning.h",
     "khoj_services.h",
     "khoj_site_rules.h",
+    "khoj_time_limit.h",
     "khoj_update.h",
   ]
   sources = [
+    "khoj_blocked_page.cc",
     "khoj_classifier.cc",
     "khoj_dashboard.cc",
     "khoj_learning.cc",
     "khoj_services.cc",
     "khoj_site_rules.cc",
+    "khoj_time_limit.cc",
     "khoj_update.cc",
     "khoj_update_key.h",
   ]
   public_deps = [
     "//base",
+    "//content/public/browser",
     "//services/network/public/cpp",
     "//url",
   ]
@@ -140,10 +146,11 @@ source_set("services") {
     "//base:i18n",
     "//chrome/browser:browser_process",
     "//chrome/browser/profiles:profile",
-    "//content/public/browser",
     "//crypto",
     "//net",
     "//services/network/public/mojom",
+    # Page transitions for opening the block page.
+    "//ui/base",
     "//ui/base/idle",
   ]
   if (is_win) {
@@ -160,6 +167,9 @@ source_set("services") {
     deps += [
       "//chrome/browser/ui/browser_window",
       "//components/tabs:public",
+      # The time limit's heads-up pop-up (khoj_time_limit.cc).
+      "//chrome/browser/notifications",
+      "//ui/message_center/public/cpp",
     ]
   }
 }

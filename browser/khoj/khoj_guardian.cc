@@ -178,6 +178,11 @@ base::DictValue SettingsToDict(const GuardianSettings& settings) {
   }
   dict.Set("approvedExtensions", std::move(approved));
   dict.Set("autoInstallUpdates", settings.auto_install_updates);
+  base::DictValue time_limit;
+  time_limit.Set("enabled", settings.time_limit);
+  time_limit.Set("weekdayMinutes", settings.time_limit_weekday_minutes);
+  time_limit.Set("weekendMinutes", settings.time_limit_weekend_minutes);
+  dict.Set("timeLimit", std::move(time_limit));
   return dict;
 }
 
@@ -196,6 +201,18 @@ GuardianSettings SettingsFromDict(const base::DictValue& dict) {
     } else if (*mode == kModeNone) {
       settings.extension_mode = ExtensionMode::kNone;
     }
+  }
+  if (const base::DictValue* time_limit = dict.FindDict("timeLimit")) {
+    auto minutes = [&](const char* key, int fallback) {
+      return std::clamp(time_limit->FindInt(key).value_or(fallback),
+                        kMinTimeLimitMinutes, kMaxTimeLimitMinutes);
+    };
+    settings.time_limit =
+        time_limit->FindBool("enabled").value_or(settings.time_limit);
+    settings.time_limit_weekday_minutes =
+        minutes("weekdayMinutes", settings.time_limit_weekday_minutes);
+    settings.time_limit_weekend_minutes =
+        minutes("weekendMinutes", settings.time_limit_weekday_minutes);
   }
   if (const base::ListValue* approved = dict.FindList("approvedExtensions")) {
     for (const base::Value& id : *approved) {

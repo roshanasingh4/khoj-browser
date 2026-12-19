@@ -39,9 +39,13 @@ enum class BlockReason {
   kAdultList,     // Khoj's built-in blocklist of adult sites.
   kFamilyFilter,  // The family filter (Cloudflare for Families DNS).
   kGuardian,      // The guardian's list of blocked sites. Can be approved.
+  // Today's time for sites that are not learning sites is used up
+  // (khoj_time_limit.h). The guardian can add time.
+  kTimeLimit,
 };
 
-// "adult", "filter" or "guardian", as used in khoj://blocked addresses.
+// "adult", "filter", "guardian" or "timelimit", as used in khoj://blocked
+// addresses.
 std::string_view BlockReasonName(BlockReason reason);
 std::optional<BlockReason> BlockReasonFromName(std::string_view name);
 

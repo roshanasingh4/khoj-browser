@@ -245,6 +245,27 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--teal); outl
 .site-buttons { display: flex; flex-wrap: wrap; gap: 0 8px; }
 #sites-status:empty { display: none; }
 
+/* Daily time limit. */
+.limit-fields { display: grid; gap: 14px; margin: 18px 0 0; padding: 0; border: 0; min-width: 0; }
+.limit-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.limit-row > label { min-width: 11rem; font-weight: 600; color: var(--text); }
+.limit-row select, .limit-custom input {
+  height: 42px;
+  padding: 0 12px;
+  border: 1.5px solid var(--line);
+  border-radius: 10px;
+  background: var(--field);
+  color: var(--text);
+  font: inherit;
+}
+.limit-custom { display: inline-flex; align-items: center; gap: 8px; color: var(--text-2); }
+.limit-custom input { width: 6.5rem; }
+.limit-row select:focus, .limit-custom input:focus { outline: none; border-color: var(--teal); box-shadow: 0 0 0 3px var(--hover); }
+.limit-fields:disabled { opacity: 0.6; }
+.check { display: inline-flex; align-items: center; gap: 10px; color: var(--text); cursor: pointer; }
+.check input { width: 18px; height: 18px; margin: 0; accent-color: var(--teal); }
+.limit-today { margin: 16px 0 0; color: var(--text); font-variant-numeric: tabular-nums; }
+
 .footnote { margin-top: 48px; max-width: 60ch; font-size: var(--step--1); color: var(--text-2); }
 
 @media (prefers-reduced-motion: reduce) {

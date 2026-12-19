@@ -28,6 +28,13 @@
       <p class="next" id="why-no-ask" hidden></p>
       <p class="next" id="reassure">$i18n{reassure}</p>
 
+      <!-- The daily time limit: what still works and when it resets. -->
+      <ul class="time-notes" id="time-notes" hidden>
+        <li>$i18n{timeLearningWorks}</li>
+        <li>$i18n{timeResets}</li>
+      </ul>
+      <p class="next" id="time-no-add" hidden></p>
+
       <!-- Request status, when the student asked before. -->
       <section class="status-card" id="status" hidden aria-labelledby="status-title" aria-live="polite">
         <h2 id="status-title"></h2>
@@ -45,7 +52,26 @@
         <button class="primary" id="go-back" type="button">$i18n{goBack}</button>
         <button class="secondary" id="new-tab" type="button">$i18n{newTab}</button>
         <button class="secondary" id="ask" type="button" aria-expanded="false" aria-controls="ask-panel" hidden>$i18n{askGuardian}</button>
+        <button class="secondary" id="add-time" type="button" aria-expanded="false" aria-controls="time-panel" hidden>$i18n{addTimeOpen}</button>
       </nav>
+
+      <!-- The guardian adds time for today with their PIN. -->
+      <section class="panel" id="time-panel" hidden aria-labelledby="time-title">
+        <h2 id="time-title" tabindex="-1">$i18n{addTimeTitle}</h2>
+        <p class="muted">$i18n{addTimeExplain}</p>
+        <form id="time-form" class="pin-form" novalidate>
+          <fieldset class="choices">
+            <legend>$i18n{addTimeLegend}</legend>
+            <label class="choice"><input type="radio" name="minutes" value="15" checked><span>$i18n{add15}</span></label>
+            <label class="choice"><input type="radio" name="minutes" value="30"><span>$i18n{add30}</span></label>
+          </fieldset>
+          <label>$i18n{pinLabel}
+            <input id="time-pin" type="password" inputmode="numeric" autocomplete="off" maxlength="12" required>
+          </label>
+          <p class="error" id="time-error" role="alert" hidden></p>
+          <button class="primary" type="submit">$i18n{addTimeSubmit}</button>
+        </form>
+      </section>
 
       <section class="panel" id="ask-panel" hidden aria-labelledby="ask-title">
         <h2 id="ask-title" tabindex="-1">$i18n{askTitle}</h2>

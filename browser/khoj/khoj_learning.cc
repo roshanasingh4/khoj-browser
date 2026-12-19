@@ -18,6 +18,8 @@
 #include "base/time/time.h"
 #include "build/build_config.h"
 #include "chrome/browser/khoj/khoj_classifier.h"
+#include "chrome/browser/khoj/khoj_services.h"
+#include "chrome/browser/khoj/khoj_time_limit.h"
 #include "chrome/browser/profiles/profile.h"
 #include "content/public/browser/web_contents.h"
 #include "ui/base/idle/idle.h"
@@ -413,6 +415,11 @@ void LearningTracker::Tick() {
       Classify(contents->GetLastCommittedURL(), contents->GetTitle());
   if (result) {
     Add(profile->GetPath(), result->domain, result->subject, result->topic);
+  }
+  // The same time, on pages that are not learning, counts toward the daily
+  // time limit, if one is set (khoj_time_limit.h).
+  if (TimeLimit* limit = GetTimeLimit()) {
+    limit->OnTick(contents, result.has_value(), kTick);
   }
 }
 

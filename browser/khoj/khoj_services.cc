@@ -11,6 +11,7 @@
 #include "chrome/browser/khoj/khoj_learning.h"
 #include "chrome/browser/khoj/khoj_prefs.h"
 #include "chrome/browser/khoj/khoj_site_rules.h"
+#include "chrome/browser/khoj/khoj_time_limit.h"
 #include "chrome/browser/khoj/khoj_update.h"
 
 namespace khoj {
@@ -19,6 +20,7 @@ namespace {
 
 struct Services {
   std::unique_ptr<LearningTracker> learning;
+  std::unique_ptr<TimeLimit> time_limit;
   std::unique_ptr<DashboardClient> dashboard;
   std::unique_ptr<UpdateChecker> update;
 };
@@ -37,9 +39,11 @@ void StartServices() {
   LoadPageLanguage();
   g_services = new Services();
   g_services->learning = std::make_unique<LearningTracker>();
+  g_services->time_limit = std::make_unique<TimeLimit>();
   g_services->dashboard =
       std::make_unique<DashboardClient>(g_services->learning.get());
   g_services->update = std::make_unique<UpdateChecker>();
+  g_services->time_limit->Start();
   g_services->learning->Start();
   GetSiteRules();
   g_services->dashboard->Start();
@@ -52,15 +56,21 @@ void StopServices() {
   }
   // Save unsaved learning time; the write finishes before shutdown.
   g_services->learning->Flush();
+  g_services->time_limit->Flush();
   g_services->update.reset();
   g_services->dashboard.reset();
   g_services->learning.reset();
+  g_services->time_limit.reset();
   delete g_services;
   g_services = nullptr;
 }
 
 LearningTracker* GetLearningTracker() {
   return g_services ? g_services->learning.get() : nullptr;
+}
+
+TimeLimit* GetTimeLimit() {
+  return g_services ? g_services->time_limit.get() : nullptr;
 }
 
 DashboardClient* GetDashboardClient() {

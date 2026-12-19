@@ -50,6 +50,15 @@ A guardian can block websites of their choice at `khoj://guardian`. When a site 
 
 Approvals never unblock Safe Browsing warnings, Khoj's built-in adult list or the family filter. The guardian's lists, approvals and the last 30 days of requests are kept in the browser profile on this device; removing the guardian PIN clears them. `khoj://guardian` shows them all, and the guardian can remove any approval there.
 
+## Daily time limit (kept on this device)
+
+A guardian (with the PIN) or a school can limit the time a student spends each day on sites that are **not** learning sites. It is off by default.
+
+- Time is counted the same way as learning time: only while a Khoj window is in front and the student is active, on pages that Khoj does not see as learning. Learning sites never count.
+- Khoj keeps only **today's total** as one number, with any extra time the guardian added and whether the "5 minutes left" pop-up was shown, in `Khoj Guardian/time-limit.json` in the browser's data folder. It keeps no list of sites, resets at midnight, and the file is removed when there is nothing to keep.
+- Nothing about it is sent anywhere. Dashboards still receive only daily learning minutes per subject and the count of safety blocks; pages stopped by the time limit are not counted there.
+- When the time is up, the block page says so kindly. The guardian can add time for today with the PIN on the device. `khoj://learning` and the new tab page show the student the time left.
+
 ## Guardian PIN and school policies
 
 A guardian can set a PIN at `khoj://guardian` to lock the protections. The PIN is stored on the device only as a salted hash (PBKDF2-HMAC-SHA256), and nothing is sent anywhere. The PIN lets a guardian change settings; it does **not** let them see browsing history, searches or what a student types.

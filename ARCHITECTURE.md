@@ -76,11 +76,11 @@ Users see them as `khoj://` addresses; internally they are still `chrome://`
 
 | Address | Page | Message handler |
 |---|---|---|
-| `khoj://newtab` | New tab: search, shortcuts, today's learning time, NCERT books by class, guardian status | `LearningHandler`, `GuardianHandler` (only `getLearning` for today and `getManagement`) |
+| `khoj://newtab` | New tab: search, shortcuts, today's learning time, NCERT books by class, guardian status | `LearningHandler`, `GuardianHandler` (only `getLearning` for today, `getTimeLimit` and `getManagement`) |
 | `khoj://welcome` | First-run welcome: page language, then guardian setup or "Not now" | `WelcomeHandler` |
 | `khoj://privacy` | What is on, what is sent, who manages the browser | `GuardianHandler` (only `getManagement` and `getDashboard`) |
 | `khoj://guardian` | Guardian PIN, locks, extension mode, blocked and allowed websites, dashboard link | `GuardianHandler` |
-| `khoj://blocked` | Why a site is blocked; go back, new tab, ask the guardian | `BlockedHandler` (opened by the safety throttle; patch 0013 registers it) |
+| `khoj://blocked` | Why a site is blocked; go back, new tab, ask the guardian; for the daily time limit, the guardian adds time with the PIN | `BlockedHandler` (opened by the safety throttle and the time limit; patch 0013 registers it) |
 | `khoj://learning` | "My learning": the student's own learning time | `LearningHandler` |
 | `khoj://update` | Update check, download and (Windows, opt-in) automatic install | `UpdateHandler` |
 | `khoj://report` | "Report a problem": a plain-text report the user copies, saves or opens on GitHub | `ReportHandler` |
@@ -148,6 +148,16 @@ Pages call C++ with `cr.sendWithPromise(...)`. For local design work,
   lifted, with the guardian PIN on the block page or through a linked
   dashboard. Blocks by school policy, Safe Browsing or extensions still show
   Chromium's own pages.
+- **Daily time limits** ([ADR 0022](docs/adr/0022-daily-time-limits.md)):
+  `TimeLimit` (`khoj_time_limit.*`) counts the learning tracker's ticks on
+  pages that are not learning. Once the guardian's or school's limit for
+  today is used up, the throttle opens `khoj://blocked?reason=timelimit` for
+  sites that are neither learning nor mixed sites, and the tracker moves the
+  page on screen there on its next tick. The guardian can add time with the
+  PIN on that page. Only today's total is kept, in
+  `<user data dir>/Khoj Guardian/time-limit.json`. `khoj_blocked_page.*`
+  holds the block page address and the per-tab blocked address, shared by
+  the throttle and the time limit.
 - **SafeSearch and YouTube Restricted Mode**: Chromium's own SafeSearch code,
   extended to Bing and DuckDuckGo.
 - **Safe Browsing stays on** ([ADR 0004](docs/adr/0004-keep-safe-browsing.md)).
@@ -170,13 +180,16 @@ Extensions follow the guardian's chosen mode: all, approved only, or none
 ## Background services
 
 Patch 0005 starts `khoj::StartServices()` once the browser is up, and stops
-it (flushing data first) at shutdown. It owns three services:
+it (flushing data first) at shutdown. It owns these services:
 
 - **`LearningTracker`** (`khoj_learning.*`): every 15 seconds, if a normal
   Khoj window is in front, the profile is not private, and the student is
   active (or a video is playing), it classifies the active page and adds the
   time. On Android it counts the tab on screen instead. Data is kept in
-  `<profile>/Khoj Learning/learning.json` for 90 days.
+  `<profile>/Khoj Learning/learning.json` for 90 days. The same ticks on
+  pages that are not learning go to the daily time limit (`TimeLimit`,
+  `khoj_time_limit.*`), which also shows the 5-minute heads-up as a
+  Chromium pop-up on computers.
 - **Classifier** (`khoj_classifier.*`): matches the site and the page title
   against the NCERT taxonomy (`browser/khoj/ncert_taxonomy.json`) on the
   device ([ADR 0012](docs/adr/0012-on-device-ncert-classification.md)).
@@ -262,6 +275,11 @@ shows them to signed-in guardians and teachers. See
        |   + a website's name, only in a request the student sends
        v
  Self-hosted dashboard server --> guardian / teacher
+
+ TimeLimit <-- same ticks, pages that are not learning
+       |   today's total only: time-limit.json (this device only, never sent)
+       v
+ khoj://blocked?reason=timelimit (guardian adds time with the PIN)
 
  UpdateChecker <-- signed update.json from GitHub Releases (nothing sent)
 ```

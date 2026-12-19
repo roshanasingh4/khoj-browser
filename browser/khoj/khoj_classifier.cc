@@ -244,6 +244,19 @@ std::optional<Classification> Classify(const GURL& url,
   return Classification{*domain, "general", std::string()};
 }
 
+bool IsLearningOrMixedSite(const GURL& url) {
+  if (!url.is_valid() || !url.SchemeIsHTTPOrHTTPS()) {
+    return false;
+  }
+  const Taxonomy& taxonomy = GetTaxonomy();
+  std::string_view host = url.host();
+  if (host.starts_with("www.")) {
+    host.remove_prefix(4);
+  }
+  return MatchDomain(host, taxonomy.learning_domains).has_value() ||
+         MatchDomain(host, taxonomy.mixed_domains).has_value();
+}
+
 const std::vector<std::string>& SubjectIds() {
   return GetTaxonomy().subject_ids;
 }

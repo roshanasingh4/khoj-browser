@@ -48,6 +48,11 @@ enum class ExtensionMode {
 // At most this many approved extensions.
 inline constexpr size_t kMaxApprovedExtensions = 100;
 
+// A daily time limit for sites that are not learning sites
+// (khoj_time_limit.h) is between these many minutes.
+inline constexpr int kMinTimeLimitMinutes = 5;
+inline constexpr int kMaxTimeLimitMinutes = 720;
+
 struct GuardianSettings {
   GuardianSettings();
   GuardianSettings(const GuardianSettings&);
@@ -62,6 +67,12 @@ struct GuardianSettings {
   // Install Khoj updates automatically (Windows, per-user installs; see
   // khoj_update.h). Not a Chromium policy: read by the update checker.
   bool auto_install_updates = false;
+  // A daily limit for time on sites that are not learning sites
+  // (khoj_time_limit.h), in minutes, Monday to Friday and on Saturday and
+  // Sunday. Not a Chromium policy: read by the time limit. Off by default.
+  bool time_limit = false;
+  int time_limit_weekday_minutes = 60;
+  int time_limit_weekend_minutes = 60;
 };
 
 // True for a Chrome Web Store extension id: 32 letters from a to p.

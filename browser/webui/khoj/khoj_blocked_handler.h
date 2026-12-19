@@ -22,6 +22,7 @@ namespace khoj {
 // The page's address is not trusted: the reason is worked out again here,
 // and "Ask my guardian" is offered only for sites that the guardian's own
 // list blocks right now (never Khoj's adult list or the family filter).
+// For the daily time limit, the guardian can add time with the PIN.
 class BlockedHandler : public content::WebUIMessageHandler {
  public:
   explicit BlockedHandler(const GURL& page_url);
@@ -36,14 +37,17 @@ class BlockedHandler : public content::WebUIMessageHandler {
   // Each takes [callbackId, ...arguments].
   void HandleGetState(const base::ListValue& args);
   void HandleApprove(const base::ListValue& args);
+  // [callbackId, pin, minutes]: the guardian adds time for today.
+  void HandleAddTime(const base::ListValue& args);
   void HandleSendRequest(const base::ListValue& args);
   void HandleCheckAgain(const base::ListValue& args);
   void HandleOpenSite(const base::ListValue& args);
   void HandleGoBack(const base::ListValue& args);
   void HandleNewTab(const base::ListValue& args);
 
-  // "adult", "filter", "guardian", "allowed" (no longer blocked) or
-  // "unknown".
+  // "adult", "filter", "guardian", "allowed" (no longer blocked),
+  // "timelimit" (today's time for other sites is used up), "timeAvailable"
+  // (time was added or a new day began) or "unknown".
   std::string CurrentReason() const;
   void ReplyState(const std::string& callback_id);
   void OnPinState(const std::string& callback_id, bool has_pin);
@@ -53,6 +57,7 @@ class BlockedHandler : public content::WebUIMessageHandler {
   void OnVerified(const std::string& callback_id,
                   std::string scope,
                   bool ok);
+  void OnTimeVerified(const std::string& callback_id, int minutes, bool ok);
   void Reply(const std::string& callback_id, base::DictValue reply);
   void Navigate(const GURL& url);
 

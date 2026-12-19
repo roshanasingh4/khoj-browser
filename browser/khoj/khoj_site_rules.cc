@@ -33,6 +33,7 @@ constexpr size_t kMaxFileBytes = 512 * 1024;
 constexpr char kAdult[] = "adult";
 constexpr char kFilter[] = "filter";
 constexpr char kGuardianName[] = "guardian";
+constexpr char kTimeLimitName[] = "timelimit";
 
 const char* StatusName(SiteRequest::Status status) {
   switch (status) {
@@ -185,6 +186,8 @@ std::string_view BlockReasonName(BlockReason reason) {
       return kFilter;
     case BlockReason::kGuardian:
       return kGuardianName;
+    case BlockReason::kTimeLimit:
+      return kTimeLimitName;
   }
   return kAdult;
 }
@@ -198,6 +201,9 @@ std::optional<BlockReason> BlockReasonFromName(std::string_view name) {
   }
   if (name == kGuardianName) {
     return BlockReason::kGuardian;
+  }
+  if (name == kTimeLimitName) {
+    return BlockReason::kTimeLimit;
   }
   return std::nullopt;
 }

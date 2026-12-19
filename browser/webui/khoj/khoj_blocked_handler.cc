@@ -19,6 +19,7 @@
 #include "chrome/browser/khoj/khoj_safety_throttle.h"
 #include "chrome/browser/khoj/khoj_services.h"
 #include "chrome/browser/khoj/khoj_site_rules.h"
+#include "chrome/browser/khoj/khoj_time_limit.h"
 #include "chrome/common/webui_url_constants.h"
 #include "content/public/browser/navigation_controller.h"
 #include "content/public/browser/web_contents.h"
@@ -76,6 +77,9 @@ void BlockedHandler::RegisterMessages() {
       "approveWithPin", base::BindRepeating(&BlockedHandler::HandleApprove,
                                             base::Unretained(this)));
   web_ui()->RegisterMessageCallback(
+      "addTime", base::BindRepeating(&BlockedHandler::HandleAddTime,
+                                     base::Unretained(this)));
+  web_ui()->RegisterMessageCallback(
       "sendRequest", base::BindRepeating(&BlockedHandler::HandleSendRequest,
                                          base::Unretained(this)));
   web_ui()->RegisterMessageCallback(
@@ -107,6 +111,12 @@ std::string BlockedHandler::CurrentReason() const {
   }
   if (GetSiteRules()->IsBlockedByGuardian(host_)) {
     return "guardian";
+  }
+  // Today's time for other sites. Once time is added, or a new day starts,
+  // the student can open the site again.
+  if (asked_reason_ == BlockReasonName(BlockReason::kTimeLimit)) {
+    TimeLimit* limit = GetTimeLimit();
+    return limit && limit->IsTimeUp() ? "timelimit" : "timeAvailable";
   }
   return asked_reason_ == BlockReasonName(BlockReason::kGuardian) ? "allowed"
                                                                   : "unknown";
@@ -158,6 +168,10 @@ void BlockedHandler::OnDashboardState(const std::string& callback_id,
   dash.Set("acceptsRequests", dashboard.linked && dashboard.site_requests);
   dash.Set("serverName", dashboard.server_name);
   reply.Set("dashboard", std::move(dash));
+  // The daily time limit, for "timelimit" blocks: how long the limit is,
+  // whether the guardian can add time here (not for a school's limit).
+  TimeLimit* limit = GetTimeLimit();
+  reply.Set("timeLimit", limit ? limit->GetStatus() : base::DictValue());
   if (std::optional<SiteRequest> request =
           host_.empty() ? std::nullopt : GetSiteRules()->RequestFor(host_)) {
     base::DictValue entry;
@@ -219,6 +233,62 @@ void BlockedHandler::OnVerified(const std::string& callback_id,
                                                 : ApprovalScope::kAlways)) {
     reply.Set("ok", false);
     reply.Set("error", "full");
+    Reply(callback_id, std::move(reply));
+    return;
+  }
+  reply.Set("ok", ok);
+  if (!ok) {
+    reply.Set("error", "wrong_pin");
+  }
+  reply.Set("retryAfterSeconds", PinRetryAfterSeconds());
+  Reply(callback_id, std::move(reply));
+}
+
+void BlockedHandler::HandleAddTime(const base::ListValue& args) {
+  const std::string callback_id = args[0].GetString();
+  const std::string pin = args.size() > 1 && args[1].is_string()
+                              ? args[1].GetString()
+                              : std::string();
+  const int minutes =
+      args.size() > 2 && args[2].is_int() ? args[2].GetInt() : 0;
+  TimeLimit* limit = GetTimeLimit();
+  if (CurrentReason() != "timelimit" || !limit || !limit->CanAddTime() ||
+      (minutes != 15 && minutes != 30 && minutes != 60)) {
+    base::DictValue reply;
+    reply.Set("ok", false);
+    reply.Set("error", "not_allowed");
+    Reply(callback_id, std::move(reply));
+    return;
+  }
+  // The same limit on wrong PINs as on khoj://guardian and for approvals.
+  if (PinRetryAfterSeconds() > 0) {
+    OnTimeVerified(callback_id, minutes, false);
+    return;
+  }
+  base::ThreadPool::PostTaskAndReplyWithResult(
+      FROM_HERE, kFileTaskTraits,
+      base::BindOnce(
+          [](std::string pin) { return VerifyGuardianPin(GuardianDir(), pin); },
+          pin),
+      base::BindOnce(
+          [](base::WeakPtr<BlockedHandler> handler, std::string callback_id,
+             int minutes, bool ok) {
+            RecordPinAttempt(ok);
+            if (handler) {
+              handler->OnTimeVerified(callback_id, minutes, ok);
+            }
+          },
+          weak_factory_.GetWeakPtr(), callback_id, minutes));
+}
+
+void BlockedHandler::OnTimeVerified(const std::string& callback_id,
+                                    int minutes,
+                                    bool ok) {
+  base::DictValue reply;
+  TimeLimit* limit = GetTimeLimit();
+  if (ok && (!limit || !limit->AddTime(minutes))) {
+    reply.Set("ok", false);
+    reply.Set("error", "not_allowed");
     Reply(callback_id, std::move(reply));
     return;
   }

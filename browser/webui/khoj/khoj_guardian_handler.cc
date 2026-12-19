@@ -20,6 +20,7 @@
 #include "chrome/browser/khoj/khoj_dashboard.h"
 #include "chrome/browser/khoj/khoj_services.h"
 #include "chrome/browser/khoj/khoj_site_rules.h"
+#include "chrome/browser/khoj/khoj_time_limit.h"
 #include "net/base/network_interfaces.h"
 #include "components/policy/core/common/policy_map.h"
 #include "components/policy/core/common/policy_namespace.h"
@@ -63,6 +64,14 @@ bool HasOrganisationPolicies(bool guardian_active) {
     return true;
   }
   return false;
+}
+
+// The daily time limit is a guardian setting, read by the time limit
+// service; it applies only while a PIN is set.
+void ReloadTimeLimit() {
+  if (TimeLimit* limit = GetTimeLimit()) {
+    limit->Reload();
+  }
 }
 
 }  // namespace
@@ -149,6 +158,10 @@ void GuardianHandler::ReplyState(const std::string& callback_id,
   reply.Set("settings", SettingsToDict(state.settings));
   reply.Set("retryAfterSeconds", PinRetryAfterSeconds());
   reply.Set("organisation", HasOrganisationPolicies(state.has_pin));
+  // Today's time on other sites and where the limit comes from (a school's
+  // policy wins over the guardian's setting).
+  TimeLimit* limit = GetTimeLimit();
+  reply.Set("timeLimit", limit ? limit->GetStatus() : base::DictValue());
   Reply(callback_id, std::move(reply));
 }
 
@@ -176,6 +189,7 @@ void GuardianHandler::OnPinSet(const std::string& callback_id, bool ok) {
   if (ok) {
     unlocked_ = true;
     RefreshPolicies();
+    ReloadTimeLimit();
   }
   base::DictValue reply;
   reply.Set("ok", ok);
@@ -258,6 +272,7 @@ void GuardianHandler::HandleRemovePin(const base::ListValue& args) {
 void GuardianHandler::OnWritten(const std::string& callback_id, bool ok) {
   if (ok) {
     RefreshPolicies();
+    ReloadTimeLimit();
   }
   base::DictValue reply;
   reply.Set("ok", ok);

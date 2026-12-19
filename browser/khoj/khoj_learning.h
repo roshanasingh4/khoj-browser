@@ -32,6 +32,9 @@ class Profile;
 // the student's corrections; never addresses, titles or searches.
 // The student can see, correct and delete it in khoj://learning.
 //
+// The same ticks on pages that are not learning count toward the daily time
+// limit, if a guardian or school set one (khoj_time_limit.h).
+//
 // If a guardian linked the browser to a dashboard, only daily minutes per
 // subject and the blocked-page count leave the computer
 // (docs/dashboard-protocol.md).

@@ -55,6 +55,34 @@ Notes:
 - **Order.** Operating-system policies take priority over a guardian PIN. `khoj://privacy` and `khoj://guardian` tell students and guardians when a school or organisation manages the browser.
 - **Check.** Open `chrome://policy` in Khoj to see every policy in effect and where it came from.
 
+## Daily time limit
+
+A guardian or school can limit daily time on sites that are **not** learning
+sites ([ADR 0022](adr/0022-daily-time-limits.md)). Learning sites never
+count; on mixed sites such as YouTube, only pages Khoj does not see as
+learning count. When the time is used up, those sites show a kind "Time's up
+for today" page until midnight (device time).
+
+- **Guardian:** at `khoj://guardian`, turn on "Limit time on other sites"
+  and choose the minutes for Monday to Friday and, if you like, a different
+  value for Saturday and Sunday. On the "Time's up" page you can add 15 or 30
+  minutes for today with your PIN.
+- **School (Windows):** set DWORD values under `HKLM\SOFTWARE\Policies\Khoj`:
+
+  | Value | Meaning |
+  |---|---|
+  | `DailyTimeLimitMinutes` | `5` to `720`: the daily limit. `0`: no limit, even if a guardian set one |
+  | `WeekendTimeLimitMinutes` | Optional. `5` to `720` for Saturday and Sunday; `0`: no limit on those days. If missing, the daily value applies |
+
+  The school's values win over the guardian's. Time cannot be added on the
+  block page for a school's limit. These values are not in the recommended
+  `.reg` file by default; uncomment them there to use them.
+- macOS, Linux and Android have no school setting for this yet; a guardian
+  can set it with the PIN.
+
+Nothing about the limit is sent to a dashboard. Someone who can change the
+computer's clock or files can get around it; use standard accounts.
+
 ## Automatic updates (Windows)
 
 By default Khoj tells students when an update is ready and they install it.
