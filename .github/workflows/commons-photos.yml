@@ -12,6 +12,8 @@ on:
     paths:
       - .github/workflows/commons-photos.yml
       - scripts/commons_photos.py
+      - scripts/commons_photo_prep.py
+      - scripts/commons_photo_shortlist.txt
   workflow_dispatch:
     inputs:
       limit:
@@ -41,8 +43,23 @@ jobs:
           echo '----- BEGIN commons-photos.json -----'
           cat commons-photos.json
           echo '----- END commons-photos.json -----'
+      - name: Prepare the shortlisted photos
+        run: |
+          python3 -m pip install --disable-pip-version-check pillow==11.3.0
+          python3 scripts/commons_photo_prep.py --list commons-photos.json \
+            --shortlist scripts/commons_photo_shortlist.txt --out candidates
+      # Artifacts can't always be downloaded where the photos get reviewed,
+      # so the prepared files also go into the log as base64.
+      - name: Print the prepared photos into the log
+        run: |
+          tar -C candidates -cf candidates.tar .
+          echo '----- BEGIN candidates.tar.b64 -----'
+          base64 -w 120 candidates.tar
+          echo '----- END candidates.tar.b64 -----'
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
         with:
           name: commons-photos
-          path: commons-photos.json
+          path: |
+            commons-photos.json
+            candidates/
           retention-days: 14
