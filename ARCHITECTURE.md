@@ -55,7 +55,8 @@ built on Ubuntu; see [ADR 0014](docs/adr/0014-android-app.md) and
    on. A full build takes several stages.
 5. **package**: Windows `khoj-<version>-windows-x64-setup.exe`, macOS
    `khoj-<version>-macos-arm64.dmg`, Linux `khoj-<version>-linux-x64.deb`,
-   Android `khoj-<version>-android-arm64.apk`,
+   Android `khoj-<version>-android-arm64.apk` (and the 32-bit
+   `khoj-<version>-android-arm.apk` for budget phones),
    plus `SHA256SUMS.txt` and `build-info.json`.
 
 `compile-check.yml` is the fast feedback loop: it compiles only Khoj's own and

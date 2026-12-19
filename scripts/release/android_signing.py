@@ -35,7 +35,8 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 PIN_FILE = HERE / 'android_cert_sha256.txt'
 ALIAS = 'khoj'
-PLATFORM = 'android-arm64'
+# 64-bit and 32-bit builds of the same app, signed with the same key.
+PLATFORMS = ('android-arm64', 'android-arm')
 
 
 def fail(message):
@@ -102,8 +103,8 @@ def main():
 
     info_path = args.dir / 'build-info.json'
     info = json.loads(info_path.read_text(encoding='utf-8'))
-    if info.get('platform') != PLATFORM:
-        fail(f'{info_path} is for {info.get("platform")!r}, not {PLATFORM}')
+    if info.get('platform') not in PLATFORMS:
+        fail(f'{info_path} is for {info.get("platform")!r}, not one of {PLATFORMS}')
     artifact = info.get('artifact') or {}
     apk = args.dir / artifact.get('name', '')
     if not apk.is_file() or apk.suffix != '.apk':

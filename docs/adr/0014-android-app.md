@@ -43,3 +43,20 @@ on free GitHub Actions runners ([ADR 0001](0001-build-on-github-actions.md)).
   checks the pages and startup, not performance.
 - A student who can uninstall apps can remove Khoj. Device-level controls are
   for the family or school to set up; Khoj does not try to manage the phone.
+
+## Update, 2026-12: 32-bit phones
+
+Many budget phones, often Android Go phones with 1 to 2 GB of memory, run
+only 32-bit apps, and the arm64 APK does not install on them. Khoj also
+builds a 32-bit APK (`flags/android-arm.gn`, `target_cpu = "arm"`):
+
+- Same app (package name and signing key). Chromium gives each build its own
+  version code, so each phone keeps the build that fits it.
+- Released as `khoj-X.Y.Z-android-arm.apk`, optional like the 64-bit APK,
+  with its own `android-arm` entry in the update manifest.
+- Chromium treats 32-bit phones as low-end and its release build expects
+  Google's AFDO profile, a compile-time speed profile, so the 32-bit build
+  downloads it while fetching the source. It only shapes how the code is
+  compiled; nothing is sent from users' phones.
+- It gets its own compile check and emulator test (the Android 11 x86_64
+  image also translates 32-bit ARM apps).

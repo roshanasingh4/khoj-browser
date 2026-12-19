@@ -37,7 +37,7 @@ on:
   workflow_call:
     inputs:
       platform:
-        description: windows, macos, linux or android
+        description: windows, macos, linux, android or android-arm
         type: string
         required: true
       runner:
@@ -143,7 +143,7 @@ def stage_job(n):
           retention-days: 14
           if-no-files-found: error
       - uses: {SETUP_NODE}
-        if: steps.build.outputs.finished == 'true' && inputs.platform != 'android'
+        if: steps.build.outputs.finished == 'true' && !startsWith(inputs.platform, 'android')
         with:
           node-version: 26
       # On Linux the smoke tests run the installed package, which also tests
@@ -156,7 +156,7 @@ def stage_job(n):
           sudo apt-get install -y -q ./dist/khoj-*-linux-x64.deb
           echo "KHOJ_SMOKE_BROWSER=/opt/khoj/chrome" >> "$GITHUB_ENV"
       - name: Smoke tests
-        if: steps.build.outputs.finished == 'true' && inputs.platform != 'android'
+        if: steps.build.outputs.finished == 'true' && !startsWith(inputs.platform, 'android')
         run: python scripts/khoj_build.py --workdir "${{{{ env.KHOJ_WORK }}}}" smoke
 
 '''

@@ -10,7 +10,7 @@
 # Parts adapted from ungoogled-chromium-windows/-macos CI (BSD-3-Clause).
 set -euo pipefail
 
-platform="${1:?usage: prepare_runner.sh windows|macos|android|linux}"
+platform="${1:?usage: prepare_runner.sh windows|macos|android|android-arm|linux}"
 
 report_disk() { echo "::group::Disk ($1)"; df -h 2>/dev/null || true; echo "::endgroup::"; }
 report_disk "before cleanup"
@@ -65,7 +65,7 @@ case "$platform" in
     echo "KHOJ_CKPT=$HOME/ckpt" >> "$GITHUB_ENV"
     ;;
 
-  android|linux)
+  android|android-arm|linux)
     # Android and Linux are built on Ubuntu. Chromium brings its own clang,
     # sysroot, Android SDK, NDK and JDK, so the runner's copies and other
     # unused tools go.

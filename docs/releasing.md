@@ -25,7 +25,10 @@ runs built it (`platforms: linux` or `all`), as `khoj-X.Y.Z-linux-x64.deb`
 plus its build-info file ([ADR 0017](adr/0017-linux-build.md)).
 
 Android is optional in a release: it is included when one of the build runs
-built it, as `khoj-X.Y.Z-android-arm64.apk` plus its build-info file. Build
+built it, as `khoj-X.Y.Z-android-arm64.apk` plus its build-info file. The
+32-bit APK for budget phones (`platforms: android-arm`) is optional in the
+same way, as `khoj-X.Y.Z-android-arm.apk`, and is re-signed with the same
+key. Build
 runs produce an APK signed with Chromium's public test key, which must never
 be published, because anyone could sign an "update" with that key. The
 release workflow re-signs it with Khoj's own Android key

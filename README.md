@@ -32,7 +32,7 @@ Students learn across Wikipedia, YouTube, Khan Academy, NCERT and countless othe
 |---|---|
 | Windows x64 | Planned (first build) |
 | macOS Apple Silicon | Planned (first build) |
-| Android (arm64 phones and tablets) | Being built and tested |
+| Android (64-bit phones and tablets, and 32-bit budget phones) | Being built and tested |
 | Linux x64 (Ubuntu and Debian, `.deb`) | Being built and tested |
 | macOS Intel | Later |
 | Windows ARM64, Linux ARM64 | Later |
