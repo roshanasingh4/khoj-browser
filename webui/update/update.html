@@ -35,11 +35,17 @@
           <div class="actions">
             <button class="primary" type="button" id="check">$i18n{checkNow}</button>
             <button class="primary" type="button" id="download" hidden></button>
+            <button class="primary" type="button" id="restart" hidden>$i18n{restartNow}</button>
             <button class="secondary" type="button" id="show" hidden>$i18n{showInFolder}</button>
             <a id="notes" href="#" target="_blank" rel="noopener" hidden>$i18n{releaseNotes}</a>
           </div>
         </div>
       </section>
+      <p class="auto-note" id="auto-note" hidden></p>
+      <details class="log" id="log" hidden>
+        <summary>$i18n{logTitle}</summary>
+        <ul id="log-list"></ul>
+      </details>
 
       <section class="about" aria-labelledby="about-title">
         <h2 id="about-title">$i18n{aboutTitle}</h2>
@@ -48,6 +54,7 @@
           <li>$i18n{aboutSigned}</li>
           <li>$i18n{aboutUnsigned}</li>
         </ul>
+        <p class="report"><a href="chrome://report">$i18n{reportLink}</a></p>
       </section>
     </main>
   </div>

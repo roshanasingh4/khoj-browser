@@ -59,6 +59,9 @@ struct GuardianSettings {
   ExtensionMode extension_mode = ExtensionMode::kAll;
   // Extension ids allowed in kApproved mode: sorted, unique, valid.
   std::vector<std::string> approved_extensions;
+  // Install Khoj updates automatically (Windows, per-user installs; see
+  // khoj_update.h). Not a Chromium policy: read by the update checker.
+  bool auto_install_updates = false;
 };
 
 // True for a Chrome Web Store extension id: 32 letters from a to p.
@@ -91,6 +94,13 @@ bool SaveGuardianSettings(const base::FilePath& dir,
 
 // Removes the PIN and every guardian policy.
 bool RemoveGuardian(const base::FilePath& dir);
+
+// Wrong PINs, counted for the browser session and shared by every page that
+// asks for the PIN (khoj://guardian and khoj://blocked): after 5 in a row,
+// the guardian waits 30 seconds, doubling up to an hour. UI thread.
+// Seconds left before the PIN may be tried again, or 0.
+int PinRetryAfterSeconds();
+void RecordPinAttempt(bool ok);
 
 // The policies applied while a PIN is set.
 base::DictValue GuardianPolicies(const GuardianSettings& settings);

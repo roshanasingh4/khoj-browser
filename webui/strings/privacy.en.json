@@ -75,6 +75,10 @@
     "text": "Checks pages and downloads against Google's list of dangerous sites. Khoj sends short, scrambled pieces of web addresses, not the full addresses.",
     "desc": "Explains what Safe Browsing sends."
   },
+  "safeBrowsingWhatAndroid": {
+    "text": "Not available on Android yet: Chromium's Android version needs Google's own Chrome code for this, and Khoj is working on another way. Cloudflare's family filter still blocks many dangerous sites.",
+    "desc": "Android variant of the string above, shown on phones and tablets."
+  },
   "safeBrowsingControl": {
     "text": "Change Safe Browsing settings",
     "desc": "Link to Safe Browsing settings."
@@ -184,7 +188,7 @@
     "desc": "Row title."
   },
   "khojUpdateWhat": {
-    "text": "Once a day, asks GitHub whether a newer version of Khoj exists. Sends no cookies and nothing that identifies you.",
+    "text": "Once a day, asks GitHub whether a newer version of Khoj exists. Sends no cookies and nothing that identifies you. If a school or guardian turned on automatic updates, it also downloads the new installer from GitHub without a click.",
     "desc": "Row text."
   },
   "khojUpdateControl": {
@@ -200,16 +204,28 @@
     "desc": "Row text when not linked."
   },
   "dashboardLinked": {
-    "text": "Linked to $1. Every few hours, Khoj sends daily minutes of learning per subject and the number of blocked pages. Never sites, searches or history.",
+    "text": "Linked to $1. Every few hours, Khoj sends daily minutes of learning per subject and the number of blocked pages. Never history or searches, and a website's name only in a request the student sends.",
     "desc": "Row text when linked. $1 is the dashboard name."
   },
   "dashboardControl": {
     "text": "Guardian controls",
     "desc": "Link to khoj://guardian."
   },
+  "siteRequestsName": {
+    "text": "Website requests",
+    "desc": "Row title: requests to allow a blocked site."
+  },
+  "siteRequestsWhat": {
+    "text": "Only when a student taps \"Ask my guardian\" on a blocked page and chooses to send it: the website's name (not the full address), the time and an optional note go to the linked dashboard. The dashboard deletes requests after 30 days.",
+    "desc": "What a website request sends, and when."
+  },
   "localTitle": {
     "text": "Kept only on this computer",
     "desc": "Section heading."
+  },
+  "localTitleAndroid": {
+    "text": "Kept only on this device",
+    "desc": "Android variant of the string above, shown on phones and tablets."
   },
   "learningName": {
     "text": "Learning time",
@@ -222,5 +238,33 @@
   "learningControl": {
     "text": "My learning",
     "desc": "Link to khoj://learning."
+  },
+  "managedDetailsLink": {
+    "text": "See every rule your school set",
+    "desc": "Link to khoj://management, which lists every policy. Shown when a school manages the browser."
+  },
+  "reportName": {
+    "text": "Problem reports (only if you choose)",
+    "desc": "Row name."
+  },
+  "reportWhat": {
+    "text": "Khoj has no crash reporting. At khoj://report you can describe a problem; Khoj shows you the exact text, with only versions and which Khoj features are on. It leaves this computer only if you copy it, save it or open it on GitHub, which then receives it.",
+    "desc": "Explanation."
+  },
+  "reportWhatAndroid": {
+    "text": "Khoj has no crash reporting. At khoj://report you can describe a problem; Khoj shows you the exact text, with only versions and which Khoj features are on. It leaves this device only if you copy it, save it or open it on GitHub, which then receives it.",
+    "desc": "Android variant of the string above, shown on phones and tablets."
+  },
+  "reportControl": {
+    "text": "Report a problem",
+    "desc": "Link to khoj://report."
+  },
+  "siteListsName": {
+    "text": "Blocked and allowed websites",
+    "desc": "Row title: the guardian's own website lists."
+  },
+  "siteListsWhat": {
+    "text": "The websites a guardian blocked or allowed, and the student's requests for the last 30 days. Removing the guardian PIN clears them.",
+    "desc": "What the website lists keep."
   }
 }

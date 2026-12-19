@@ -3,6 +3,7 @@
 // Zero-dependency preview server for Khoj WebUI pages.
 //   node webui/dev/server.mjs            -> http://localhost:8411/newtab/?lang=en
 //   http://localhost:8411/newtab/?lang=hi for Hindi
+//   http://localhost:8411/welcome/ (add ?step=guardian for step 2)
 // Mimics what Chromium's WebUI provides: $i18n{} substitution, loadTimeData,
 // and TypeScript compiled to JS (types stripped).
 import {createServer} from 'node:http';
@@ -16,6 +17,29 @@ const PORT = Number(process.env.PORT || 8411);
 const TYPES = {'.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript',
                '.svg': 'image/svg+xml', '.json': 'application/json'};
 
+// As ncert_classes() in scripts/gen_webui.py: subjects with NCERT topics in
+// each class, for the new tab page.
+async function ncertClasses() {
+  const taxonomy = JSON.parse(await readFile(
+      join(ROOT, '..', 'browser', 'khoj', 'ncert_taxonomy.json'), 'utf8'));
+  const byClass = new Map();
+  for (const topic of taxonomy.topics) {
+    for (const number of topic.classes) {
+      if (!byClass.has(number)) byClass.set(number, new Set());
+      byClass.get(number).add(topic.subject);
+    }
+  }
+  const used = new Set([...byClass.values()].flatMap(s => [...s]));
+  return {
+    classes: [...byClass.keys()].sort((a, b) => a - b).map(number => ({
+      class: number,
+      subjects: taxonomy.subjects.map(s => s.id).filter(id => byClass.get(number).has(id)),
+    })),
+    labels: Object.fromEntries(taxonomy.subjects.filter(s => used.has(s.id))
+        .map(s => [s.id, {en: s.en, hi: s.hi}])),
+  };
+}
+
 async function strings(page, lang, params = new URLSearchParams()) {
   const en = JSON.parse(await readFile(join(ROOT, 'strings', `${page}.en.json`), 'utf8'));
   const out = Object.fromEntries(Object.entries(en).map(([k, v]) => [k, v.text]));
@@ -28,6 +52,14 @@ async function strings(page, lang, params = new URLSearchParams()) {
   out.searchUrl = 'https://www.google.com/search?q={searchTerms}';
   out.host = 'example-blocked-site.com';
   out.updateVersion = params.get('update') || '';
+  out.platform = params.get('platform') === 'android' ? 'android' : 'desktop';
+  out.autoInstallSupported = out.platform === 'android' ? 'false' : 'true';
+  if (out.platform === 'android') {
+    // As in khoj_ui.cc: "<key>Android" replaces "<key>" on Android.
+    for (const [key, value] of Object.entries(out)) {
+      if (key.length > 7 && key.endsWith('Android')) out[key.slice(0, -7)] = value;
+    }
+  }
   out.currentVersion = (await readFile(join(ROOT, '..', 'khoj_version.txt'), 'utf8')).trim();
   out.chromiumVersion = (await readFile(join(ROOT, '..', 'chromium_version.txt'), 'utf8')).trim();
   // Privacy page protections; preview one as off with ?off=youtube etc.
@@ -37,6 +69,7 @@ async function strings(page, lang, params = new URLSearchParams()) {
     out[`${name}StateId`] = isOff ? 'off' : 'on';
     out[`${name}State`] = isOff ? out.stateOff : out.stateOn;
   }
+  if (page === 'newtab') out.ncertClasses = JSON.stringify(await ncertClasses());
   try {
     out.defaultShortcuts = await readFile(join(ROOT, page, 'default_shortcuts.json'), 'utf8');
   } catch {}

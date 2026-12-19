@@ -30,11 +30,18 @@ DOWNLOAD_PREFIX = f'{REPO_URL}/releases/download/'
 MAX_BYTES = 16 * 1024
 SCHEMA = 1
 
-# Platform key in update.json -> installer file name pattern.
+# Platform key in update.json -> installer file name pattern, in the order the
+# keys appear in update.json. Browsers look up only their own key, so adding a
+# platform does not affect older browsers.
 PLATFORMS = {
     'windows-x64': 'khoj-{version}-windows-x64-setup.exe',
     'macos-arm64': 'khoj-{version}-macos-arm64.dmg',
+    'android-arm64': 'khoj-{version}-android-arm64.apk',
+    'linux-x64': 'khoj-{version}-linux-x64.deb',
+    'android-arm': 'khoj-{version}-android-arm.apk',
 }
+# Every release must include these; the others are added when they were built.
+REQUIRED_PLATFORMS = ('windows-x64', 'macos-arm64')
 
 VERSION_RE = re.compile(r'(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)')
 CHROMIUM_RE = re.compile(r'\d+\.\d+\.\d+\.\d+')
@@ -76,9 +83,14 @@ def validate_manifest(manifest):
     _require(type(manifest['critical']) is bool, 'critical must be true or false')
 
     downloads = manifest['downloads']
-    _require(isinstance(downloads, dict) and list(downloads) == list(PLATFORMS),
-             f'downloads must have exactly {list(PLATFORMS)} in that order')
-    for key, pattern in PLATFORMS.items():
+    _require(isinstance(downloads, dict), 'downloads must be an object')
+    expected = [key for key in PLATFORMS if key in downloads]
+    _require(list(downloads) == expected and len(expected) == len(downloads),
+             f'downloads keys must come from {list(PLATFORMS)}, in that order')
+    for key in REQUIRED_PLATFORMS:
+        _require(key in downloads, f'downloads must include {key}')
+    for key in expected:
+        pattern = PLATFORMS[key]
         entry = downloads[key]
         _require(isinstance(entry, dict) and list(entry) == ['url', 'sha256', 'size'],
                  f'downloads.{key} must have exactly url, sha256, size')
@@ -151,7 +163,9 @@ def build_manifest(version, chromium, tag, artifacts, released=None, critical=Fa
         name = pattern.format(version=version)
         path = artifacts / name
         if not path.is_file():
-            raise ManifestError(f'{path} not found')
+            if key in REQUIRED_PLATFORMS:
+                raise ManifestError(f'{path} not found')
+            continue
         digest = file_sha256(path)
         if sums.get(name) != digest:
             raise ManifestError(f'{name}: SHA-256 {digest} does not match SHA256SUMS.txt ({sums.get(name)})')

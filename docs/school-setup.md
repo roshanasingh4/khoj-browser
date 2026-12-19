@@ -49,7 +49,35 @@ What the recommended set does:
 
 Notes:
 
+- **Linux.** Put JSON policy files in `/etc/khoj/policies/managed/` (for example `sudo cp khoj-recommended-policies.json /etc/khoj/policies/managed/`). Khoj uses its own folder, so other Chromium browsers on the computer are not affected.
 - **Windows registry key.** Khoj reads `HKLM\SOFTWARE\Policies\Chromium`. Other Chromium builds installed on the same PC read the same key.
 - **Secure DNS on managed Windows PCs.** When a PC is joined to a domain, Chromium turns secure DNS off unless a policy sets it. The recommended set does set it, which keeps the family filter on.
 - **Order.** Operating-system policies take priority over a guardian PIN. `khoj://privacy` and `khoj://guardian` tell students and guardians when a school or organisation manages the browser.
 - **Check.** Open `chrome://policy` in Khoj to see every policy in effect and where it came from.
+
+## Automatic updates (Windows)
+
+By default Khoj tells students when an update is ready and they install it.
+On Windows, a school or guardian can make updates install by themselves
+([ADR 0020](adr/0020-automatic-install-for-schools.md)):
+
+- **School:** set the DWORD `AutoInstallUpdates` to `1` under
+  `HKLM\SOFTWARE\Policies\Khoj` (included in
+  [`khoj-recommended-policies.reg`](school-kit/khoj-recommended-policies.reg)).
+  Set it to `0` to keep updates manual even if a guardian turns them on.
+- **Guardian:** turn on "Install Khoj updates automatically" at
+  `khoj://guardian`.
+
+Khoj then downloads each new version, checks it against the Khoj team's
+signed release information (exact size and SHA-256), installs it quietly and
+asks the student to restart Khoj. Problems are shown at `khoj://update`, and
+Khoj tries again later.
+
+Limits:
+
+- It works only when Khoj was **installed for each student's account** (the
+  normal double-click install). If you install Khoj for all users with
+  `--system-level`, update it with your own deployment tools.
+- A release that keeps the same Chromium version must be installed by hand;
+  `khoj://update` says so.
+- macOS, Linux and Android do not install updates automatically.

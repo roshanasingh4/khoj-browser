@@ -19,6 +19,12 @@
 
 {{template "summary" .}}
 
+<section class="card" id="requests" aria-labelledby="requests-h">
+  <h2 id="requests-h">{{.T "requests.h"}}</h2>
+  <p class="muted">{{.T "requests.intro"}}</p>
+  {{if .Data.Requests}}{{template "requestlist" .}}{{else}}<p class="empty">{{.T "requests.none"}}</p>{{end}}
+</section>
+
 <section class="card" aria-labelledby="days-h">
   <h2 id="days-h">{{.T "device.days"}}</h2>
   <div class="tablewrap">{{template "daytable" .}}</div>

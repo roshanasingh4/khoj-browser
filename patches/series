@@ -6,3 +6,11 @@ khoj/0002-khoj-webui-pages.patch
 khoj/0003-khoj-safety-defaults.patch
 khoj/0004-khoj-guardian-policies.patch
 khoj/0005-khoj-background-services.patch
+khoj/0006-khoj-android-policy-loader.patch
+khoj/0007-khoj-safe-browsing-key.patch
+khoj/0008-khoj-prefs.patch
+khoj/0009-khoj-welcome.patch
+khoj/0010-khoj-toolbar-button.patch
+khoj/0011-khoj-management-link.patch
+khoj/0012-khoj-performance-defaults.patch
+khoj/0013-khoj-blocked-page.patch

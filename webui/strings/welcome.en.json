@@ -1,0 +1,110 @@
+{
+  "title": {
+    "text": "Welcome to Khoj",
+    "desc": "Tab title of khoj://welcome."
+  },
+  "productName": {
+    "text": "Khoj",
+    "desc": "Product name."
+  },
+  "stepsLabel": {
+    "text": "Setup steps",
+    "desc": "Accessible name of the two progress dots."
+  },
+  "stepLanguageName": {
+    "text": "Language",
+    "desc": "Accessible name of the first progress dot."
+  },
+  "stepGuardianName": {
+    "text": "Guardian",
+    "desc": "Accessible name of the second progress dot."
+  },
+  "stepOneOfTwo": {
+    "text": "Step 1 of 2",
+    "desc": "Progress label on the language step."
+  },
+  "stepTwoOfTwo": {
+    "text": "Step 2 of 2",
+    "desc": "Progress label on the guardian step."
+  },
+  "welcomeTitle": {
+    "text": "Welcome to Khoj",
+    "desc": "Heading of the language step."
+  },
+  "languageLede": {
+    "text": "Choose the language for Khoj's own pages, such as the new tab page and My learning.",
+    "desc": "Explains the language choice."
+  },
+  "languageHindi": {
+    "text": "हिन्दी",
+    "desc": "The Hindi choice, always written in Hindi."
+  },
+  "languageHindiNote": {
+    "text": "Khoj के पेज हिन्दी में",
+    "desc": "Note under the Hindi choice, always in Hindi."
+  },
+  "languageEnglish": {
+    "text": "English",
+    "desc": "The English choice, always written in English."
+  },
+  "languageEnglishNote": {
+    "text": "Khoj's pages in English",
+    "desc": "Note under the English choice, always in English."
+  },
+  "languageHint": {
+    "text": "The choice is saved on this computer. You can change it at any time at khoj://welcome.",
+    "desc": "Says where the choice is kept and how to change it."
+  },
+  "languageHintAndroid": {
+    "text": "The choice is saved on this device. You can change it at any time at khoj://welcome.",
+    "desc": "Android version of languageHint."
+  },
+  "languageError": {
+    "text": "The language could not be saved. Please try again.",
+    "desc": "Shown if saving the language fails."
+  },
+  "guardianTitle": {
+    "text": "Is a guardian setting up this browser?",
+    "desc": "Heading of the guardian step."
+  },
+  "guardianLede": {
+    "text": "A parent, guardian or teacher can set a PIN so that Khoj's protections stay on.",
+    "desc": "Explains guardian setup."
+  },
+  "guardianPointFilter": {
+    "text": "The family filter blocks adult and harmful websites.",
+    "desc": "Point about the family filter."
+  },
+  "guardianPointPin": {
+    "text": "Only someone with the PIN can change the protections.",
+    "desc": "Point about the PIN."
+  },
+  "guardianPointPrivate": {
+    "text": "The guardian does not see the student's browsing history or searches.",
+    "desc": "Point about privacy."
+  },
+  "guardianYes": {
+    "text": "Yes, set up guardian controls",
+    "desc": "Button that opens khoj://guardian."
+  },
+  "guardianNotNow": {
+    "text": "Not now",
+    "desc": "Button that skips guardian setup and opens a new tab."
+  },
+  "guardianLater": {
+    "text": "A guardian can set this up later from the Khoj button in the toolbar.",
+    "desc": "Says where to find guardian controls later."
+  },
+  "guardianLaterAndroid": {
+    "text": "A guardian can set this up later at khoj://guardian.",
+    "desc": "Android version of guardianLater (no toolbar button)."
+  },
+  "changeLanguage": {
+    "text": "Change language",
+    "desc": "Link back to the language step."
+  },
+  "privacyLink": {
+    "text": "How Khoj protects your privacy",
+    "desc": "Footer link to khoj://privacy."
+  }
+}

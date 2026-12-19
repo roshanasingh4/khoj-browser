@@ -74,9 +74,23 @@
             </dd>
           </div>
           <div class="row">
+            <dt>$i18n{reportName}</dt>
+            <dd>
+              <p>$i18n{reportWhat}</p>
+              <p class="control"><a href="chrome://report">$i18n{reportControl}</a></p>
+            </dd>
+          </div>
+          <div class="row">
             <dt>$i18n{dashboardName}</dt>
             <dd>
               <p id="dashboard-what">$i18n{dashboardNotLinked}</p>
+              <p class="control"><a href="chrome://guardian">$i18n{dashboardControl}</a></p>
+            </dd>
+          </div>
+          <div class="row">
+            <dt>$i18n{siteRequestsName}</dt>
+            <dd>
+              <p>$i18n{siteRequestsWhat}</p>
               <p class="control"><a href="chrome://guardian">$i18n{dashboardControl}</a></p>
             </dd>
           </div>
@@ -104,6 +118,13 @@
               <p class="control"><a href="chrome://learning">$i18n{learningControl}</a></p>
             </dd>
           </div>
+          <div class="row">
+            <dt>$i18n{siteListsName}</dt>
+            <dd>
+              <p>$i18n{siteListsWhat}</p>
+              <p class="control"><a href="chrome://guardian">$i18n{dashboardControl}</a></p>
+            </dd>
+          </div>
         </dl>
       </section>
 
@@ -124,11 +145,13 @@
         <p class="status"><span class="dot" aria-hidden="true"></span><span id="managed-status">$i18n{managedNone}</span></p>
         <p class="muted" id="managed-explain">$i18n{managedExplain}</p>
         <p class="control"><a href="chrome://guardian">$i18n{guardianLink}</a></p>
+        <p class="control" id="managed-details" hidden><a href="chrome://management">$i18n{managedDetailsLink}</a></p>
       </section>
     </main>
 
     <footer class="footer">
       <a href="https://github.com/roshanasingh4/khoj-browser/blob/main/PRIVACY.md">$i18n{fullPolicy}</a>
+      <a href="chrome://report">$i18n{reportControl}</a>
     </footer>
   </div>
   <script type="module" src="strings.m.js"></script>

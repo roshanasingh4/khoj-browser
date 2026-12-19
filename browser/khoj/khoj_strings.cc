@@ -4,15 +4,40 @@
 
 #include "chrome/browser/khoj/khoj_strings.h"
 
+#include <atomic>
+
 #include "base/i18n/rtl.h"
 #include "base/strings/escape.h"
 #include "base/strings/string_util.h"
 
 namespace khoj {
 
-bool UseHindi() {
+namespace {
+
+// Read on any thread (learning summaries are built on a file thread).
+std::atomic<PageLanguage> g_page_language{PageLanguage::kBrowser};
+
+}  // namespace
+
+void SetPageLanguage(PageLanguage language) {
+  g_page_language.store(language, std::memory_order_relaxed);
+}
+
+bool BrowserUsesHindi() {
   return base::StartsWith(base::i18n::GetConfiguredLocale(), "hi",
                           base::CompareCase::INSENSITIVE_ASCII);
+}
+
+bool UseHindi() {
+  switch (g_page_language.load(std::memory_order_relaxed)) {
+    case PageLanguage::kEnglish:
+      return false;
+    case PageLanguage::kHindi:
+      return true;
+    case PageLanguage::kBrowser:
+      return BrowserUsesHindi();
+  }
+  return false;
 }
 
 std::map<std::string, std::string> LocalizedStrings(
@@ -24,7 +49,12 @@ std::map<std::string, std::string> LocalizedStrings(
         std::string(hindi && !text.hi.empty() ? text.hi : text.en);
   }
   strings["language"] = hindi ? "hi" : "en";
-  strings["textdirection"] = base::i18n::IsRTL() ? "rtl" : "ltr";
+  // Hindi and English are both left to right; only follow the browser's
+  // direction when the pages follow its language.
+  const bool follows_browser =
+      g_page_language.load(std::memory_order_relaxed) == PageLanguage::kBrowser;
+  strings["textdirection"] =
+      follows_browser && base::i18n::IsRTL() ? "rtl" : "ltr";
   return strings;
 }
 

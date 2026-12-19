@@ -16,13 +16,21 @@
 #include "base/strings/stringprintf.h"
 #include "base/task/thread_pool.h"
 #include "base/time/time.h"
+#include "build/build_config.h"
 #include "chrome/browser/khoj/khoj_classifier.h"
 #include "chrome/browser/profiles/profile.h"
+#include "content/public/browser/web_contents.h"
+#include "ui/base/idle/idle.h"
+
+#if BUILDFLAG(IS_ANDROID)
+#include "chrome/browser/ui/android/tab_model/tab_model.h"
+#include "chrome/browser/ui/android/tab_model/tab_model_list.h"
+#include "content/public/browser/visibility.h"
+#else
 #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
 #include "chrome/browser/ui/browser_window/public/global_browser_collection.h"
 #include "components/tabs/public/tab_interface.h"
-#include "content/public/browser/web_contents.h"
-#include "ui/base/idle/idle.h"
+#endif
 
 namespace khoj {
 
@@ -30,7 +38,9 @@ namespace {
 
 constexpr base::TimeDelta kTick = base::Seconds(15);
 constexpr base::TimeDelta kFlushInterval = base::Minutes(5);
+#if !BUILDFLAG(IS_ANDROID)
 constexpr int kIdleSeconds = 90;
+#endif
 constexpr int kKeepDays = 90;
 constexpr int kFormatVersion = 1;
 constexpr size_t kMaxFileBytes = 8 * 1024 * 1024;
@@ -337,7 +347,48 @@ void LearningTracker::Start() {
                                          base::Unretained(this)));
 }
 
+#if BUILDFLAG(IS_ANDROID)
+namespace {
+
+// The tab on screen: the selected tab of the visible, non-incognito tab
+// model. Its WebContents is hidden while Khoj is in the background or the
+// screen is off.
+content::WebContents* VisibleAndroidTab() {
+  content::WebContents* found = nullptr;
+  TabModelList::ForEachAll([&found](TabModel* model) {
+    if (!model->IsActiveModel() || model->IsOffTheRecord()) {
+      return true;
+    }
+    content::WebContents* contents = model->GetActiveWebContents();
+    if (contents &&
+        contents->GetVisibility() == content::Visibility::VISIBLE) {
+      found = contents;
+      return false;
+    }
+    return true;
+  });
+  return found;
+}
+
+}  // namespace
+#endif  // BUILDFLAG(IS_ANDROID)
+
 void LearningTracker::Tick() {
+#if BUILDFLAG(IS_ANDROID)
+  content::WebContents* contents = VisibleAndroidTab();
+  if (!contents) {
+    return;
+  }
+  Profile* profile =
+      Profile::FromBrowserContext(contents->GetBrowserContext());
+  if (!profile || profile->IsOffTheRecord() || profile->IsGuestSession()) {
+    return;
+  }
+  // On a phone, a visible tab means the student has Khoj open on screen.
+  if (ui::CheckIdleStateIsLocked()) {
+    return;
+  }
+#else
   BrowserWindowInterface* browser =
       GlobalBrowserCollection::GetInstance()->GetActiveBrowser();
   if (!browser || browser->GetType() != BrowserWindowInterface::TYPE_NORMAL) {
@@ -357,6 +408,7 @@ void LearningTracker::Tick() {
       ui::CheckIdleStateIsLocked()) {
     return;
   }
+#endif  // BUILDFLAG(IS_ANDROID)
   std::optional<Classification> result =
       Classify(contents->GetLastCommittedURL(), contents->GetTitle());
   if (result) {

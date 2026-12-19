@@ -15,6 +15,10 @@
     "text": "Set a PIN so only you can change Khoj's protections on this computer.",
     "desc": "Introduction on the guardian page."
   },
+  "ledeAndroid": {
+    "text": "Set a PIN so only you can change Khoj's protections on this device.",
+    "desc": "Android variant of the string above, shown on phones and tablets."
+  },
   "organisationNotice": {
     "text": "A school or organisation also manages this browser. Its settings take priority over yours.",
     "desc": "Shown when operating-system policies are also set."
@@ -26,6 +30,10 @@
   "setupExplain": {
     "text": "With a PIN set, the family filter stays on, and Incognito windows and Guest mode are turned off. After setting the PIN you can change these and choose which extensions are allowed.",
     "desc": "Explains what setting a PIN does."
+  },
+  "setupExplainAndroid": {
+    "text": "With a PIN set, the family filter stays on and Incognito tabs are turned off. After setting the PIN you can change these.",
+    "desc": "Android variant of the string above, shown on phones and tablets."
   },
   "pinLabel": {
     "text": "PIN",
@@ -75,6 +83,10 @@
     "text": "Guest mode stays off, so the protections can't be skipped.",
     "desc": "Protection that is always on while a PIN is set."
   },
+  "alwaysGuestAndroid": {
+    "text": "Without the PIN, nobody can turn these protections off in Khoj.",
+    "desc": "Android variant of the string above, shown on phones and tablets."
+  },
   "familyFilter": {
     "text": "Family filter",
     "desc": "Switch label for the DNS family filter."
@@ -87,9 +99,25 @@
     "text": "Allow Incognito windows",
     "desc": "Switch label."
   },
+  "allowIncognitoAndroid": {
+    "text": "Allow Incognito tabs",
+    "desc": "Android variant of the string above, shown on phones and tablets."
+  },
   "allowIncognitoExplain": {
     "text": "Incognito windows don't keep history on this computer.",
     "desc": "Explains the Incognito switch."
+  },
+  "autoInstall": {
+    "text": "Install Khoj updates automatically",
+    "desc": "Guardian switch (Windows only)."
+  },
+  "autoInstallExplain": {
+    "text": "Khoj downloads each new version, checks that it is exactly what the Khoj team signed, and installs it. Your student restarts Khoj to finish.",
+    "desc": "Explains the automatic install switch."
+  },
+  "allowIncognitoExplainAndroid": {
+    "text": "Incognito tabs don't keep history on this device.",
+    "desc": "Android variant of the string above, shown on phones and tablets."
   },
   "saved": {
     "text": "Saved. Changes apply within a few seconds.",
@@ -108,8 +136,12 @@
     "desc": "Button that removes the PIN and every lock."
   },
   "removePinConfirm": {
-    "text": "Remove the PIN? Anyone using this computer will be able to change Khoj's protections.",
+    "text": "Remove the PIN? Anyone using this computer will be able to change Khoj's protections, and your blocked and allowed websites will be cleared.",
     "desc": "Confirmation before removing the PIN."
+  },
+  "removePinConfirmAndroid": {
+    "text": "Remove the PIN? Anyone using this device will be able to change Khoj's protections, and your blocked and allowed websites will be cleared.",
+    "desc": "Android variant of the string above, shown on phones and tablets."
   },
   "pinInvalid": {
     "text": "Use 4 to 12 digits.",
@@ -134,6 +166,10 @@
   "limitation": {
     "text": "The PIN protects Khoj's settings. Someone who can change files on this computer could still remove it, so give your student a standard (not administrator) account.",
     "desc": "Honest note about the limits of the PIN."
+  },
+  "limitationAndroid": {
+    "text": "The PIN protects Khoj's settings. Someone who can remove apps on this device could still uninstall Khoj, so set up the device so your student cannot remove apps.",
+    "desc": "Android variant of the string above, shown on phones and tablets."
   },
   "extensionsTitle": {
     "text": "Extensions",
@@ -200,12 +236,16 @@
     "desc": "Heading of the dashboard section."
   },
   "dashboardExplain": {
-    "text": "Link this browser to a Khoj dashboard run by your school or family. It shares only daily totals: minutes of learning per subject, and how many sites were blocked. It never shares the sites visited, searches or history.",
+    "text": "Link this browser to a Khoj dashboard run by your school or family. It shares only daily totals: minutes of learning per subject, and how many sites were blocked. It never shares the sites visited, searches or history. If your student taps \"Ask my guardian\" on a blocked page, only that website's name, the time and their note are sent.",
     "desc": "Explains what linking to a dashboard shares."
   },
   "dashboardRevoked": {
     "text": "The dashboard removed this computer. To link it again, ask for a new pairing code.",
     "desc": "Shown when the server revoked this device."
+  },
+  "dashboardRevokedAndroid": {
+    "text": "The dashboard removed this device. To link it again, ask for a new pairing code.",
+    "desc": "Android variant of the string above, shown on phones and tablets."
   },
   "dashboardLinkedTo": {
     "text": "Linked to",
@@ -231,6 +271,10 @@
     "text": "Name for this computer",
     "desc": "Label of the device name."
   },
+  "dashboardDeviceAndroid": {
+    "text": "Name for this device",
+    "desc": "Android variant of the string above, shown on phones and tablets."
+  },
   "dashboardLink": {
     "text": "Link",
     "desc": "Button that links to a dashboard."
@@ -251,6 +295,10 @@
     "text": "Unlink this browser? The dashboard will delete this computer's data.",
     "desc": "Confirmation before unlinking."
   },
+  "dashboardUnlinkConfirmAndroid": {
+    "text": "Unlink this browser? The dashboard will delete this device's data.",
+    "desc": "Android variant of the string above, shown on phones and tablets."
+  },
   "dashboardErrorUrl": {
     "text": "Enter the full address, starting with https://",
     "desc": "Error for a bad dashboard URL."
@@ -258,6 +306,10 @@
   "dashboardErrorMissing": {
     "text": "Fill in the pairing code and a name for this computer.",
     "desc": "Error for missing fields."
+  },
+  "dashboardErrorMissingAndroid": {
+    "text": "Fill in the pairing code and a name for this device.",
+    "desc": "Android variant of the string above, shown on phones and tablets."
   },
   "dashboardErrorCode": {
     "text": "That code didn't work. It may have expired or already been used.",
@@ -274,5 +326,113 @@
   "dashboardErrorServer": {
     "text": "The dashboard had a problem. Try again later.",
     "desc": "Error for other server errors."
+  },
+  "sitesTitle": {
+    "text": "Websites",
+    "desc": "Heading of the websites section."
+  },
+  "sitesExplain": {
+    "text": "Block websites on this computer. If your student needs one, they can ask you from the blocked page, and you can allow it for today or always. Khoj's list of adult sites and the family filter always stay in place.",
+    "desc": "Explains the websites section."
+  },
+  "sitesExplainAndroid": {
+    "text": "Block websites on this device. If your student needs one, they can ask you from the blocked page, and you can allow it for today or always. Khoj's list of adult sites and the family filter always stay in place.",
+    "desc": "Explains the websites section. Android version."
+  },
+  "requestsTitle": {
+    "text": "Requests from your student",
+    "desc": "Heading of the list of website requests."
+  },
+  "requestPending": {
+    "text": "Waiting",
+    "desc": "Request status: no answer yet."
+  },
+  "requestApproved": {
+    "text": "Allowed",
+    "desc": "Request status: allowed."
+  },
+  "requestDenied": {
+    "text": "Not allowed",
+    "desc": "Request status: denied."
+  },
+  "requestExpired": {
+    "text": "Ended",
+    "desc": "Request status: expired."
+  },
+  "requestViaDashboard": {
+    "text": "Sent to your dashboard",
+    "desc": "Shows the request was also sent to the dashboard."
+  },
+  "requestOnDevice": {
+    "text": "On this computer",
+    "desc": "Shows the request stayed on this computer."
+  },
+  "requestOnDeviceAndroid": {
+    "text": "On this device",
+    "desc": "Shows the request stayed on this computer. Android version."
+  },
+  "allowToday": {
+    "text": "Allow today",
+    "desc": "Button: allow the site for today. Followed by the site name for screen readers."
+  },
+  "allowAlways": {
+    "text": "Always allow",
+    "desc": "Button: allow the site from now on."
+  },
+  "sayNo": {
+    "text": "Say no",
+    "desc": "Button: deny the request."
+  },
+  "blockedSitesTitle": {
+    "text": "Blocked websites",
+    "desc": "Heading of the guardian's blocked websites list."
+  },
+  "blockLabel": {
+    "text": "Block a website",
+    "desc": "Label of the field for adding a website to block."
+  },
+  "blockAdd": {
+    "text": "Block",
+    "desc": "Button: add the website to the blocked list."
+  },
+  "blockHint": {
+    "text": "For example: example.com. Its subdomains are blocked too.",
+    "desc": "Hint under the block field."
+  },
+  "blockedEmpty": {
+    "text": "You have not blocked any websites.",
+    "desc": "Shown when the blocked list is empty."
+  },
+  "unblock": {
+    "text": "Unblock",
+    "desc": "Button: remove the website from the blocked list."
+  },
+  "allowedSitesTitle": {
+    "text": "Allowed websites",
+    "desc": "Heading of the list of websites the guardian allowed."
+  },
+  "allowedEmpty": {
+    "text": "No websites allowed yet.",
+    "desc": "Shown when no website was allowed."
+  },
+  "allowedToday": {
+    "text": "Allowed for today",
+    "desc": "Scope of an approval: today only."
+  },
+  "allowedAlways": {
+    "text": "Always allowed",
+    "desc": "Scope of an approval: from now on."
+  },
+  "removeAllowed": {
+    "text": "Remove",
+    "desc": "Button: take back an approval."
+  },
+  "siteInvalid": {
+    "text": "Enter a website name, like example.com.",
+    "desc": "Error for an invalid website name."
+  },
+  "sitesFull": {
+    "text": "You can have up to $1 websites in each list. Remove some first.",
+    "desc": "Error when a list is full. $1 is the limit."
   }
 }

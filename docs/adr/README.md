@@ -17,3 +17,11 @@ Each record explains one significant choice: the situation, the decision and wha
 | [0011](0011-signed-check-and-prompt-updates.md) | Signed update check; the user installs |
 | [0012](0012-on-device-ncert-classification.md) | Learning time is classified on the device against NCERT |
 | [0013](0013-extension-modes.md) | Extensions: allowed by default, guardian can restrict |
+| [0014](0014-android-app.md) | Khoj for Android phones and tablets |
+| [0015](0015-safe-browsing-key.md) | Safe Browsing gets its own Google API key |
+| [0016](0016-khoj-look-and-feel.md) | Khoj looks like its own product on computers |
+| [0017](0017-linux-build.md) | Khoj for Linux computers |
+| [0018](0018-low-memory-defaults.md) | Defaults for low-memory computers |
+| [0019](0019-report-a-problem.md) | "Report a problem" builds a report the user shares |
+| [0020](0020-automatic-install-for-schools.md) | Automatic install for schools (amends 0011) |
+| [0021](0021-website-approval-requests.md) | Students can ask a guardian to allow a blocked website |

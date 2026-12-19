@@ -5,7 +5,10 @@ self-hosted by a school or a family. Khoj runs no server of its own.
 
 The browser sends **daily totals only**: minutes of learning per subject per
 day, and the number of pages the family filter blocked that day. It never
-sends URLs, page titles, search terms or browsing history.
+sends URLs, page titles, search terms or browsing history. The one exception
+is a [website request](#website-requests): when a student taps "Ask my
+guardian" on a blocked page and sends the request, the browser sends that
+site's host name and an optional short note.
 
 ## Transport
 
@@ -36,7 +39,7 @@ and work once. The server stores only a hash of each code.
 
 - `pairing_code`: case-insensitive; `-` and spaces are ignored.
 - `device_name`: 1 to 64 characters. Suggested by the browser, editable by the guardian.
-- `platform`: `windows`, `macos` or `linux`.
+- `platform`: `windows`, `macos`, `linux` or `android`.
 
 `201 Created`
 
@@ -45,9 +48,13 @@ and work once. The server stores only a hash of each code.
   "device_id": "0f9e0f8a-5c1e-4f53-9d0e-2b7b1f0c9a11",
   "device_token": "<43 characters, base64url, 32 random bytes>",
   "server_name": "Sunrise Public School",
-  "report_interval_hours": 6
+  "report_interval_hours": 6,
+  "features": ["site_requests"]
 }
 ```
+
+`features` lists optional parts of the protocol that this server supports
+(see [Versioning](#versioning)). It may be missing.
 
 The server stores only the SHA-256 of `device_token`. The browser stores the
 token in its profile and sends it as `Authorization: Bearer <token>`.
@@ -83,15 +90,91 @@ Errors: `400 bad_request`, `404 code_invalid` (unknown, expired or used),
   browser and the server must match.
 - `blocked_count`: 0 to 100000.
 
-`200 OK` `{"accepted_days": 1, "report_interval_hours": 6}`
+`200 OK` `{"accepted_days": 1, "report_interval_hours": 6, "features": ["site_requests"]}`
 
 `report_interval_hours` (1 to 24) is optional. When present, the browser uses
 it from then on, so a changed server setting reaches devices that enrolled
+earlier. `features` (optional) is as in the enrollment reply; the browser
+keeps the latest list, so a server upgrade reaches devices that enrolled
 earlier.
 
 Errors: `400 bad_request`, `401 unauthorized` (unknown or revoked token: the
 browser then forgets the link and shows that in `khoj://guardian`),
 `429 rate_limited` (more than 60 reports per hour per device).
+
+## Website requests
+
+Optional feature `site_requests`. A student who opens a site that the
+**guardian's own blocked list** stops can ask for it. Only those blocks can be
+asked about: Safe Browsing, Khoj's built-in adult list and the family filter
+are never lifted by a request.
+
+The browser sends a request only when the student taps "Ask my guardian" and
+then "Send request". It sends the host name, never the full address.
+
+`POST /api/v1/site-requests` with `Authorization: Bearer <device_token>`
+
+```json
+{"host": "www.example.com", "note": "For my science project"}
+```
+
+- `host`: lowercase ASCII host name (punycode for other scripts), 3 to 253
+  characters, at least two labels, no trailing dot, no port, not an IP
+  address.
+- `note`: optional, at most 140 characters, no control characters.
+
+`201 Created` `{"request_id": "<uuid>", "status": "pending"}`
+
+If the same device already has a pending request for the same host, the
+server updates its note and time and returns the same `request_id`.
+
+Errors: `400 bad_request`, `401 unauthorized`, `429 rate_limited` (more than
+20 requests per hour per device, or 20 pending requests on the device).
+
+`POST /api/v1/site-requests/status` with `Authorization: Bearer <device_token>`
+
+```json
+{"request_ids": ["<uuid>", "<uuid>"]}
+```
+
+1 to 50 ids. `200 OK`:
+
+```json
+{"requests": [
+  {"request_id": "<uuid>", "status": "approved", "scope": "today"},
+  {"request_id": "<uuid>", "status": "pending"}
+]}
+```
+
+- `status`: `pending`, `approved`, `denied`, or `expired` (unknown, deleted,
+  or belonging to another device).
+- `scope`: only when approved. `today` (until the end of the day, in the
+  browser's local time, when the browser learns the decision) or `always`.
+
+The browser asks while a request is pending, at most every few minutes, and
+after each report. Errors: `400 bad_request`, `401 unauthorized`,
+`429 rate_limited` (more than 120 status checks per hour per device).
+
+The server deletes requests 30 days after they were made. A guardian or
+admin decides on the dashboard; the browser applies the decision to its own
+allow list, which the guardian can review and change at `khoj://guardian`.
+
+## Versioning
+
+This is protocol v1. New optional parts are added without changing the
+version:
+
+- The server lists what it supports in `features`. A browser uses an
+  optional part only if the server listed it. A server without the
+  `features` field supports none.
+- A browser that does not know a feature ignores it, and unknown fields in
+  any reply are ignored.
+- An older server answers `404` to an endpoint it does not have; the browser
+  then treats the feature as unsupported.
+
+| Feature | Since | Adds |
+|---|---|---|
+| `site_requests` | Khoj 0.2.0 (browser and server) | [Website requests](#website-requests) |
 
 ## Unlinking
 
