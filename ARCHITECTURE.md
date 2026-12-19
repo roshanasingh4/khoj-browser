@@ -156,6 +156,16 @@ Android uses the same code with a few platform branches
 - `scripts/ci/prepare_runner.sh android` frees disk space on the Ubuntu
   runner, adds swap and sets `KHOJ_TARGET=android`; `khoj_build.py` installs
   Chromium's Android build dependencies once per runner.
+- Smoke tests: after the build, the `android-smoke` job in `build.yml`
+  downloads the APK and runs `scripts/android_smoke_test.mjs` on an Android
+  11 x86_64 emulator, which runs the arm64 app through ARM translation. The
+  script installs the APK, writes Chromium's flags file
+  (`/data/local/tmp/chrome-command-line`) to skip the first run screens and
+  name the DevTools socket, then drives the Khoj pages over the DevTools
+  protocol through `adb forward`, as `scripts/smoke_test.mjs` does on a
+  computer. External intents cannot open `chrome://` pages, so all page
+  loads go through DevTools. Screenshots and logcat are uploaded as the
+  `khoj-android-smoke-<run id>-<attempt>` artifact. The job can be re-run on its own.
 
 ## Dashboard server
 

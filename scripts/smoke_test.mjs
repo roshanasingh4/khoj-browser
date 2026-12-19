@@ -3,8 +3,8 @@
 // found in the LICENSE file.
 //
 // Smoke tests for a built Khoj browser. Runs it headless with a fresh
-// profile and drives it over the DevTools protocol. No dependencies: needs
-// Node 22+ (built-in WebSocket and fetch).
+// profile and drives it over the DevTools protocol (scripts/cdp.mjs). No
+// dependencies: needs Node 22+ (built-in WebSocket and fetch).
 //
 //   node scripts/smoke_test.mjs <path to the browser executable>
 //
@@ -16,63 +16,13 @@ import {mkdtempSync, rmSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 
+import {Page, sleep} from './cdp.mjs';
+
 const PORT = 9333;
 const browserPath = process.argv[2];
 if (!browserPath) {
   console.error('usage: node smoke_test.mjs <browser executable>');
   process.exit(2);
-}
-
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-
-// Minimal DevTools protocol client for one page.
-class Page {
-  constructor(ws) {
-    this.ws = ws;
-    this.nextId = 1;
-    this.pending = new Map();
-    ws.addEventListener('message', (event) => {
-      const msg = JSON.parse(event.data);
-      const waiter = this.pending.get(msg.id);
-      if (waiter) {
-        this.pending.delete(msg.id);
-        msg.error ? waiter.reject(new Error(msg.error.message)) : waiter.resolve(msg.result);
-      }
-    });
-  }
-  static async open(url) {
-    const ws = new WebSocket(url);
-    await new Promise((resolve, reject) => {
-      ws.addEventListener('open', resolve, {once: true});
-      ws.addEventListener('error', reject, {once: true});
-    });
-    return new Page(ws);
-  }
-  send(method, params = {}) {
-    const id = this.nextId++;
-    this.ws.send(JSON.stringify({id, method, params}));
-    return new Promise((resolve, reject) => this.pending.set(id, {resolve, reject}));
-  }
-  async eval(expression) {
-    const result = await this.send('Runtime.evaluate', {expression, returnByValue: true});
-    return result.result.value;
-  }
-  // Navigates and waits until the document has loaded (also error pages).
-  async go(url) {
-    await this.send('Page.navigate', {url});
-    await sleep(500);
-    for (let i = 0; i < 60; i++) {
-      try {
-        if (await this.eval('document.readyState') === 'complete') {
-          await sleep(500);
-          return;
-        }
-      } catch { /* The page is being replaced. */ }
-      await sleep(250);
-    }
-    throw new Error(`Timed out loading ${url}`);
-  }
-  close() { this.ws.close(); }
 }
 
 const tests = [
