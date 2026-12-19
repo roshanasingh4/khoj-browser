@@ -79,6 +79,10 @@
     "text": "You can keep browsing while it downloads.",
     "desc": "Status detail."
   },
+  "progressDone": {
+    "text": "$1% done",
+    "desc": "Read out by screen readers while an update downloads or installs, at 25, 50 and 75 percent. $1 is a number."
+  },
   "downloadedTitle": {
     "text": "Khoj $1 is downloaded and checked",
     "desc": "Status title."

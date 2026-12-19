@@ -129,9 +129,10 @@ function renderShortcuts() {
       next.splice(index, 1);
       saveShortcuts(next);
       renderShortcuts();
-setUpNcert();
-renderLearning();
-renderProtection();
+      // The removed tile's button is gone: move to the next one, or back
+      // to the edit button when none are left.
+      const left = document.querySelectorAll<HTMLButtonElement>('.tile-remove');
+      (left[Math.min(index, left.length - 1)] ?? $('edit-toggle')).focus();
     });
 
     list.appendChild(fragment);
@@ -141,13 +142,12 @@ renderProtection();
 function setEditing(value: boolean) {
   editing = value;
   const toggle = $<HTMLButtonElement>('edit-toggle');
-  toggle.setAttribute('aria-pressed', String(value));
+  // The button's name changes (Edit, Done), so it reports whether the
+  // editing controls are shown rather than a pressed state.
+  toggle.setAttribute('aria-expanded', String(value));
   toggle.textContent = loadTimeData.getString(value ? 'doneEditing' : 'editShortcuts');
   $<HTMLFormElement>('add-tile').hidden = !value;
   renderShortcuts();
-setUpNcert();
-renderLearning();
-renderProtection();
 }
 
 function searchUrl(query: string): string {
@@ -194,9 +194,6 @@ function setUpEditing() {
     nameInput.value = '';
     urlInput.value = '';
     renderShortcuts();
-setUpNcert();
-renderLearning();
-renderProtection();
   });
 
   $<HTMLInputElement>('add-url').addEventListener(
@@ -205,9 +202,6 @@ renderProtection();
   $<HTMLButtonElement>('reset-tiles').addEventListener('click', () => {
     localStorage.removeItem(STORAGE_KEY);
     renderShortcuts();
-setUpNcert();
-renderLearning();
-renderProtection();
   });
 }
 

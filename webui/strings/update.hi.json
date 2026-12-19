@@ -19,6 +19,7 @@
   "tryAgain": "फिर कोशिश करें",
   "downloadingTitle": "खोज $1 डाउनलोड हो रहा है…",
   "downloadingDetail": "डाउनलोड के दौरान आप ब्राउज़ करते रह सकते हैं।",
+  "progressDone": "$1% पूरा",
   "downloadedTitle": "खोज $1 डाउनलोड और जांचा जा चुका है",
   "downloadedDetail": "आपके डाउनलोड फ़ोल्डर में $1 नाम से सेव किया गया।",
   "showInFolder": "फ़ोल्डर में दिखाएं",

@@ -127,7 +127,11 @@ function render() {
 function showStatus(key: string, kind: 'ok'|'error' = 'ok') {
   const status = $('status');
   status.dataset['kind'] = kind;
-  status.textContent = text(key);
+  // Cleared first, so the same message twice ("Copied.") is read out again.
+  status.textContent = '';
+  window.setTimeout(() => {
+    status.textContent = text(key);
+  }, 100);
 }
 
 async function copyReport(): Promise<boolean> {

@@ -41,6 +41,8 @@ interface State {
 
 const BUSY: Status[] = ['checking', 'downloading', 'installing'];
 let pollTimer = 0;
+// The last quarter of progress read out (25, 50, 75).
+let announcedQuarter = 0;
 
 function $<T extends HTMLElement>(id: string): T {
   const el = document.getElementById(id);
@@ -58,6 +60,12 @@ function text(key: string, ...values: string[]): string {
   return out;
 }
 
+function setText(el: HTMLElement, value: string) {
+  if (el.textContent !== value) {
+    el.textContent = value;
+  }
+}
+
 function installSteps(): string[] {
   if (/Mac/i.test(navigator.platform)) {
     return ['installMac1', 'installMac2', 'installMac3'];
@@ -69,6 +77,7 @@ function installSteps(): string[] {
 }
 
 function render(state: State) {
+  const hadFocus = document.activeElement as HTMLElement | null;
   let kind = 'idle';
   let title = '';
   let detail = state.lastChecked ? text('lastChecked', state.lastChecked) : '';
@@ -135,8 +144,10 @@ function render(state: State) {
   }
   renderAutoInstall(state);
   $('card-icon').dataset['kind'] = kind;
-  $('status-title').textContent = title;
-  $('status-detail').textContent = detail;
+  // The page polls while busy; text is only replaced when it changes, so the
+  // live region is not read out again on every poll.
+  setText($('status-title'), title);
+  setText($('status-detail'), detail);
 
   const check = $<HTMLButtonElement>('check');
   check.hidden = state.status === 'notConfigured' ||
@@ -161,9 +172,17 @@ function render(state: State) {
     notes.href = state.notesUrl;
   }
 
-  $('progress').hidden =
-      !['downloading', 'installing'].includes(state.status);
+  const busy = ['downloading', 'installing'].includes(state.status);
+  $('progress').hidden = !busy;
+  $('progress').setAttribute('aria-valuenow', String(state.progress));
   $('progress-fill').style.width = `${state.progress}%`;
+  const quarter = busy ? Math.floor(state.progress / 25) : 0;
+  if (quarter > announcedQuarter && quarter < 4) {
+    $('progress-live').textContent = text('progressDone', String(quarter * 25));
+  } else if (!busy) {
+    $('progress-live').textContent = '';
+  }
+  announcedQuarter = quarter;
 
   $('install').hidden = state.status !== 'downloaded';
   const steps = installSteps();
@@ -172,6 +191,16 @@ function render(state: State) {
     item.textContent = text(key);
     return item;
   }));
+
+  // A button that was focused may now be hidden or disabled; keep focus on
+  // the card so keyboard users do not lose their place.
+  if (hadFocus?.closest('.actions') &&
+      (hadFocus.hidden || (hadFocus as HTMLButtonElement).disabled ||
+       document.activeElement !== hadFocus)) {
+    const next = [...document.querySelectorAll<HTMLElement>('.actions > *')]
+        .find(el => !el.hidden && !(el as HTMLButtonElement).disabled);
+    (next ?? $('status-title')).focus();
+  }
 
   window.clearTimeout(pollTimer);
   if (BUSY.includes(state.status)) {
