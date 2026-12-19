@@ -33,6 +33,7 @@ PAGES = {
     'guardian': 'Guardian',
     'learning': 'Learning',
     'update': 'Update',
+    'report': 'Report',
 }
 # Pages shown as error pages (no URL of their own): one self-contained HTML
 # string with CSS and images inlined. page name -> C++ name.

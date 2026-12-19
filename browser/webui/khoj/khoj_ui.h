@@ -27,6 +27,8 @@ inline constexpr char kGuardianHost[] = "guardian";
 inline constexpr char kLearningHost[] = "learning";
 // chrome://update, shown as khoj://update.
 inline constexpr char kUpdateHost[] = "update";
+// chrome://report, shown as khoj://report ("Report a problem").
+inline constexpr char kReportHost[] = "report";
 
 class KhojUI : public content::WebUIController {
  public:
@@ -76,6 +78,14 @@ class KhojLearningUIConfig : public content::WebUIConfig {
 class KhojUpdateUIConfig : public content::WebUIConfig {
  public:
   KhojUpdateUIConfig();
+  std::unique_ptr<content::WebUIController> CreateWebUIController(
+      content::WebUI* web_ui,
+      const GURL& url) override;
+};
+
+class KhojReportUIConfig : public content::WebUIConfig {
+ public:
+  KhojReportUIConfig();
   std::unique_ptr<content::WebUIController> CreateWebUIController(
       content::WebUI* web_ui,
       const GURL& url) override;

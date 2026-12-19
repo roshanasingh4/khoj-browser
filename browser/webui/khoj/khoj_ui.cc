@@ -23,6 +23,7 @@
 #include "chrome/browser/khoj/khoj_update.h"
 #include "chrome/browser/ui/webui/khoj/khoj_guardian_handler.h"
 #include "chrome/browser/ui/webui/khoj/khoj_learning_handler.h"
+#include "chrome/browser/ui/webui/khoj/khoj_report_handler.h"
 #include "chrome/browser/ui/webui/khoj/khoj_update_handler.h"
 #include "chrome/browser/search_engines/template_url_service_factory.h"
 #include "chrome/browser/search_engines/ui_thread_search_terms_data.h"
@@ -277,6 +278,15 @@ std::unique_ptr<content::WebUIController>
 KhojUpdateUIConfig::CreateWebUIController(content::WebUI* web_ui,
                                           const GURL& url) {
   return std::make_unique<KhojUI>(web_ui, kUpdateHost);
+}
+
+KhojReportUIConfig::KhojReportUIConfig()
+    : WebUIConfig(content::kChromeUIScheme, kReportHost) {}
+
+std::unique_ptr<content::WebUIController>
+KhojReportUIConfig::CreateWebUIController(content::WebUI* web_ui,
+                                          const GURL& url) {
+  return std::make_unique<KhojUI>(web_ui, kReportHost);
 }
 
 }  // namespace khoj

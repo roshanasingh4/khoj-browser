@@ -74,5 +74,9 @@
   "updateAvailable": {
     "text": "Khoj $1 is available. Update now",
     "desc": "Notice when an update is available. $1 is the version."
+  },
+  "reportLink": {
+    "text": "Report a problem",
+    "desc": "Footer link to khoj://report."
   }
 }

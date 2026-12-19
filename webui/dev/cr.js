@@ -67,6 +67,7 @@ const handlers = {
   },
   ...learningMock(),
   ...updateMock(),
+  ...reportMock(),
 };
 
 // khoj://learning: sample data; preview the empty state with ?empty=1 and a
@@ -167,6 +168,24 @@ function updateMock() {
     checkNow() { status = 'checking'; return base(); },
     download() { status = 'downloading'; progress = 0; return base(); },
     showInFolder() { return base(); },
+    restart() { return base(); },
+  };
+}
+
+// khoj://report: browser facts for the report. ?guardian=1 previews a
+// guardian PIN with approved extensions and a linked dashboard.
+function reportMock() {
+  const params = new URLSearchParams(location.search);
+  const android = params.get('platform') === 'android';
+  const guardian = params.has('guardian');
+  return {
+    getReportInfo() {
+      return {khojVersion: '0.1.0', chromiumVersion: '159.0.8154.113',
+              os: android ? 'Android' : 'Windows NT', osVersion: android ? '14' : '10.0.22631',
+              arch: android ? 'arm64' : 'x86_64', guardian,
+              extensionMode: android ? 'unavailable' : (guardian ? 'approved' : 'all'),
+              dashboard: guardian, familyDns: true, safeBrowsing: true};
+    },
   };
 }
 
