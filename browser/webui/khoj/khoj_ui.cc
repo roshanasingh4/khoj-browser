@@ -19,8 +19,10 @@
 #include "chrome/browser/khoj/khoj_strings.h"
 #include "chrome/browser/khoj/khoj_webui_resources.h"
 #include "chrome/browser/profiles/profile.h"
+#include "chrome/browser/khoj/khoj_safety_throttle.h"
 #include "chrome/browser/khoj/khoj_services.h"
 #include "chrome/browser/khoj/khoj_update.h"
+#include "chrome/browser/ui/webui/khoj/khoj_blocked_handler.h"
 #include "chrome/browser/ui/webui/khoj/khoj_guardian_handler.h"
 #include "chrome/browser/ui/webui/khoj/khoj_learning_handler.h"
 #include "chrome/browser/ui/webui/khoj/khoj_update_handler.h"
@@ -181,9 +183,17 @@ std::string AvailableUpdateVersion() {
 }  // namespace
 
 KhojUI::KhojUI(content::WebUI* web_ui, const std::string& host)
+    : KhojUI(web_ui, host, GURL()) {}
+
+KhojUI::KhojUI(content::WebUI* web_ui,
+               const std::string& host,
+               const GURL& url)
     : content::WebUIController(web_ui) {
   Profile* profile = Profile::FromWebUI(web_ui);
-  if (host == kNewTabHost) {
+  if (host == kBlockedHost) {
+    SetUpSource(profile, host, kBlockedResources, kBlockedStrings, {});
+    web_ui->AddMessageHandler(std::make_unique<BlockedHandler>(url));
+  } else if (host == kNewTabHost) {
     SetUpSource(profile, host, kNewTabResources, kNewTabStrings,
                 {{"searchUrl", SearchUrlTemplate(profile)},
                  {"defaultShortcuts", std::string(kDefaultShortcutsJson)},
@@ -261,6 +271,15 @@ std::unique_ptr<content::WebUIController>
 KhojLearningUIConfig::CreateWebUIController(content::WebUI* web_ui,
                                             const GURL& url) {
   return std::make_unique<KhojUI>(web_ui, kLearningHost);
+}
+
+KhojBlockedUIConfig::KhojBlockedUIConfig()
+    : WebUIConfig(content::kChromeUIScheme, kBlockedHost) {}
+
+std::unique_ptr<content::WebUIController>
+KhojBlockedUIConfig::CreateWebUIController(content::WebUI* web_ui,
+                                           const GURL& url) {
+  return std::make_unique<KhojUI>(web_ui, kBlockedHost, url);
 }
 
 KhojUpdateUIConfig::KhojUpdateUIConfig()

@@ -17,6 +17,7 @@
 #include "base/path_service.h"
 #include "base/rand_util.h"
 #include "base/strings/string_util.h"
+#include "base/time/time.h"
 #include "chrome/common/chrome_paths.h"
 #include "third_party/boringssl/src/include/openssl/digest.h"
 #include "third_party/boringssl/src/include/openssl/evp.h"
@@ -94,7 +95,39 @@ const char* ModeName(ExtensionMode mode) {
   return kModeAll;
 }
 
+// Wrong PIN attempts (PinRetryAfterSeconds).
+struct Attempts {
+  int failures = 0;
+  base::TimeTicks retry_at;
+};
+
+Attempts& GetAttempts() {
+  // Trivially destructible, so a plain function-local static is fine.
+  static Attempts attempts;
+  return attempts;
+}
+
 }  // namespace
+
+int PinRetryAfterSeconds() {
+  const base::TimeDelta left = GetAttempts().retry_at - base::TimeTicks::Now();
+  return left.is_positive() ? static_cast<int>(left.InSecondsF()) + 1 : 0;
+}
+
+void RecordPinAttempt(bool ok) {
+  Attempts& attempts = GetAttempts();
+  if (ok) {
+    attempts = Attempts();
+    return;
+  }
+  ++attempts.failures;
+  if (attempts.failures >= 5) {
+    const int doublings = std::min(attempts.failures - 5, 7);
+    attempts.retry_at = base::TimeTicks::Now() +
+                        std::min(base::Seconds(30) * (1 << doublings),
+                                 base::Hours(1));
+  }
+}
 
 GuardianSettings::GuardianSettings() = default;
 GuardianSettings::GuardianSettings(const GuardianSettings&) = default;
