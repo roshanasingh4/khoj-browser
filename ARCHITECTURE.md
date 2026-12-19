@@ -76,9 +76,9 @@ Users see them as `khoj://` addresses; internally they are still `chrome://`
 
 | Address | Page | Message handler |
 |---|---|---|
-| `khoj://newtab` | New tab: search, shortcuts, today's learning time, NCERT books by class, guardian status | `LearningHandler`, `GuardianHandler` (read-only calls) |
+| `khoj://newtab` | New tab: search, shortcuts, today's learning time, NCERT books by class, guardian status | `LearningHandler`, `GuardianHandler` (only `getLearning` for today and `getManagement`) |
 | `khoj://welcome` | First-run welcome: page language, then guardian setup or "Not now" | `WelcomeHandler` |
-| `khoj://privacy` | What is on, what is sent, who manages the browser | `GuardianHandler` (read-only calls) |
+| `khoj://privacy` | What is on, what is sent, who manages the browser | `GuardianHandler` (only `getManagement` and `getDashboard`) |
 | `khoj://guardian` | Guardian PIN, locks, extension mode, dashboard link | `GuardianHandler` |
 | `khoj://learning` | "My learning": the student's own learning time | `LearningHandler` |
 | `khoj://update` | Update check, download and (Windows, opt-in) automatic install | `UpdateHandler` |
@@ -90,6 +90,10 @@ TypeScript, checks that every `$i18n{...}` key exists in every language, and
 writes everything into one generated header. That header also carries the
 built-in blocklist, the shortcuts, the NCERT taxonomy and the version numbers,
 so no extra resource files need to be registered with Chromium.
+
+`GuardianHandler` and `LearningHandler` take the page they serve and register
+only the messages it uses: the new tab page and `khoj://privacy` get read-only
+messages, so they cannot change any setting.
 
 Khoj's pages follow the language chosen on `khoj://welcome` (the
 `khoj.page_language` local-state pref, read by `khoj::UseHindi()`), or the

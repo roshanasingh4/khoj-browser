@@ -201,17 +201,18 @@ KhojUI::KhojUI(content::WebUI* web_ui, const std::string& host)
         profile, std::make_unique<FaviconSource>(
                      profile, chrome::FaviconUrlFormat::kFavicon2));
     // Today's learning time and the guardian status, both read on the
-    // device.
+    // device. Read only: the page cannot change any setting.
+    web_ui->AddMessageHandler(std::make_unique<LearningHandler>(
+        profile->GetPath(), LearningHandler::Page::kNewTab));
     web_ui->AddMessageHandler(
-        std::make_unique<LearningHandler>(profile->GetPath()));
-    web_ui->AddMessageHandler(std::make_unique<GuardianHandler>());
+        std::make_unique<GuardianHandler>(GuardianHandler::Page::kNewTab));
   } else if (host == kWelcomeHost) {
     SetUpSource(profile, host, kWelcomeResources, kWelcomeStrings, {});
     web_ui->AddMessageHandler(std::make_unique<WelcomeHandler>());
   } else if (host == kLearningHost) {
     SetUpSource(profile, host, kLearningResources, kLearningStrings, {});
-    web_ui->AddMessageHandler(
-        std::make_unique<LearningHandler>(profile->GetPath()));
+    web_ui->AddMessageHandler(std::make_unique<LearningHandler>(
+        profile->GetPath(), LearningHandler::Page::kLearning));
   } else if (host == kUpdateHost) {
     SetUpSource(profile, host, kUpdateResources, kUpdateStrings,
                 {{"currentVersion", std::string(kKhojVersion)},
@@ -221,14 +222,17 @@ KhojUI::KhojUI(content::WebUI* web_ui, const std::string& host)
     SetUpSource(profile, host, kGuardianResources, kGuardianStrings,
                 {{"autoInstallSupported",
                   AutoInstallSupportedOnPlatform() ? "true" : "false"}});
-    web_ui->AddMessageHandler(std::make_unique<GuardianHandler>());
+    web_ui->AddMessageHandler(
+        std::make_unique<GuardianHandler>(GuardianHandler::Page::kGuardian));
   } else if (host == kReportHost) {
     SetUpSource(profile, host, kReportResources, kReportStrings, {});
     web_ui->AddMessageHandler(std::make_unique<ReportHandler>(profile));
   } else {
     SetUpSource(profile, host, kPrivacyResources, kPrivacyStrings,
                 ProtectionStates(profile));
-    web_ui->AddMessageHandler(std::make_unique<GuardianHandler>());
+    // Read only: who manages this browser and the linked dashboard.
+    web_ui->AddMessageHandler(
+        std::make_unique<GuardianHandler>(GuardianHandler::Page::kPrivacy));
   }
 }
 
