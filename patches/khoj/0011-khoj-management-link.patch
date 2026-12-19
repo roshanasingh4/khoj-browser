@@ -1,0 +1,47 @@
+Subject: Management links open khoj://privacy
+Purpose: Guardian controls are applied as policies (patch 0004), so
+  Chromium shows its "managed" sign. Khoj rewrites that sign's wording to
+  "Protected by your guardian or school" (scripts/apply_branding.py), and
+  this patch points its links to khoj://privacy, which tells a guardian
+  PIN, a school's policies, or both apart and links to the full
+  khoj://management page.
+  - managed_ui.cc: GetManagedUiUrl() (the app menu item) and the settings
+    footer link for a browser managed by an unnamed organisation.
+    Managers with a known domain keep Chromium's own link and wording.
+Origin: khoj
+License: BSD-3-Clause
+
+diff --git a/chrome/browser/ui/managed_ui.cc b/chrome/browser/ui/managed_ui.cc
+index 386b52e..a8e75fe 100644
+--- a/chrome/browser/ui/managed_ui.cc
++++ b/chrome/browser/ui/managed_ui.cc
+@@ -36,6 +36,11 @@
+ 
+ namespace {
+ 
++// Khoj: khoj://privacy says who protects this browser (a guardian, a
++// school, or both) and links to the full management page.
++[[maybe_unused]] constexpr char kKhojPrivacyURL[] = "chrome://privacy/";
++[[maybe_unused]] constexpr char16_t kKhojPrivacyURL16[] = u"chrome://privacy/";
++
+ enum ManagementStringType : size_t {
+   BROWSER_MANAGED = 0,
+   BROWSER_MANAGED_BY = 1,
+@@ -126,7 +131,7 @@ bool ShouldDisplayManagedUi(Profile* profile) {
+ 
+ GURL GetManagedUiUrl(Profile* profile) {
+   if (enterprise_util::IsBrowserManaged(profile)) {
+-    return GURL(chrome::kChromeUIManagementURL);
++    return GURL(kKhojPrivacyURL);
+   }
+ 
+   if (ShouldDisplayManagedByParentUi(profile)) {
+@@ -227,7 +232,7 @@ std::u16string GetManagedUiWebUILabel(Profile* profile) {
+   switch (GetManagementStringType(profile)) {
+     case BROWSER_MANAGED:
+       return l10n_util::GetStringFUTF16(IDS_MANAGED_WITH_HYPERLINK,
+-                                        chrome::kChromeUIManagementURL16);
++                                        kKhojPrivacyURL16);
+     case BROWSER_MANAGED_BY:
+       return l10n_util::GetStringFUTF16(IDS_MANAGED_BY_WITH_HYPERLINK,
+                                         chrome::kChromeUIManagementURL16,

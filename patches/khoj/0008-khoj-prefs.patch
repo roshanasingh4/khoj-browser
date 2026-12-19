@@ -1,0 +1,63 @@
+Subject: Register Khoj's prefs and Khoj's default look
+Purpose: Registers Khoj's own prefs (the language of Khoj's pages, whether
+  khoj://welcome was shown) and changes three Chromium defaults from Khoj's
+  code, without touching the code that owns them:
+  - browser.theme.user_color2: Khoj's blue (#1446A0), so new profiles use
+    Khoj's colours. Users can still pick any colour in Customize Chrome;
+    no policy is used, so nothing shows as managed.
+  - toolbar.pinned_actions: the Khoj button is pinned by default.
+  - browser.first_run_finished: Chromium's desktop first-run screen (sign
+    in and sync) is skipped; khoj://welcome takes its place.
+  - browser_prefs.cc: calls khoj::RegisterLocalStatePrefs() and
+    khoj::RegisterProfilePrefs() after Chromium's own registrations.
+  - BUILD.gn: //chrome/browser/prefs:impl depends on
+    //chrome/browser/khoj:prefs (copied from browser/khoj).
+Origin: khoj
+License: BSD-3-Clause
+
+diff --git a/chrome/browser/prefs/BUILD.gn b/chrome/browser/prefs/BUILD.gn
+index fd4a1c2..d1a68c3 100644
+--- a/chrome/browser/prefs/BUILD.gn
++++ b/chrome/browser/prefs/BUILD.gn
+@@ -81,6 +81,7 @@ source_set("impl") {
+     "//chrome/browser/glic/suggestions",
+     "//chrome/browser/gpu",
+     "//chrome/browser/hid",
++    "//chrome/browser/khoj:prefs",
+     "//chrome/browser/lifetime",
+     "//chrome/browser/login_detection",
+     "//chrome/browser/media",
+diff --git a/chrome/browser/prefs/browser_prefs.cc b/chrome/browser/prefs/browser_prefs.cc
+index 4d70dcc..65fc935 100644
+--- a/chrome/browser/prefs/browser_prefs.cc
++++ b/chrome/browser/prefs/browser_prefs.cc
+@@ -41,6 +41,7 @@
+ #include "chrome/browser/gpu/gpu_mode_manager.h"
+ #include "chrome/browser/hid/hid_policy_allowed_devices.h"
+ #include "chrome/browser/intranet_redirect_detector.h"
++#include "chrome/browser/khoj/khoj_prefs.h"
+ #include "chrome/browser/lifetime/browser_shutdown.h"
+ #include "chrome/browser/login_detection/login_detection_prefs.h"
+ #include "chrome/browser/media/media_engagement_service.h"
+@@ -2103,6 +2104,10 @@ void RegisterLocalState(PrefRegistrySimple* registry) {
+       policy::policy_prefs::kLocalNetworkAccessPermissionsPolicyDefaultEnabled,
+       false);
+ 
++  // Khoj: Khoj's local state prefs; Khoj's welcome page replaces Chromium's
++  // desktop first-run screen.
++  khoj::RegisterLocalStatePrefs(registry);
++
+   // This is intentionally last.
+   RegisterLocalStatePrefsForMigration(registry);
+ }
+@@ -2650,6 +2655,10 @@ void RegisterProfilePrefs(user_prefs::PrefRegistrySyncable* registry,
+ #endif  // BUILDFLAG(IS_ANDROID)
+ 
+   registry->RegisterBooleanPref(prefs::kStaticStorageQuotaEnabled, false);
++
++  // Khoj: Khoj's profile prefs, Khoj's blue as the default browser colour and
++  // the Khoj button pinned by default. Last, so Chromium's prefs exist.
++  khoj::RegisterProfilePrefs(registry);
+ }
+ 
+ void RegisterUserProfilePrefs(user_prefs::PrefRegistrySyncable* registry) {

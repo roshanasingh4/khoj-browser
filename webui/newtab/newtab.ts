@@ -4,10 +4,14 @@
 
 // Khoj new-tab page (khoj://newtab).
 //
-// Values that come from the browser (search URL, default shortcuts) are read
-// from `loadTimeData`, which Chromium's WebUI framework provides. The local
-// dev server (webui/dev) maps this import to a mock with the same API.
+// Values that come from the browser (search URL, default shortcuts, NCERT
+// classes) are read from `loadTimeData`, which Chromium's WebUI framework
+// provides. Today's learning time and the guardian status come from the
+// browser's message handlers; both are read on the device and nothing here
+// is sent anywhere. The local dev server (webui/dev) maps these imports to
+// mocks with the same API.
 
+import {sendWithPromise} from 'chrome://resources/js/cr.js';
 import {loadTimeData} from 'chrome://resources/js/load_time_data.js';
 
 interface Shortcut {
@@ -15,7 +19,24 @@ interface Shortcut {
   url: string;
 }
 
+interface LearningSummary {
+  totalMinutes?: number;
+  subjects?: Array<{id: string, label: string, minutes: number}>;
+}
+
+interface Management {
+  guardian: boolean;
+  organisation: boolean;
+}
+
+interface NcertClasses {
+  classes: Array<{class: number, subjects: string[]}>;
+  labels: Record<string, {en: string, hi: string}>;
+}
+
 const STORAGE_KEY = 'khoj.shortcuts.v1';
+const CLASS_KEY = 'khoj.ncert.class.v1';
+const MAX_SUBJECT_BARS = 3;
 const MAX_SHORTCUTS = 12;
 
 function $<T extends HTMLElement>(id: string): T {
@@ -108,6 +129,9 @@ function renderShortcuts() {
       next.splice(index, 1);
       saveShortcuts(next);
       renderShortcuts();
+setUpNcert();
+renderLearning();
+renderProtection();
     });
 
     list.appendChild(fragment);
@@ -121,6 +145,15 @@ function setEditing(value: boolean) {
   toggle.textContent = loadTimeData.getString(value ? 'doneEditing' : 'editShortcuts');
   $<HTMLFormElement>('add-tile').hidden = !value;
   renderShortcuts();
+setUpNcert();
+renderLearning();
+renderProtection();
+}
+
+function searchUrl(query: string): string {
+  // `searchUrl` is the default search engine's URL with {searchTerms}.
+  return loadTimeData.getString('searchUrl')
+      .replace('{searchTerms}', encodeURIComponent(query));
 }
 
 function setUpSearch() {
@@ -132,9 +165,7 @@ function setUpSearch() {
     if (!query) {
       return;
     }
-    // `searchUrl` is the default search engine's URL with {searchTerms}.
-    const template = loadTimeData.getString('searchUrl');
-    window.location.href = template.replace('{searchTerms}', encodeURIComponent(query));
+    window.location.href = searchUrl(query);
   });
 }
 
@@ -163,6 +194,9 @@ function setUpEditing() {
     nameInput.value = '';
     urlInput.value = '';
     renderShortcuts();
+setUpNcert();
+renderLearning();
+renderProtection();
   });
 
   $<HTMLInputElement>('add-url').addEventListener(
@@ -171,6 +205,9 @@ function setUpEditing() {
   $<HTMLButtonElement>('reset-tiles').addEventListener('click', () => {
     localStorage.removeItem(STORAGE_KEY);
     renderShortcuts();
+setUpNcert();
+renderLearning();
+renderProtection();
   });
 }
 
@@ -228,9 +265,140 @@ function renderUpdateNotice() {
   }
 }
 
+function formatMinutes(minutes: number): string {
+  if (minutes < 60) {
+    return loadTimeData.getString('minutesShort').replace('$1', String(minutes));
+  }
+  return loadTimeData.getString('hoursMinutesShort')
+      .replace('$1', String(Math.floor(minutes / 60)))
+      .replace('$2', String(minutes % 60));
+}
+
+// Today's learning time, from the same on-device record as khoj://learning.
+async function renderLearning() {
+  const total = $<HTMLParagraphElement>('learning-total');
+  const bars = $<HTMLUListElement>('subject-bars');
+  const empty = $<HTMLParagraphElement>('learning-empty');
+  let summary: LearningSummary = {};
+  try {
+    summary = await sendWithPromise('getLearning', 1) as LearningSummary;
+  } catch {
+    // Learning time is unavailable (for example in a guest window).
+  }
+  const minutes = summary.totalMinutes || 0;
+  const subjects = (summary.subjects || []).slice(0, MAX_SUBJECT_BARS);
+  total.textContent = formatMinutes(minutes);
+  total.setAttribute(
+      'aria-label',
+      loadTimeData.getString('learningTotalLabel').replace('$1', formatMinutes(minutes)));
+  empty.hidden = minutes > 0;
+  bars.hidden = subjects.length === 0;
+  bars.replaceChildren();
+  const template = $<HTMLTemplateElement>('bar-template');
+  const largest = Math.max(1, ...subjects.map(s => s.minutes));
+  for (const subject of subjects) {
+    const fragment = template.content.cloneNode(true) as DocumentFragment;
+    fragment.querySelector('.bar-label')!.textContent = subject.label;
+    fragment.querySelector('.bar-minutes')!.textContent = formatMinutes(subject.minutes);
+    fragment.querySelector<HTMLElement>('.bar-fill')!.style.inlineSize =
+        `${Math.max(6, Math.round((subject.minutes / largest) * 100))}%`;
+    bars.appendChild(fragment);
+  }
+}
+
+// NCERT subjects by class. Each subject searches the default search engine
+// for that class's book; the chosen class stays in this browser.
+function ncertClasses(): NcertClasses {
+  return JSON.parse(loadTimeData.getString('ncertClasses')) as NcertClasses;
+}
+
+function storedClass(classes: NcertClasses): number {
+  const stored = Number(localStorage.getItem(CLASS_KEY));
+  if (classes.classes.some(c => c.class === stored)) {
+    return stored;
+  }
+  return classes.classes[Math.floor(classes.classes.length / 2)]?.class ?? 0;
+}
+
+function renderNcertSubjects(classes: NcertClasses, number: number) {
+  const list = $<HTMLUListElement>('ncert-subjects');
+  const hindi = loadTimeData.getString('language') === 'hi';
+  list.replaceChildren();
+  const entry = classes.classes.find(c => c.class === number);
+  for (const id of entry ? entry.subjects : []) {
+    const label = classes.labels[id]?.[hindi ? 'hi' : 'en'] || id;
+    const item = document.createElement('li');
+    const link = document.createElement('a');
+    link.className = 'subject-chip';
+    link.href = searchUrl(loadTimeData.getString('ncertQuery')
+                              .replace('$1', String(number))
+                              .replace('$2', label));
+    link.textContent = label;
+    link.setAttribute(
+        'aria-label',
+        loadTimeData.getString('ncertSubjectLabel')
+            .replace('$1', label)
+            .replace('$2', String(number)));
+    item.appendChild(link);
+    list.appendChild(item);
+  }
+}
+
+function setUpNcert() {
+  const classes = ncertClasses();
+  const options = $<HTMLDivElement>('class-options');
+  let selected = storedClass(classes);
+  options.replaceChildren();
+  for (const entry of classes.classes) {
+    const label = document.createElement('label');
+    label.className = 'class-option';
+    const input = document.createElement('input');
+    input.type = 'radio';
+    input.name = 'ncert-class';
+    input.value = String(entry.class);
+    input.checked = entry.class === selected;
+    input.addEventListener('change', () => {
+      selected = entry.class;
+      localStorage.setItem(CLASS_KEY, String(selected));
+      renderNcertSubjects(classes, selected);
+    });
+    const text = document.createElement('span');
+    text.textContent = String(entry.class);
+    text.setAttribute(
+        'aria-label',
+        loadTimeData.getString('ncertClassLabel').replace('$1', String(entry.class)));
+    label.append(input, text);
+    options.appendChild(label);
+  }
+  renderNcertSubjects(classes, selected);
+}
+
+// "Protected by your guardian" (or school) beside the logo, when it is true.
+async function renderProtection() {
+  let management: Management = {guardian: false, organisation: false};
+  try {
+    management = await sendWithPromise('getManagement') as Management;
+  } catch {
+    return;
+  }
+  const key = management.guardian && management.organisation ?
+      'protectedBoth' :
+      management.guardian ? 'protectedGuardian' :
+      management.organisation ? 'protectedSchool' :
+                                '';
+  const badge = $<HTMLAnchorElement>('protected');
+  badge.hidden = !key;
+  if (key) {
+    $<HTMLSpanElement>('protected-text').textContent = loadTimeData.getString(key);
+  }
+}
+
 renderGreeting();
 renderBezelTicks();
 renderUpdateNotice();
 setUpSearch();
 setUpEditing();
 renderShortcuts();
+setUpNcert();
+renderLearning();
+renderProtection();

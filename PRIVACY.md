@@ -58,6 +58,12 @@ A guardian can link Khoj to a dashboard server that a school or family runs itse
 
 It **never** sends website addresses, page titles, search queries, page contents, screenshots, keystrokes, passwords, messages or the time of day of any visit. The exact format is public in [docs/dashboard-protocol.md](docs/dashboard-protocol.md). Students can see at `khoj://privacy` and on "My learning" whether a dashboard is linked and its name.
 
+## Welcome page and new tab page
+
+The first time a new profile starts on a computer, `khoj://welcome` asks which language Khoj's pages should use (Hindi or English) and whether a guardian is setting up the browser. The language choice is saved on this computer only. It is not sent anywhere.
+
+The new tab page shows today's learning time and whether a guardian or school protects the browser. Both are read on the device. The NCERT class you pick is saved in this browser only. A subject button is an ordinary search with your search engine, sent only when you click it, just like typing the search yourself.
+
 ## Extensions
 
 By default students can add extensions. A guardian can choose "only approved extensions" or "no extensions" at `khoj://guardian`; Khoj then uses Chromium's own extension policies on this computer. Nothing is sent.
