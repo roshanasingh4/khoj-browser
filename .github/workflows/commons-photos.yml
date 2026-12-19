@@ -5,6 +5,13 @@
 name: commons-photos
 
 on:
+  # Manual runs need this file on main. Until then it runs when it or the
+  # script changes on the development branch.
+  push:
+    branches: [main-sslujh]
+    paths:
+      - .github/workflows/commons-photos.yml
+      - scripts/commons_photos.py
   workflow_dispatch:
     inputs:
       limit:
@@ -27,7 +34,7 @@ jobs:
           python-version: '3.12'
       - name: List candidate photos
         env:
-          LIMIT: ${{ inputs.limit }}
+          LIMIT: ${{ inputs.limit || '400' }}
         run: python3 scripts/commons_photos.py --out commons-photos.json --limit "$LIMIT"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
         with:
