@@ -48,6 +48,10 @@ on:
         description: Parallel compile jobs
         type: number
         required: true
+    secrets:
+      KHOJ_SAFE_BROWSING_API_KEY:
+        description: Google API key restricted to the Safe Browsing API
+        required: false
     outputs:
       finished:
         description: "true when a stage finished the build"
@@ -78,6 +82,9 @@ def stage_job(n):
     prepare = '''      - name: Fetch Chromium source
         run: python scripts/khoj_build.py --workdir "${{ env.KHOJ_WORK }}" fetch
       - name: Apply Khoj patches
+        # Only this step sees the Safe Browsing key (patches/khoj/0007).
+        env:
+          KHOJ_SAFE_BROWSING_API_KEY: ${{ secrets.KHOJ_SAFE_BROWSING_API_KEY }}
         run: python scripts/khoj_build.py --workdir "${{ env.KHOJ_WORK }}" patch
       - name: Configure
         run: python scripts/khoj_build.py --workdir "${{ env.KHOJ_WORK }}" configure

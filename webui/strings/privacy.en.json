@@ -75,6 +75,10 @@
     "text": "Checks pages and downloads against Google's list of dangerous sites. Khoj sends short, scrambled pieces of web addresses, not the full addresses.",
     "desc": "Explains what Safe Browsing sends."
   },
+  "safeBrowsingWhatAndroid": {
+    "text": "Not available on Android yet: Chromium's Android version needs Google's own Chrome code for this, and Khoj is working on another way. Cloudflare's family filter still blocks many dangerous sites.",
+    "desc": "Android variant of the string above, shown on phones and tablets."
+  },
   "safeBrowsingControl": {
     "text": "Change Safe Browsing settings",
     "desc": "Link to Safe Browsing settings."

@@ -101,6 +101,9 @@ Pages call C++ with `cr.sendWithPromise(...)`. For local design work,
 - **SafeSearch and YouTube Restricted Mode**: Chromium's own SafeSearch code,
   extended to Bing and DuckDuckGo.
 - **Safe Browsing stays on** ([ADR 0004](docs/adr/0004-keep-safe-browsing.md)).
+  Patch 0007 gives it its own Google API key, written into the tree from a
+  secret during the patch step; the general Google API key stays empty
+  ([ADR 0015](docs/adr/0015-safe-browsing-key.md)).
 
 ## Guardian controls
 
