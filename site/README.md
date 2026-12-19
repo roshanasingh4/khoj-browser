@@ -13,7 +13,7 @@ scripts are all served from this folder.
 | `main.js` | Language switch, date-dependent text, the "looks like your device" hint, scroll reveals and the kite |
 | `styles.css` | All styles, light and dark |
 | `fonts/` | Self-hosted fonts and their licences |
-| `img/` | Logo, favicons and the social preview image (`og.png`) |
+| `img/` | Logo, favicons, the social preview image (`og.png`) and the photo in the new tab drawing (`newtab-pier.webp`) |
 | `CNAME` | The custom domain for GitHub Pages |
 
 ## The idea
@@ -87,6 +87,20 @@ The files were made smaller with fontTools:
 `unicode-range` in `styles.css` means the Devanagari fonts only download
 when Devanagari text is on screen. The English page loads Tiro only, for the
 big खोज.
+
+## Photo
+
+The hero draws Khoj's new tab in HTML and CSS, over the same photo the
+browser bundles in `webui/newtab/photos/`. `img/newtab-pier.webp` is
+`pier-sunset.webp` resized to 1440 pixels wide (WebP, quality 80).
+
+| File | Title | Author | Licence | Source |
+| --- | --- | --- | --- | --- |
+| `newtab-pier.webp` | Sunset by the pier | Not recorded (from elementary OS wallpapers) | CC0 1.0 (Unsplash, before 8 June 2017) | https://unsplash.com/photos/ces8_Bo7bhQ |
+
+The footer credits it too. If the browser's photo changes, change this one,
+its row here, and the `mPhotoTitle`, `mPhotoFrom` and `fFonts` text in
+`index.html` and `hi.js`.
 
 ## Deploying later with GitHub Pages
 
