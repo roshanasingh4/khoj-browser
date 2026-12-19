@@ -11,9 +11,9 @@
 #include <string_view>
 
 #include "base/memory/weak_ptr.h"
+#include "chrome/browser/khoj/khoj_blocked_page.h"
 #include "chrome/browser/khoj/khoj_site_rules.h"
 #include "content/public/browser/navigation_throttle.h"
-#include "content/public/browser/web_contents_user_data.h"
 #include "net/base/address_list.h"
 #include "net/dns/public/host_resolver_results.h"
 #include "net/dns/public/resolve_error_info.h"
@@ -25,15 +25,15 @@ class SimpleHostResolver;
 
 namespace khoj {
 
-// chrome://blocked, shown as khoj://blocked: Khoj's "This site is blocked"
-// page (browser/webui/khoj/khoj_blocked_handler.h).
-inline constexpr char kBlockedHost[] = "blocked";
-
 // Shows Khoj's block page instead of the site, or of a network error, when
 // Khoj blocks a site:
 //  - sites on Khoj's built-in blocklist, and sites on the guardian's list
 //    (khoj_site_rules.h) that the guardian has not approved, are blocked
 //    before the request;
+//  - once today's time for other sites is used up (khoj_time_limit.h),
+//    sites that are neither learning nor mixed sites are blocked before the
+//    request. Mixed sites (such as YouTube) open, and the time limit checks
+//    each page on screen as it counts time;
 //  - when a page fails to load, the host is looked up again and, if the
 //    family DNS answered 0.0.0.0 (how Cloudflare for Families blocks), the
 //    block page replaces the error page.
@@ -77,33 +77,11 @@ class SafetyThrottle : public content::NavigationThrottle {
   base::WeakPtrFactory<SafetyThrottle> weak_factory_{this};
 };
 
-// Remembers, per tab, the address that was last blocked, so khoj://blocked
-// can open it once a guardian allows the site. It never leaves the device
-// and is not saved.
-class BlockedSiteInfo : public content::WebContentsUserData<BlockedSiteInfo> {
- public:
-  ~BlockedSiteInfo() override;
-
-  const GURL& url() const { return url_; }
-  void set_url(const GURL& url) { url_ = url; }
-
- private:
-  friend WebContentsUserData;
-  explicit BlockedSiteInfo(content::WebContents* contents);
-
-  GURL url_;
-
-  WEB_CONTENTS_USER_DATA_KEY_DECL();
-};
-
 // True if `host` or one of its parent domains is on the built-in blocklist.
 bool IsOnBlocklist(std::string_view host);
 
 // True if a DNS answer is the filter's "blocked" answer (only 0.0.0.0 / ::).
 bool IsFilterBlockedAnswer(const net::AddressList& addresses);
-
-// khoj://blocked/?host=<host>&reason=<reason> (as chrome://blocked).
-GURL BlockedPageUrl(std::string_view host, BlockReason reason);
 
 }  // namespace khoj
 

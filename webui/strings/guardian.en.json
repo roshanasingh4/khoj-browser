@@ -434,5 +434,125 @@
   "sitesFull": {
     "text": "You can have up to $1 websites in each list. Remove some first.",
     "desc": "Error when a list is full. $1 is the limit."
+  },
+  "timeLimitTitle": {
+    "text": "Daily time limit",
+    "desc": "Heading of the panel for a daily time limit on sites that are not learning sites."
+  },
+  "timeLimitExplain": {
+    "text": "Limit the time your student spends each day on sites that are not learning sites. Learning sites are never limited.",
+    "desc": "Explains the daily time limit."
+  },
+  "timeLimitOn": {
+    "text": "Limit time on other sites",
+    "desc": "Switch: turn on the daily time limit."
+  },
+  "timeLimitOnExplain": {
+    "text": "When the time is used up, those sites show a kind message until midnight. You can add time with your PIN.",
+    "desc": "Explains what happens when the limit is reached."
+  },
+  "timeLimitWeekdays": {
+    "text": "Monday to Friday",
+    "desc": "Label of the limit for weekdays."
+  },
+  "timeLimitWeekends": {
+    "text": "Saturday and Sunday",
+    "desc": "Label of the limit for weekends."
+  },
+  "timeLimitWeekdaysMinutes": {
+    "text": "Minutes per day, Monday to Friday",
+    "desc": "Accessible name of the custom minutes field for weekdays."
+  },
+  "timeLimitWeekendsMinutes": {
+    "text": "Minutes per day, Saturday and Sunday",
+    "desc": "Accessible name of the custom minutes field for weekends."
+  },
+  "timeLimitWeekendDifferent": {
+    "text": "Use a different limit on Saturday and Sunday",
+    "desc": "Checkbox: set a separate weekend limit."
+  },
+  "timeLimit30": {
+    "text": "30 minutes",
+    "desc": "Choice of daily limit."
+  },
+  "timeLimit60": {
+    "text": "1 hour",
+    "desc": "Choice of daily limit."
+  },
+  "timeLimit90": {
+    "text": "1 hour 30 minutes",
+    "desc": "Choice of daily limit."
+  },
+  "timeLimit120": {
+    "text": "2 hours",
+    "desc": "Choice of daily limit."
+  },
+  "timeLimit180": {
+    "text": "3 hours",
+    "desc": "Choice of daily limit."
+  },
+  "timeLimitCustom": {
+    "text": "Other",
+    "desc": "Choice: type a number of minutes."
+  },
+  "timeLimitMinutesUnit": {
+    "text": "minutes",
+    "desc": "Unit after the custom minutes field."
+  },
+  "timeLimitRange": {
+    "text": "Choose between 5 and 720 minutes a day.",
+    "desc": "Hint for the custom minutes field."
+  },
+  "timeLimitInvalid": {
+    "text": "Please enter a whole number of minutes between 5 and 720.",
+    "desc": "Error for a custom value out of range."
+  },
+  "timeLimitCounts": {
+    "text": "Only time on screen counts: Khoj in front, and your student active or a video playing. Incognito windows are not counted, but sites stay limited there too.",
+    "desc": "How time is counted."
+  },
+  "timeLimitMixed": {
+    "text": "On sites with both learning and other videos, such as YouTube, only pages Khoj does not see as learning count.",
+    "desc": "How mixed sites count."
+  },
+  "timeLimitAddTime": {
+    "text": "Time resets at midnight. On the time's up page you can add 15 or 30 minutes for today with your PIN. Nothing about this is sent anywhere.",
+    "desc": "Resets and adding time."
+  },
+  "timeLimitToday": {
+    "text": "Today: $1 used of $2.",
+    "desc": "Today's time on other sites. $1 used, $2 today's limit."
+  },
+  "timeLimitExtraToday": {
+    "text": "Includes $1 you added today.",
+    "desc": "After timeLimitToday when the guardian added time. $1 is a duration."
+  },
+  "timeLimitSchool": {
+    "text": "Your school set a daily limit of $1 (Saturday and Sunday: $2). It applies instead of the setting here.",
+    "desc": "The school's policy sets the limit. $1 weekday limit, $2 weekend limit or 'no limit'."
+  },
+  "timeLimitSchoolOff": {
+    "text": "Your school turned daily time limits off on this computer.",
+    "desc": "The school's policy turned limits off."
+  },
+  "timeLimitSchoolOffAndroid": {
+    "text": "Your school turned daily time limits off on this device.",
+    "desc": "The school's policy turned limits off. Android version."
+  },
+  "timeLimitNoLimit": {
+    "text": "no limit",
+    "desc": "Shown when there is no weekend limit."
+  },
+  "minutesShort": {
+    "text": "$1 min",
+    "desc": "Duration. $1 is minutes."
+  },
+  "hoursShort": {
+    "text": "$1 h",
+    "desc": "Duration. $1 is hours."
+  },
+  "hoursMinutesShort": {
+    "text": "$1 h $2 min",
+    "desc": "Duration. $1 hours, $2 minutes."
   }
 }

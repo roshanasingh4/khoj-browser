@@ -8,15 +8,15 @@
 
 #include "base/functional/bind.h"
 #include "base/location.h"
-#include "base/strings/escape.h"
 #include "base/strings/string_util.h"
 #include "base/task/sequenced_task_runner.h"
+#include "chrome/browser/khoj/khoj_classifier.h"
 #include "chrome/browser/khoj/khoj_learning.h"
 #include "chrome/browser/khoj/khoj_services.h"
 #include "chrome/browser/khoj/khoj_site_rules.h"
+#include "chrome/browser/khoj/khoj_time_limit.h"
 #include "chrome/browser/khoj/khoj_webui_resources.h"
 #include "content/public/browser/browser_context.h"
-#include "content/public/browser/navigation_controller.h"
 #include "content/public/browser/navigation_handle.h"
 #include "content/public/browser/navigation_throttle_registry.h"
 #include "content/public/browser/storage_partition.h"
@@ -28,7 +28,6 @@
 #include "services/network/public/cpp/simple_host_resolver.h"
 #include "services/network/public/mojom/host_resolver.mojom.h"
 #include "services/network/public/mojom/network_context.mojom.h"
-#include "ui/base/page_transition_types.h"
 #include "url/scheme_host_port.h"
 
 namespace khoj {
@@ -48,26 +47,15 @@ bool MayBeFilterBlock(int net_error) {
 
 // Opens the block page in the tab. Called from a posted task: starting a
 // navigation from inside another navigation's throttle is not allowed.
-void OpenBlockedPage(base::WeakPtr<content::WebContents> web_contents,
-                     GURL url) {
-  if (!web_contents) {
-    return;
+void OpenBlockedPageLater(base::WeakPtr<content::WebContents> web_contents,
+                          GURL url,
+                          BlockReason reason) {
+  if (web_contents) {
+    OpenBlockedPage(web_contents.get(), url, reason);
   }
-  // Browser-initiated, so the web page that linked to the site cannot
-  // open khoj:// pages itself.
-  content::NavigationController::LoadURLParams params(url);
-  params.transition_type = ui::PAGE_TRANSITION_AUTO_TOPLEVEL;
-  web_contents->GetController().LoadURLWithParams(params);
 }
 
 }  // namespace
-
-WEB_CONTENTS_USER_DATA_KEY_IMPL(BlockedSiteInfo);
-
-BlockedSiteInfo::BlockedSiteInfo(content::WebContents* contents)
-    : content::WebContentsUserData<BlockedSiteInfo>(*contents) {}
-
-BlockedSiteInfo::~BlockedSiteInfo() = default;
 
 bool IsOnBlocklist(std::string_view host) {
   if (base::EndsWith(host, ".")) {
@@ -98,12 +86,6 @@ bool IsFilterBlockedAnswer(const net::AddressList& addresses) {
     }
   }
   return true;
-}
-
-GURL BlockedPageUrl(std::string_view host, BlockReason reason) {
-  return GURL(std::string("chrome://") + kBlockedHost +
-              "/?host=" + base::EscapeQueryParamValue(host, /*use_plus=*/true) +
-              "&reason=" + std::string(BlockReasonName(reason)));
 }
 
 // static
@@ -146,6 +128,12 @@ std::optional<BlockReason> SafetyThrottle::CheckRules() {
   if (rules && rules->IsBlockedByGuardian(NormalizeSiteHost(url.host()))) {
     return BlockReason::kGuardian;
   }
+  // Today's time for other sites is used up. Learning and mixed sites still
+  // open; on a mixed site, the time limit checks each page as it is used.
+  TimeLimit* limit = GetTimeLimit();
+  if (limit && limit->IsTimeUp() && !IsLearningOrMixedSite(url)) {
+    return BlockReason::kTimeLimit;
+  }
   return std::nullopt;
 }
 
@@ -180,16 +168,15 @@ content::NavigationThrottle::ThrottleCheckResult SafetyThrottle::Block(
     return CANCEL;  // Nothing is shown; the prerender is dropped.
   }
   const GURL& url = navigation_handle()->GetURL();
-  RecordBlocked();
-  content::WebContents* web_contents = navigation_handle()->GetWebContents();
-  BlockedSiteInfo::GetOrCreateForWebContents(web_contents)->set_url(url);
-  std::string host = NormalizeSiteHost(url.host());
-  if (host.empty()) {
-    host = std::string(url.host());
+  // The daily count of blocked pages (sent to a linked dashboard) is about
+  // safety; pages stopped by the time limit are not part of it (ADR 0022).
+  if (reason != BlockReason::kTimeLimit) {
+    RecordBlocked();
   }
+  content::WebContents* web_contents = navigation_handle()->GetWebContents();
   base::SequencedTaskRunner::GetCurrentDefault()->PostTask(
-      FROM_HERE, base::BindOnce(&OpenBlockedPage, web_contents->GetWeakPtr(),
-                                BlockedPageUrl(host, reason)));
+      FROM_HERE, base::BindOnce(&OpenBlockedPageLater,
+                                web_contents->GetWeakPtr(), url, reason));
   return CANCEL;
 }
 

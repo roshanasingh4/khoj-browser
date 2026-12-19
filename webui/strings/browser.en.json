@@ -18,5 +18,13 @@
   "menuPrivacy": {
     "text": "Privacy",
     "desc": "Menu item that opens khoj://privacy."
+  },
+  "timeLimitHeadsUpTitle": {
+    "text": "5 minutes left today",
+    "desc": "Title of the small pop-up shown 5 minutes before today's time for sites that are not learning sites is used up."
+  },
+  "timeLimitHeadsUpText": {
+    "text": "Your time for sites that are not learning sites ends soon. Learning sites keep working.",
+    "desc": "Text of the heads-up pop-up. Calm, not alarming."
   }
 }

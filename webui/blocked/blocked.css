@@ -37,6 +37,11 @@
 .lede { margin: 18px 0 0; max-width: 56ch; font-size: 1.125rem; color: var(--text); }
 .next { margin: 10px 0 0; max-width: 56ch; color: var(--text-2); }
 
+/* The daily time limit: two calm notes under the reason. */
+.time-notes { margin: 14px 0 0; padding-inline-start: 20px; max-width: 56ch; color: var(--text-2); }
+.time-notes li { margin: 4px 0; }
+.time-notes li::marker { color: var(--teal); }
+
 button { font: inherit; cursor: pointer; }
 .primary, .secondary {
   min-height: 42px;

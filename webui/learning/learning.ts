@@ -55,6 +55,16 @@ interface Result {
   ok: boolean;
 }
 
+// The daily limit for sites that are not learning sites
+// (browser/khoj/khoj_time_limit.h).
+interface TimeLimit {
+  active?: boolean;
+  limitMinutes?: number;
+  usedMinutes?: number;
+  remainingMinutes?: number;
+  timeUp?: boolean;
+}
+
 const NOT_LEARNING = 'not_learning';
 let days = 7;
 
@@ -248,5 +258,25 @@ $('clear').addEventListener('click', async () => {
   }
 });
 
+// Shown only when a guardian or school set a limit for today.
+async function renderTimeLimit() {
+  const limit = await sendWithPromise('getTimeLimit') as TimeLimit;
+  const box = $('time-today');
+  box.hidden = !limit.active;
+  if (!limit.active) {
+    return;
+  }
+  const total = limit.limitMinutes || 0;
+  const used = Math.min(total, limit.usedMinutes || 0);
+  box.toggleAttribute('data-up', !!limit.timeUp);
+  $('time-today-text').textContent = limit.timeUp ?
+      text('timeTodayUp', duration(total)) :
+      text('timeTodayLeft', duration(limit.remainingMinutes || 0),
+           duration(total));
+  $('time-fill').style.width =
+      `${total > 0 ? Math.round(used / total * 100) : 0}%`;
+}
+
 renderSharing();
+renderTimeLimit();
 render();

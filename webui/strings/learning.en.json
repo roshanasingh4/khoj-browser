@@ -182,5 +182,13 @@
   "hoursMinutesShort": {
     "text": "$1 h $2 min",
     "desc": "Duration. $1 hours, $2 minutes."
+  },
+  "timeTodayLeft": {
+    "text": "Other sites today: $1 left of $2. Learning sites do not count.",
+    "desc": "Today's time on sites that are not learning sites, when a daily limit is set. $1 time left, $2 today's limit."
+  },
+  "timeTodayUp": {
+    "text": "Other sites today: your $1 is used up. It starts again at midnight, and learning sites still open.",
+    "desc": "Shown when today's time for other sites is used up. $1 is today's limit."
   }
 }

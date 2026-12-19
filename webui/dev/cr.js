@@ -3,7 +3,8 @@
 // Preview a school-managed browser with ?org=1.
 const KEY = 'khoj.dev.guardian';
 const DEFAULTS = {familyFilter: true, allowIncognito: false, extensionMode: 'all',
-                  approvedExtensions: []};
+                  approvedExtensions: [],
+                  timeLimit: {enabled: false, weekdayMinutes: 60, weekendMinutes: 60}};
 const DASH_KEY = 'khoj.dev.dashboard';
 
 function load() {
@@ -19,7 +20,7 @@ const handlers = {
   getState() {
     const s = load();
     return {hasPin: !!s.pin, unlocked: unlocked && !!s.pin, settings: s.settings,
-            retryAfterSeconds: 0, organisation};
+            retryAfterSeconds: 0, organisation, timeLimit: timeLimitStatus()};
   },
   setPin(pin, settings) {
     const s = load();
@@ -65,6 +66,7 @@ const handlers = {
     if (!unlocked) return {ok: false, error: 'locked'};
     sessionStorage.removeItem(DASH_KEY); return {ok: true};
   },
+  getTimeLimit() { return timeLimitStatus(); },
   ...learningMock(),
   ...welcomeMock(),
   ...updateMock(),
@@ -72,6 +74,38 @@ const handlers = {
   ...blockedMock(),
   ...sitesMock(),
 };
+
+// Daily time limit for sites that are not learning sites (TimeLimit::GetStatus()),
+// on khoj://learning, the new tab page, khoj://guardian and khoj://blocked:
+//   ?limit=guardian|school|schoolOff|none (default: the guardian page's setting,
+//     or guardian on khoj://blocked?reason=timelimit)
+//   ?used=<minutes used today> (default 25), ?up=1 (time used up), ?weekend=1,
+//   ?extra=<minutes the guardian added>, ?maxed=1 (no more time can be added).
+// Time added on the block page (PIN 1234) is kept for the tab.
+const TL_KEY = 'khoj.dev.timelimit';
+function timeLimitStatus() {
+  const params = new URLSearchParams(location.search);
+  const blockedUp = params.get('reason') === 'timelimit';
+  const g = load();
+  const gl = g.settings.timeLimit || DEFAULTS.timeLimit;
+  const source = params.get('limit') ||
+      (blockedUp ? 'guardian' : (g.pin && gl.enabled ? 'guardian' : 'none'));
+  const weekend = params.has('weekend');
+  let weekday = gl.weekdayMinutes, weekendMinutes = gl.weekendMinutes;
+  if (source === 'school') { weekday = 90; weekendMinutes = 120; }
+  const limited = source === 'guardian' || source === 'school';
+  const base = limited ? (weekend ? weekendMinutes : weekday) : 0;
+  const stored = JSON.parse(sessionStorage.getItem(TL_KEY) || 'null');
+  const extra = stored ? stored.extra : Number(params.get('extra') || 0);
+  const used = Math.min(stored ? stored.used :
+      (params.has('up') || blockedUp ? base + extra : Number(params.get('used') ?? 25)), base + extra);
+  const limit = base > 0 ? base + extra : 0;
+  return {source, active: limit > 0, weekend, limitMinutes: limit, extraMinutes: extra,
+          usedMinutes: used, remainingMinutes: Math.max(0, limit - used),
+          timeUp: limit > 0 && used >= limit, weekdayMinutes: weekday,
+          weekendMinutes: weekendMinutes,
+          canAddTime: source === 'guardian' && limit > 0 && extra < 240 && !params.has('maxed')};
+}
 
 // khoj://learning: sample data; preview the empty state with ?empty=1 and a
 // linked dashboard with ?linked=1.
@@ -213,8 +247,8 @@ function reportMock() {
   };
 }
 
-// khoj://blocked (BlockedHandler): ?reason=adult|filter|guardian|allowed|unknown
-// (default guardian), ?dash=linked|old|none (default linked),
+// khoj://blocked (BlockedHandler): ?reason=adult|filter|guardian|allowed|timelimit
+// |unknown (default guardian; for timelimit see timeLimitStatus above), ?dash=linked|old|none (default linked),
 // ?request=pending|unsent|approved|denied|expired, ?nopin=1, ?noback=1.
 // The guardian PIN is 1234; a note containing "offline" fails to send.
 function blockedMock() {
@@ -237,8 +271,11 @@ function blockedMock() {
   if (requestParam === 'approved') reason = 'allowed';
   let failures = 0;
   const state = () => {
-    const request = load();
-    return {host: 'videos.example-site.com', reason, canAsk: reason === 'guardian',
+    const request = reason === 'timelimit' ? null : load();
+    const timeLimit = timeLimitStatus();
+    const shown = reason === 'timelimit' && !timeLimit.timeUp ? 'timeAvailable' : reason;
+    return {host: reason === 'timelimit' ? 'games.example.com' : 'videos.example-site.com',
+            reason: shown, canAsk: reason === 'guardian', timeLimit,
             hasPin: !params.has('nopin'), canGoBack: !params.has('noback'),
             retryAfterSeconds: 0,
             dashboard: {linked: dash !== 'none', acceptsRequests: dash === 'linked',
@@ -258,6 +295,17 @@ function blockedMock() {
       sessionStorage.removeItem(RKEY);
       return {ok: true, scope};
     },
+    addTime(pin, minutes) {
+      const limit = timeLimitStatus();
+      if (reason !== 'timelimit' || !limit.timeUp || !limit.canAddTime) return {ok: false, error: 'not_allowed'};
+      if (pin !== '1234') {
+        failures++;
+        return {ok: false, error: 'wrong_pin', retryAfterSeconds: failures >= 5 ? 30 : 0};
+      }
+      sessionStorage.setItem(TL_KEY, JSON.stringify({extra: limit.extraMinutes + minutes,
+                                                     used: limit.usedMinutes}));
+      return {ok: true};
+    },
     sendRequest(note) {
       if (dash === 'none') return {ok: false, error: 'not_linked'};
       if (dash === 'old') return {ok: false, error: 'unsupported'};
@@ -267,7 +315,9 @@ function blockedMock() {
           toDashboard: true, sent: true}));
       return {ok: true};
     },
-    openSite() { location.search = params.toString().replace(/reason=\w+/, '') + '&reason=allowed'; return {ok: true}; },
+    openSite() {
+      if (reason === 'timelimit') { location.reload(); return {ok: true}; }
+      location.search = params.toString().replace(/reason=\w+/, '') + '&reason=allowed'; return {ok: true}; },
     goBack() { return {ok: true}; },
     newTab() { location.href = '/newtab/' + location.search; return {ok: true}; },
   };

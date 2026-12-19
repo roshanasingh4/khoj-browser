@@ -146,5 +146,13 @@
   "reportLink": {
     "text": "Report a problem",
     "desc": "Footer link to khoj://report."
+  },
+  "timeTodayLeft": {
+    "text": "Other sites: $1 left today",
+    "desc": "Line in the learning card when a daily limit is set. $1 is the time left."
+  },
+  "timeTodayUp": {
+    "text": "Other sites: time's up for today. Learning sites still open.",
+    "desc": "Line in the learning card when today's time for other sites is used up."
   }
 }

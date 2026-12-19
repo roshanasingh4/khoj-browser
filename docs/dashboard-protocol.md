@@ -88,7 +88,9 @@ Errors: `400 bad_request`, `404 code_invalid` (unknown, expired or used),
 - `learning_minutes`: keys are subject ids (below), values 0 to 1440.
   Unknown subject ids are rejected (`400 bad_request`), so the lists in the
   browser and the server must match.
-- `blocked_count`: 0 to 100000.
+- `blocked_count`: 0 to 100000. Pages stopped by the daily time limit
+  ([ADR 0022](adr/0022-daily-time-limits.md)) are not counted; nothing about
+  the time limit is sent.
 
 `200 OK` `{"accepted_days": 1, "report_interval_hours": 6, "features": ["site_requests"]}`
 

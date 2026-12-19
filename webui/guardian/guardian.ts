@@ -16,6 +16,27 @@ interface Settings {
   autoInstallUpdates?: boolean;
   extensionMode: ExtensionMode;
   approvedExtensions: string[];
+  // Daily limit for sites that are not learning sites
+  // (browser/khoj/khoj_time_limit.h).
+  timeLimit?: TimeLimitSettings;
+}
+
+interface TimeLimitSettings {
+  enabled: boolean;
+  weekdayMinutes: number;
+  weekendMinutes: number;
+}
+
+// Today's state of the limit (TimeLimit::GetStatus()).
+interface TimeLimitStatus {
+  source?: 'none'|'guardian'|'school'|'schoolOff';
+  active?: boolean;
+  limitMinutes?: number;
+  extraMinutes?: number;
+  usedMinutes?: number;
+  remainingMinutes?: number;
+  weekdayMinutes?: number;
+  weekendMinutes?: number;
 }
 
 // Link to a school or family dashboard (docs/dashboard-protocol.md).
@@ -41,6 +62,7 @@ interface State {
   settings: Settings;
   retryAfterSeconds: number;
   organisation: boolean;
+  timeLimit?: TimeLimitStatus;
 }
 
 interface Result {
@@ -74,6 +96,9 @@ type SiteAction =
 const PIN = /^[0-9]{4,12}$/;
 const EXTENSION_ID = /^[a-p]{32}$/;
 const MAX_APPROVED = 100;
+const PRESET_MINUTES = [30, 60, 90, 120, 180];
+const MIN_LIMIT = 5;
+const MAX_LIMIT = 720;
 
 // Approved extension ids, kept in sync with the browser.
 let approved: string[] = [];
@@ -103,6 +128,125 @@ function hideError(id: string) {
   $<HTMLParagraphElement>(id).hidden = true;
 }
 
+// "1 h 30 min", "45 min" (localized units).
+function duration(minutes: number): string {
+  const hours = Math.floor(minutes / 60);
+  const rest = minutes % 60;
+  const t = (key: string) => loadTimeData.getString(key);
+  if (hours === 0) {
+    return t('minutesShort').replace('$1', String(rest));
+  }
+  if (rest === 0) {
+    return t('hoursShort').replace('$1', String(hours));
+  }
+  return t('hoursMinutesShort').replace('$1', String(hours))
+      .replace('$2', String(rest));
+}
+
+// The minutes chosen in one of the two limit rows, or null if the custom
+// value is not between 5 and 720.
+function limitMinutes(row: 'weekday'|'weekend'): number|null {
+  const choice = $<HTMLSelectElement>(`time-${row}`).value;
+  if (choice !== 'custom') {
+    return Number(choice);
+  }
+  const value = Number($<HTMLInputElement>(`time-${row}-custom`).value);
+  return Number.isInteger(value) && value >= MIN_LIMIT && value <= MAX_LIMIT ?
+      value : null;
+}
+
+function writeLimitRow(row: 'weekday'|'weekend', minutes: number) {
+  const preset = PRESET_MINUTES.includes(minutes);
+  $<HTMLSelectElement>(`time-${row}`).value = preset ? String(minutes) : 'custom';
+  $<HTMLInputElement>(`time-${row}-custom`).value = String(minutes);
+}
+
+function renderLimitRows() {
+  const on = $<HTMLInputElement>('time-limit-on').checked;
+  const different = $<HTMLInputElement>('time-weekend-different').checked;
+  $('time-limit-fields').hidden = !on;
+  $('time-weekend-row').hidden = !different;
+  for (const row of ['weekday', 'weekend'] as const) {
+    $(`time-${row}-custom-row`).hidden =
+        $<HTMLSelectElement>(`time-${row}`).value !== 'custom';
+  }
+}
+
+// The guardian's time limit as shown, or the saved one if a custom value
+// is not usable yet.
+let savedTimeLimit: TimeLimitSettings =
+    {enabled: false, weekdayMinutes: 60, weekendMinutes: 60};
+
+function readTimeLimit(): TimeLimitSettings|null {
+  const weekday = limitMinutes('weekday');
+  const weekend = $<HTMLInputElement>('time-weekend-different').checked ?
+      limitMinutes('weekend') : weekday;
+  if (weekday === null || weekend === null) {
+    return null;
+  }
+  return {enabled: $<HTMLInputElement>('time-limit-on').checked,
+          weekdayMinutes: weekday, weekendMinutes: weekend};
+}
+
+function writeTimeLimit(limit: TimeLimitSettings) {
+  savedTimeLimit = {...limit};
+  $<HTMLInputElement>('time-limit-on').checked = limit.enabled;
+  writeLimitRow('weekday', limit.weekdayMinutes);
+  writeLimitRow('weekend', limit.weekendMinutes);
+  $<HTMLInputElement>('time-weekend-different').checked =
+      limit.weekendMinutes !== limit.weekdayMinutes;
+  $('time-limit-error').hidden = true;
+  renderLimitRows();
+}
+
+// Who sets the limit, and today's time on other sites.
+function renderTimeLimitStatus(status: TimeLimitStatus) {
+  const school = $('time-limit-school');
+  const bySchool = status.source === 'school' || status.source === 'schoolOff';
+  school.hidden = !bySchool;
+  if (status.source === 'school') {
+    const weekday = duration(status.weekdayMinutes || 0);
+    const weekend = status.weekendMinutes ?
+        duration(status.weekendMinutes) :
+        loadTimeData.getString('timeLimitNoLimit');
+    school.textContent = loadTimeData.getString('timeLimitSchool')
+        .replace('$1', weekday).replace('$2', weekend);
+  } else if (status.source === 'schoolOff') {
+    school.textContent = loadTimeData.getString('timeLimitSchoolOff');
+  }
+  $<HTMLInputElement>('time-limit-on').disabled = bySchool;
+  $<HTMLFieldSetElement>('time-limit-fields').disabled = bySchool;
+  const today = $('time-limit-today');
+  today.hidden = !status.active;
+  if (status.active) {
+    let line = loadTimeData.getString('timeLimitToday')
+        .replace('$1', duration(status.usedMinutes || 0))
+        .replace('$2', duration(status.limitMinutes || 0));
+    if (status.extraMinutes) {
+      line += ' ' + loadTimeData.getString('timeLimitExtraToday')
+          .replace('$1', duration(status.extraMinutes));
+    }
+    today.textContent = line;
+  }
+}
+
+async function saveTimeLimit() {
+  renderLimitRows();
+  $('time-limit-saved').hidden = true;
+  const limit = readTimeLimit();
+  $('time-limit-error').hidden = limit !== null;
+  if (limit === null) {
+    return;
+  }
+  savedTimeLimit = limit;
+  await save();
+  const state = await sendWithPromise('getState') as State;
+  if (state.timeLimit) {
+    renderTimeLimitStatus(state.timeLimit);
+  }
+  $('time-limit-saved').hidden = false;
+}
+
 function extensionMode(): ExtensionMode {
   const checked = document.querySelector<HTMLInputElement>(
       'input[name="extension-mode"]:checked');
@@ -116,6 +260,7 @@ function readSettings(): Settings {
     autoInstallUpdates: $<HTMLInputElement>('auto-install').checked,
     extensionMode: extensionMode(),
     approvedExtensions: [...approved],
+    timeLimit: readTimeLimit() ?? savedTimeLimit,
   };
 }
 
@@ -153,6 +298,8 @@ function writeSettings(settings: Settings) {
   }
   approved = [...settings.approvedExtensions];
   renderApproved();
+  writeTimeLimit(settings.timeLimit ??
+                 {enabled: false, weekdayMinutes: 60, weekendMinutes: 60});
 }
 
 // Accepts an extension id or a Chrome Web Store link
@@ -209,9 +356,12 @@ async function render() {
   $('controls').hidden = !state.hasPin || !state.unlocked;
   $('dashboard').hidden = $('controls').hidden;
   $('sites').hidden = $('controls').hidden;
+  $('time-limit').hidden = $('controls').hidden;
+  $('time-limit-saved').hidden = true;
   $('change-form').hidden = true;
   $('saved').hidden = true;
   writeSettings(state.settings);
+  renderTimeLimitStatus(state.timeLimit || {});
   if (!$('dashboard').hidden) {
     await renderDashboard();
     await renderSites(await sendWithPromise('getSites') as Sites);
@@ -240,6 +390,7 @@ $('setup-form').addEventListener('submit', async (event) => {
     allowIncognito: false,
     extensionMode: 'all',
     approvedExtensions: [],
+    timeLimit: {enabled: false, weekdayMinutes: 60, weekendMinutes: 60},
   };
   const result = await sendWithPromise('setPin', pin, defaults) as Result;
   if (!result.ok) {
@@ -268,6 +419,12 @@ $('unlock-form').addEventListener('submit', async (event) => {
 
 for (const id of ['family-filter', 'allow-incognito', 'auto-install']) {
   $<HTMLInputElement>(id).addEventListener('change', save);
+}
+
+for (const id of ['time-limit-on', 'time-weekday', 'time-weekend',
+                  'time-weekend-different', 'time-weekday-custom',
+                  'time-weekend-custom']) {
+  $(id).addEventListener('change', saveTimeLimit);
 }
 
 for (const radio of document.querySelectorAll<HTMLInputElement>(

@@ -120,6 +120,65 @@
         </form>
       </section>
 
+      <!-- Unlocked: a daily limit for sites that are not learning sites -->
+      <section class="panel" id="time-limit" hidden aria-labelledby="time-limit-title">
+        <h2 id="time-limit-title">$i18n{timeLimitTitle}</h2>
+        <p class="muted">$i18n{timeLimitExplain}</p>
+        <p class="notice" id="time-limit-school" hidden></p>
+        <div class="switches">
+          <label class="switch">
+            <input type="checkbox" id="time-limit-on">
+            <span class="switch-text"><strong>$i18n{timeLimitOn}</strong><span>$i18n{timeLimitOnExplain}</span></span>
+          </label>
+        </div>
+        <fieldset class="limit-fields" id="time-limit-fields" hidden>
+          <legend class="visually-hidden">$i18n{timeLimitTitle}</legend>
+          <div class="limit-row">
+            <label for="time-weekday">$i18n{timeLimitWeekdays}</label>
+            <select id="time-weekday">
+              <option value="30">$i18n{timeLimit30}</option>
+              <option value="60">$i18n{timeLimit60}</option>
+              <option value="90">$i18n{timeLimit90}</option>
+              <option value="120">$i18n{timeLimit120}</option>
+              <option value="180">$i18n{timeLimit180}</option>
+              <option value="custom">$i18n{timeLimitCustom}</option>
+            </select>
+            <span class="limit-custom" id="time-weekday-custom-row" hidden>
+              <input id="time-weekday-custom" type="number" inputmode="numeric" min="5" max="720" step="5" aria-label="$i18n{timeLimitWeekdaysMinutes}" aria-describedby="time-limit-range">
+              <span aria-hidden="true">$i18n{timeLimitMinutesUnit}</span>
+            </span>
+          </div>
+          <label class="check">
+            <input type="checkbox" id="time-weekend-different">
+            <span>$i18n{timeLimitWeekendDifferent}</span>
+          </label>
+          <div class="limit-row" id="time-weekend-row" hidden>
+            <label for="time-weekend">$i18n{timeLimitWeekends}</label>
+            <select id="time-weekend">
+              <option value="30">$i18n{timeLimit30}</option>
+              <option value="60">$i18n{timeLimit60}</option>
+              <option value="90">$i18n{timeLimit90}</option>
+              <option value="120">$i18n{timeLimit120}</option>
+              <option value="180">$i18n{timeLimit180}</option>
+              <option value="custom">$i18n{timeLimitCustom}</option>
+            </select>
+            <span class="limit-custom" id="time-weekend-custom-row" hidden>
+              <input id="time-weekend-custom" type="number" inputmode="numeric" min="5" max="720" step="5" aria-label="$i18n{timeLimitWeekendsMinutes}" aria-describedby="time-limit-range">
+              <span aria-hidden="true">$i18n{timeLimitMinutesUnit}</span>
+            </span>
+          </div>
+          <p class="hint" id="time-limit-range">$i18n{timeLimitRange}</p>
+          <p class="error" id="time-limit-error" role="alert" hidden>$i18n{timeLimitInvalid}</p>
+        </fieldset>
+        <ul class="always">
+          <li>$i18n{timeLimitCounts}</li>
+          <li>$i18n{timeLimitMixed}</li>
+          <li>$i18n{timeLimitAddTime}</li>
+        </ul>
+        <p class="limit-today" id="time-limit-today" hidden></p>
+        <p class="status" id="time-limit-saved" role="status" hidden>$i18n{saved}</p>
+      </section>
+
       <!-- Unlocked: the guardian's own blocked and allowed websites -->
       <section class="panel" id="sites" hidden aria-labelledby="sites-title">
         <h2 id="sites-title">$i18n{sitesTitle}</h2>

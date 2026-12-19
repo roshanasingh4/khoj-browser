@@ -10,6 +10,7 @@
 #include "chrome/browser/khoj/khoj_dashboard.h"
 #include "chrome/browser/khoj/khoj_learning.h"
 #include "chrome/browser/khoj/khoj_services.h"
+#include "chrome/browser/khoj/khoj_time_limit.h"
 #include "content/public/browser/web_ui.h"
 
 namespace khoj {
@@ -23,6 +24,10 @@ void LearningHandler::RegisterMessages() {
   web_ui()->RegisterMessageCallback(
       "getLearning", base::BindRepeating(&LearningHandler::HandleGetLearning,
                                          base::Unretained(this)));
+  // Read only: today's time on other sites and the daily limit.
+  web_ui()->RegisterMessageCallback(
+      "getTimeLimit", base::BindRepeating(&LearningHandler::HandleGetTimeLimit,
+                                          base::Unretained(this)));
   if (page_ == Page::kNewTab) {
     return;
   }
@@ -72,6 +77,12 @@ void LearningHandler::HandleGetLearning(const base::ListValue& args) {
             }
           },
           weak_factory_.GetWeakPtr(), callback_id));
+}
+
+void LearningHandler::HandleGetTimeLimit(const base::ListValue& args) {
+  TimeLimit* limit = GetTimeLimit();
+  Reply(args[0].GetString(),
+        base::Value(limit ? limit->GetStatus() : base::DictValue()));
 }
 
 void LearningHandler::HandleSetSiteSubject(const base::ListValue& args) {

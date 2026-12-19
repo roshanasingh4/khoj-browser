@@ -22,7 +22,8 @@ class LearningHandler : public content::WebUIMessageHandler {
   enum class Page {
     // khoj://learning: every message.
     kLearning,
-    // The new tab page: getLearning for today only, read only.
+    // The new tab page: getLearning for today only and getTimeLimit, read
+    // only.
     kNewTab,
   };
 
@@ -37,6 +38,8 @@ class LearningHandler : public content::WebUIMessageHandler {
  private:
   // [callbackId, days]
   void HandleGetLearning(const base::ListValue& args);
+  // [callbackId]: the daily time limit (khoj_time_limit.h), read only.
+  void HandleGetTimeLimit(const base::ListValue& args);
   // [callbackId, domain, subject id | "not_learning" | ""]
   void HandleSetSiteSubject(const base::ListValue& args);
   // [callbackId]

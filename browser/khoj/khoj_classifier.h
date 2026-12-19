@@ -34,6 +34,12 @@ struct Classification {
 std::optional<Classification> Classify(const GURL& url,
                                        std::u16string_view title);
 
+// True if the page's host is one of the taxonomy's learning or mixed sites
+// (such as ncert.nic.in or youtube.com), whatever the page is about. Used by
+// the time limit (khoj_time_limit.h) to let these sites open once the time
+// for other sites is used up.
+bool IsLearningOrMixedSite(const GURL& url);
+
 // Subject ids in display order, "general" last.
 const std::vector<std::string>& SubjectIds();
 bool IsSubjectId(std::string_view id);

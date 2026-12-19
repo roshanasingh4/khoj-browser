@@ -266,5 +266,13 @@
   "siteListsWhat": {
     "text": "The websites a guardian blocked or allowed, and the student's requests for the last 30 days. Removing the guardian PIN clears them.",
     "desc": "What the website lists keep."
+  },
+  "timeLimitName": {
+    "text": "Daily time limit",
+    "desc": "Row title: the daily limit for sites that are not learning sites."
+  },
+  "timeLimitWhat": {
+    "text": "Only if a guardian or school sets a limit: today's total time on sites that are not learning sites, as one number, with any extra time the guardian added. It resets at midnight, is never sent to a dashboard and keeps no list of sites.",
+    "desc": "What the time limit keeps on the device."
   }
 }

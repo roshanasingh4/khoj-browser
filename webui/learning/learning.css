@@ -162,3 +162,10 @@ button:focus-visible, select:focus-visible { outline: 2px solid var(--teal); out
   .sites td:last-child { grid-column: 1 / -1; }
   .sites .num { padding-inline-end: 0; }
 }
+
+/* Today's time on other sites: one calm line and a thin bar. */
+.time-today { margin: 16px 0 0; max-width: 72ch; }
+.time-today-text { margin: 0; color: var(--text); }
+.time-track { height: 6px; margin-top: 8px; border-radius: 3px; background: var(--hover); overflow: hidden; }
+.time-fill { display: block; height: 100%; border-radius: 3px; background: var(--teal); }
+.time-today[data-up] .time-fill { background: var(--text-2); }

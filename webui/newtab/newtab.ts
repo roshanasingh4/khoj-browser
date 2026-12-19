@@ -24,6 +24,14 @@ interface LearningSummary {
   subjects?: Array<{id: string, label: string, minutes: number}>;
 }
 
+// The daily limit for sites that are not learning sites
+// (browser/khoj/khoj_time_limit.h).
+interface TimeLimit {
+  active?: boolean;
+  remainingMinutes?: number;
+  timeUp?: boolean;
+}
+
 interface Management {
   guardian: boolean;
   organisation: boolean;
@@ -131,6 +139,7 @@ function renderShortcuts() {
       renderShortcuts();
 setUpNcert();
 renderLearning();
+renderTimeLimit();
 renderProtection();
     });
 
@@ -147,6 +156,7 @@ function setEditing(value: boolean) {
   renderShortcuts();
 setUpNcert();
 renderLearning();
+renderTimeLimit();
 renderProtection();
 }
 
@@ -196,6 +206,7 @@ function setUpEditing() {
     renderShortcuts();
 setUpNcert();
 renderLearning();
+renderTimeLimit();
 renderProtection();
   });
 
@@ -207,6 +218,7 @@ renderProtection();
     renderShortcuts();
 setUpNcert();
 renderLearning();
+renderTimeLimit();
 renderProtection();
   });
 }
@@ -306,6 +318,25 @@ async function renderLearning() {
   }
 }
 
+// Time left today on sites that are not learning sites, only when a
+// guardian or school set a limit. One quiet line in the learning card.
+async function renderTimeLimit() {
+  let limit: TimeLimit = {};
+  try {
+    limit = await sendWithPromise('getTimeLimit') as TimeLimit;
+  } catch {
+    return;
+  }
+  const note = $<HTMLParagraphElement>('time-today');
+  note.hidden = !limit.active;
+  if (limit.active) {
+    note.textContent = limit.timeUp ?
+        loadTimeData.getString('timeTodayUp') :
+        loadTimeData.getString('timeTodayLeft')
+            .replace('$1', formatMinutes(limit.remainingMinutes || 0));
+  }
+}
+
 // NCERT subjects by class. Each subject searches the default search engine
 // for that class's book; the chosen class stays in this browser.
 function ncertClasses(): NcertClasses {
@@ -401,4 +432,5 @@ setUpEditing();
 renderShortcuts();
 setUpNcert();
 renderLearning();
+renderTimeLimit();
 renderProtection();

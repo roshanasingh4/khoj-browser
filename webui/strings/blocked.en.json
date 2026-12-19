@@ -250,5 +250,97 @@
   "footer": {
     "text": "Protected by Khoj",
     "desc": "Footer of the blocked page."
+  },
+  "titleTimeUp": {
+    "text": "Time's up for today",
+    "desc": "Tab title when today's time for sites that are not learning sites is used up."
+  },
+  "headingTimeUp": {
+    "text": "Time's up for today",
+    "desc": "Main heading when today's time for sites that are not learning sites is used up. Kind, not scolding."
+  },
+  "reasonTimeUp": {
+    "text": "You have used today's $1 for sites that are not learning sites.",
+    "desc": "Why the site is not opening. $1 is the daily limit, such as '1 h'."
+  },
+  "reasonTimeUpExtra": {
+    "text": "You have used today's $1 for sites that are not learning sites, including the extra time from your guardian.",
+    "desc": "As reasonTimeUp, after the guardian added time. $1 is the limit with the extra time."
+  },
+  "timeLearningWorks": {
+    "text": "Learning sites still open as usual, so you can keep studying.",
+    "desc": "Note on the time's up page: learning sites are not limited."
+  },
+  "timeResets": {
+    "text": "Your time starts again at midnight.",
+    "desc": "Note on the time's up page: the limit resets at midnight, local time."
+  },
+  "addTimeOpen": {
+    "text": "My guardian can add time",
+    "desc": "Button that opens the panel where the guardian adds time with their PIN."
+  },
+  "addTimeTitle": {
+    "text": "Add time for today",
+    "desc": "Heading of the panel where the guardian adds time."
+  },
+  "addTimeExplain": {
+    "text": "Your guardian can type their PIN here to add time for today. It is for today only.",
+    "desc": "Explains the add time panel."
+  },
+  "addTimeLegend": {
+    "text": "How much more time",
+    "desc": "Legend of the choice of extra minutes."
+  },
+  "add15": {
+    "text": "15 minutes",
+    "desc": "Choice: add 15 minutes for today."
+  },
+  "add30": {
+    "text": "30 minutes",
+    "desc": "Choice: add 30 minutes for today."
+  },
+  "addTimeSubmit": {
+    "text": "Add time and open",
+    "desc": "Button: add the time and open the site again."
+  },
+  "noAddSchool": {
+    "text": "Your school set this limit, so time cannot be added here. Talk to your teacher if you need more time.",
+    "desc": "Shown on the time's up page when the school set the limit."
+  },
+  "noAddMax": {
+    "text": "Your guardian has already added the most extra time for today.",
+    "desc": "Shown when the extra time for today is at its maximum."
+  },
+  "titleTimeAvailable": {
+    "text": "Time available",
+    "desc": "Tab title once there is time again for the site."
+  },
+  "headingTimeAvailable": {
+    "text": "You can open this site again",
+    "desc": "Main heading once time was added or a new day began."
+  },
+  "reasonTimeAvailable": {
+    "text": "There is time left for today.",
+    "desc": "Shown once time was added or a new day began."
+  },
+  "timeAvailableTitle": {
+    "text": "Time left today: $1",
+    "desc": "Status heading. $1 is the time left, such as '15 min'."
+  },
+  "timeAvailableText": {
+    "text": "You can open the site now.",
+    "desc": "Status text once there is time again."
+  },
+  "minutesShort": {
+    "text": "$1 min",
+    "desc": "Duration. $1 is minutes."
+  },
+  "hoursShort": {
+    "text": "$1 h",
+    "desc": "Duration. $1 is hours."
+  },
+  "hoursMinutesShort": {
+    "text": "$1 h $2 min",
+    "desc": "Duration. $1 hours, $2 minutes."
   }
 }

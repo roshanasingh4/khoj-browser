@@ -33,6 +33,7 @@ explain how to open it.
 | Dashboard server | Self-hosted Go server with SQLite, English and Hindi, for a school or family | Written |
 | Update check | Daily check of a signed manifest; the user downloads and installs | Written |
 | Website requests | Friendlier block page; the guardian's own blocked list; a student asks and the guardian allows with the PIN or from the dashboard ([ADR 0021](docs/adr/0021-website-approval-requests.md)) | Written |
+| Daily time limits | A guardian (PIN) or a school (Windows registry) limits daily time on sites that are not learning sites; learning sites never count; kind "time's up" page where the guardian adds time ([ADR 0022](docs/adr/0022-daily-time-limits.md)) | Written |
 | Weekly summary | Printable dashboard page per group: last 7 days per student, by subject, with the change from the week before | Written |
 | Android | arm64 phone and tablet app with the same protections, pages and learning time ([ADR 0014](docs/adr/0014-android-app.md)) | Building; release needs an Android signing key |
 | Linux | x64 `.deb` for Ubuntu and Debian, with its own profile and policy folders and no Google apt repository ([ADR 0017](docs/adr/0017-linux-build.md)) | Building |

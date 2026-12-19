@@ -6,8 +6,9 @@
 #define CHROME_BROWSER_KHOJ_KHOJ_SERVICES_H_
 
 // Khoj's background services, one each per browser process: learning time
-// (khoj_learning.h), the guardian's website rules (khoj_site_rules.h), the
-// dashboard link (khoj_dashboard.h) and the update check (khoj_update.h).
+// (khoj_learning.h), the daily time limit (khoj_time_limit.h), the
+// guardian's website rules (khoj_site_rules.h), the dashboard link
+// (khoj_dashboard.h) and the update check (khoj_update.h).
 // Started by ChromeBrowserMainParts::PostBrowserStart and stopped in
 // PostMainMessageLoopRun (patches/khoj/0005). UI thread only.
 namespace khoj {
@@ -15,6 +16,7 @@ namespace khoj {
 class DashboardClient;
 class LearningTracker;
 class SiteRules;
+class TimeLimit;
 class UpdateChecker;
 
 void StartServices();
@@ -22,6 +24,7 @@ void StopServices();
 
 // Null before StartServices() and after StopServices().
 LearningTracker* GetLearningTracker();
+TimeLimit* GetTimeLimit();
 DashboardClient* GetDashboardClient();
 UpdateChecker* GetUpdateChecker();
 
