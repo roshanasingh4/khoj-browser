@@ -355,6 +355,10 @@ DESKTOP_ONLY_SOURCES = {
     'chrome/browser/khoj/khoj_toolbar.cc',
     'chrome/browser/ui/browser_actions.cc',
     'chrome/browser/ui/startup/startup_browser_creator_impl.cc',
+    # Customize toolbar side panel (patch 0014); Android has no toolbar
+    # customisation.
+    'chrome/browser/ui/webui/side_panel/customize_chrome/customize_toolbar/'
+    'customize_toolbar_handler.cc',
 }
 
 
