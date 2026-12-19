@@ -1,0 +1,26 @@
+# Commons files to prepare as new tab photo candidates, one title per line.
+# Picked by hand from the commons-photos list: calm landscapes, no people.
+File:Horses grazing at Trunkol meadow, Jammu and Kashmir, India (crop).jpg
+File:Thajiwas Park, Sonamarg, Jammu and Kashmir, India.jpg
+File:Havelock Island, Mangrove tree on the beach, Andaman Islands.jpg
+File:Havelock Island, Sandy lagoon, Andaman Islands.jpg
+File:Mandrem Beach and Mandrem River, Mandrem, Goa, India (edit).jpg
+File:Hampi, India, Rocky landscape of Hampi, Granite rocks of Matanga Hill.jpg
+File:Parked boats at Anjarle Creek.jpg
+File:Bali Khila Rajgad Maharashtra.jpg
+File:Havelock Island, Ethereal mangrove tree, Andaman Islands.jpg
+File:Andaman Sea, Andaman Islands.jpg
+File:Darjeeling, India, Tea plantations on hills.jpg
+File:Kullu Valley, Vashisht, Manali, Apples, India.jpg
+File:Kerala backwaters, Palm trees, India.jpg
+File:Kerala backwaters, Canal, Palm trees, India.jpg
+File:The Terekhol River and Querim Beach, panoramic view, Goa, India.jpg
+File:Shaheed Island, Andaman Islands, Tropical beach.jpg
+File:Kerala backwaters, Houseboats, India.jpg
+File:Marakkanam Salt Pans.JPG
+File:Salt pans in Marakkanam, India.jpg
+File:Panorama showing Alpenglow on Himalayan Peaks.jpg
+File:Nako Lake and Nako Village, Himachal Pradesh.jpg
+File:Dal lake by Ahanger HOBO.jpg
+File:Gangabal Lake, India, by George Strahan.jpg
+File:Mahabalipuram Landscape, India.jpg
