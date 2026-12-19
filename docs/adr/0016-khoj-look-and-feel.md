@@ -1,4 +1,4 @@
-# 0015. Khoj looks like its own product on computers
+# 0016. Khoj looks like its own product on computers
 
 Status: Accepted, 2026-12
 

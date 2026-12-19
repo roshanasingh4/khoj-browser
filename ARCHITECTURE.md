@@ -98,25 +98,25 @@ Pages call C++ with `cr.sendWithPromise(...)`. For local design work,
 
 ## Look and feel on computers
 
-[ADR 0015](docs/adr/0015-khoj-look-and-feel.md). Khoj's code is in
+[ADR 0016](docs/adr/0016-khoj-look-and-feel.md). Khoj's code is in
 `browser/khoj/khoj_prefs.*` and `khoj_toolbar.*`; the patches only hook it in.
 
-- **Colours**: patch 0007 lets `khoj::RegisterProfilePrefs()` change the
+- **Colours**: patch 0008 lets `khoj::RegisterProfilePrefs()` change the
   default of Chromium's colour pref (`browser.theme.user_color2`) to Khoj
   blue, #1446A0. It is a default, not a policy, so users can change it in
   Customize Chrome.
-- **First run**: patch 0007 also makes `browser.first_run_finished` default
+- **First run**: patch 0008 also makes `browser.first_run_finished` default
   to true, so Chromium's first-run screen is skipped. Patch 0008 opens
   `khoj://welcome` once, on the first start of a new profile, in place of
   What's New and the new tab page.
-- **Khoj button**: patch 0009 adds `kActionKhojMenu`, a pinned toolbar
+- **Khoj button**: patch 0010 adds `kActionKhojMenu`, a pinned toolbar
   action with the Khoj logo, to every window. Its menu opens
   `khoj://learning`, `khoj://guardian` and `khoj://privacy`. Patch 0007 puts
   it at the start of the default `toolbar.pinned_actions`. Desktop only.
 - **Managed sign**: `apply_branding.py` rewords "Managed by your
   organization" to "Protected by your guardian or school" (English and
   Hindi; other languages keep their text under the new message IDs), and
-  patch 0010 points the sign at `khoj://privacy`.
+  patch 0011 points the sign at `khoj://privacy`.
 
 ## Safety
 

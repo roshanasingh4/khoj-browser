@@ -3,7 +3,7 @@ Purpose: One toolbar button with the Khoj logo that opens a small menu:
   Learning time (khoj://learning), Guardian settings (khoj://guardian)
   and Privacy (khoj://privacy). It uses Chromium's pinned toolbar actions,
   so users can unpin it like any pinned button. It is pinned by default
-  (patch 0007). The action, icon and menu are Khoj code
+  (patch 0008). The action, icon and menu are Khoj code
   (//chrome/browser/khoj:toolbar); this patch only hooks them in.
   - chrome_action_id.h: kActionKhojMenu, a pinnable toolbar action id
     (its string name is what toolbar.pinned_actions stores)

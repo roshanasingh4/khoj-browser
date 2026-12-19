@@ -3,7 +3,7 @@ Purpose: Khoj's welcome page asks for the language of Khoj's pages (Hindi
   or English) and whether a guardian is setting up the browser. It opens
   once, on the first start of a new regular profile, in place of What's New
   and the new tab page (Chromium's first-run screen is already skipped by
-  patch 0007). Command-line URLs, Incognito, Guest and crash recovery keep
+  patch 0008). Command-line URLs, Incognito, Guest and crash recovery keep
   Chromium's behaviour.
   - startup_browser_creator_impl.cc: DetermineStartupTabs() asks
     khoj::TakeWelcomeTab(), which checks Profile::IsNewProfile() and a
