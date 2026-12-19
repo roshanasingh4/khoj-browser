@@ -21,3 +21,6 @@ Each record explains one significant choice: the situation, the decision and wha
 | [0015](0015-safe-browsing-key.md) | Safe Browsing gets its own Google API key |
 | [0016](0016-khoj-look-and-feel.md) | Khoj looks like its own product on computers |
 | [0017](0017-linux-build.md) | Khoj for Linux computers |
+| [0018](0018-low-memory-defaults.md) | Defaults for low-memory computers |
+| [0019](0019-report-a-problem.md) | "Report a problem" builds a report the user shares |
+| [0020](0020-automatic-install-for-schools.md) | Automatic install for schools (amends 0011) |

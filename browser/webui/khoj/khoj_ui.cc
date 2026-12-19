@@ -24,6 +24,7 @@
 #include "chrome/browser/khoj/khoj_update.h"
 #include "chrome/browser/ui/webui/khoj/khoj_guardian_handler.h"
 #include "chrome/browser/ui/webui/khoj/khoj_learning_handler.h"
+#include "chrome/browser/ui/webui/khoj/khoj_report_handler.h"
 #include "chrome/browser/ui/webui/khoj/khoj_update_handler.h"
 #include "chrome/browser/ui/webui/khoj/khoj_welcome_handler.h"
 #include "chrome/browser/search_engines/template_url_service_factory.h"
@@ -174,7 +175,9 @@ std::string AvailableUpdateVersion() {
   const UpdateChecker::Status status = checker->status();
   if (status != UpdateChecker::Status::kAvailable &&
       status != UpdateChecker::Status::kDownloaded &&
-      status != UpdateChecker::Status::kDownloadFailed) {
+      status != UpdateChecker::Status::kDownloadFailed &&
+      status != UpdateChecker::Status::kInstallFailed &&
+      status != UpdateChecker::Status::kRestartRequired) {
     return std::string();
   }
   return checker->available()->version;
@@ -215,8 +218,13 @@ KhojUI::KhojUI(content::WebUI* web_ui, const std::string& host)
                  {"chromiumVersion", std::string(kChromiumVersion)}});
     web_ui->AddMessageHandler(std::make_unique<UpdateHandler>(profile));
   } else if (host == kGuardianHost) {
-    SetUpSource(profile, host, kGuardianResources, kGuardianStrings, {});
+    SetUpSource(profile, host, kGuardianResources, kGuardianStrings,
+                {{"autoInstallSupported",
+                  AutoInstallSupportedOnPlatform() ? "true" : "false"}});
     web_ui->AddMessageHandler(std::make_unique<GuardianHandler>());
+  } else if (host == kReportHost) {
+    SetUpSource(profile, host, kReportResources, kReportStrings, {});
+    web_ui->AddMessageHandler(std::make_unique<ReportHandler>(profile));
   } else {
     SetUpSource(profile, host, kPrivacyResources, kPrivacyStrings,
                 ProtectionStates(profile));
@@ -298,6 +306,15 @@ std::unique_ptr<content::WebUIController>
 KhojWelcomeUIConfig::CreateWebUIController(content::WebUI* web_ui,
                                            const GURL& url) {
   return std::make_unique<KhojUI>(web_ui, kWelcomeHost);
+}
+
+KhojReportUIConfig::KhojReportUIConfig()
+    : WebUIConfig(content::kChromeUIScheme, kReportHost) {}
+
+std::unique_ptr<content::WebUIController>
+KhojReportUIConfig::CreateWebUIController(content::WebUI* web_ui,
+                                          const GURL& url) {
+  return std::make_unique<KhojUI>(web_ui, kReportHost);
 }
 
 }  // namespace khoj

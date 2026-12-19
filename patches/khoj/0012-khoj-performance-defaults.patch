@@ -1,0 +1,49 @@
+Subject: Khoj performance defaults for low-memory computers
+Purpose: Turn on Memory Saver and Energy Saver (on battery) and stop
+  background apps from running after the browser closes, by default, so
+  Khoj runs well on 4 GB computers. Only default values change; users
+  can still change each setting, and policies still apply.
+  - browser_prefs.cc: call khoj::SetLocalStateDefaults() in the desktop
+    branch of RegisterLocalState(), after the prefs it changes are
+    registered
+  - prefs/BUILD.gn: //chrome/browser/prefs:impl depends on
+    //chrome/browser/khoj:performance on desktop (copied from browser/khoj
+    by scripts/khoj_build.py)
+  See docs/adr/0018-low-memory-defaults.md.
+Origin: khoj
+License: BSD-3-Clause
+
+diff --git a/chrome/browser/prefs/BUILD.gn b/chrome/browser/prefs/BUILD.gn
+index fd4a1c2..e9e0283 100644
+--- a/chrome/browser/prefs/BUILD.gn
++++ b/chrome/browser/prefs/BUILD.gn
+@@ -484,6 +484,7 @@ source_set("impl") {
+   if (!is_android) {
+     deps += [
+       "//chrome/browser/indigo",
++      "//chrome/browser/khoj:performance",
+       "//chrome/browser/ui/read_anything:prefs",
+       "//chrome/browser/ui/views/frame:glass_frame_service",
+       "//chrome/browser/ui/webui/history",
+diff --git a/chrome/browser/prefs/browser_prefs.cc b/chrome/browser/prefs/browser_prefs.cc
+index 4d70dcc..66bd825 100644
+--- a/chrome/browser/prefs/browser_prefs.cc
++++ b/chrome/browser/prefs/browser_prefs.cc
+@@ -316,6 +316,7 @@
+ #include "chrome/browser/desktop_to_mobile_promos/promos_utils.h"  // nogncheck crbug.com/40147906
+ #include "chrome/browser/gcm/gcm_product_util.h"
+ #include "chrome/browser/indigo/indigo_prefs.h"
++#include "chrome/browser/khoj/khoj_performance.h"
+ #include "chrome/browser/media/router/discovery/access_code/access_code_cast_feature.h"
+ #include "chrome/browser/media/router/media_router_feature.h"
+ #include "chrome/browser/nearby_sharing/common/nearby_share_prefs.h"
+@@ -1904,6 +1905,9 @@ void RegisterLocalState(PrefRegistrySimple* registry) {
+   task_manager::RegisterPrefs(registry);
+   UpgradeDetector::RegisterPrefs(registry);
+   registry->RegisterIntegerPref(prefs::kLastWhatsNewVersion, 0);
++  // Khoj: Memory Saver, Energy Saver and background apps defaults for
++  // low-memory computers. After the prefs they change are registered.
++  khoj::SetLocalStateDefaults(registry);
+ #endif  // BUILDFLAG(IS_ANDROID)
+ 
+ #if BUILDFLAG(ENABLE_EXTENSIONS_CORE)

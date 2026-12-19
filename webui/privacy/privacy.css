@@ -88,7 +88,7 @@ a { color: var(--teal-ink); text-underline-offset: 3px; }
   border: 1.5px solid var(--text-2);
 }
 
-.footer { padding-block: 24px 28px; font-size: var(--step--1); }
+.footer { display: flex; flex-wrap: wrap; gap: 8px 24px; padding-block: 24px 28px; font-size: var(--step--1); }
 
 @media (max-width: 600px) {
   .row { grid-template-columns: 1fr; gap: 4px; }

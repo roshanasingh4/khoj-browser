@@ -89,6 +89,22 @@ source_set("guardian") {
   ]
 }
 
+# Defaults for low-memory computers: Memory Saver, Energy Saver and
+# background apps (patches/khoj/0012).
+source_set("performance") {
+  public = [ "khoj_performance.h" ]
+  sources = [ "khoj_performance.cc" ]
+  deps = [
+    "//base",
+    "//chrome/common:buildflags",
+    "//chrome/common:constants",
+    "//components/prefs",
+  ]
+  if (!is_android) {
+    deps += [ "//components/performance_manager" ]
+  }
+}
+
 # Background services, started at browser start (patches/khoj/0005):
 # learning time and its NCERT classifier, the dashboard link and the update
 # check.
@@ -126,6 +142,13 @@ source_set("services") {
     "//services/network/public/mojom",
     "//ui/base/idle",
   ]
+  if (is_win) {
+    # Automatic install: the per-user install check and the installer.
+    deps += [
+      "//chrome/common:constants",
+      "//chrome/install_static:install_static_util",
+    ]
+  }
   if (is_android) {
     # Learning time finds the tab on screen through the Android tab models.
     deps += [ "//chrome/browser/ui/android/tab_model" ]

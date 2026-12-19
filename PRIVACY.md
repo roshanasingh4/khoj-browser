@@ -7,7 +7,7 @@ Khoj is built for students. Privacy is a core design rule, not a setting.
 ## Principles
 
 - **Local first.** Browsing data stays on the device unless a parent or school has explicitly enabled a managed feature, and even then only the minimum is shared.
-- **No third-party telemetry.** No usage statistics or crash reports are sent to Google or anyone else.
+- **No third-party telemetry.** No usage statistics or crash reports are sent to Google or anyone else. To report a problem, you choose what to share at `khoj://report`.
 - **No advertising, no profiling, no sale of data.**
 - **No cloud AI.** Future learning and safety features run on the device.
 - **Transparency for students.** Students can see what is collected and who can see it.
@@ -21,7 +21,8 @@ Khoj is built for students. Privacy is a core design rule, not a setting.
 | Family filter: Cloudflare for Families (`family.cloudflare-dns.com`, 1.1.1.3) | Encrypted DNS that blocks adult and harmful sites. It receives the **names** of sites you open (for example `wikipedia.org`), not full addresses, page contents or what you type. See [Cloudflare's resolver privacy policy](https://developers.cloudflare.com/1.1.1.1/privacy/public-dns-resolver/). | Yes, in Settings → Privacy and security → Use secure DNS |
 | Your chosen search engine | Searches you make | Change the search engine |
 | Chromium component updates | Security-relevant data such as certificate revocation lists | Under review |
-| Khoj update check (`github.com`) | Once a day Khoj downloads a small signed file that says what the newest version is. Nothing about you or your browsing is sent; GitHub sees an ordinary download from your internet address. Updates are never installed by themselves: you choose to download and install them at `khoj://update`. | No (security updates matter) |
+| Khoj update check (`github.com`) | Once a day Khoj downloads a small signed file that says what the newest version is. Nothing about you or your browsing is sent; GitHub sees an ordinary download from your internet address. By default you choose to download and install updates at `khoj://update`. On Windows, if a school or guardian turned on automatic updates, Khoj also downloads the new installer from GitHub without a click, checks it against the signed file and installs it; this sends nothing more. | The check: no (security updates matter). Automatic install: off unless a school or guardian turns it on |
+| Problem reports (`github.com`), only if you choose | Khoj has no crash reporting. At `khoj://report` you can describe a problem. Khoj shows you the exact report: your text, the Khoj, Chromium and operating system versions, and which Khoj features are on. Nothing is sent unless you choose "Open a GitHub issue", which opens GitHub with the report in the page address; it is posted publicly only when you press Submit there. You can copy or save it instead. | Nothing is sent unless you choose |
 | School or family dashboard | **Only if a guardian links one** at `khoj://guardian`. Sends daily totals only; see below. | Yes, the guardian can unlink it |
 
 Khoj removes or disables Google sign-in, sync, usage statistics (UMA/UKM) reporting, crash uploads, and remote search suggestions by default. You can still visit and sign in to Google websites such as Search, YouTube and Classroom like any other site.
@@ -34,6 +35,10 @@ These are on when Khoj is installed. `khoj://privacy` shows whether each one is 
 - **Built-in blocklist.** A short list of adult sites is blocked even if the family filter is off. It is checked on the device; nothing is sent.
 - **SafeSearch.** Explicit results are hidden on Google, Bing and DuckDuckGo. Khoj adds the search engines' own SafeSearch settings to search addresses on the device; nothing extra is sent.
 - **YouTube Restricted Mode** (moderate). Khoj adds YouTube's `YouTube-Restrict` request header; nothing extra is sent.
+
+## Speed on low-memory computers
+
+Khoj turns on Chromium's Memory Saver and, on battery, Energy Saver by default, and stops extensions from running after you close Khoj. These are settings on this device; nothing is sent. You can change them in Settings.
 
 ## Guardian PIN and school policies
 

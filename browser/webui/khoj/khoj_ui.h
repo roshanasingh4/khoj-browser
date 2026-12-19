@@ -31,6 +31,9 @@ inline constexpr char kUpdateHost[] = "update";
 // new profile (patches/khoj/0008).
 inline constexpr char kWelcomeHost[] = "welcome";
 
+// chrome://report, shown as khoj://report ("Report a problem").
+inline constexpr char kReportHost[] = "report";
+
 class KhojUI : public content::WebUIController {
  public:
   KhojUI(content::WebUI* web_ui, const std::string& host);
@@ -88,6 +91,14 @@ class KhojWelcomeUIConfig : public content::WebUIConfig {
  public:
   KhojWelcomeUIConfig();
   bool IsWebUIEnabled(content::BrowserContext* browser_context) override;
+  std::unique_ptr<content::WebUIController> CreateWebUIController(
+      content::WebUI* web_ui,
+      const GURL& url) override;
+};
+
+class KhojReportUIConfig : public content::WebUIConfig {
+ public:
+  KhojReportUIConfig();
   std::unique_ptr<content::WebUIController> CreateWebUIController(
       content::WebUI* web_ui,
       const GURL& url) override;

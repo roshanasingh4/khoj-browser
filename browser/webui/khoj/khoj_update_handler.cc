@@ -13,6 +13,10 @@
 #include "chrome/browser/profiles/profile.h"
 #include "content/public/browser/web_ui.h"
 
+#if !BUILDFLAG(IS_ANDROID)
+#include "chrome/browser/lifetime/application_lifetime.h"
+#endif
+
 #if BUILDFLAG(IS_ANDROID)
 #include "content/public/browser/page_navigator.h"
 #include "content/public/browser/web_contents.h"
@@ -40,6 +44,9 @@ void UpdateHandler::RegisterMessages() {
   web_ui()->RegisterMessageCallback(
       "showInFolder", base::BindRepeating(&UpdateHandler::HandleShowInFolder,
                                           base::Unretained(this)));
+  web_ui()->RegisterMessageCallback(
+      "restart", base::BindRepeating(&UpdateHandler::HandleRestart,
+                                     base::Unretained(this)));
 }
 
 void UpdateHandler::ReplyStatus(const base::ListValue& args) {
@@ -55,6 +62,13 @@ void UpdateHandler::ReplyStatus(const base::ListValue& args) {
 }
 
 void UpdateHandler::HandleGetStatus(const base::ListValue& args) {
+  UpdateChecker* checker = GetUpdateChecker();
+  if (checker && !refreshed_auto_install_) {
+    // Picks up a guardian's or school's change to automatic install; the
+    // page asks again shortly after it opens.
+    refreshed_auto_install_ = true;
+    checker->RefreshAutoInstall();
+  }
   ReplyStatus(args);
 }
 
@@ -97,6 +111,21 @@ void UpdateHandler::HandleShowInFolder(const base::ListValue& args) {
     platform_util::ShowItemInFolder(profile_, checker->downloaded_file());
   }
   ReplyStatus(args);
+}
+
+void UpdateHandler::HandleRestart(const base::ListValue& args) {
+  UpdateChecker* checker = GetUpdateChecker();
+  [[maybe_unused]] const bool restart =
+      checker && checker->status() == UpdateChecker::Status::kRestartRequired;
+  ReplyStatus(args);
+#if !BUILDFLAG(IS_ANDROID)
+  // Chromium finishes an in-use update when the browser restarts: it swaps
+  // in the new chrome.exe (upgrade_util::SwapNewChromeExeIfPresent) and
+  // starts it. Open tabs come back as after any restart.
+  if (restart) {
+    chrome::AttemptRestart();
+  }
+#endif
 }
 
 }  // namespace khoj

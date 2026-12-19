@@ -87,6 +87,17 @@ const tests = [
     },
   },
   {
+    name: 'khoj://report builds a report with the versions',
+    async run(page) {
+      await page.go('chrome://report/');
+      await sleep(1000);
+      const report = await page.eval('document.getElementById("preview").textContent');
+      if (!/Khoj version: \d+\.\d+\.\d+/.test(report)) {
+        throw new Error(`report: ${report.slice(0, 300)}`);
+      }
+    },
+  },
+  {
     name: 'A blocklisted site shows the Khoj block page',
     async run(page) {
       await page.go('https://www.pornhub.com/');

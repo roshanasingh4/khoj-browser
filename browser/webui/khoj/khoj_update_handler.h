@@ -30,9 +30,11 @@ class UpdateHandler : public content::WebUIMessageHandler {
   void HandleCheckNow(const base::ListValue& args);
   void HandleDownload(const base::ListValue& args);
   void HandleShowInFolder(const base::ListValue& args);
+  void HandleRestart(const base::ListValue& args);
   void ReplyStatus(const base::ListValue& args);
 
   raw_ptr<Profile> profile_;
+  bool refreshed_auto_install_ = false;
 };
 
 }  // namespace khoj
