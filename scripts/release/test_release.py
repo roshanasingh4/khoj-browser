@@ -234,7 +234,7 @@ class SignTest(Fixture):
 class AssembleTest(unittest.TestCase):
     COMMIT = 'a' * 40
 
-    def make_build(self, root, platform, commit=None, version=VERSION):
+    def make_build(self, root, platform, commit=None, version=VERSION, safe_browsing=True):
         name = mum.PLATFORMS[platform].format(version=version)
         directory = root / platform
         directory.mkdir(parents=True)
@@ -243,7 +243,7 @@ class AssembleTest(unittest.TestCase):
         (directory / name).write_bytes(content)
         (directory / 'SHA256SUMS.txt').write_text(f'{digest}  {name}\n')
         info = {'khoj_version': version, 'chromium_version': CHROMIUM, 'platform': platform,
-                'git_commit': commit or self.COMMIT,
+                'git_commit': commit or self.COMMIT, 'safe_browsing': safe_browsing,
                 'artifact': {'name': name, 'size': len(content), 'sha256': digest}}
         (directory / 'build-info.json').write_text(json.dumps(info))
 
@@ -277,6 +277,13 @@ class AssembleTest(unittest.TestCase):
             root = Path(tmp)
             self.make_build(root / 'in', 'windows-x64')
             self.assertIn("a release needs ['windows-x64', 'macos-arm64']", self.assemble(root).stderr)
+
+    def test_rejects_build_without_safe_browsing(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self.make_build(root / 'in', 'windows-x64', safe_browsing=False)
+            self.make_build(root / 'in', 'macos-arm64')
+            self.assertIn('Safe Browsing does not work', self.assemble(root).stderr)
 
     def test_android_is_optional_and_builds_may_differ(self):
         other = 'c' * 40

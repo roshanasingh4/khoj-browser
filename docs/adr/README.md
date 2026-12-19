@@ -18,3 +18,4 @@ Each record explains one significant choice: the situation, the decision and wha
 | [0012](0012-on-device-ncert-classification.md) | Learning time is classified on the device against NCERT |
 | [0013](0013-extension-modes.md) | Extensions: allowed by default, guardian can restrict |
 | [0014](0014-android-app.md) | Khoj for Android phones and tablets |
+| [0015](0015-safe-browsing-key.md) | Safe Browsing gets its own Google API key |

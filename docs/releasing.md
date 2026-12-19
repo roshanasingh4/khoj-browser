@@ -70,6 +70,16 @@ Do this once, on a trusted computer (not in CI, not in a cloud container).
 | --- | --- | --- | --- |
 | 1 | `ReqFnyyLAJTG4CbqjyvaMhl9+Bey6bqT58qnadK7CnY=` | 0.1.0 and later | Active (created 2026-12-18) |
 
+## One-time setup: the Safe Browsing key
+
+Safe Browsing needs a Google API key ([ADR 0015](adr/0015-safe-browsing-key.md)).
+In the Google Cloud console, create a project, enable the **Safe Browsing
+API**, and create an API key restricted to that API only. Save it as the
+repository secret `KHOJ_SAFE_BROWSING_API_KEY`
+(`gh secret set KHOJ_SAFE_BROWSING_API_KEY --repo roshanasingh4/khoj-browser`,
+which reads the value from the terminal). Builds without it record
+`"safe_browsing": false`, and the release workflow refuses them.
+
 ## One-time setup: the Android signing key
 
 Do this once, on a trusted computer with `gh` signed in:
@@ -134,6 +144,9 @@ What the release workflow checks before publishing anything:
   `build-info.json`, and was built as Khoj `X.Y.Z` from one of the runs'
   commits; Windows and macOS are present, and all platforms were built from
   the same Chromium version;
+- every platform's `build-info.json` says Safe Browsing works
+  (`"safe_browsing": true`); builds without the Safe Browsing key, and
+  Android for now, are refused;
 - an Android APK is signed with Khoj's Android key, and only by the pinned
   certificate;
 - `update.json` follows the protocol (URLs, sizes, SHA-256, at most 16 KiB),

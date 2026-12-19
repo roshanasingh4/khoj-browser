@@ -16,7 +16,7 @@ Khoj is built for students. Privacy is a core design rule, not a setting.
 
 | Connection | Why | Can be turned off |
 |---|---|---|
-| Google Safe Browsing | Warns about phishing and malware. Uses hashed URL prefixes; full URLs are not sent by default. | Yes, in settings |
+| Google Safe Browsing | Warns about phishing and malware. Downloads lists of unsafe sites, and sends a short hashed prefix of an address only when it matches a list; full URLs are not sent by default. Uses Khoj's own Safe Browsing key, which works with no other Google service. Not available on Android yet. | Yes, in settings |
 | Websites you visit | Normal browsing | n/a |
 | Family filter: Cloudflare for Families (`family.cloudflare-dns.com`, 1.1.1.3) | Encrypted DNS that blocks adult and harmful sites. It receives the **names** of sites you open (for example `wikipedia.org`), not full addresses, page contents or what you type. See [Cloudflare's resolver privacy policy](https://developers.cloudflare.com/1.1.1.1/privacy/public-dns-resolver/). | Yes, in Settings → Privacy and security → Use secure DNS |
 | Your chosen search engine | Searches you make | Change the search engine |

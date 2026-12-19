@@ -30,6 +30,8 @@ jobs:
       platform: windows
       runner: windows-2022
       jobs: 4
+    secrets:
+      KHOJ_SAFE_BROWSING_API_KEY: ${{ secrets.KHOJ_SAFE_BROWSING_API_KEY }}
 
   macos:
     if: contains(fromJSON('["both","macos","all"]'), inputs.platforms)
@@ -38,6 +40,8 @@ jobs:
       platform: macos
       runner: ${{ inputs.macos_runner }}
       jobs: 3
+    secrets:
+      KHOJ_SAFE_BROWSING_API_KEY: ${{ secrets.KHOJ_SAFE_BROWSING_API_KEY }}
 
   android:
     if: contains(fromJSON('["android","all"]'), inputs.platforms)

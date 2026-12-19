@@ -67,6 +67,10 @@ def check_platform_dir(directory, version, commits):
     if info.get('git_commit') not in commits:
         fail(f'{info_path}: built from {info.get("git_commit")!r}, which is not one of the '
              f'build runs\' commits {sorted(commits)}')
+    if info.get('safe_browsing') is not True:
+        fail(f'{info_path}: Safe Browsing does not work in this {platform} build (no Safe Browsing '
+             'API key, or not supported on the platform yet); Khoj is never released without it. '
+             'See docs/adr/0015-safe-browsing-key.md.')
     artifact = info.get('artifact') or {}
     if artifact.get('name') != expected_name:
         fail(f'{info_path}: artifact is {artifact.get("name")!r}, expected {expected_name!r}')
