@@ -25,6 +25,30 @@ if (!browserPath) {
   process.exit(2);
 }
 
+// For a failed protections test: the policies the browser sees and the
+// stored SafeSearch and YouTube values, to tell a policy from a setting.
+async function safetyDiagnostics(page) {
+  const lines = [];
+  try {
+    await page.go('chrome://policy/');
+    await sleep(1000);
+    const text = await page.eval('document.body.innerText');
+    const relevant = text.split('\n').filter(
+        (l) => /SafeSearch|YouTube|No policies/i.test(l));
+    lines.push(`policy: ${JSON.stringify(relevant.slice(0, 10))}`);
+    await page.go('chrome://prefs-internals/');
+    await sleep(1000);
+    const prefs = JSON.parse(await page.eval('document.body.innerText'));
+    lines.push(`prefs: ${JSON.stringify({
+      safeSearch: prefs?.settings?.force_google_safesearch,
+      youtube: prefs?.settings?.force_youtube_restrict,
+    })}`);
+  } catch (e) {
+    lines.push(`diagnostics failed: ${e.message}`);
+  }
+  return '\n      ' + lines.join('\n      ');
+}
+
 const tests = [
   {
     name: 'New tab opens the Khoj page',
@@ -44,7 +68,8 @@ const tests = [
       const states = await page.eval(
           '[...document.querySelectorAll(".state")].map(e => e.dataset.state)');
       if (states.length !== 3 || states.some((s) => s !== 'on')) {
-        throw new Error(`protection states: ${JSON.stringify(states)}`);
+        throw new Error(`protection states: ${JSON.stringify(states)}` +
+                        await safetyDiagnostics(page));
       }
     },
   },
