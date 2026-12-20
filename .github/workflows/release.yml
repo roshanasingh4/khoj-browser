@@ -10,11 +10,18 @@ on:
     inputs:
       build_run_ids:
         description: >-
-          Run IDs of successful build workflow runs, separated by spaces. Each
-          platform must come from exactly one run; Windows and macOS are required,
-          Android is added when one of the runs built it.
+          Run IDs of finished build workflow runs, separated by spaces. Each
+          platform must come from exactly one run, and every job of that
+          platform (build stages and smoke test) must have passed. Windows and
+          macOS are required; Linux and Android are added when a run built them.
         type: string
         required: true
+      leave_out:
+        description: >-
+          Platforms to leave out of this release even if a run built them,
+          separated by spaces (windows macos linux android android-arm)
+        type: string
+        default: ""
       version:
         description: Khoj version (empty = khoj_version.txt); must match the build
         type: string
@@ -66,6 +73,7 @@ jobs:
           REPO: ${{ github.repository }}
           RUN_IDS: ${{ inputs.build_run_ids }}
           VERSION_INPUT: ${{ inputs.version }}
+          LEAVE_OUT: ${{ inputs.leave_out }}
         run: |
           set -euo pipefail
           fail() { echo "::error::$1"; exit 1; }
@@ -75,6 +83,16 @@ jobs:
           [[ "$version" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]] \
             || fail "version must be MAJOR.MINOR.PATCH, got '$version'"
           default_branch=$(gh api "repos/$REPO" --jq .default_branch)
+          declare -A left_out=()
+          read -r -a leave <<<"$LEAVE_OUT"
+          for platform in "${leave[@]}"; do
+            [[ "$platform" =~ ^(windows|macos|linux|android|android-arm)$ ]] \
+              || fail "unknown platform '$platform' in leave_out"
+            left_out[$platform]=1
+          done
+          # The separate smoke test job of each Android platform; the desktop
+          # smoke tests run inside the build's last stage.
+          declare -A smoke_job=([android]="Android smoke test" [android-arm]="Android 32-bit smoke test")
 
           commits=()
           declare -A seen=()
@@ -85,19 +103,39 @@ jobs:
             field() { jq -r "$1" <<<"$run_json"; }
             [ "$(field .path)" = ".github/workflows/build.yml" ] \
               || fail "run $run_id is a run of $(field .path), not .github/workflows/build.yml"
-            [ "$(field .status)" = completed ] && [ "$(field .conclusion)" = success ] \
-              || fail "build run $run_id is $(field .status)/$(field .conclusion); it must have succeeded"
+            [ "$(field .status)" = completed ] \
+              || fail "build run $run_id is $(field .status); wait for it to finish"
             [ "$(field .head_repository.full_name)" = "$REPO" ] \
               || fail "build run $run_id did not build this repository"
-            [ "$(field .head_branch)" = "$default_branch" ] \
-              || fail "build run $run_id built '$(field .head_branch)'; releases are built from '$default_branch'"
             commit=$(field .head_sha)
             [[ "$commit" =~ ^[0-9a-f]{40}$ ]] || fail "unexpected head SHA '$commit'"
+            # The built commit must be on the default branch (the run itself
+            # may have been started from a branch at the same commit).
+            status=$(gh api "repos/$REPO/compare/$default_branch...$commit" --jq .status)
+            [[ "$status" =~ ^(identical|behind)$ ]] \
+              || fail "build run $run_id built $commit, which is not on '$default_branch'"
+            jobs=$(gh api "repos/$REPO/actions/runs/$run_id/jobs?per_page=100" \
+              --jq '.jobs[] | [.name, (.conclusion // "none")] | @tsv')
             commits+=("$commit")
             found=0
             names=$(gh api "repos/$REPO/actions/runs/$run_id/artifacts?per_page=100" --jq '.artifacts[].name')
             for platform in windows macos android android-arm linux; do
               if grep -qx "khoj-$platform-$run_id" <<<"$names"; then
+                if [ -n "${left_out[$platform]:-}" ]; then
+                  echo "Leaving out $platform from run $run_id"
+                  continue
+                fi
+                # Every job of this platform passed (stages it did not need are skipped).
+                bad=$(awk -F'\t' -v p="$platform / " -v s="${smoke_job[$platform]:-}" \
+                  '(index($1, p) == 1 || (s != "" && $1 == s)) && $2 != "success" && $2 != "skipped" {print $1 ": " $2}' \
+                  <<<"$jobs")
+                [ -z "$bad" ] || fail "run $run_id: $platform did not pass: $(tr '\n' ';' <<<"$bad")"
+                awk -F'\t' -v j="$platform / Result" '$1 == j && $2 == "success" {ok=1} END {exit !ok}' <<<"$jobs" \
+                  || fail "run $run_id: '$platform / Result' did not succeed"
+                if [ -n "${smoke_job[$platform]:-}" ]; then
+                  awk -F'\t' -v j="${smoke_job[$platform]}" '$1 == j && $2 == "success" {ok=1} END {exit !ok}' <<<"$jobs" \
+                    || fail "run $run_id: '${smoke_job[$platform]}' did not pass"
+                fi
                 [ -z "${seen[$platform]:-}" ] \
                   || fail "both run ${seen[$platform]} and run $run_id built $platform; give only one"
                 seen[$platform]=$run_id

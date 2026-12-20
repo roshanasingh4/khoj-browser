@@ -276,6 +276,7 @@ class AssembleTest(unittest.TestCase):
             notes = (out / 'release-notes.md').read_text()
             self.assertIn(CHROMIUM, notes)
             self.assertNotIn('{{', notes)
+            self.assertIn('| Windows (x64) | `khoj-', notes)
 
     def test_rejects_wrong_commit_and_missing_platform(self):
         with tempfile.TemporaryDirectory() as tmp:

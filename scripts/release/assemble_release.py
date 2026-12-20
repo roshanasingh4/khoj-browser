@@ -85,6 +85,22 @@ def check_platform_dir(directory, version, commits):
     return platform, info, path
 
 
+# How each platform is named in the release notes' downloads table.
+PLATFORM_LABELS = {
+    'windows-x64': 'Windows (x64)',
+    'macos-arm64': 'macOS (Apple Silicon)',
+    'linux-x64': 'Linux (x64, .deb for Ubuntu and Debian)',
+    'android-arm64': 'Android (64-bit)',
+    'android-arm': 'Android (32-bit, older budget phones)',
+}
+
+
+def downloads_table(installers):
+    """Markdown rows, one per platform in the release: (platform, file name)."""
+    return '\n'.join(f'| {PLATFORM_LABELS.get(platform, platform)} | `{name}` |'
+                     for platform, name in installers)
+
+
 def render_notes(template, values):
     text = template
     for key, value in values.items():
@@ -158,6 +174,8 @@ def main():
         'CHROMIUM': chromium,
         'COMMIT': args.commit,
         'CHECKSUMS': sums.rstrip('\n'),
+        'DOWNLOADS': downloads_table((p, found[p][1].name)
+                                     for p in mum.PLATFORMS if p in found),
     })
     (args.output / 'release-notes.md').write_text(notes, encoding='utf-8', newline='\n')
     print(f'assembled {tag} (Chromium {chromium}) in {args.output}')

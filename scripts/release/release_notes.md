@@ -8,8 +8,7 @@ Khoj is an open-source, privacy-first browser for students, built on Chromium. I
 
 | Platform | File |
 | --- | --- |
-| Windows (x64) | `khoj-{{VERSION}}-windows-x64-setup.exe` |
-| macOS (Apple Silicon) | `khoj-{{VERSION}}-macos-arm64.dmg` |
+{{DOWNLOADS}}
 
 ## Opening an unsigned build
 
@@ -17,6 +16,8 @@ These builds are not yet code-signed, so your system will warn you the first tim
 
 - **Windows:** if Microsoft Defender SmartScreen says "Windows protected your PC", click **More info**, then **Run anyway**.
 - **macOS:** open the DMG and drag Khoj to Applications. The first time you open Khoj, macOS may say it cannot be opened. Either right-click (or Control-click) Khoj in Applications and choose **Open**, or go to **System Settings, Privacy & Security** and click **Open Anyway** next to the message about Khoj.
+
+- **Linux:** install the `.deb` with `sudo apt install ./khoj-{{VERSION}}-linux-x64.deb` (it is not in an app store yet).
 
 Only do this for files downloaded from this page, and check the checksums below first.
 

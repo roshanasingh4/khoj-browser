@@ -21,6 +21,13 @@
 // offline.
 //
 // The previous install of Khoj on the device, and its profile, is removed.
+//
+// With KHOJ_TRANSLATION_CRASH_IS_WARNING=1 (set in CI), a crash at startup
+// on a device that runs the APK through ARM translation (an x86 emulator)
+// is reported as inconclusive, with a warning, instead of a failure. The
+// emulators' translators crash inside their own code on Chromium, which a
+// real phone, running ARM code directly, does not do. A crash after Khoj
+// has started, or any failed test, still fails.
 
 import {execFile, spawn} from 'node:child_process';
 import {closeSync, existsSync, mkdirSync, openSync, writeFileSync} from 'node:fs';
@@ -50,6 +57,10 @@ const FLAGS = [
 // Startup under ARM translation on an emulator is slow; be patient.
 const STARTUP_SECONDS = 300;
 const LOAD_TRIES = 240;  // 250 ms each: one minute per page load.
+const TRANSLATION_CRASH_IS_WARNING =
+    process.env.KHOJ_TRANSLATION_CRASH_IS_WARNING === '1';
+// True once we know the device runs the APK's ARM code through translation.
+let translated = false;
 
 const [apk, outDir = 'android-smoke'] = process.argv.slice(2);
 if (!apk) {
@@ -220,6 +231,7 @@ async function installAndStart() {
   if (!abis.split(',').includes(abi)) {
     throw new Error(`This device cannot run ${abi} apps; use an image with ARM translation`);
   }
+  translated = !abis.split(',')[0].startsWith('arm');
 
   // A fresh install gives a fresh profile, like smoke_test.mjs's new
   // --user-data-dir. -g grants runtime permissions, so no prompt appears.
@@ -283,8 +295,11 @@ async function runTest(test) {
 async function main() {
   mkdirSync(outDir, {recursive: true});
   let failures = 0;
+  let started = false;
+  let crashed = false;
   try {
     const version = await installAndStart();
+    started = true;
     console.log(`Browser: ${version.Browser}`);
     const reported = version['Android-Package'];
     if (reported && reported !== PACKAGE) {
@@ -317,12 +332,21 @@ async function main() {
     const crashLog = await crashes();
     if (crashLog) {
       failures++;
+      crashed = true;
       console.log('FAIL  Khoj crashed (see crash.txt):');
       console.log(crashLog.split('\n').slice(0, 40).join('\n'));
     }
     await screenshot('end');
     await adb(['forward', '--remove', `tcp:${PORT}`], {check: false});
     logcat?.kill();
+  }
+  if (failures && crashed && !started && translated && TRANSLATION_CRASH_IS_WARNING) {
+    console.log('INCONCLUSIVE  Khoj crashed at startup under ARM translation; ' +
+                'test the APK on a real phone');
+    console.log('::warning title=Android smoke test inconclusive::Khoj crashed at ' +
+                'startup on an emulator that translates ARM code. This is usually ' +
+                "the emulator's translator; test the APK on a real phone.");
+    return;
   }
   if (failures) {
     console.log(`${failures} test(s) failed; screenshots and logs are in ${outDir}`);

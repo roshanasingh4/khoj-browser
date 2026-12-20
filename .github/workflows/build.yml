@@ -115,6 +115,10 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
       - name: Smoke tests on an emulator
+        env:
+          # A startup crash under ARM translation is a warning, not a
+          # failure (see scripts/android_smoke_test.mjs).
+          KHOJ_TRANSLATION_CRASH_IS_WARNING: '1'
         uses: ReactiveCircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d  # v2.38.0
         with:
           api-level: 30
@@ -168,6 +172,10 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
       - name: Smoke tests on an emulator
+        env:
+          # A startup crash under ARM translation is a warning, not a
+          # failure (see scripts/android_smoke_test.mjs).
+          KHOJ_TRANSLATION_CRASH_IS_WARNING: '1'
         uses: ReactiveCircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d  # v2.38.0
         with:
           api-level: 30

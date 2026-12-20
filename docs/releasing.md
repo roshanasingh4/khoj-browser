@@ -1,7 +1,7 @@
 # Releasing Khoj
 
 Khoj is built only on GitHub Actions (`.github/workflows/build.yml`). A
-release takes the artifacts of one finished, successful build run and
+release takes the artifacts of finished build runs whose platforms passed and
 publishes them as a GitHub Release with a signed update manifest
 (`update.json`, see [update-protocol.md](update-protocol.md)).
 
@@ -123,6 +123,8 @@ from the computer. Then put the printed certificate fingerprint in
 3. Run the **release** workflow (Actions, release, Run workflow) with:
    - `build_run_ids`: the run IDs from step 2, separated by spaces. Each
      platform must come from exactly one run;
+   - `leave_out`: platforms to leave out even though a run built them, for
+     example `android android-arm` while the APKs are untested on a phone;
    - `version`: leave empty to use `khoj_version.txt`;
    - `draft`: leave checked;
    - `critical`: only for urgent security fixes.
@@ -142,8 +144,12 @@ from the computer. Then put the printed certificate fingerprint in
 
 What the release workflow checks before publishing anything:
 
-- every run is a successful run of `build.yml` in this repository, on the
-  default branch; the release is tagged at the newest of their commits, and
+- every run is a finished run of `build.yml` in this repository whose commit
+  is on the default branch, and every job of each platform taken from it
+  passed: its build stages, its `Result` job and, for Android, its smoke test
+  job (a platform that failed must be rebuilt or left out with `leave_out`;
+  an Android startup crash under the emulator's ARM translation counts as a
+  warning, not a failure); the release is tagged at the newest of their commits, and
   each other commit must be an ancestor of it; no release or conflicting tag
   `vX.Y.Z` exists;
 - the `KHOJ_UPDATE_SIGNING_KEY` secret is set (it fails with a clear error
