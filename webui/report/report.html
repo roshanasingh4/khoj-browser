@@ -1,89 +1,118 @@
 <!doctype html>
 <!-- Copyright (c) 2026 The Khoj Authors. Use of this source code is governed by a BSD-style license. -->
-<html dir="$i18n{textdirection}" lang="$i18n{language}">
+<html dir="$i18n{textdirection}" lang="$i18n{language}" data-platform="$i18n{platform}">
 <head>
   <meta charset="utf-8">
   <meta name="color-scheme" content="light dark">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>$i18n{title}</title>
-  <link rel="stylesheet" href="khoj_base.css">
+  <link rel="stylesheet" href="khoj_settings.css">
   <link rel="stylesheet" href="report.css">
 </head>
 <body>
-  <div class="page">
-    <header class="masthead">
-      <img class="mark" src="khoj-logo.svg" alt="" width="28" height="28">
-      <span class="wordmark">$i18n{productName}</span>
-    </header>
+  <header class="cr-toolbar">
+    <button class="cr-icon-button cr-menu-button" type="button" id="khoj-menu-button"
+            aria-label="$i18n{shellMenuButton}" aria-haspopup="dialog" aria-expanded="false">
+      <span class="cr-icon i-menu" aria-hidden="true"></span>
+    </button>
+    <img class="cr-toolbar-logo" src="khoj-logo.svg" alt="" width="32" height="32">
+    <span class="cr-toolbar-title">$i18n{shellTitle}</span>
+  </header>
+  <div class="cr-container">
+    <nav class="cr-menu" id="khoj-menu" aria-label="$i18n{shellTitle}">
+      <a class="cr-nav-item" href="chrome://privacy"><span class="cr-icon i-privacy" aria-hidden="true"></span>$i18n{shellPrivacy}</a>
+      <a class="cr-nav-item" href="chrome://guardian"><span class="cr-icon i-guardian" aria-hidden="true"></span>$i18n{shellGuardian}</a>
+      <a class="cr-nav-item" href="chrome://learning"><span class="cr-icon i-learning" aria-hidden="true"></span>$i18n{shellLearning}</a>
+      <hr class="cr-menu-separator">
+      <a class="cr-nav-item" href="chrome://update"><span class="cr-icon i-update" aria-hidden="true"></span>$i18n{shellUpdate}</a>
+      <a class="cr-nav-item" href="chrome://report" aria-current="page"><span class="cr-icon i-report" aria-hidden="true"></span>$i18n{shellReport}</a>
+      <hr class="cr-menu-separator">
+      <a class="cr-nav-item" href="chrome://settings"><span class="cr-icon i-settings" aria-hidden="true"></span>$i18n{shellBrowserSettings}</a>
+    </nav>
 
     <main class="main">
-      <h1 class="title">$i18n{heading}</h1>
-      <p class="lede">$i18n{lede}</p>
+      <h1 class="cr-page-title">$i18n{heading}</h1>
+      <p class="cr-page-lede">$i18n{lede}</p>
 
-      <form class="form" id="form" novalidate aria-labelledby="describe-title">
-        <h2 id="describe-title">$i18n{describeTitle}</h2>
-        <p class="warning" id="warning">$i18n{personalWarning}</p>
-
-        <label for="summary">$i18n{summaryLabel}</label>
-        <input id="summary" type="text" maxlength="120" autocomplete="off"
-               spellcheck="true" aria-describedby="summary-hint warning">
-        <p class="hint" id="summary-hint">$i18n{summaryHint}</p>
-
-        <label for="details">$i18n{detailsLabel}</label>
-        <textarea id="details" rows="5" maxlength="2000" spellcheck="true"
-                  aria-describedby="details-hint"></textarea>
-        <p class="hint" id="details-hint">$i18n{detailsHint}</p>
-
-        <label for="steps">$i18n{stepsLabel}</label>
-        <textarea id="steps" rows="4" maxlength="2000" spellcheck="true"
-                  aria-describedby="steps-hint"></textarea>
-        <p class="hint" id="steps-hint">$i18n{stepsHint}</p>
+      <form class="cr-section form" id="form" novalidate aria-labelledby="describe-title">
+        <h2 class="cr-section-title" id="describe-title">$i18n{describeTitle}</h2>
+        <div class="cr-card">
+          <p class="cr-row inline-notice warning" id="warning">$i18n{personalWarning}</p>
+          <div class="cr-block fields">
+            <div class="cr-field">
+              <label for="summary">$i18n{summaryLabel}</label>
+              <input id="summary" type="text" maxlength="120" autocomplete="off"
+                     spellcheck="true" aria-describedby="summary-hint warning">
+              <p class="hint" id="summary-hint">$i18n{summaryHint}</p>
+            </div>
+            <div class="cr-field">
+              <label for="details">$i18n{detailsLabel}</label>
+              <textarea id="details" rows="5" maxlength="2000" spellcheck="true"
+                        aria-describedby="details-hint"></textarea>
+              <p class="hint" id="details-hint">$i18n{detailsHint}</p>
+            </div>
+            <div class="cr-field">
+              <label for="steps">$i18n{stepsLabel}</label>
+              <textarea id="steps" rows="4" maxlength="2000" spellcheck="true"
+                        aria-describedby="steps-hint"></textarea>
+              <p class="hint" id="steps-hint">$i18n{stepsHint}</p>
+            </div>
+          </div>
+        </div>
       </form>
 
-      <section class="block" aria-labelledby="preview-title">
-        <h2 id="preview-title">$i18n{previewTitle}</h2>
-        <p class="muted">$i18n{previewExplain}</p>
-        <pre class="preview" id="preview" tabindex="0" aria-labelledby="preview-title"></pre>
-
-        <div class="actions">
-          <button class="primary" type="button" id="copy">$i18n{copy}</button>
-          <button class="secondary" type="button" id="save">$i18n{save}</button>
-          <a class="secondary" id="github" href="#" target="_blank" rel="noopener noreferrer">$i18n{github}</a>
+      <section class="cr-section" aria-labelledby="preview-title">
+        <h2 class="cr-section-title" id="preview-title">$i18n{previewTitle}</h2>
+        <div class="cr-card">
+          <p class="cr-row cr-row-sub">$i18n{previewExplain}</p>
+          <div class="cr-block">
+            <pre class="preview" id="preview" tabindex="0" aria-labelledby="preview-title"></pre>
+          </div>
+          <div class="cr-block send">
+            <div class="actions cr-button-row">
+              <a class="secondary" id="github" href="#" target="_blank" rel="noopener noreferrer">$i18n{github}</a>
+              <button class="secondary" type="button" id="save">$i18n{save}</button>
+              <button class="primary" type="button" id="copy">$i18n{copy}</button>
+            </div>
+            <p class="status cr-status" id="status" role="status" aria-live="polite"></p>
+            <p class="hint">$i18n{githubExplain}</p>
+          </div>
         </div>
-        <p class="status" id="status" role="status" aria-live="polite"></p>
-        <p class="muted small">$i18n{githubExplain}</p>
       </section>
 
-      <section class="block" aria-labelledby="contents-title">
-        <h2 id="contents-title">$i18n{contentsTitle}</h2>
-        <div class="columns">
-          <div>
-            <h3>$i18n{includesTitle}</h3>
-            <ul>
-              <li>$i18n{includesVersions}</li>
-              <li>$i18n{includesFeatures}</li>
-              <li>$i18n{includesText}</li>
-            </ul>
+      <section class="cr-section" aria-labelledby="contents-title">
+        <h2 class="cr-section-title" id="contents-title">$i18n{contentsTitle}</h2>
+        <div class="cr-card">
+          <div class="cr-block columns">
+            <div>
+              <h3>$i18n{includesTitle}</h3>
+              <ul class="includes">
+                <li>$i18n{includesVersions}</li>
+                <li>$i18n{includesFeatures}</li>
+                <li>$i18n{includesText}</li>
+              </ul>
+            </div>
+            <div>
+              <h3>$i18n{neverTitle}</h3>
+              <ul class="never">
+                <li>$i18n{neverHistory}</li>
+                <li>$i18n{neverCookies}</li>
+                <li>$i18n{neverNames}</li>
+                <li>$i18n{neverDashboard}</li>
+              </ul>
+            </div>
           </div>
-          <div>
-            <h3>$i18n{neverTitle}</h3>
-            <ul>
-              <li>$i18n{neverHistory}</li>
-              <li>$i18n{neverCookies}</li>
-              <li>$i18n{neverNames}</li>
-              <li>$i18n{neverDashboard}</li>
-            </ul>
-          </div>
+          <p class="cr-row cr-row-sub">$i18n{noCrashReports}</p>
+          <a class="cr-link-row" href="chrome://privacy">
+            <span class="cr-icon i-privacy" aria-hidden="true"></span>
+            <span class="cr-row-text">$i18n{privacyLink}</span>
+          </a>
         </div>
-        <p class="muted small">$i18n{noCrashReports}</p>
       </section>
     </main>
-
-    <footer class="footer">
-      <a href="chrome://privacy">$i18n{privacyLink}</a>
-    </footer>
   </div>
   <script type="module" src="strings.m.js"></script>
+  <script type="module" src="khoj_settings.js"></script>
   <script type="module" src="report.js"></script>
 </body>
 </html>

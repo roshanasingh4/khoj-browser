@@ -1,0 +1,694 @@
+/* Copyright (c) 2026 The Khoj Authors. Use of this source code is governed by a BSD-style license. */
+/* The look of Chromium's own Settings pages (chrome://settings, Chrome
+   Refresh 2023), for every Khoj page except the new tab: the toolbar, the
+   side menu, cards with rows, and controls drawn like Chromium's
+   cr-elements. Colours are Chromium's (cr_shared_vars.css) in light and
+   dark. With ?platform=android (html[data-platform="android"]) the pages
+   follow Chrome's Android settings instead: one column, no side menu.
+   See docs/design.md. The new tab page uses khoj_base.css instead. */
+
+/* Tokens -------------------------------------------------------------- */
+:root {
+  --cr-primary-text-color: #1f1f1f;
+  --cr-secondary-text-color: #444746;
+  --cr-title-text-color: #5a5a5a;
+  --cr-link-color: #0b57d0;
+  --cr-primary: #0b57d0;              /* action buttons, toggles, radios */
+  --cr-on-primary: #ffffff;
+  --cr-tonal: #d3e3fd;                /* tonal buttons, notices */
+  --cr-on-tonal: #0842a0;
+  --cr-page-background: #ffffff;
+  --cr-card-background-color: #ffffff;
+  --cr-card-shadow: rgb(0 0 0 / 0.3) 0 1px 2px 0, rgb(0 0 0 / 0.15) 0 2px 6px 2px;
+  --cr-card-border-radius: 8px;
+  --cr-separator-color: rgb(0 0 0 / 0.06);
+  --cr-separator-line: 1px solid var(--cr-separator-color);
+  --cr-hover-background-color: rgb(31 31 31 / 0.08);
+  --cr-active-background-color: rgb(31 31 31 / 0.12);
+  --cr-focus-outline-color: #0b57d0;
+  --cr-menu-selected-background: #d3e3fd;
+  --cr-menu-selected-color: #0842a0;
+  --cr-button-border-color: #c7c7c7;
+  --cr-outline-color: #747775;        /* radio rings, field underlines */
+  --cr-input-background-color: #f0f4f9;
+  --cr-toggle-off-bar: #e3e3e3;
+  --cr-toggle-off-knob: #747775;
+  --cr-inverse-surface: #303030;      /* toasts */
+  --cr-inverse-on-surface: #f2f2f2;
+  --cr-error-color: #b3261e;
+  --cr-success-color: #146c2e;
+  --cr-toolbar-height: 56px;
+  --cr-menu-width: 266px;
+  --cr-centered-card-max-width: 680px;
+  --cr-section-padding: 20px;
+  --cr-section-min-height: 48px;
+  --cr-section-two-line-min-height: 64px;
+  --cr-mono: ui-monospace, "Cascadia Mono", "Roboto Mono", Menlo, monospace;
+  /* Chromium's own UI font on each system, then Devanagari fonts for Hindi. */
+  --cr-font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, system-ui,
+             "Nirmala UI", "Noto Sans Devanagari", "Kohinoor Devanagari", Arial,
+             sans-serif;
+  /* Small icons, drawn as masks so they take the text colour. */
+  --cr-icon-chevron: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M10 6 8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z'/></svg>");
+  --cr-icon-open: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M19 19H5V5h7V3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14c1.1 0 2-.9 2-2v-7h-2v7zM14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3h-7z'/></svg>");
+  --cr-icon-check: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z'/></svg>");
+  --cr-icon-block: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zM4 12c0-4.42 3.58-8 8-8 1.85 0 3.55.63 4.9 1.69L5.69 16.9A7.902 7.902 0 0 1 4 12zm8 8c-1.85 0-3.55-.63-4.9-1.69L18.31 7.1A7.902 7.902 0 0 1 20 12c0 4.42-3.58 8-8 8z'/></svg>");
+  --cr-icon-info: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M11 7h2v2h-2zm0 4h2v6h-2zm1-9C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z'/></svg>");
+  --cr-icon-arrow-drop-down: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='m7 10 5 5 5-5z'/></svg>");
+  --cr-icon-lock: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zM9 6c0-1.66 1.34-3 3-3s3 1.34 3 3v2H9V6zm9 14H6V10h12v10zm-6-3c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2z'/></svg>");
+  color-scheme: light dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --cr-primary-text-color: #e3e3e3;
+    --cr-secondary-text-color: #c4c7c5;
+    --cr-title-text-color: #e3e3e3;
+    --cr-link-color: #a8c7fa;
+    --cr-primary: #a8c7fa;
+    --cr-on-primary: #062e6f;
+    --cr-tonal: #004a77;
+    --cr-on-tonal: #c2e7ff;
+    --cr-page-background: #202124;
+    --cr-card-background-color: #292a2d;
+    --cr-separator-color: rgb(255 255 255 / 0.1);
+    --cr-hover-background-color: rgb(227 227 227 / 0.08);
+    --cr-active-background-color: rgb(227 227 227 / 0.12);
+    --cr-focus-outline-color: #a8c7fa;
+    --cr-menu-selected-background: #004a77;
+    --cr-menu-selected-color: #c2e7ff;
+    --cr-button-border-color: #8e918f;
+    --cr-outline-color: #8e918f;
+    --cr-input-background-color: #1f1f1f;
+    --cr-toggle-off-bar: #444746;
+    --cr-toggle-off-knob: #c4c7c5;
+    --cr-inverse-surface: #e3e3e3;
+    --cr-inverse-on-surface: #1f1f1f;
+    --cr-error-color: #f2b8b5;
+    --cr-success-color: #6dd58c;
+    }
+}
+
+/* Base ---------------------------------------------------------------- */
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { background: var(--cr-page-background); }
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--cr-page-background);
+  color: var(--cr-primary-text-color);
+  font: 400 13px/1.54 var(--cr-font);
+  overflow-x: hidden;
+}
+:lang(hi) { line-height: 1.7; }
+h1, h2, h3 { margin: 0; font-weight: 400; }
+p { margin: 0; }
+a { color: var(--cr-link-color); }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+.visually-hidden {
+  position: absolute;
+  width: 1px; height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+:focus-visible { outline: 2px solid var(--cr-focus-outline-color); outline-offset: 2px; }
+/* Headings and messages that scripts move focus to are not controls. */
+[tabindex="-1"]:focus { outline: none; }
+.mono { font-family: var(--cr-mono); font-size: 12px; overflow-wrap: anywhere; }
+
+/* Icons: a mask in the current text colour. */
+.cr-icon {
+  flex: none;
+  display: inline-block;
+  width: 20px;
+  height: 20px;
+  background-color: currentColor;
+  -webkit-mask: var(--icon) center / contain no-repeat;
+  mask: var(--icon) center / contain no-repeat;
+  forced-color-adjust: none;
+}
+.i-privacy { --icon: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M12 1 3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm7 10c0 4.52-2.98 8.69-7 9.93-4.02-1.24-7-5.41-7-9.93V6.3l7-3.11 7 3.11V11z'/></svg>"); }
+.i-guardian { --icon: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M9 13.75c-2.34 0-7 1.17-7 3.5V19h14v-1.75c0-2.33-4.66-3.5-7-3.5zM4.34 17c.84-.58 2.87-1.25 4.66-1.25s3.82.67 4.66 1.25H4.34zM9 12c1.93 0 3.5-1.57 3.5-3.5S10.93 5 9 5 5.5 6.57 5.5 8.5 7.07 12 9 12zm0-5c.83 0 1.5.67 1.5 1.5S9.83 10 9 10s-1.5-.67-1.5-1.5S8.17 7 9 7zm7.04 6.81c1.16.84 1.96 1.96 1.96 3.44V19h4v-1.75c0-2.02-3.5-3.17-5.96-3.44zM15 12c1.93 0 3.5-1.57 3.5-3.5S16.93 5 15 5c-.54 0-1.04.13-1.5.35.63.89 1 1.98 1 3.15s-.37 2.26-1 3.15c.46.22.96.35 1.5.35z'/></svg>"); }
+.i-learning { --icon: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M12 3 1 9l4 2.18v6L12 21l7-3.82v-6l2-1.09V17h2V9L12 3zm6.82 6L12 12.72 5.18 9 12 5.28 18.82 9zM17 15.99l-5 2.73-5-2.73v-3.72L12 15l5-2.73v3.72z'/></svg>"); }
+.i-update { --icon: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M21 10.12h-6.78l2.74-2.82c-2.73-2.7-7.15-2.8-9.88-.1a6.875 6.875 0 0 0 0 9.79 7.02 7.02 0 0 0 9.88 0C18.32 15.65 19 14.08 19 12.1h2c0 1.98-.88 4.55-2.64 6.29-3.51 3.48-9.21 3.48-12.72 0-3.5-3.47-3.53-9.11-.02-12.58a8.987 8.987 0 0 1 12.65 0L21 3v7.12zM12.5 8v4.25l3.5 2.08-.72 1.21L11 13V8h1.5z'/></svg>"); }
+.i-report { --icon: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='m14 6-1-2H5v17h2v-7h5l1 2h7V6h-6zm4 8h-4l-1-2H7V6h5l1 2h5v6z'/></svg>"); }
+.i-settings { --icon: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M19.43 12.98c.04-.32.07-.64.07-.98 0-.34-.03-.66-.07-.98l2.11-1.65c.19-.15.24-.42.12-.64l-2-3.46a.5.5 0 0 0-.61-.22l-2.49 1c-.52-.4-1.08-.73-1.69-.98l-.38-2.65A.488.488 0 0 0 14 2h-4c-.25 0-.46.18-.49.42l-.38 2.65c-.61.25-1.17.59-1.69.98l-2.49-1a.566.566 0 0 0-.18-.03c-.17 0-.34.09-.43.25l-2 3.46c-.13.22-.07.49.12.64l2.11 1.65c-.04.32-.07.65-.07.98s.03.66.07.98l-2.11 1.65c-.19.15-.24.42-.12.64l2 3.46a.5.5 0 0 0 .61.22l2.49-1c.52.4 1.08.73 1.69.98l.38 2.65c.03.24.24.42.49.42h4c.25 0 .46-.18.49-.42l.38-2.65c.61-.25 1.17-.59 1.69-.98l2.49 1c.06.02.12.03.18.03.17 0 .34-.09.43-.25l2-3.46c.12-.22.07-.49-.12-.64l-2.11-1.65zm-1.98-1.71c.04.31.05.52.05.73 0 .21-.02.43-.05.73l-.14 1.13.89.7 1.08.84-.7 1.21-1.27-.51-1.04-.42-.9.68c-.43.32-.84.56-1.25.73l-1.06.43-.16 1.13-.2 1.35h-1.4l-.19-1.35-.16-1.13-1.06-.43c-.43-.18-.83-.41-1.23-.71l-.91-.7-1.06.43-1.27.51-.7-1.21 1.08-.84.89-.7-.14-1.13c-.03-.31-.05-.54-.05-.74s.02-.43.05-.73l.14-1.13-.89-.7-1.08-.84.7-1.21 1.27.51 1.04.42.9-.68c.43-.32.84-.56 1.25-.73l1.06-.43.16-1.13.2-1.35h1.39l.19 1.35.16 1.13 1.06.43c.43.18.83.41 1.23.71l.91.7 1.06-.43 1.27-.51.7 1.21-1.07.85-.89.7.14 1.13zM12 8c-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4-1.79-4-4-4zm0 6c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2z'/></svg>"); }
+.i-menu { --icon: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z'/></svg>"); }
+.i-open { --icon: var(--cr-icon-open); }
+.i-chevron { --icon: var(--cr-icon-chevron); }
+.i-check { --icon: var(--cr-icon-check); }
+.i-block { --icon: var(--cr-icon-block); }
+.i-info { --icon: var(--cr-icon-info); }
+.i-lock { --icon: var(--cr-icon-lock); }
+:dir(rtl) .i-chevron { transform: scaleX(-1); }
+
+/* Page frame: toolbar, side menu and the centred column ---------------- */
+.cr-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: var(--cr-toolbar-height);
+  padding-inline: 8px 16px;
+  background: var(--cr-page-background);
+}
+.cr-toolbar-logo { flex: none; width: 32px; height: 32px; margin-inline: 8px 12px; }
+.cr-toolbar-title {
+  min-width: 0;
+  overflow: hidden;
+  font-size: 22px;
+  font-weight: 400;
+  line-height: 1.3;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--cr-primary-text-color);
+}
+
+.cr-icon-button {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--cr-secondary-text-color);
+}
+.cr-icon-button:hover { background: var(--cr-hover-background-color); }
+.cr-icon-button .cr-icon { width: 24px; height: 24px; }
+.cr-menu-button { display: none; }
+
+.cr-container {
+  display: grid;
+  grid-template-columns: var(--cr-menu-width) minmax(16px, 0.5fr) minmax(0, var(--cr-centered-card-max-width)) minmax(16px, 1fr);
+  align-items: start;
+}
+.cr-container > .main { grid-column: 3; min-width: 0; padding-bottom: 64px; }
+
+/* The side menu, as settings-menu: icon and label rows, the current page
+   in a pill. */
+.cr-menu {
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 8px 0 16px;
+}
+.cr-nav-item {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  min-height: 40px;
+  margin-inline-end: 2px;
+  padding: 8px 16px 8px 23px;
+  border-start-end-radius: 100px;
+  border-end-end-radius: 100px;
+  color: var(--cr-primary-text-color);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.3;
+  text-decoration: none;
+}
+.cr-nav-item:hover { background: var(--cr-hover-background-color); }
+.cr-nav-item[aria-current="page"] { background: var(--cr-menu-selected-background); color: var(--cr-menu-selected-color); }
+.cr-nav-item:focus-visible { outline-offset: -2px; }
+.cr-nav-item .i-open { width: 16px; height: 16px; margin-inline-start: -8px; color: var(--cr-secondary-text-color); }
+.cr-nav-item[aria-current="page"] .i-open { color: inherit; }
+.cr-menu-separator { height: 1px; margin: 8px 0; border: 0; background: var(--cr-separator-color); }
+
+/* The drawer that holds the menu in narrow windows (cr-drawer). */
+.cr-drawer {
+  position: fixed;
+  inset: 0 auto 0 0;
+  width: min(var(--cr-menu-width), 85vw);
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: var(--cr-card-background-color);
+  color: var(--cr-primary-text-color);
+  box-shadow: var(--cr-card-shadow);
+}
+.cr-drawer:dir(rtl) { inset: 0 0 0 auto; }
+.cr-drawer::backdrop { background: rgb(0 0 0 / 0.32); }
+.cr-drawer-header {
+  display: flex;
+  align-items: center;
+  height: var(--cr-toolbar-height);
+  padding-inline: 16px;
+  font-size: 22px;
+}
+.cr-drawer-header .cr-toolbar-logo { margin-inline: 0 12px; }
+.cr-drawer .cr-menu { position: static; padding-top: 0; }
+
+/* Page heading and text ------------------------------------------------ */
+/* The page title, as the heading over the first card in Settings. */
+.cr-page-title {
+  margin: 20px 0 4px;
+  padding-top: 8px;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.5;
+  color: var(--cr-primary-text-color);
+  overflow-wrap: anywhere;
+}
+.cr-page-lede { margin: 0 0 16px; color: var(--cr-secondary-text-color); max-width: 70ch; }
+/* Each group of settings: its heading over a card, as settings-section. */
+.cr-section { margin-top: 28px; min-width: 0; }
+.cr-section-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 12px;
+  padding-inline: 0;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.5;
+  color: var(--cr-title-text-color);
+}
+.cr-secondary { color: var(--cr-secondary-text-color); }
+.hint { color: var(--cr-secondary-text-color); font-size: 12px; }
+.error { color: var(--cr-error-color); font-weight: 500; }
+.muted { color: var(--cr-secondary-text-color); }
+
+/* Cards and rows (cr-card, cr-row, cr-link-row) ------------------------ */
+.cr-card {
+  min-width: 0;
+  border-radius: var(--cr-card-border-radius);
+  background: var(--cr-card-background-color);
+  box-shadow: var(--cr-card-shadow);
+}
+.cr-card + .cr-card { margin-top: 16px; }
+.cr-row {
+  display: flex;
+  align-items: center;
+  gap: 8px 20px;
+  min-height: var(--cr-section-min-height);
+  padding: 12px var(--cr-section-padding);
+  min-width: 0;
+}
+/* Rows in a card are separated by a thin line. */
+.cr-card > * + * { border-top: var(--cr-separator-line); }
+.cr-row.two-line { min-height: var(--cr-section-two-line-min-height); }
+.cr-row-text { flex: 1 1 auto; display: grid; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
+.cr-row-label { color: var(--cr-primary-text-color); }
+.cr-row-sub { color: var(--cr-secondary-text-color); }
+.cr-row > .cr-icon { color: var(--cr-secondary-text-color); }
+/* A part of a card that is not a single row: a form, a list, a chart. */
+.cr-block { padding: 16px var(--cr-section-padding); min-width: 0; }
+/* The card's header row, as "Google Chrome" on About Chrome. */
+.cr-card-header { min-height: 64px; font-size: 18px; }
+.cr-card-header img { width: 28px; height: 28px; }
+label.cr-row { cursor: pointer; }
+label.cr-row:has(input:disabled) { cursor: default; }
+
+.cr-link-row {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  min-height: var(--cr-section-min-height);
+  padding: 12px var(--cr-section-padding);
+  color: var(--cr-primary-text-color);
+  text-decoration: none;
+}
+.cr-link-row:hover { background: var(--cr-hover-background-color); }
+.cr-link-row:focus-visible { outline-offset: -2px; }
+.cr-link-row .cr-row-text { flex: 1 1 auto; }
+.cr-link-row > .cr-icon { color: var(--cr-secondary-text-color); }
+.cr-link-row::after {
+  content: "";
+  flex: none;
+  width: 20px;
+  height: 20px;
+  background-color: var(--cr-secondary-text-color);
+  -webkit-mask: var(--cr-icon-chevron) center / contain no-repeat;
+  mask: var(--cr-icon-chevron) center / contain no-repeat;
+}
+.cr-link-row[target="_blank"]::after, .cr-link-row.external::after {
+  -webkit-mask-image: var(--cr-icon-open);
+  mask-image: var(--cr-icon-open);
+}
+:dir(rtl) .cr-link-row::after { transform: scaleX(-1); }
+.cr-card > :first-child.cr-link-row:hover { border-start-start-radius: inherit; border-start-end-radius: inherit; }
+.cr-card > :last-child.cr-link-row:hover { border-end-start-radius: inherit; border-end-end-radius: inherit; }
+
+/* A list of short points inside a card, one per row. */
+.cr-list { margin: 0; padding: 0; list-style: none; }
+.cr-list > li {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 12px var(--cr-section-padding);
+  color: var(--cr-primary-text-color);
+  overflow-wrap: anywhere;
+}
+.cr-list > li + li { border-top: var(--cr-separator-line); }
+.cr-list > li::before {
+  content: "";
+  flex: none;
+  width: 20px;
+  height: 20px;
+  background-color: var(--cr-secondary-text-color);
+  -webkit-mask: var(--bullet, var(--cr-icon-info)) center / contain no-repeat;
+  mask: var(--bullet, var(--cr-icon-info)) center / contain no-repeat;
+}
+
+/* A notice inside or above a card, as Settings' managed-by row. */
+.cr-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px 16px;
+  border-radius: var(--cr-card-border-radius);
+  background: var(--cr-tonal);
+  color: var(--cr-on-tonal);
+}
+.cr-notice::before {
+  content: "";
+  flex: none;
+  width: 20px;
+  height: 20px;
+  background-color: currentColor;
+  -webkit-mask: var(--cr-icon-info) center / contain no-repeat;
+  mask: var(--cr-icon-info) center / contain no-repeat;
+}
+
+/* A notice as one row of a card. */
+.cr-row.inline-notice { gap: 12px; align-items: flex-start; color: var(--cr-primary-text-color); }
+.cr-row.inline-notice::before {
+  content: "";
+  flex: none;
+  width: 20px;
+  height: 20px;
+  background-color: var(--cr-link-color);
+  -webkit-mask: var(--cr-icon-info) center / contain no-repeat;
+  mask: var(--cr-icon-info) center / contain no-repeat;
+}
+
+/* Buttons (cr-button) ------------------------------------------------- */
+.primary, .secondary, .tonal, .text {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 8px 16px;
+  border: 1px solid transparent;
+  border-radius: 100px;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 18px;
+  text-align: center;
+  text-decoration: none;
+  white-space: normal;
+  cursor: pointer;
+  transition: background-color 120ms, box-shadow 120ms;
+}
+/* Action button: filled with the primary colour. */
+.primary { background: var(--cr-primary); color: var(--cr-on-primary); }
+.primary:hover { box-shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 1px 3px 1px rgb(0 0 0 / 0.15); background: color-mix(in srgb, var(--cr-primary), var(--cr-on-primary) 8%); }
+/* Default button: outlined. */
+.secondary { border-color: var(--cr-button-border-color); background: transparent; color: var(--cr-link-color); }
+.secondary:hover { background: var(--cr-hover-background-color); }
+.tonal { background: var(--cr-tonal); color: var(--cr-on-tonal); }
+.tonal:hover { background: color-mix(in srgb, var(--cr-tonal), var(--cr-on-tonal) 8%); }
+.text { padding-inline: 12px; background: transparent; color: var(--cr-link-color); }
+.text:hover { background: var(--cr-hover-background-color); }
+.text.danger, .secondary.danger { color: var(--cr-error-color); }
+.primary:disabled, .secondary:disabled, .tonal:disabled, .text:disabled {
+  opacity: 0.38;
+  box-shadow: none;
+  cursor: default;
+}
+.primary:active:not(:disabled) { background: color-mix(in srgb, var(--cr-primary), var(--cr-on-primary) 12%); }
+.secondary:active:not(:disabled), .text:active:not(:disabled) { background: var(--cr-active-background-color); }
+/* A row of buttons, the main one last, as in Settings' dialogs. */
+.cr-button-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; }
+
+/* Toggle (cr-toggle): a checkbox with role="switch". ------------------- */
+.cr-toggle {
+  appearance: none;
+  position: relative;
+  flex: none;
+  width: 26px;
+  height: 16px;
+  margin: 0;
+  border: 2px solid var(--cr-toggle-off-knob);
+  border-radius: 8px;
+  background: var(--cr-toggle-off-bar);
+  cursor: pointer;
+  transition: background-color 100ms;
+}
+.cr-toggle::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  inset-inline-start: 2px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--cr-toggle-off-knob);
+  transition: inset-inline-start 100ms, width 100ms, height 100ms, top 100ms;
+}
+.cr-toggle:checked { border-color: var(--cr-primary); background: var(--cr-primary); }
+.cr-toggle:checked::after { top: 1px; inset-inline-start: 11px; width: 10px; height: 10px; background: var(--cr-on-primary); }
+.cr-toggle:disabled { opacity: 0.38; cursor: default; }
+.cr-toggle:focus-visible { outline-offset: 3px; }
+
+/* Radio (cr-radio-button) and checkbox (cr-checkbox) ------------------ */
+.cr-radio {
+  appearance: none;
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin: 2px 0 0;
+  border: 2px solid var(--cr-outline-color);
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+}
+.cr-radio:checked { border-color: var(--cr-primary); background: radial-gradient(circle, var(--cr-primary) 0 3.5px, transparent 4px); }
+.cr-radio:focus-visible { outline-offset: 3px; }
+.cr-checkbox {
+  appearance: none;
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  border: 2px solid var(--cr-outline-color);
+  border-radius: 2px;
+  background: transparent;
+  cursor: pointer;
+}
+.cr-checkbox:checked { border-color: var(--cr-primary); background: var(--cr-primary); }
+.cr-checkbox:checked::after {
+  content: "";
+  width: 12px;
+  height: 12px;
+  background: var(--cr-on-primary);
+  -webkit-mask: var(--cr-icon-check) center / contain no-repeat;
+  mask: var(--cr-icon-check) center / contain no-repeat;
+}
+.cr-checkbox:focus-visible { outline-offset: 3px; }
+/* A radio choice row: the radio, then its label and explanation. */
+.cr-radio-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 20px;
+  padding: 12px var(--cr-section-padding);
+  cursor: pointer;
+}
+.cr-radio-row + .cr-radio-row { border-top: var(--cr-separator-line); }
+.cr-checkbox-row { display: inline-flex; align-items: center; gap: 16px; cursor: pointer; }
+
+/* Fields (cr-input, md-select) ---------------------------------------- */
+.cr-field { display: grid; gap: 4px; min-width: 0; }
+.cr-field-label, .cr-field > label { color: var(--cr-secondary-text-color); font-size: 12px; font-weight: 500; }
+input[type="text"], input[type="password"], input[type="url"], input[type="number"],
+input:not([type]), select, textarea {
+  min-width: 0;
+  max-width: 100%;
+  min-height: 36px;
+  padding: 6px 8px;
+  border: 0;
+  border-bottom: 1px solid var(--cr-outline-color);
+  border-radius: 4px 4px 0 0;
+  background: var(--cr-input-background-color);
+  color: var(--cr-primary-text-color);
+  font-size: 13px;
+  line-height: 20px;
+}
+textarea { resize: vertical; }
+input[aria-invalid="true"], textarea[aria-invalid="true"] { border-bottom-color: var(--cr-error-color); box-shadow: inset 0 -1px 0 var(--cr-error-color); }
+/* Focus: the underline turns the primary colour and thickens, as cr-input. */
+input:is([type="text"], [type="password"], [type="url"], [type="number"], :not([type])):focus-visible,
+select:focus-visible, textarea:focus-visible {
+  outline: none;
+  border-bottom-color: var(--cr-primary);
+  box-shadow: inset 0 -2px 0 var(--cr-primary);
+}
+/* Selects keep Chromium's own drop-down arrow. */
+select { padding-inline-end: 4px; cursor: pointer; }
+
+/* Status and messages ------------------------------------------------- */
+/* Toast (cr-toast): bottom start corner; fades out by itself. Showing it
+   again (hidden, then shown) starts it over. Toasts also carry the class
+   "popover", which tells scripts/a11y_check.mjs that they float over the
+   page. */
+.cr-toast {
+  position: fixed;
+  inset-inline-start: 24px;
+  bottom: 24px;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: min(560px, calc(100vw - 48px));
+  min-height: 48px;
+  margin: 0;
+  padding: 12px 24px 12px 16px;
+  border-radius: 8px;
+  background: var(--cr-inverse-surface);
+  color: var(--cr-inverse-on-surface);
+  font-weight: 400;
+  box-shadow: 0 2px 6px 2px rgb(0 0 0 / 0.15), 0 1px 2px rgb(0 0 0 / 0.3);
+  animation: cr-toast 6s ease forwards;
+  pointer-events: none;
+}
+.cr-toast::before {
+  content: "";
+  flex: none;
+  width: 20px;
+  height: 20px;
+  background-color: currentColor;
+  -webkit-mask: var(--cr-icon-check) center / contain no-repeat;
+  mask: var(--cr-icon-check) center / contain no-repeat;
+}
+@keyframes cr-toast {
+  0% { opacity: 0; transform: translateY(8px); }
+  4%, 88% { opacity: 1; transform: none; }
+  100% { opacity: 0; visibility: hidden; }
+}
+/* An inline confirmation under a control. */
+.cr-status { display: flex; align-items: center; gap: 8px; color: var(--cr-success-color); font-weight: 500; }
+.cr-status::before {
+  content: "";
+  flex: none;
+  width: 18px;
+  height: 18px;
+  background-color: currentColor;
+  -webkit-mask: var(--cr-icon-check) center / contain no-repeat;
+  mask: var(--cr-icon-check) center / contain no-repeat;
+}
+.cr-status:empty { display: none; }
+
+/* Spinner (paper-spinner-lite). */
+.cr-spinner {
+  width: 20px;
+  height: 20px;
+  border: 2.5px solid transparent;
+  border-top-color: var(--cr-primary);
+  border-inline-end-color: var(--cr-primary);
+  border-radius: 50%;
+  animation: cr-spin 1s linear infinite;
+}
+@keyframes cr-spin { to { transform: rotate(360deg); } }
+
+/* Progress bar (cr-progress). */
+.cr-progress { height: 4px; border-radius: 2px; background: var(--cr-tonal); overflow: hidden; }
+.cr-progress > * { height: 100%; width: 0; border-radius: 2px; background: var(--cr-primary); transition: width 300ms; }
+
+/* Expandable details, as cr-expand-button. */
+details.cr-expand > summary {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  min-height: var(--cr-section-min-height);
+  padding: 12px var(--cr-section-padding);
+  list-style: none;
+  cursor: pointer;
+}
+details.cr-expand > summary::-webkit-details-marker { display: none; }
+details.cr-expand > summary::after {
+  content: "";
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin-inline-start: auto;
+  background-color: var(--cr-secondary-text-color);
+  -webkit-mask: var(--cr-icon-arrow-drop-down) center / contain no-repeat;
+  mask: var(--cr-icon-arrow-drop-down) center / contain no-repeat;
+  transition: transform 150ms;
+}
+details.cr-expand[open] > summary::after { transform: rotate(180deg); }
+details.cr-expand > summary:hover { background: var(--cr-hover-background-color); }
+details.cr-expand > summary:focus-visible { outline-offset: -2px; }
+
+/* The footer under the last card. */
+.cr-footer { display: flex; flex-wrap: wrap; gap: 8px 24px; margin-top: 28px; color: var(--cr-secondary-text-color); }
+
+/* Narrow windows: the menu moves into a drawer ------------------------- */
+@media (max-width: 900px) {
+  .cr-menu-button { display: inline-grid; }
+  .cr-toolbar-logo { margin-inline-start: 4px; }
+  .cr-container { display: block; padding-inline: 16px; }
+  .cr-container > .cr-menu { display: none; }
+  .cr-container > .main { max-width: var(--cr-centered-card-max-width); margin-inline: auto; }
+}
+@media (max-width: 480px) {
+  .cr-row { padding-inline: 16px; }
+  .cr-link-row, .cr-list > li, .cr-block, .cr-radio-row, details.cr-expand > summary { padding-inline: 16px; }
+  .cr-container { padding-inline: 8px; }
+  .cr-toast { inset-inline: 8px; bottom: 8px; max-width: none; }
+}
+
+/* Android: Chrome's Android settings. One column, no side menu, no
+   floating cards; categories headed in the primary colour. */
+html[data-platform="android"] body { background: var(--cr-page-background); }
+html[data-platform="android"] .cr-toolbar,
+html[data-platform="android"] .cr-container > .cr-menu { display: none; }
+html[data-platform="android"] .cr-container { display: block; padding: 0; }
+html[data-platform="android"] .cr-container > .main { max-width: none; padding-bottom: 32px; }
+html[data-platform="android"] .cr-page-title { margin: 0; padding: 20px 16px 4px; font-size: 22px; line-height: 1.35; }
+html[data-platform="android"] .cr-page-lede { padding-inline: 16px; }
+html[data-platform="android"] .cr-section { margin-top: 16px; }
+html[data-platform="android"] .cr-section-title { margin: 0; padding: 12px 16px 4px; color: var(--cr-link-color); font-size: 14px; }
+html[data-platform="android"] .cr-card { border-radius: 0; box-shadow: none; background: transparent; }
+html[data-platform="android"] .cr-row,
+html[data-platform="android"] .cr-link-row,
+html[data-platform="android"] .cr-block,
+html[data-platform="android"] .cr-list > li,
+html[data-platform="android"] .cr-radio-row,
+html[data-platform="android"] details.cr-expand > summary { padding-inline: 16px; }
+html[data-platform="android"] .cr-row { min-height: 56px; }
+html[data-platform="android"] .cr-card > * + *,
+html[data-platform="android"] .cr-list > li + li,
+html[data-platform="android"] .cr-radio-row + .cr-radio-row { border-top-color: transparent; }
+html[data-platform="android"] .cr-notice { margin-inline: 16px; }
+html[data-platform="android"] .cr-footer { padding-inline: 16px; }
+html[data-platform="android"] .cr-toast { inset-inline: 8px; bottom: 8px; max-width: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; }
+  /* Nothing moves: the spinner holds still and the toast stays put. */
+  .cr-spinner, .cr-toast { animation: none; }
+}
+@media (forced-colors: active) {
+  .cr-card, .cr-notice, .cr-toast { border: 1px solid CanvasText; }
+  .cr-nav-item[aria-current="page"] { outline: 2px solid Highlight; outline-offset: -2px; }
+  .primary, .secondary, .tonal, .text { border-color: ButtonText; }
+  .cr-toggle, .cr-radio, .cr-checkbox { forced-color-adjust: none; border-color: ButtonText; background: Canvas; }
+  .cr-toggle::after { background: ButtonText; }
+  .cr-toggle:checked, .cr-checkbox:checked { background: Highlight; border-color: Highlight; }
+  .cr-toggle:checked::after { background: Canvas; }
+  .cr-radio:checked { border-color: Highlight; background: radial-gradient(circle, Highlight 0 3.5px, Canvas 4px); }
+  .cr-icon, .cr-list > li::before, .cr-row.inline-notice::before, .cr-link-row::after, .cr-notice::before, .cr-status::before { background-color: CanvasText; }
+}

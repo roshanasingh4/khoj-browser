@@ -1,88 +1,61 @@
 /* Copyright (c) 2026 The Khoj Authors. Use of this source code is governed by a BSD-style license. */
+/* khoj://privacy: each part of the ledger is a Settings card, one row for
+   each thing Khoj does, with its on or off state at the end. */
 
-.page {
-  grid-template-rows: auto 1fr auto;
-  width: min(800px, 100% - 40px);
+.ledger { margin: 0; }
+.ledger .row {
+  position: relative;
+  display: block;
+  padding-block: 14px;
 }
-.main { padding-block: 5vh 48px; }
+.ledger dt { font-weight: 400; overflow-wrap: anywhere; }
+.ledger dd { margin: 2px 0 0; color: var(--cr-secondary-text-color); overflow-wrap: anywhere; }
+.ledger dd p + p { margin-top: 4px; }
+.ledger .row:has(.state) dt { padding-inline-end: 96px; }
 
-.block { margin-top: 44px; }
-.block h2 { margin: 0 0 14px; font: 600 var(--step-1)/1.3 var(--font-display); color: var(--text); }
-
-/* Each connection or protection is one row on a single panel. */
-.ledger {
-  margin: 0;
-  padding: 0 clamp(16px, 3vw, 24px);
-  border-radius: var(--radius-lg);
-  background: var(--surface);
-  box-shadow: 0 0 0 1px var(--line), var(--shadow);
-}
-.row {
-  display: grid;
-  grid-template-columns: minmax(150px, 220px) minmax(0, 1fr);
-  gap: 6px 32px;
-  padding: 18px 0;
-  border-bottom: 1px solid var(--line);
-}
-.row:last-child { border-bottom: 0; }
-.row dt { font-weight: 600; color: var(--text); }
-.row dd { margin: 0; color: var(--text-2); max-width: 60ch; }
-.row dd p { margin: 0; }
-.row .control { margin-top: 6px; font-weight: 600; }
-
-.never {
-  list-style: none;
-  margin: 0;
-  padding: 20px clamp(16px, 3vw, 24px);
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr));
-  gap: 12px 28px;
-  border-radius: var(--radius-lg);
-  background: var(--surface);
-  box-shadow: 0 0 0 1px var(--line), var(--shadow);
-}
-.never li { position: relative; padding-inline-start: 28px; color: var(--text); }
-/* A small "no" mark: a ring with a slash. */
-.never li::before {
-  content: "";
+/* On or off, at the end of the row, as a toggle's state reads in Settings. */
+.ledger .state {
   position: absolute;
-  inset-inline-start: 0;
-  top: 0.3em;
-  width: 16px;
-  height: 16px;
-  border-radius: 50%;
-  border: 1.5px solid var(--accent-ink);
-  background: linear-gradient(45deg, transparent 44%, var(--accent-ink) 44%, var(--accent-ink) 56%, transparent 56%);
-}
-
-.status { display: flex; align-items: center; gap: 10px; margin: 0; font-weight: 600; }
-.dot { width: 10px; height: 10px; border-radius: 50%; background: var(--success); }
-.muted { color: var(--text-2); max-width: 60ch; }
-
-/* On or off, with a dot that is filled only when on. */
-.state {
+  top: 14px;
+  inset-inline-end: var(--cr-section-padding);
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  margin: 0 0 4px !important;
-  font-weight: 600;
-  color: var(--text);
+  gap: 6px;
+  margin: 0;
+  color: var(--cr-success-color);
+  font-weight: 500;
 }
-.state::before {
+.ledger .state::before {
   content: "";
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: var(--success);
+  width: 18px;
+  height: 18px;
+  background-color: currentColor;
+  -webkit-mask: var(--cr-icon-check) center / contain no-repeat;
+  mask: var(--cr-icon-check) center / contain no-repeat;
 }
-.state[data-state="off"]::before { background: transparent; border: 1.5px solid var(--text-2); }
-
-.footer { display: flex; flex-wrap: wrap; gap: 8px 24px; padding-block: 24px 28px; font-size: var(--step--1); }
-.footer a { font-weight: 600; }
-
-@media (max-width: 600px) {
-  .row { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+.ledger .state[data-state="off"] { color: var(--cr-secondary-text-color); }
+.ledger .state[data-state="off"]::before {
+  -webkit-mask-image: var(--cr-icon-block);
+  mask-image: var(--cr-icon-block);
 }
+
+/* Where to change it: a link, as Settings' "Learn more" links. */
+.ledger .control { margin-top: 6px; }
+.ledger .control a { font-weight: 500; text-decoration: none; }
+.ledger .control a:hover { text-decoration: underline; }
+
+.never > li::before { --bullet: var(--cr-icon-block); }
+
+.managed { align-items: flex-start; }
+.managed .cr-icon { margin-top: 1px; }
+.managed .status { font-weight: 500; }
+
+@media (max-width: 480px) {
+  .ledger .row { padding-inline: 16px; }
+  .ledger .state { inset-inline-end: 16px; }
+}
+html[data-platform="android"] .ledger .row { padding-inline: 16px; }
+html[data-platform="android"] .ledger .state { inset-inline-end: 16px; }
 @media (forced-colors: active) {
-  .ledger, .never { border: 1px solid CanvasText; }
+  .ledger .state::before { background-color: CanvasText; }
 }

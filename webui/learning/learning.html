@@ -1,26 +1,40 @@
 <!doctype html>
 <!-- Copyright (c) 2026 The Khoj Authors. Use of this source code is governed by a BSD-style license. -->
-<html dir="$i18n{textdirection}" lang="$i18n{language}">
+<html dir="$i18n{textdirection}" lang="$i18n{language}" data-platform="$i18n{platform}">
 <head>
   <meta charset="utf-8">
   <meta name="color-scheme" content="light dark">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>$i18n{title}</title>
-  <link rel="stylesheet" href="khoj_base.css">
+  <link rel="stylesheet" href="khoj_settings.css">
   <link rel="stylesheet" href="learning.css">
 </head>
 <body>
-  <div class="page">
-    <header class="masthead">
-      <img class="mark" src="khoj-logo.svg" alt="" width="28" height="28">
-      <span class="wordmark">$i18n{productName}</span>
-    </header>
+  <header class="cr-toolbar">
+    <button class="cr-icon-button cr-menu-button" type="button" id="khoj-menu-button"
+            aria-label="$i18n{shellMenuButton}" aria-haspopup="dialog" aria-expanded="false">
+      <span class="cr-icon i-menu" aria-hidden="true"></span>
+    </button>
+    <img class="cr-toolbar-logo" src="khoj-logo.svg" alt="" width="32" height="32">
+    <span class="cr-toolbar-title">$i18n{shellTitle}</span>
+  </header>
+  <div class="cr-container">
+    <nav class="cr-menu" id="khoj-menu" aria-label="$i18n{shellTitle}">
+      <a class="cr-nav-item" href="chrome://privacy"><span class="cr-icon i-privacy" aria-hidden="true"></span>$i18n{shellPrivacy}</a>
+      <a class="cr-nav-item" href="chrome://guardian"><span class="cr-icon i-guardian" aria-hidden="true"></span>$i18n{shellGuardian}</a>
+      <a class="cr-nav-item" href="chrome://learning" aria-current="page"><span class="cr-icon i-learning" aria-hidden="true"></span>$i18n{shellLearning}</a>
+      <hr class="cr-menu-separator">
+      <a class="cr-nav-item" href="chrome://update"><span class="cr-icon i-update" aria-hidden="true"></span>$i18n{shellUpdate}</a>
+      <a class="cr-nav-item" href="chrome://report"><span class="cr-icon i-report" aria-hidden="true"></span>$i18n{shellReport}</a>
+      <hr class="cr-menu-separator">
+      <a class="cr-nav-item" href="chrome://settings"><span class="cr-icon i-settings" aria-hidden="true"></span>$i18n{shellBrowserSettings}</a>
+    </nav>
 
     <main class="main">
       <div class="heading-row">
-        <div>
-          <h1 class="title">$i18n{heading}</h1>
-          <p class="lede">$i18n{lede}</p>
+        <div class="heading-text">
+          <h1 class="cr-page-title">$i18n{heading}</h1>
+          <p class="cr-page-lede">$i18n{lede}</p>
         </div>
         <div class="range" role="group" aria-label="$i18n{rangeLabel}">
           <button type="button" data-days="7" aria-pressed="true">$i18n{range7}</button>
@@ -28,22 +42,26 @@
         </div>
       </div>
 
-      <p class="sharing" id="sharing" data-linked="false"></p>
+      <p class="cr-notice sharing" id="sharing" data-linked="false"></p>
 
       <!-- Today's time on sites that are not learning sites, when a guardian
            or school set a daily limit. -->
-      <div class="time-today" id="time-today" hidden>
-        <p class="time-today-text" id="time-today-text"></p>
-        <div class="time-track" aria-hidden="true"><span class="time-fill" id="time-fill"></span></div>
+      <div class="cr-card time-today" id="time-today" hidden>
+        <div class="cr-block">
+          <p class="time-today-text" id="time-today-text"></p>
+          <div class="time-track cr-progress" aria-hidden="true"><span class="time-fill" id="time-fill"></span></div>
+        </div>
       </div>
 
-      <section class="empty" id="empty" hidden>
-        <h2>$i18n{emptyTitle}</h2>
-        <p>$i18n{emptyExplain}</p>
+      <section class="cr-card empty" id="empty" hidden>
+        <div class="cr-block">
+          <h2>$i18n{emptyTitle}</h2>
+          <p>$i18n{emptyExplain}</p>
+        </div>
       </section>
 
       <div id="content" hidden>
-        <section class="stats" aria-label="$i18n{summaryLabel}">
+        <section class="cr-card stats" aria-label="$i18n{summaryLabel}">
           <div class="stat">
             <span class="stat-label">$i18n{statTotal}</span>
             <span class="stat-value" id="stat-total"></span>
@@ -58,49 +76,66 @@
           </div>
         </section>
 
-        <section class="block" aria-labelledby="daily-title">
-          <h2 id="daily-title">$i18n{dailyTitle}</h2>
-          <div class="chart" id="daily-chart" role="img"></div>
+        <section class="cr-section" aria-labelledby="daily-title">
+          <h2 class="cr-section-title" id="daily-title">$i18n{dailyTitle}</h2>
+          <div class="cr-card">
+            <div class="cr-block">
+              <div class="chart" id="daily-chart" role="img"></div>
+            </div>
+          </div>
         </section>
 
         <div class="columns">
-          <section class="block" aria-labelledby="subjects-title">
-            <h2 id="subjects-title">$i18n{subjectsTitle}</h2>
-            <ul class="bars" id="subjects"></ul>
+          <section class="cr-section" aria-labelledby="subjects-title">
+            <h2 class="cr-section-title" id="subjects-title">$i18n{subjectsTitle}</h2>
+            <div class="cr-card">
+              <ul class="bars" id="subjects"></ul>
+            </div>
           </section>
-          <section class="block" aria-labelledby="topics-title">
-            <h2 id="topics-title">$i18n{topicsTitle}</h2>
-            <ul class="topics" id="topics"></ul>
-            <p class="muted" id="topics-empty" hidden>$i18n{topicsEmpty}</p>
+          <section class="cr-section" aria-labelledby="topics-title">
+            <h2 class="cr-section-title" id="topics-title">$i18n{topicsTitle}</h2>
+            <div class="cr-card">
+              <ul class="topics" id="topics"></ul>
+              <p class="cr-row cr-row-sub" id="topics-empty" hidden>$i18n{topicsEmpty}</p>
+            </div>
           </section>
         </div>
 
-        <section class="block" aria-labelledby="sites-title">
-          <h2 id="sites-title">$i18n{sitesTitle}</h2>
-          <p class="muted">$i18n{sitesExplain}</p>
-          <table class="sites" aria-labelledby="sites-title">
-            <thead>
-              <tr><th scope="col">$i18n{siteColumn}</th><th scope="col" class="num">$i18n{timeColumn}</th><th scope="col">$i18n{countsAsColumn}</th></tr>
-            </thead>
-            <tbody id="sites"></tbody>
-          </table>
-          <div role="status"><p class="status" id="saved" hidden>$i18n{saved}</p></div>
+        <section class="cr-section" aria-labelledby="sites-title">
+          <h2 class="cr-section-title" id="sites-title">$i18n{sitesTitle}</h2>
+          <div class="cr-card">
+            <p class="cr-row cr-row-sub">$i18n{sitesExplain}</p>
+            <div class="cr-block sites-block">
+              <table class="sites" aria-labelledby="sites-title">
+                <thead>
+                  <tr><th scope="col">$i18n{siteColumn}</th><th scope="col" class="num">$i18n{timeColumn}</th><th scope="col">$i18n{countsAsColumn}</th></tr>
+                </thead>
+                <tbody id="sites"></tbody>
+              </table>
+            </div>
+          </div>
+          <div role="status"><p class="status cr-toast popover" id="saved" hidden>$i18n{saved}</p></div>
         </section>
       </div>
 
-      <section class="block about" aria-labelledby="about-title">
-        <h2 id="about-title">$i18n{aboutTitle}</h2>
-        <ul class="notes">
-          <li>$i18n{aboutMeasured}</li>
-          <li>$i18n{aboutStored}</li>
-          <li>$i18n{aboutIncognito}</li>
-        </ul>
-        <button class="text danger" type="button" id="clear">$i18n{clearHistory}</button>
-        <div role="status"><p class="status" id="cleared" hidden>$i18n{cleared}</p></div>
+      <section class="cr-section about" aria-labelledby="about-title">
+        <h2 class="cr-section-title" id="about-title">$i18n{aboutTitle}</h2>
+        <div class="cr-card">
+          <ul class="cr-list notes">
+            <li>$i18n{aboutMeasured}</li>
+            <li>$i18n{aboutStored}</li>
+            <li>$i18n{aboutIncognito}</li>
+          </ul>
+          <div class="cr-row clear-row">
+            <button class="secondary danger" type="button" id="clear">$i18n{clearHistory}</button>
+          </div>
+        </div>
+        <div role="status"><p class="status cr-toast popover" id="cleared" hidden>$i18n{cleared}</p></div>
       </section>
     </main>
   </div>
   <script type="module" src="strings.m.js"></script>
+  <script type="module" src="khoj_settings.js"></script>
   <script type="module" src="learning.js"></script>
 </body>
 </html>

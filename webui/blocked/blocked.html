@@ -2,24 +2,22 @@
 <!-- Copyright (c) 2026 The Khoj Authors. Use of this source code is governed by a BSD-style license. -->
 <!-- khoj://blocked: shown in place of a site that Khoj blocked. The browser
      side is BlockedHandler (browser/webui/khoj/khoj_blocked_handler.cc). -->
-<html dir="$i18n{textdirection}" lang="$i18n{language}">
+<html dir="$i18n{textdirection}" lang="$i18n{language}" data-platform="$i18n{platform}">
 <head>
   <meta charset="utf-8">
   <meta name="color-scheme" content="light dark">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>$i18n{title}</title>
-  <link rel="stylesheet" href="khoj_base.css">
+  <link rel="stylesheet" href="khoj_settings.css">
   <link rel="stylesheet" href="blocked.css">
 </head>
 <body>
-  <div class="page">
-    <header class="masthead">
-      <img class="mark" src="khoj-logo.svg" alt="" width="28" height="28">
-      <span class="wordmark">$i18n{productName}</span>
-    </header>
-
+  <!-- Laid out as Chromium's own interstitials (the page shown in place of
+       a site): an icon, a heading, the reason and the buttons under it. -->
+  <div class="interstitial">
     <main class="main" id="main" aria-busy="true">
-      <h1 class="title" id="heading">$i18n{heading}</h1>
+      <span class="interstitial-icon cr-icon i-block" aria-hidden="true"></span>
+      <h1 class="interstitial-title" id="heading">$i18n{heading}</h1>
       <p class="host" id="host-line" hidden>
         <span class="visually-hidden">$i18n{hostLabel}</span>
         <span id="host" class="host-name"></span>
@@ -36,17 +34,19 @@
       <p class="next" id="time-no-add" hidden></p>
 
       <!-- Request status, when the student asked before. -->
-      <section class="status-card" id="status" hidden aria-labelledby="status-title" aria-live="polite">
-        <h2 id="status-title"></h2>
-        <p id="status-text"></p>
-        <p class="note-echo" id="status-note" hidden></p>
-        <div class="row-actions">
-          <button class="primary" id="open-site" type="button" hidden>$i18n{openSite}</button>
-          <button class="secondary" id="check-again" type="button" hidden>$i18n{checkAgain}</button>
-          <button class="secondary" id="ask-again" type="button" hidden>$i18n{askAgain}</button>
+      <section class="cr-card status-card" id="status" hidden aria-labelledby="status-title" aria-live="polite">
+        <div class="cr-block">
+          <h2 id="status-title"></h2>
+          <p id="status-text"></p>
+          <p class="note-echo" id="status-note" hidden></p>
+          <div class="row-actions">
+            <button class="primary" id="open-site" type="button" hidden>$i18n{openSite}</button>
+            <button class="secondary" id="check-again" type="button" hidden>$i18n{checkAgain}</button>
+            <button class="secondary" id="ask-again" type="button" hidden>$i18n{askAgain}</button>
+          </div>
+          <!-- The paragraph hides itself when empty, so the live region wraps it. -->
+          <div role="status"><p class="hint" id="check-result"></p></div>
         </div>
-        <!-- The paragraph hides itself when empty, so the live region wraps it. -->
-        <div role="status"><p class="hint" id="check-result"></p></div>
       </section>
 
       <nav class="actions" aria-label="$i18n{actionsLabel}">
@@ -57,59 +57,63 @@
       </nav>
 
       <!-- The guardian adds time for today with their PIN. -->
-      <section class="panel" id="time-panel" hidden aria-labelledby="time-title">
-        <h2 id="time-title" tabindex="-1">$i18n{addTimeTitle}</h2>
-        <p class="muted">$i18n{addTimeExplain}</p>
-        <form id="time-form" class="pin-form" novalidate>
+      <section class="cr-card panel" id="time-panel" hidden aria-labelledby="time-title">
+        <div class="cr-block panel-head">
+          <h2 id="time-title" tabindex="-1">$i18n{addTimeTitle}</h2>
+          <p class="muted">$i18n{addTimeExplain}</p>
+        </div>
+        <form id="time-form" class="cr-block pin-form" novalidate>
           <fieldset class="choices">
             <legend>$i18n{addTimeLegend}</legend>
-            <label class="choice"><input type="radio" name="minutes" value="15" checked><span>$i18n{add15}</span></label>
-            <label class="choice"><input type="radio" name="minutes" value="30"><span>$i18n{add30}</span></label>
+            <label class="choice"><input class="cr-radio" type="radio" name="minutes" value="15" checked><span>$i18n{add15}</span></label>
+            <label class="choice"><input class="cr-radio" type="radio" name="minutes" value="30"><span>$i18n{add30}</span></label>
           </fieldset>
-          <label>$i18n{pinLabel}
+          <label class="cr-field">$i18n{pinLabel}
             <input id="time-pin" type="password" inputmode="numeric" autocomplete="off" maxlength="12" required>
           </label>
           <p class="error" id="time-error" role="alert" hidden></p>
-          <button class="primary" type="submit">$i18n{addTimeSubmit}</button>
+          <div class="cr-button-row"><button class="primary" type="submit">$i18n{addTimeSubmit}</button></div>
         </form>
       </section>
 
-      <section class="panel" id="ask-panel" hidden aria-labelledby="ask-title">
-        <h2 id="ask-title" tabindex="-1">$i18n{askTitle}</h2>
-        <p class="muted">$i18n{askExplain}</p>
+      <section class="cr-card panel" id="ask-panel" hidden aria-labelledby="ask-title">
+        <div class="cr-block panel-head">
+          <h2 id="ask-title" tabindex="-1">$i18n{askTitle}</h2>
+          <p class="muted">$i18n{askExplain}</p>
+        </div>
 
         <!-- With the guardian beside the student. -->
-        <div class="option" id="pin-option">
+        <div class="cr-block option" id="pin-option">
           <h3>$i18n{pinTitle}</h3>
           <p class="muted" id="pin-explain">$i18n{pinExplain}</p>
           <p class="muted" id="no-pin" hidden>$i18n{noPin}</p>
           <form id="pin-form" class="pin-form" novalidate>
             <fieldset class="choices">
               <legend>$i18n{scopeLegend}</legend>
-              <label class="choice"><input type="radio" name="scope" value="today" checked><span>$i18n{scopeToday}</span></label>
-              <label class="choice"><input type="radio" name="scope" value="always"><span>$i18n{scopeAlways}</span></label>
+              <label class="choice"><input class="cr-radio" type="radio" name="scope" value="today" checked><span>$i18n{scopeToday}</span></label>
+              <label class="choice"><input class="cr-radio" type="radio" name="scope" value="always"><span>$i18n{scopeAlways}</span></label>
             </fieldset>
-            <label>$i18n{pinLabel}
+            <label class="cr-field">$i18n{pinLabel}
               <input id="pin" aria-describedby="pin-error" type="password" inputmode="numeric" autocomplete="off" maxlength="12" required>
             </label>
             <p class="error" id="pin-error" role="alert" hidden></p>
-            <button class="primary" type="submit">$i18n{allow}</button>
+            <div class="cr-button-row"><button class="primary" type="submit">$i18n{allow}</button></div>
           </form>
         </div>
 
         <!-- Through the school or family dashboard. -->
-        <div class="option" id="send-option" hidden>
+        <div class="cr-block option" id="send-option" hidden>
           <h3>$i18n{sendTitle}</h3>
           <p class="muted" id="send-explain"></p>
           <form id="send-form" class="note-form" novalidate>
-            <label for="note">$i18n{noteLabel}</label>
+            <label class="cr-field-label" for="note">$i18n{noteLabel}</label>
             <textarea id="note" rows="2" maxlength="140" aria-describedby="note-hint send-error"></textarea>
             <p class="hint" id="note-hint">$i18n{noteHint}</p>
             <p class="error" id="send-error" role="alert" hidden></p>
-            <button class="primary" type="submit" id="send">$i18n{send}</button>
+            <div class="cr-button-row"><button class="primary" type="submit" id="send">$i18n{send}</button></div>
           </form>
         </div>
-        <p class="muted" id="send-unsupported" hidden></p>
+        <p class="cr-block muted" id="send-unsupported" hidden></p>
       </section>
     </main>
     <footer class="footer">$i18n{footer}</footer>

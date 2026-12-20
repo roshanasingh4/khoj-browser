@@ -1,254 +1,282 @@
 <!doctype html>
 <!-- Copyright (c) 2026 The Khoj Authors. Use of this source code is governed by a BSD-style license. -->
-<html dir="$i18n{textdirection}" lang="$i18n{language}">
+<html dir="$i18n{textdirection}" lang="$i18n{language}" data-platform="$i18n{platform}">
 <head>
   <meta charset="utf-8">
   <meta name="color-scheme" content="light dark">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>$i18n{title}</title>
-  <link rel="stylesheet" href="khoj_base.css">
+  <link rel="stylesheet" href="khoj_settings.css">
   <link rel="stylesheet" href="guardian.css">
 </head>
 <body>
-  <div class="page">
-    <header class="masthead">
-      <img class="mark" src="khoj-logo.svg" alt="" width="28" height="28">
-      <span class="wordmark">$i18n{productName}</span>
-    </header>
+  <header class="cr-toolbar">
+    <button class="cr-icon-button cr-menu-button" type="button" id="khoj-menu-button"
+            aria-label="$i18n{shellMenuButton}" aria-haspopup="dialog" aria-expanded="false">
+      <span class="cr-icon i-menu" aria-hidden="true"></span>
+    </button>
+    <img class="cr-toolbar-logo" src="khoj-logo.svg" alt="" width="32" height="32">
+    <span class="cr-toolbar-title">$i18n{shellTitle}</span>
+  </header>
+  <div class="cr-container">
+    <nav class="cr-menu" id="khoj-menu" aria-label="$i18n{shellTitle}">
+      <a class="cr-nav-item" href="chrome://privacy"><span class="cr-icon i-privacy" aria-hidden="true"></span>$i18n{shellPrivacy}</a>
+      <a class="cr-nav-item" href="chrome://guardian" aria-current="page"><span class="cr-icon i-guardian" aria-hidden="true"></span>$i18n{shellGuardian}</a>
+      <a class="cr-nav-item" href="chrome://learning"><span class="cr-icon i-learning" aria-hidden="true"></span>$i18n{shellLearning}</a>
+      <hr class="cr-menu-separator">
+      <a class="cr-nav-item" href="chrome://update"><span class="cr-icon i-update" aria-hidden="true"></span>$i18n{shellUpdate}</a>
+      <a class="cr-nav-item" href="chrome://report"><span class="cr-icon i-report" aria-hidden="true"></span>$i18n{shellReport}</a>
+      <hr class="cr-menu-separator">
+      <a class="cr-nav-item" href="chrome://settings"><span class="cr-icon i-settings" aria-hidden="true"></span>$i18n{shellBrowserSettings}</a>
+    </nav>
 
     <main class="main">
-      <h1 class="title">$i18n{heading}</h1>
-      <p class="lede">$i18n{lede}</p>
-      <p class="notice" id="organisation" hidden>$i18n{organisationNotice}</p>
+      <h1 class="cr-page-title">$i18n{heading}</h1>
+      <p class="cr-page-lede">$i18n{lede}</p>
+      <p class="cr-notice notice" id="organisation" hidden>$i18n{organisationNotice}</p>
 
       <!-- No PIN yet -->
-      <section class="panel" id="setup" hidden aria-labelledby="setup-title">
-        <h2 id="setup-title">$i18n{setupTitle}</h2>
-        <p class="muted">$i18n{setupExplain}</p>
-        <form id="setup-form" class="pin-form" novalidate>
-          <label>$i18n{pinLabel}
-            <input id="setup-pin" aria-describedby="setup-hint setup-error" type="password" inputmode="numeric" autocomplete="new-password" minlength="4" maxlength="12" pattern="[0-9]{4,12}" required>
-          </label>
-          <label>$i18n{pinConfirmLabel}
-            <input id="setup-confirm" aria-describedby="setup-hint setup-error" type="password" inputmode="numeric" autocomplete="new-password" minlength="4" maxlength="12" pattern="[0-9]{4,12}" required>
-          </label>
-          <p class="hint" id="setup-hint">$i18n{pinHint}</p>
-          <p class="error" id="setup-error" role="alert" hidden></p>
-          <button class="primary" type="submit">$i18n{setPin}</button>
-        </form>
+      <section class="cr-section panel" id="setup" hidden aria-labelledby="setup-title">
+        <h2 class="cr-section-title" id="setup-title">$i18n{setupTitle}</h2>
+        <div class="cr-card">
+          <p class="cr-row cr-row-sub">$i18n{setupExplain}</p>
+          <form id="setup-form" class="cr-block pin-form" novalidate>
+            <label class="cr-field">$i18n{pinLabel}
+              <input id="setup-pin" aria-describedby="setup-hint setup-error" type="password" inputmode="numeric" autocomplete="new-password" minlength="4" maxlength="12" pattern="[0-9]{4,12}" required>
+            </label>
+            <label class="cr-field">$i18n{pinConfirmLabel}
+              <input id="setup-confirm" aria-describedby="setup-hint setup-error" type="password" inputmode="numeric" autocomplete="new-password" minlength="4" maxlength="12" pattern="[0-9]{4,12}" required>
+            </label>
+            <p class="hint" id="setup-hint">$i18n{pinHint}</p>
+            <p class="error" id="setup-error" role="alert" hidden></p>
+            <div class="cr-button-row"><button class="primary" type="submit">$i18n{setPin}</button></div>
+          </form>
+        </div>
       </section>
 
       <!-- PIN set, page locked -->
-      <section class="panel" id="locked" hidden aria-labelledby="locked-title">
-        <h2 id="locked-title"><span class="lock" aria-hidden="true"></span>$i18n{lockedTitle}</h2>
-        <p class="muted">$i18n{lockedExplain}</p>
-        <form id="unlock-form" class="pin-form" novalidate>
-          <label>$i18n{pinLabel}
-            <input id="unlock-pin" aria-describedby="unlock-error" type="password" inputmode="numeric" autocomplete="current-password" maxlength="12" required>
-          </label>
-          <p class="error" id="unlock-error" role="alert" hidden></p>
-          <button class="primary" type="submit">$i18n{unlock}</button>
-        </form>
+      <section class="cr-section panel" id="locked" hidden aria-labelledby="locked-title">
+        <h2 class="cr-section-title" id="locked-title"><span class="cr-icon i-lock" aria-hidden="true"></span>$i18n{lockedTitle}</h2>
+        <div class="cr-card">
+          <p class="cr-row cr-row-sub">$i18n{lockedExplain}</p>
+          <form id="unlock-form" class="cr-block pin-form" novalidate>
+            <label class="cr-field">$i18n{pinLabel}
+              <input id="unlock-pin" aria-describedby="unlock-error" type="password" inputmode="numeric" autocomplete="current-password" maxlength="12" required>
+            </label>
+            <p class="error" id="unlock-error" role="alert" hidden></p>
+            <div class="cr-button-row"><button class="primary" type="submit">$i18n{unlock}</button></div>
+          </form>
+        </div>
       </section>
 
       <!-- Unlocked: change protections -->
-      <section class="panel" id="controls" hidden aria-labelledby="controls-title">
-        <h2 id="controls-title" tabindex="-1">$i18n{controlsTitle}</h2>
-        <ul class="always">
-          <li>$i18n{alwaysSafeSearch}</li>
-          <li>$i18n{alwaysGuest}</li>
-        </ul>
-        <div class="switches">
-          <label class="switch">
-            <input type="checkbox" role="switch" id="family-filter">
-            <span class="switch-text"><strong>$i18n{familyFilter}</strong><span>$i18n{familyFilterExplain}</span></span>
+      <section class="cr-section panel" id="controls" hidden aria-labelledby="controls-title">
+        <h2 class="cr-section-title" id="controls-title" tabindex="-1">$i18n{controlsTitle}</h2>
+        <div class="cr-card">
+          <ul class="cr-list always">
+            <li>$i18n{alwaysSafeSearch}</li>
+            <li>$i18n{alwaysGuest}</li>
+          </ul>
+          <label class="cr-row two-line switch">
+            <span class="cr-row-text switch-text"><strong class="cr-row-label">$i18n{familyFilter}</strong><span class="cr-row-sub">$i18n{familyFilterExplain}</span></span>
+            <input class="cr-toggle" type="checkbox" role="switch" id="family-filter">
           </label>
-          <label class="switch">
-            <input type="checkbox" role="switch" id="allow-incognito">
-            <span class="switch-text"><strong>$i18n{allowIncognito}</strong><span>$i18n{allowIncognitoExplain}</span></span>
+          <label class="cr-row two-line switch">
+            <span class="cr-row-text switch-text"><strong class="cr-row-label">$i18n{allowIncognito}</strong><span class="cr-row-sub">$i18n{allowIncognitoExplain}</span></span>
+            <input class="cr-toggle" type="checkbox" role="switch" id="allow-incognito">
           </label>
-          <label class="switch" id="auto-install-row" hidden>
-            <input type="checkbox" role="switch" id="auto-install">
-            <span class="switch-text"><strong>$i18n{autoInstall}</strong><span>$i18n{autoInstallExplain}</span></span>
+          <label class="cr-row two-line switch" id="auto-install-row" hidden>
+            <span class="cr-row-text switch-text"><strong class="cr-row-label">$i18n{autoInstall}</strong><span class="cr-row-sub">$i18n{autoInstallExplain}</span></span>
+            <input class="cr-toggle" type="checkbox" role="switch" id="auto-install">
           </label>
         </div>
 
-        <fieldset class="choices" id="extension-mode">
-          <legend><strong>$i18n{extensionsTitle}</strong><span>$i18n{extensionsExplain}</span></legend>
-          <label class="choice">
-            <input type="radio" name="extension-mode" value="all">
-            <span class="switch-text"><strong>$i18n{extensionsAll}</strong><span>$i18n{extensionsAllExplain}</span></span>
-          </label>
-          <label class="choice">
-            <input type="radio" name="extension-mode" value="approved">
-            <span class="switch-text"><strong>$i18n{extensionsApproved}</strong><span>$i18n{extensionsApprovedExplain}</span></span>
-          </label>
-          <label class="choice">
-            <input type="radio" name="extension-mode" value="none">
-            <span class="switch-text"><strong>$i18n{extensionsNone}</strong><span>$i18n{extensionsNoneExplain}</span></span>
-          </label>
-        </fieldset>
+        <div class="cr-card ext-card">
+          <fieldset class="choices" id="extension-mode">
+            <legend><strong class="cr-row-label">$i18n{extensionsTitle}</strong><span class="cr-row-sub">$i18n{extensionsExplain}</span></legend>
+            <label class="cr-radio-row choice">
+              <input class="cr-radio" type="radio" name="extension-mode" value="all">
+              <span class="cr-row-text switch-text"><strong class="cr-row-label">$i18n{extensionsAll}</strong><span class="cr-row-sub">$i18n{extensionsAllExplain}</span></span>
+            </label>
+            <label class="cr-radio-row choice">
+              <input class="cr-radio" type="radio" name="extension-mode" value="approved">
+              <span class="cr-row-text switch-text"><strong class="cr-row-label">$i18n{extensionsApproved}</strong><span class="cr-row-sub">$i18n{extensionsApprovedExplain}</span></span>
+            </label>
+            <label class="cr-radio-row choice">
+              <input class="cr-radio" type="radio" name="extension-mode" value="none">
+              <span class="cr-row-text switch-text"><strong class="cr-row-label">$i18n{extensionsNone}</strong><span class="cr-row-sub">$i18n{extensionsNoneExplain}</span></span>
+            </label>
+          </fieldset>
 
-        <div class="approved" id="approved" hidden>
-          <form id="approve-form" class="field-form" novalidate>
-            <label for="approve-input">$i18n{approvedLabel}</label>
-            <div class="field-row">
-              <input id="approve-input" type="text" autocomplete="off" spellcheck="false" aria-describedby="approve-hint approve-error">
-              <button class="secondary" type="submit">$i18n{approveAdd}</button>
-            </div>
-            <p class="hint" id="approve-hint">$i18n{approvedHint}</p>
-            <p class="error" id="approve-error" role="alert" hidden></p>
+          <div class="cr-block approved" id="approved" hidden>
+            <form id="approve-form" class="field-form" novalidate>
+              <label class="cr-field-label" for="approve-input">$i18n{approvedLabel}</label>
+              <div class="field-row">
+                <input id="approve-input" type="text" autocomplete="off" spellcheck="false" aria-describedby="approve-hint approve-error">
+                <button class="secondary" type="submit">$i18n{approveAdd}</button>
+              </div>
+              <p class="hint" id="approve-hint">$i18n{approvedHint}</p>
+              <p class="error" id="approve-error" role="alert" hidden></p>
+            </form>
+            <p class="muted" id="approved-empty">$i18n{approvedEmpty}</p>
+            <ul class="id-list" id="approved-list"></ul>
+          </div>
+        </div>
+        <div role="status"><p class="status cr-toast popover" id="saved" hidden>$i18n{saved}</p></div>
+
+        <div class="cr-card">
+          <div class="cr-row actions">
+            <button class="primary" type="button" id="lock">$i18n{lock}</button>
+            <button class="text" type="button" id="change-pin" aria-expanded="false" aria-controls="change-form">$i18n{changePin}</button>
+            <button class="text danger" type="button" id="remove-pin">$i18n{removePin}</button>
+          </div>
+          <form id="change-form" class="cr-block pin-form" hidden novalidate>
+            <label class="cr-field">$i18n{newPinLabel}
+              <input id="change-pin-input" aria-describedby="change-error" type="password" inputmode="numeric" autocomplete="new-password" minlength="4" maxlength="12" required>
+            </label>
+            <label class="cr-field">$i18n{pinConfirmLabel}
+              <input id="change-confirm" aria-describedby="change-error" type="password" inputmode="numeric" autocomplete="new-password" minlength="4" maxlength="12" required>
+            </label>
+            <p class="error" id="change-error" role="alert" hidden></p>
+            <div class="cr-button-row"><button class="primary" type="submit">$i18n{savePin}</button></div>
           </form>
-          <p class="muted" id="approved-empty">$i18n{approvedEmpty}</p>
-          <ul class="id-list" id="approved-list"></ul>
         </div>
-        <div role="status"><p class="status" id="saved" hidden>$i18n{saved}</p></div>
-        <div class="actions">
-          <button class="primary" type="button" id="lock">$i18n{lock}</button>
-          <button class="text" type="button" id="change-pin" aria-expanded="false" aria-controls="change-form">$i18n{changePin}</button>
-          <button class="text danger" type="button" id="remove-pin">$i18n{removePin}</button>
-        </div>
-        <form id="change-form" class="pin-form" hidden novalidate>
-          <label>$i18n{newPinLabel}
-            <input id="change-pin-input" aria-describedby="change-error" type="password" inputmode="numeric" autocomplete="new-password" minlength="4" maxlength="12" required>
-          </label>
-          <label>$i18n{pinConfirmLabel}
-            <input id="change-confirm" aria-describedby="change-error" type="password" inputmode="numeric" autocomplete="new-password" minlength="4" maxlength="12" required>
-          </label>
-          <p class="error" id="change-error" role="alert" hidden></p>
-          <button class="primary" type="submit">$i18n{savePin}</button>
-        </form>
       </section>
 
       <!-- Unlocked: a daily limit for sites that are not learning sites -->
-      <section class="panel" id="time-limit" hidden aria-labelledby="time-limit-title">
-        <h2 id="time-limit-title">$i18n{timeLimitTitle}</h2>
-        <p class="muted">$i18n{timeLimitExplain}</p>
-        <p class="notice" id="time-limit-school" hidden></p>
-        <div class="switches">
-          <label class="switch">
-            <input type="checkbox" id="time-limit-on">
-            <span class="switch-text"><strong>$i18n{timeLimitOn}</strong><span>$i18n{timeLimitOnExplain}</span></span>
+      <section class="cr-section panel" id="time-limit" hidden aria-labelledby="time-limit-title">
+        <h2 class="cr-section-title" id="time-limit-title">$i18n{timeLimitTitle}</h2>
+        <div class="cr-card">
+          <p class="cr-row cr-row-sub">$i18n{timeLimitExplain}</p>
+          <p class="cr-row inline-notice" id="time-limit-school" hidden></p>
+          <label class="cr-row two-line switch">
+            <span class="cr-row-text switch-text"><strong class="cr-row-label">$i18n{timeLimitOn}</strong><span class="cr-row-sub">$i18n{timeLimitOnExplain}</span></span>
+            <input class="cr-toggle" type="checkbox" role="switch" id="time-limit-on">
           </label>
+          <fieldset class="cr-block limit-fields" id="time-limit-fields" hidden>
+            <legend class="visually-hidden">$i18n{timeLimitTitle}</legend>
+            <div class="limit-row">
+              <label for="time-weekday">$i18n{timeLimitWeekdays}</label>
+              <select id="time-weekday">
+                <option value="30">$i18n{timeLimit30}</option>
+                <option value="60">$i18n{timeLimit60}</option>
+                <option value="90">$i18n{timeLimit90}</option>
+                <option value="120">$i18n{timeLimit120}</option>
+                <option value="180">$i18n{timeLimit180}</option>
+                <option value="custom">$i18n{timeLimitCustom}</option>
+              </select>
+              <span class="limit-custom" id="time-weekday-custom-row" hidden>
+                <input id="time-weekday-custom" type="number" inputmode="numeric" min="5" max="720" step="5" aria-label="$i18n{timeLimitWeekdaysMinutes}" aria-describedby="time-limit-range">
+                <span aria-hidden="true">$i18n{timeLimitMinutesUnit}</span>
+              </span>
+            </div>
+            <label class="check cr-checkbox-row">
+              <input class="cr-checkbox" type="checkbox" id="time-weekend-different">
+              <span>$i18n{timeLimitWeekendDifferent}</span>
+            </label>
+            <div class="limit-row" id="time-weekend-row" hidden>
+              <label for="time-weekend">$i18n{timeLimitWeekends}</label>
+              <select id="time-weekend">
+                <option value="30">$i18n{timeLimit30}</option>
+                <option value="60">$i18n{timeLimit60}</option>
+                <option value="90">$i18n{timeLimit90}</option>
+                <option value="120">$i18n{timeLimit120}</option>
+                <option value="180">$i18n{timeLimit180}</option>
+                <option value="custom">$i18n{timeLimitCustom}</option>
+              </select>
+              <span class="limit-custom" id="time-weekend-custom-row" hidden>
+                <input id="time-weekend-custom" type="number" inputmode="numeric" min="5" max="720" step="5" aria-label="$i18n{timeLimitWeekendsMinutes}" aria-describedby="time-limit-range">
+                <span aria-hidden="true">$i18n{timeLimitMinutesUnit}</span>
+              </span>
+            </div>
+            <p class="hint" id="time-limit-range">$i18n{timeLimitRange}</p>
+            <p class="error" id="time-limit-error" role="alert" hidden>$i18n{timeLimitInvalid}</p>
+          </fieldset>
+          <ul class="cr-list always">
+            <li>$i18n{timeLimitCounts}</li>
+            <li>$i18n{timeLimitMixed}</li>
+            <li>$i18n{timeLimitAddTime}</li>
+          </ul>
+          <p class="cr-row limit-today" id="time-limit-today" hidden></p>
         </div>
-        <fieldset class="limit-fields" id="time-limit-fields" hidden>
-          <legend class="visually-hidden">$i18n{timeLimitTitle}</legend>
-          <div class="limit-row">
-            <label for="time-weekday">$i18n{timeLimitWeekdays}</label>
-            <select id="time-weekday">
-              <option value="30">$i18n{timeLimit30}</option>
-              <option value="60">$i18n{timeLimit60}</option>
-              <option value="90">$i18n{timeLimit90}</option>
-              <option value="120">$i18n{timeLimit120}</option>
-              <option value="180">$i18n{timeLimit180}</option>
-              <option value="custom">$i18n{timeLimitCustom}</option>
-            </select>
-            <span class="limit-custom" id="time-weekday-custom-row" hidden>
-              <input id="time-weekday-custom" type="number" inputmode="numeric" min="5" max="720" step="5" aria-label="$i18n{timeLimitWeekdaysMinutes}" aria-describedby="time-limit-range">
-              <span aria-hidden="true">$i18n{timeLimitMinutesUnit}</span>
-            </span>
-          </div>
-          <label class="check">
-            <input type="checkbox" id="time-weekend-different">
-            <span>$i18n{timeLimitWeekendDifferent}</span>
-          </label>
-          <div class="limit-row" id="time-weekend-row" hidden>
-            <label for="time-weekend">$i18n{timeLimitWeekends}</label>
-            <select id="time-weekend">
-              <option value="30">$i18n{timeLimit30}</option>
-              <option value="60">$i18n{timeLimit60}</option>
-              <option value="90">$i18n{timeLimit90}</option>
-              <option value="120">$i18n{timeLimit120}</option>
-              <option value="180">$i18n{timeLimit180}</option>
-              <option value="custom">$i18n{timeLimitCustom}</option>
-            </select>
-            <span class="limit-custom" id="time-weekend-custom-row" hidden>
-              <input id="time-weekend-custom" type="number" inputmode="numeric" min="5" max="720" step="5" aria-label="$i18n{timeLimitWeekendsMinutes}" aria-describedby="time-limit-range">
-              <span aria-hidden="true">$i18n{timeLimitMinutesUnit}</span>
-            </span>
-          </div>
-          <p class="hint" id="time-limit-range">$i18n{timeLimitRange}</p>
-          <p class="error" id="time-limit-error" role="alert" hidden>$i18n{timeLimitInvalid}</p>
-        </fieldset>
-        <ul class="always">
-          <li>$i18n{timeLimitCounts}</li>
-          <li>$i18n{timeLimitMixed}</li>
-          <li>$i18n{timeLimitAddTime}</li>
-        </ul>
-        <p class="limit-today" id="time-limit-today" hidden></p>
-        <p class="status" id="time-limit-saved" role="status" hidden>$i18n{saved}</p>
+        <p class="status cr-toast popover" id="time-limit-saved" role="status" hidden>$i18n{saved}</p>
       </section>
 
       <!-- Unlocked: the guardian's own blocked and allowed websites -->
-      <section class="panel" id="sites" hidden aria-labelledby="sites-title">
-        <h2 id="sites-title">$i18n{sitesTitle}</h2>
-        <p class="muted">$i18n{sitesExplain}</p>
+      <section class="cr-section panel" id="sites" hidden aria-labelledby="sites-title">
+        <h2 class="cr-section-title" id="sites-title">$i18n{sitesTitle}</h2>
+        <div class="cr-card">
+          <p class="cr-row cr-row-sub">$i18n{sitesExplain}</p>
 
-        <div class="site-group" id="requests-group" hidden>
-          <h3 id="requests-title" tabindex="-1">$i18n{requestsTitle}</h3>
-          <ul class="site-list" id="requests-list" aria-labelledby="requests-title"></ul>
-        </div>
+          <div class="cr-block site-group" id="requests-group" hidden>
+            <h3 id="requests-title" tabindex="-1">$i18n{requestsTitle}</h3>
+            <ul class="site-list" id="requests-list" aria-labelledby="requests-title"></ul>
+          </div>
 
-        <div class="site-group">
-          <h3 id="blocked-sites-title" tabindex="-1">$i18n{blockedSitesTitle}</h3>
-          <form id="block-form" class="field-form" novalidate>
-            <label for="block-input">$i18n{blockLabel}</label>
-            <div class="field-row">
-              <input id="block-input" type="text" inputmode="url" autocomplete="off" spellcheck="false" maxlength="253" aria-describedby="block-hint block-error">
-              <button class="secondary" type="submit">$i18n{blockAdd}</button>
-            </div>
-            <p class="hint" id="block-hint">$i18n{blockHint}</p>
-            <p class="error" id="block-error" role="alert" hidden></p>
-          </form>
-          <p class="muted" id="blocked-empty">$i18n{blockedEmpty}</p>
-          <ul class="site-list" id="blocked-list" aria-labelledby="blocked-sites-title"></ul>
-        </div>
+          <div class="cr-block site-group">
+            <h3 id="blocked-sites-title" tabindex="-1">$i18n{blockedSitesTitle}</h3>
+            <form id="block-form" class="field-form" novalidate>
+              <label class="cr-field-label" for="block-input">$i18n{blockLabel}</label>
+              <div class="field-row">
+                <input id="block-input" type="text" inputmode="url" autocomplete="off" spellcheck="false" maxlength="253" aria-describedby="block-hint block-error">
+                <button class="secondary" type="submit">$i18n{blockAdd}</button>
+              </div>
+              <p class="hint" id="block-hint">$i18n{blockHint}</p>
+              <p class="error" id="block-error" role="alert" hidden></p>
+            </form>
+            <p class="muted" id="blocked-empty">$i18n{blockedEmpty}</p>
+            <ul class="site-list" id="blocked-list" aria-labelledby="blocked-sites-title"></ul>
+          </div>
 
-        <div class="site-group">
-          <h3 id="allowed-sites-title" tabindex="-1">$i18n{allowedSitesTitle}</h3>
-          <p class="muted" id="allowed-empty">$i18n{allowedEmpty}</p>
-          <ul class="site-list" id="allowed-list" aria-labelledby="allowed-sites-title"></ul>
+          <div class="cr-block site-group">
+            <h3 id="allowed-sites-title" tabindex="-1">$i18n{allowedSitesTitle}</h3>
+            <p class="muted" id="allowed-empty">$i18n{allowedEmpty}</p>
+            <ul class="site-list" id="allowed-list" aria-labelledby="allowed-sites-title"></ul>
+          </div>
         </div>
         <!-- The paragraph hides itself when empty, so the live region wraps it. -->
-        <div role="status"><p class="status" id="sites-status"></p></div>
+        <div role="status"><p class="status cr-status sites-status" id="sites-status"></p></div>
       </section>
 
       <!-- Unlocked: link to a school or family dashboard -->
-      <section class="panel" id="dashboard" hidden aria-labelledby="dashboard-title">
-        <h2 id="dashboard-title" tabindex="-1">$i18n{dashboardTitle}</h2>
-        <p class="muted">$i18n{dashboardExplain}</p>
-        <p class="notice" id="dashboard-revoked" hidden>$i18n{dashboardRevoked}</p>
+      <section class="cr-section panel" id="dashboard" hidden aria-labelledby="dashboard-title">
+        <h2 class="cr-section-title" id="dashboard-title" tabindex="-1">$i18n{dashboardTitle}</h2>
+        <div class="cr-card">
+          <p class="cr-row cr-row-sub">$i18n{dashboardExplain}</p>
+          <p class="cr-row inline-notice" id="dashboard-revoked" hidden>$i18n{dashboardRevoked}</p>
 
-        <div id="dashboard-linked" hidden>
-          <dl class="facts">
-            <dt>$i18n{dashboardLinkedTo}</dt><dd id="dashboard-name"></dd>
-            <dt>$i18n{dashboardServer}</dt><dd id="dashboard-url" class="mono"></dd>
-            <dt>$i18n{dashboardDevice}</dt><dd id="dashboard-device"></dd>
-            <dt>$i18n{dashboardLastReport}</dt><dd id="dashboard-last"></dd>
-          </dl>
-          <div class="actions">
-            <button class="text danger" type="button" id="dashboard-unlink">$i18n{dashboardUnlink}</button>
+          <div id="dashboard-linked" hidden>
+            <dl class="facts">
+              <div class="cr-row"><dt>$i18n{dashboardLinkedTo}</dt><dd id="dashboard-name"></dd></div>
+              <div class="cr-row"><dt>$i18n{dashboardServer}</dt><dd id="dashboard-url" class="mono"></dd></div>
+              <div class="cr-row"><dt>$i18n{dashboardDevice}</dt><dd id="dashboard-device"></dd></div>
+              <div class="cr-row"><dt>$i18n{dashboardLastReport}</dt><dd id="dashboard-last"></dd></div>
+            </dl>
+            <div class="cr-row actions">
+              <button class="secondary danger" type="button" id="dashboard-unlink">$i18n{dashboardUnlink}</button>
+            </div>
           </div>
-        </div>
 
-        <form id="dashboard-form" class="field-form" hidden novalidate>
-          <label for="dashboard-server-input">$i18n{dashboardServer}</label>
-          <input id="dashboard-server-input" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://" aria-describedby="dashboard-server-hint dashboard-error" required>
-          <p class="hint" id="dashboard-server-hint">$i18n{dashboardServerHint}</p>
-          <label for="dashboard-code-input">$i18n{dashboardCode}</label>
-          <input id="dashboard-code-input" class="code" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="12" aria-describedby="dashboard-code-hint dashboard-error" required>
-          <p class="hint" id="dashboard-code-hint">$i18n{dashboardCodeHint}</p>
-          <label for="dashboard-device-input">$i18n{dashboardDevice}</label>
-          <input id="dashboard-device-input" aria-describedby="dashboard-error" type="text" autocomplete="off" maxlength="64" required>
-          <p class="error" id="dashboard-error" role="alert" hidden></p>
-          <button class="primary" type="submit" id="dashboard-link">$i18n{dashboardLink}</button>
-        </form>
+          <form id="dashboard-form" class="cr-block field-form dashboard-form" hidden novalidate>
+            <label class="cr-field-label" for="dashboard-server-input">$i18n{dashboardServer}</label>
+            <input id="dashboard-server-input" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://" aria-describedby="dashboard-server-hint dashboard-error" required>
+            <p class="hint" id="dashboard-server-hint">$i18n{dashboardServerHint}</p>
+            <label class="cr-field-label" for="dashboard-code-input">$i18n{dashboardCode}</label>
+            <input id="dashboard-code-input" class="code" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="12" aria-describedby="dashboard-code-hint dashboard-error" required>
+            <p class="hint" id="dashboard-code-hint">$i18n{dashboardCodeHint}</p>
+            <label class="cr-field-label" for="dashboard-device-input">$i18n{dashboardDevice}</label>
+            <input id="dashboard-device-input" aria-describedby="dashboard-error" type="text" autocomplete="off" maxlength="64" required>
+            <p class="error" id="dashboard-error" role="alert" hidden></p>
+            <div class="cr-button-row"><button class="primary" type="submit" id="dashboard-link">$i18n{dashboardLink}</button></div>
+          </form>
+        </div>
       </section>
 
       <p class="footnote">$i18n{limitation}</p>
     </main>
   </div>
   <script type="module" src="strings.m.js"></script>
+  <script type="module" src="khoj_settings.js"></script>
   <script type="module" src="guardian.js"></script>
 </body>
 </html>

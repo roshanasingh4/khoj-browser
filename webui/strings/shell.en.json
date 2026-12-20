@@ -1,0 +1,34 @@
+{
+  "shellTitle": {
+    "text": "Khoj settings",
+    "desc": "Title in the toolbar of every Khoj settings page, beside the Khoj logo, and the name of their side menu."
+  },
+  "shellMenuButton": {
+    "text": "Main menu",
+    "desc": "Accessible name of the button that opens the side menu in narrow windows."
+  },
+  "shellPrivacy": {
+    "text": "Privacy",
+    "desc": "Side menu item that opens khoj://privacy."
+  },
+  "shellGuardian": {
+    "text": "Guardian controls",
+    "desc": "Side menu item that opens khoj://guardian."
+  },
+  "shellLearning": {
+    "text": "My learning",
+    "desc": "Side menu item that opens khoj://learning."
+  },
+  "shellUpdate": {
+    "text": "Updates",
+    "desc": "Side menu item that opens khoj://update."
+  },
+  "shellReport": {
+    "text": "Report a problem",
+    "desc": "Side menu item that opens khoj://report."
+  },
+  "shellBrowserSettings": {
+    "text": "Browser settings",
+    "desc": "Side menu item that opens the browser's own settings page."
+  }
+}

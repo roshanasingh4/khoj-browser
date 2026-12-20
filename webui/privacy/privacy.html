@@ -1,45 +1,59 @@
 <!doctype html>
 <!-- Copyright (c) 2026 The Khoj Authors. Use of this source code is governed by a BSD-style license. -->
-<html dir="$i18n{textdirection}" lang="$i18n{language}">
+<html dir="$i18n{textdirection}" lang="$i18n{language}" data-platform="$i18n{platform}">
 <head>
   <meta charset="utf-8">
   <meta name="color-scheme" content="light dark">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>$i18n{title}</title>
-  <link rel="stylesheet" href="khoj_base.css">
+  <link rel="stylesheet" href="khoj_settings.css">
   <link rel="stylesheet" href="privacy.css">
 </head>
 <body>
-  <div class="page">
-    <header class="masthead">
-      <img class="mark" src="khoj-logo.svg" alt="" width="28" height="28">
-      <span class="wordmark">$i18n{productName}</span>
-    </header>
+  <header class="cr-toolbar">
+    <button class="cr-icon-button cr-menu-button" type="button" id="khoj-menu-button"
+            aria-label="$i18n{shellMenuButton}" aria-haspopup="dialog" aria-expanded="false">
+      <span class="cr-icon i-menu" aria-hidden="true"></span>
+    </button>
+    <img class="cr-toolbar-logo" src="khoj-logo.svg" alt="" width="32" height="32">
+    <span class="cr-toolbar-title">$i18n{shellTitle}</span>
+  </header>
+  <div class="cr-container">
+    <nav class="cr-menu" id="khoj-menu" aria-label="$i18n{shellTitle}">
+      <a class="cr-nav-item" href="chrome://privacy" aria-current="page"><span class="cr-icon i-privacy" aria-hidden="true"></span>$i18n{shellPrivacy}</a>
+      <a class="cr-nav-item" href="chrome://guardian"><span class="cr-icon i-guardian" aria-hidden="true"></span>$i18n{shellGuardian}</a>
+      <a class="cr-nav-item" href="chrome://learning"><span class="cr-icon i-learning" aria-hidden="true"></span>$i18n{shellLearning}</a>
+      <hr class="cr-menu-separator">
+      <a class="cr-nav-item" href="chrome://update"><span class="cr-icon i-update" aria-hidden="true"></span>$i18n{shellUpdate}</a>
+      <a class="cr-nav-item" href="chrome://report"><span class="cr-icon i-report" aria-hidden="true"></span>$i18n{shellReport}</a>
+      <hr class="cr-menu-separator">
+      <a class="cr-nav-item" href="chrome://settings"><span class="cr-icon i-settings" aria-hidden="true"></span>$i18n{shellBrowserSettings}</a>
+    </nav>
 
     <main class="main">
-      <h1 class="title">$i18n{heading}</h1>
-      <p class="lede">$i18n{lede}</p>
+      <h1 class="cr-page-title">$i18n{heading}</h1>
+      <p class="cr-page-lede">$i18n{lede}</p>
 
-      <section class="block" aria-labelledby="protections-title">
-        <h2 id="protections-title">$i18n{protectionsTitle}</h2>
-        <dl class="ledger">
-          <div class="row">
-            <dt>$i18n{familyDnsName}</dt>
+      <section class="cr-section" aria-labelledby="protections-title">
+        <h2 class="cr-section-title" id="protections-title">$i18n{protectionsTitle}</h2>
+        <dl class="cr-card ledger">
+          <div class="row cr-row">
+            <dt class="cr-row-label">$i18n{familyDnsName}</dt>
             <dd>
               <p class="state" data-state="$i18n{familyDnsStateId}">$i18n{familyDnsState}</p>
               <p>$i18n{familyDnsWhat}</p>
               <p class="control"><a href="chrome://settings/security">$i18n{familyDnsControl}</a></p>
             </dd>
           </div>
-          <div class="row">
-            <dt>$i18n{safeSearchName}</dt>
+          <div class="row cr-row">
+            <dt class="cr-row-label">$i18n{safeSearchName}</dt>
             <dd>
               <p class="state" data-state="$i18n{safeSearchStateId}">$i18n{safeSearchState}</p>
               <p>$i18n{safeSearchWhat}</p>
             </dd>
           </div>
-          <div class="row">
-            <dt>$i18n{youtubeName}</dt>
+          <div class="row cr-row">
+            <dt class="cr-row-label">$i18n{youtubeName}</dt>
             <dd>
               <p class="state" data-state="$i18n{youtubeStateId}">$i18n{youtubeState}</p>
               <p>$i18n{youtubeWhat}</p>
@@ -48,85 +62,85 @@
         </dl>
       </section>
 
-      <section class="block" aria-labelledby="sends-title">
-        <h2 id="sends-title">$i18n{sendsTitle}</h2>
-        <dl class="ledger">
-          <div class="row">
-            <dt>$i18n{safeBrowsingName}</dt>
+      <section class="cr-section" aria-labelledby="sends-title">
+        <h2 class="cr-section-title" id="sends-title">$i18n{sendsTitle}</h2>
+        <dl class="cr-card ledger">
+          <div class="row cr-row">
+            <dt class="cr-row-label">$i18n{safeBrowsingName}</dt>
             <dd>
               <p>$i18n{safeBrowsingWhat}</p>
               <p class="control"><a href="chrome://settings/security">$i18n{safeBrowsingControl}</a></p>
             </dd>
           </div>
-          <div class="row">
-            <dt>$i18n{familyDnsSendsName}</dt>
+          <div class="row cr-row">
+            <dt class="cr-row-label">$i18n{familyDnsSendsName}</dt>
             <dd><p>$i18n{familyDnsSendsWhat}</p></dd>
           </div>
-          <div class="row">
-            <dt>$i18n{updatesName}</dt>
+          <div class="row cr-row">
+            <dt class="cr-row-label">$i18n{updatesName}</dt>
             <dd><p>$i18n{updatesWhat}</p></dd>
           </div>
-          <div class="row">
-            <dt>$i18n{khojUpdateName}</dt>
+          <div class="row cr-row">
+            <dt class="cr-row-label">$i18n{khojUpdateName}</dt>
             <dd>
               <p>$i18n{khojUpdateWhat}</p>
               <p class="control"><a href="chrome://update">$i18n{khojUpdateControl}</a></p>
             </dd>
           </div>
-          <div class="row">
-            <dt>$i18n{reportName}</dt>
+          <div class="row cr-row">
+            <dt class="cr-row-label">$i18n{reportName}</dt>
             <dd>
               <p>$i18n{reportWhat}</p>
               <p class="control"><a href="chrome://report">$i18n{reportControl}</a></p>
             </dd>
           </div>
-          <div class="row">
-            <dt>$i18n{dashboardName}</dt>
+          <div class="row cr-row">
+            <dt class="cr-row-label">$i18n{dashboardName}</dt>
             <dd>
               <p id="dashboard-what">$i18n{dashboardNotLinked}</p>
               <p class="control"><a href="chrome://guardian">$i18n{dashboardControl}</a></p>
             </dd>
           </div>
-          <div class="row">
-            <dt>$i18n{siteRequestsName}</dt>
+          <div class="row cr-row">
+            <dt class="cr-row-label">$i18n{siteRequestsName}</dt>
             <dd>
               <p>$i18n{siteRequestsWhat}</p>
               <p class="control"><a href="chrome://guardian">$i18n{dashboardControl}</a></p>
             </dd>
           </div>
-          <div class="row">
-            <dt>$i18n{searchName}</dt>
+          <div class="row cr-row">
+            <dt class="cr-row-label">$i18n{searchName}</dt>
             <dd>
               <p>$i18n{searchWhat}</p>
               <p class="control"><a href="chrome://settings/search">$i18n{searchControl}</a></p>
             </dd>
           </div>
-          <div class="row">
-            <dt>$i18n{sitesName}</dt>
+          <div class="row cr-row">
+            <dt class="cr-row-label">$i18n{sitesName}</dt>
             <dd><p>$i18n{sitesWhat}</p></dd>
           </div>
         </dl>
       </section>
 
-      <section class="block" aria-labelledby="local-title">
-        <h2 id="local-title">$i18n{localTitle}</h2>
-        <dl class="ledger">
-          <div class="row">
-            <dt>$i18n{learningName}</dt>
+      <section class="cr-section" aria-labelledby="local-title">
+        <h2 class="cr-section-title" id="local-title">$i18n{localTitle}</h2>
+        <dl class="cr-card ledger">
+          <div class="row cr-row">
+            <dt class="cr-row-label">$i18n{learningName}</dt>
             <dd>
               <p>$i18n{learningWhat}</p>
               <p class="control"><a href="chrome://learning">$i18n{learningControl}</a></p>
             </dd>
           </div>
-          <div class="row">
-            <dt>$i18n{siteListsName}</dt>
+          <div class="row cr-row">
+            <dt class="cr-row-label">$i18n{siteListsName}</dt>
             <dd>
               <p>$i18n{siteListsWhat}</p>
               <p class="control"><a href="chrome://guardian">$i18n{dashboardControl}</a></p>
             </dd>
           </div>
-          <div class="row">
-            <dt>$i18n{timeLimitName}</dt>
+          <div class="row cr-row">
+            <dt class="cr-row-label">$i18n{timeLimitName}</dt>
             <dd>
               <p>$i18n{timeLimitWhat}</p>
               <p class="control"><a href="chrome://learning">$i18n{learningControl}</a></p>
@@ -135,9 +149,9 @@
         </dl>
       </section>
 
-      <section class="block" aria-labelledby="never-title">
-        <h2 id="never-title">$i18n{neverTitle}</h2>
-        <ul class="never">
+      <section class="cr-section" aria-labelledby="never-title">
+        <h2 class="cr-section-title" id="never-title">$i18n{neverTitle}</h2>
+        <ul class="cr-card cr-list never">
           <li>$i18n{neverHistory}</li>
           <li>$i18n{neverSearches}</li>
           <li>$i18n{neverScreens}</li>
@@ -147,21 +161,29 @@
         </ul>
       </section>
 
-      <section class="block" aria-labelledby="managed-title">
-        <h2 id="managed-title">$i18n{managedTitle}</h2>
-        <p class="status"><span class="dot" aria-hidden="true"></span><span id="managed-status">$i18n{managedNone}</span></p>
-        <p class="muted" id="managed-explain">$i18n{managedExplain}</p>
-        <p class="control"><a href="chrome://guardian">$i18n{guardianLink}</a></p>
-        <p class="control" id="managed-details" hidden><a href="chrome://management">$i18n{managedDetailsLink}</a></p>
+      <section class="cr-section" aria-labelledby="managed-title">
+        <h2 class="cr-section-title" id="managed-title">$i18n{managedTitle}</h2>
+        <div class="cr-card">
+          <div class="cr-row two-line managed">
+            <span class="cr-icon i-guardian" aria-hidden="true"></span>
+            <div class="cr-row-text">
+              <p class="status cr-row-label" id="managed-status">$i18n{managedNone}</p>
+              <p class="cr-row-sub" id="managed-explain">$i18n{managedExplain}</p>
+            </div>
+          </div>
+          <a class="cr-link-row" href="chrome://guardian"><span class="cr-row-text">$i18n{guardianLink}</span></a>
+          <a class="cr-link-row" id="managed-details" href="chrome://management" hidden><span class="cr-row-text">$i18n{managedDetailsLink}</span></a>
+        </div>
       </section>
-    </main>
 
-    <footer class="footer">
-      <a href="https://github.com/roshanasingh4/khoj-browser/blob/main/PRIVACY.md">$i18n{fullPolicy}</a>
-      <a href="chrome://report">$i18n{reportControl}</a>
-    </footer>
+      <footer class="cr-footer">
+        <a href="https://github.com/roshanasingh4/khoj-browser/blob/main/PRIVACY.md">$i18n{fullPolicy}</a>
+        <a href="chrome://report">$i18n{reportControl}</a>
+      </footer>
+    </main>
   </div>
   <script type="module" src="strings.m.js"></script>
+  <script type="module" src="khoj_settings.js"></script>
   <script type="module" src="privacy.js"></script>
 </body>
 </html>

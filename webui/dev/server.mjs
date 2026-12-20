@@ -41,10 +41,18 @@ async function ncertClasses() {
 }
 
 async function strings(page, lang, params = new URLSearchParams()) {
-  const en = JSON.parse(await readFile(join(ROOT, 'strings', `${page}.en.json`), 'utf8'));
-  const out = Object.fromEntries(Object.entries(en).map(([k, v]) => [k, v.text]));
+  // As gen_webui.py: every page but the new tab also gets the settings
+  // frame's strings (strings/shell.*.json).
+  const tables = page === 'newtab' ? [page] : [page, 'shell'];
+  const out = {};
+  for (const table of tables) {
+    const en = JSON.parse(await readFile(join(ROOT, 'strings', `${table}.en.json`), 'utf8'));
+    Object.assign(out, Object.fromEntries(Object.entries(en).map(([k, v]) => [k, v.text])));
+  }
   if (lang !== 'en') {
-    Object.assign(out, JSON.parse(await readFile(join(ROOT, 'strings', `${page}.${lang}.json`), 'utf8')));
+    for (const table of tables) {
+      Object.assign(out, JSON.parse(await readFile(join(ROOT, 'strings', `${table}.${lang}.json`), 'utf8')));
+    }
   }
   out.language = lang;
   out.textdirection = 'ltr';

@@ -1,69 +1,100 @@
 <!doctype html>
 <!-- Copyright (c) 2026 The Khoj Authors. Use of this source code is governed by a BSD-style license. -->
-<html dir="$i18n{textdirection}" lang="$i18n{language}">
+<html dir="$i18n{textdirection}" lang="$i18n{language}" data-platform="$i18n{platform}">
 <head>
   <meta charset="utf-8">
   <meta name="color-scheme" content="light dark">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>$i18n{title}</title>
-  <link rel="stylesheet" href="khoj_base.css">
+  <link rel="stylesheet" href="khoj_settings.css">
   <link rel="stylesheet" href="update.css">
 </head>
 <body>
-  <div class="page">
-    <header class="masthead">
-      <img class="mark" src="khoj-logo.svg" alt="" width="28" height="28">
-      <span class="wordmark">$i18n{productName}</span>
-    </header>
+  <header class="cr-toolbar">
+    <button class="cr-icon-button cr-menu-button" type="button" id="khoj-menu-button"
+            aria-label="$i18n{shellMenuButton}" aria-haspopup="dialog" aria-expanded="false">
+      <span class="cr-icon i-menu" aria-hidden="true"></span>
+    </button>
+    <img class="cr-toolbar-logo" src="khoj-logo.svg" alt="" width="32" height="32">
+    <span class="cr-toolbar-title">$i18n{shellTitle}</span>
+  </header>
+  <div class="cr-container">
+    <nav class="cr-menu" id="khoj-menu" aria-label="$i18n{shellTitle}">
+      <a class="cr-nav-item" href="chrome://privacy"><span class="cr-icon i-privacy" aria-hidden="true"></span>$i18n{shellPrivacy}</a>
+      <a class="cr-nav-item" href="chrome://guardian"><span class="cr-icon i-guardian" aria-hidden="true"></span>$i18n{shellGuardian}</a>
+      <a class="cr-nav-item" href="chrome://learning"><span class="cr-icon i-learning" aria-hidden="true"></span>$i18n{shellLearning}</a>
+      <hr class="cr-menu-separator">
+      <a class="cr-nav-item" href="chrome://update" aria-current="page"><span class="cr-icon i-update" aria-hidden="true"></span>$i18n{shellUpdate}</a>
+      <a class="cr-nav-item" href="chrome://report"><span class="cr-icon i-report" aria-hidden="true"></span>$i18n{shellReport}</a>
+      <hr class="cr-menu-separator">
+      <a class="cr-nav-item" href="chrome://settings"><span class="cr-icon i-settings" aria-hidden="true"></span>$i18n{shellBrowserSettings}</a>
+    </nav>
 
     <main class="main">
-      <h1 class="title">$i18n{heading}</h1>
-      <p class="version" id="version"></p>
+      <h1 class="cr-page-title">$i18n{heading}</h1>
 
-      <section class="card" id="card" aria-labelledby="status-title">
-        <div class="card-icon" id="card-icon" data-kind="idle" aria-hidden="true"></div>
-        <div class="card-body">
-          <!-- Read out when the status changes. -->
-          <div aria-live="polite" aria-atomic="true">
-            <h2 id="status-title" tabindex="-1"></h2>
-            <p class="muted" id="status-detail"></p>
+      <!-- As About Chrome: the product, its update status, the version. -->
+      <section class="cr-card" id="card" aria-labelledby="status-title">
+        <div class="cr-row cr-card-header">
+          <img src="khoj-logo.svg" alt="" width="28" height="28">
+          <span>$i18n{productName}</span>
+        </div>
+        <div class="cr-row status-row">
+          <div class="card-icon" id="card-icon" data-kind="idle" aria-hidden="true"></div>
+          <div class="cr-row-text card-body">
+            <!-- Read out when the status changes. -->
+            <div aria-live="polite" aria-atomic="true">
+              <h2 class="cr-row-label" id="status-title" tabindex="-1"></h2>
+              <p class="cr-row-sub" id="status-detail"></p>
+            </div>
+            <div class="progress cr-progress" id="progress" role="progressbar" aria-labelledby="status-title"
+                 aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" hidden>
+              <div class="progress-fill" id="progress-fill"></div>
+            </div>
+            <p class="visually-hidden" id="progress-live" aria-live="polite"></p>
+            <div class="install" id="install" hidden>
+              <p>$i18n{installSteps}</p>
+              <ol id="install-steps"></ol>
+            </div>
           </div>
-          <div class="progress" id="progress" role="progressbar" aria-labelledby="status-title"
-               aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" hidden>
-            <div class="progress-fill" id="progress-fill"></div>
-          </div>
-          <p class="visually-hidden" id="progress-live" aria-live="polite"></p>
-          <div class="install" id="install" hidden>
-            <p>$i18n{installSteps}</p>
-            <ol id="install-steps"></ol>
-          </div>
-          <div class="actions">
+        </div>
+        <div class="cr-row actions-row">
+          <div class="actions cr-button-row">
             <button class="primary" type="button" id="check">$i18n{checkNow}</button>
             <button class="primary" type="button" id="download" hidden></button>
             <button class="primary" type="button" id="restart" hidden>$i18n{restartNow}</button>
             <button class="secondary" type="button" id="show" hidden>$i18n{showInFolder}</button>
-            <a id="notes" href="#" target="_blank" rel="noopener" hidden>$i18n{releaseNotes}</a>
+            <a class="secondary" id="notes" href="#" target="_blank" rel="noopener" hidden>$i18n{releaseNotes}</a>
           </div>
         </div>
+        <div class="cr-row">
+          <p class="cr-row-sub version" id="version"></p>
+        </div>
+        <p class="cr-row auto-note" id="auto-note" hidden></p>
+        <details class="cr-expand log" id="log" hidden>
+          <summary>$i18n{logTitle}</summary>
+          <ul class="cr-list" id="log-list"></ul>
+        </details>
       </section>
-      <p class="auto-note" id="auto-note" hidden></p>
-      <details class="log" id="log" hidden>
-        <summary>$i18n{logTitle}</summary>
-        <ul id="log-list"></ul>
-      </details>
 
-      <section class="about" aria-labelledby="about-title">
-        <h2 id="about-title">$i18n{aboutTitle}</h2>
-        <ul>
-          <li>$i18n{aboutDaily}</li>
-          <li>$i18n{aboutSigned}</li>
-          <li>$i18n{aboutUnsigned}</li>
-        </ul>
-        <p class="report"><a href="chrome://report">$i18n{reportLink}</a></p>
+      <section class="cr-section about" aria-labelledby="about-title">
+        <h2 class="cr-section-title" id="about-title">$i18n{aboutTitle}</h2>
+        <div class="cr-card">
+          <ul class="cr-list">
+            <li>$i18n{aboutDaily}</li>
+            <li>$i18n{aboutSigned}</li>
+            <li>$i18n{aboutUnsigned}</li>
+          </ul>
+          <a class="cr-link-row report" href="chrome://report">
+            <span class="cr-icon i-report" aria-hidden="true"></span>
+            <span class="cr-row-text">$i18n{reportLink}</span>
+          </a>
+        </div>
       </section>
     </main>
   </div>
   <script type="module" src="strings.m.js"></script>
+  <script type="module" src="khoj_settings.js"></script>
   <script type="module" src="update.js"></script>
 </body>
 </html>

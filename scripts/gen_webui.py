@@ -44,6 +44,10 @@ PAGES = {
 STRING_TABLES = {
     'browser': 'Browser',
 }
+# Strings shared by every page but the new tab (the settings frame's toolbar
+# and side menu, webui/shared/khoj_settings.*): merged into each page's table.
+SHARED_STRINGS = 'shell'
+NO_SHARED_STRINGS = {'newtab'}
 SKIP = {'default_shortcuts.json'}
 SERVED = {'.html', '.css', '.js', '.svg', '.json'}
 CHUNK = 2000  # bytes per string literal piece; keeps every compiler happy
@@ -159,13 +163,26 @@ def page_files(webui: Path, page: str, tmp: Path, node: list[str],
     return files
 
 
-def page_strings(webui: Path, page: str) -> list[tuple[str, str, str]]:
-    en = json.loads((webui / 'strings' / f'{page}.en.json').read_text('utf-8'))
-    hi_path = webui / 'strings' / f'{page}.hi.json'
+def read_strings(webui: Path, table: str) -> tuple[dict, dict]:
+    en = json.loads((webui / 'strings' / f'{table}.en.json').read_text('utf-8'))
+    hi_path = webui / 'strings' / f'{table}.hi.json'
     hi = json.loads(hi_path.read_text('utf-8')) if hi_path.exists() else {}
     extra = set(hi) - set(en)
     if extra:
         sys.exit(f'gen_webui: {hi_path.name} has keys not in English: {extra}')
+    return en, hi
+
+
+def page_strings(webui: Path, page: str,
+                 shared: bool = False) -> list[tuple[str, str, str]]:
+    en, hi = read_strings(webui, page)
+    if shared:
+        shared_en, shared_hi = read_strings(webui, SHARED_STRINGS)
+        clash = set(en) & set(shared_en)
+        if clash:
+            sys.exit(f'gen_webui: {page}.en.json reuses shared keys: {clash}')
+        en = {**en, **shared_en}
+        hi = {**hi, **shared_hi}
     rows = []
     for key, entry in en.items():
         hi_entry = hi.get(key, '')
@@ -247,7 +264,8 @@ def generate(webui: Path, node: list[str], typescript: str | None,
             out.append('};')
             out.append('')
             out.append(f'inline constexpr LocalizedText k{name}Strings[] = {{')
-            for key, en, hi in page_strings(webui, page):
+            for key, en, hi in page_strings(
+                    webui, page, shared=page not in NO_SHARED_STRINGS):
                 out.append(f'    {{"{key}",\n        {cxx_literal(en)},\n'
                            f'        {cxx_literal(hi)}}},')
             out.append('};')
