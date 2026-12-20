@@ -511,6 +511,12 @@ DESKTOP_ONLY_SOURCES = {
     # customisation.
     'chrome/browser/ui/webui/side_panel/customize_chrome/customize_toolbar/'
     'customize_toolbar_handler.cc',
+    # Desktop startup infobars and Settings (patches 0017, 0018); Android
+    # has its own settings.
+    'chrome/browser/ui/startup/infobar_utils.cc',
+    'chrome/browser/ui/webui/settings/settings_localized_strings_provider.cc',
+    # About Khoj's update check (browser/webui/khoj/BUILD.gn, desktop only).
+    'chrome/browser/ui/webui/khoj/khoj_version_updater.cc',
 }
 
 
@@ -527,6 +533,10 @@ def khoj_sources():
                                 patch.read_text(encoding='utf-8'), flags=re.M))
     if is_android():
         files -= DESKTOP_ONLY_SOURCES
+    if TARGET != 'macos':
+        # Objective-C++ files (patch 0015's Keychain name) build on macOS
+        # only, which the compile check does not cover.
+        files = {f for f in files if not f.endswith('.mm')}
     return sorted(files)
 
 
