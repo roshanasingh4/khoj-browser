@@ -433,6 +433,34 @@ def reword(body, text):
     return lead + text + trail
 
 
+def retarget_translations(text, lang, remap, overrides):
+    """Gives each reworded message a translation under its new id.
+
+    A message's id comes from its English text, so a reworded message can
+    share its new id with another message that already has that text (such
+    as "Default"). Then the translation already there is used, because grit
+    stops at two translations with one id. The old translation stays too:
+    another message may still use it, and grit ignores unused ones.
+    """
+    end = '</translationbundle>'
+    for name, (old, new) in remap.items():
+        existing = re.compile(r'<translation id="' + new + r'">(.*?)</translation>', re.S)
+        if lang == 'hi':
+            hindi = f'<translation id="{new}">{overrides[name][1]}</translation>'
+            if existing.search(text):
+                text = existing.sub(lambda m, h=hindi: h, text, count=1)
+            else:
+                text = text.replace(end, hindi + '\n' + end, 1)
+        elif not existing.search(text):
+            # Chromium's own translation ("managed by your organization")
+            # stays true; keep it under the new id.
+            found = re.search(r'<translation id="' + old + r'">(.*?)</translation>', text, re.S)
+            if found:
+                text = text.replace(
+                    end, f'<translation id="{new}">{found.group(1)}</translation>\n' + end, 1)
+    return text
+
+
 def management_strings(src):
     grd_reader = import_grit(src)
     for rel in sorted({entry[0] for entry in MANAGEMENT_STRINGS}):
@@ -465,21 +493,8 @@ def management_strings(src):
         for lang, xtb in xtbs.items():
             if not xtb.exists():
                 continue
-            text = xtb.read_text(encoding='utf-8')
-            for name, (old, new) in remap.items():
-                element = re.compile(r'<translation id="' + old + r'">(.*?)</translation>', re.S)
-                if lang == 'hi':
-                    hindi = f'<translation id="{new}">{overrides[name][1]}</translation>'
-                    if element.search(text):
-                        text = element.sub(lambda m, h=hindi: h, text, count=1)
-                    else:
-                        text = text.replace('</translationbundle>',
-                                            hindi + '\n</translationbundle>', 1)
-                else:
-                    # Chromium's own translation ("managed by your
-                    # organization") stays true; keep it under the new id.
-                    text = element.sub(lambda m, n=new: f'<translation id="{n}">{m.group(1)}</translation>',
-                                       text, count=1)
+            text = retarget_translations(xtb.read_text(encoding='utf-8'), lang, remap,
+                                         overrides)
             write_text(xtb, text, encoding='utf-8')
         log(f'{rel}: {len(remap)} management messages reworded')
 

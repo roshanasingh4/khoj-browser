@@ -12,6 +12,33 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import apply_branding as ab  # noqa: E402
 
 
+class RetargetTranslationsTest(unittest.TestCase):
+    REMAP = {'IDS_A': ('111', '222')}
+    OVERRIDES = {'IDS_A': ('Default', 'डिफ़ॉल्ट')}
+
+    def run_retarget(self, text, lang):
+        return ab.retarget_translations(text, lang, self.REMAP, self.OVERRIDES)
+
+    def test_moves_translation_to_new_id(self):
+        out = self.run_retarget('<translationbundle>\n<translation id="111">Alt</translation>\n'
+                                '</translationbundle>', 'de')
+        self.assertIn('<translation id="222">Alt</translation>', out)
+        self.assertIn('<translation id="111">Alt</translation>', out)
+
+    def test_never_duplicates_an_existing_id(self):
+        text = ('<translationbundle>\n<translation id="111">Alt</translation>\n'
+                '<translation id="222">Standard</translation>\n</translationbundle>')
+        for lang in ('de', 'hi'):
+            out = self.run_retarget(text, lang)
+            self.assertEqual(out.count('<translation id="222">'), 1, lang)
+        self.assertIn('<translation id="222">Standard</translation>', self.run_retarget(text, 'de'))
+        self.assertIn('<translation id="222">डिफ़ॉल्ट</translation>', self.run_retarget(text, 'hi'))
+
+    def test_hindi_is_added_when_missing(self):
+        out = self.run_retarget('<translationbundle>\n</translationbundle>', 'hi')
+        self.assertIn('<translation id="222">डिफ़ॉल्ट</translation>', out)
+
+
 class ChromiumWordTest(unittest.TestCase):
     def test_desktop_strings_keep_project_credit(self):
         text = ('<message name="A">Chromium is great</message>'
