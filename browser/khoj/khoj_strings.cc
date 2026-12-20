@@ -9,6 +9,7 @@
 #include "base/i18n/rtl.h"
 #include "base/strings/escape.h"
 #include "base/strings/string_util.h"
+#include "base/strings/utf_string_conversions.h"
 
 namespace khoj {
 
@@ -66,6 +67,15 @@ std::string ExpandHtml(std::string_view html,
                                        base::EscapeForHTML(value));
   }
   return out;
+}
+
+std::u16string AboutVersionString() {
+  const auto strings = LocalizedStrings(kBrowserStrings);
+  const auto it = strings.find("aboutVersion");
+  std::string text = it == strings.end() ? std::string("Khoj $1") : it->second;
+  base::ReplaceSubstringsAfterOffset(&text, 0, "$1", kKhojVersion);
+  base::ReplaceSubstringsAfterOffset(&text, 0, "$2", kChromiumVersion);
+  return base::UTF8ToUTF16(text);
 }
 
 }  // namespace khoj

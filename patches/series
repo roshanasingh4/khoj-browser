@@ -16,3 +16,5 @@ khoj/0012-khoj-performance-defaults.patch
 khoj/0013-khoj-blocked-page.patch
 khoj/0014-khoj-customize-toolbar.patch
 khoj/0015-khoj-keychain-name.patch
+khoj/0016-khoj-about-page-updater.patch
+khoj/0017-khoj-about-page-version.patch

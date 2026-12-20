@@ -26,5 +26,25 @@
   "timeLimitHeadsUpText": {
     "text": "Your time for sites that are not learning sites ends soon. Learning sites keep working.",
     "desc": "Text of the heads-up pop-up. Calm, not alarming."
+  },
+  "updaterDownloaded": {
+    "text": "Khoj $1 is in your Downloads folder. Open it to install the update.",
+    "desc": "About Khoj page, after the new version's installer was downloaded. $1 is the new version, such as 0.2.0."
+  },
+  "updaterCheckFailed": {
+    "text": "Khoj could not check for updates. Check your internet connection, then open this page again.",
+    "desc": "About Khoj page, when the update check failed."
+  },
+  "updaterDownloadFailed": {
+    "text": "The update could not be downloaded. Open this page again to try once more.",
+    "desc": "About Khoj page, when downloading the new version failed or the file did not match."
+  },
+  "updaterInstallFailed": {
+    "text": "The update could not be installed. Khoj will try again later.",
+    "desc": "About Khoj page, when the automatic install on Windows failed."
+  },
+  "aboutVersion": {
+    "text": "Khoj $1 (based on Chromium $2)",
+    "desc": "Version line on the About Khoj settings page. $1 is Khoj's version, such as 0.1.1; $2 is the Chromium version, such as 159.0.8154.113."
   }
 }

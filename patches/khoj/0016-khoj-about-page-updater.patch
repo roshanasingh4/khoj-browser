@@ -1,0 +1,45 @@
+Subject: About Khoj uses Khoj's own update check
+Purpose: Chromium's VersionUpdater asks Google's updater (macOS) or reports
+  updates as off (Windows and Linux without Google Update), so About Khoj
+  showed "An error occurred while checking for updates" or nothing. Khoj
+  checks the signed update.json of its latest GitHub release
+  (chrome/browser/khoj/khoj_update.h). This patch leaves Chromium's
+  VersionUpdater::Create() out of the desktop builds;
+  //chrome/browser/ui/webui/khoj (khoj_version_updater.cc) provides it.
+  - help/BUILD.gn: no Chromium updater sources on macOS, Windows, Linux
+Origin: khoj
+License: BSD-3-Clause
+
+diff --git a/chrome/browser/ui/webui/help/BUILD.gn b/chrome/browser/ui/webui/help/BUILD.gn
+index 45aa604..06e3a54 100644
+--- a/chrome/browser/ui/webui/help/BUILD.gn
++++ b/chrome/browser/ui/webui/help/BUILD.gn
+@@ -39,7 +39,9 @@ source_set("help") {
+     ]
+   }
+ 
+-  if (is_mac) {
++  # Khoj: VersionUpdater::Create() comes from
++  # //chrome/browser/ui/webui/khoj (khoj_version_updater.cc) on desktop.
++  if (is_mac && false) {
+     sources = [ "version_updater_mac.mm" ]
+     deps += [
+       "//base:i18n",
+@@ -52,7 +54,7 @@ source_set("help") {
+     frameworks = [ "Foundation.framework" ]
+   }
+ 
+-  if (is_win) {
++  if (is_win && false) {
+     if (is_chrome_branded) {
+       sources = [ "version_updater_win.cc" ]
+       deps += [
+@@ -70,7 +72,7 @@ source_set("help") {
+     }
+   }
+ 
+-  if (is_linux) {
++  if (is_linux && false) {
+     sources = [ "version_updater_basic.cc" ]
+   }
+ }

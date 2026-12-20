@@ -58,5 +58,13 @@ source_set("khoj") {
   if (!is_android) {
     # khoj://update restarts the browser to finish an automatic update.
     deps += [ "//chrome/browser/lifetime" ]
+
+    # The update status on About Khoj (khoj_version_updater.cc), in place of
+    # Chromium's, which patches/khoj/0016 takes out of the build.
+    sources += [ "khoj_version_updater.cc" ]
+    deps += [
+      "//chrome/browser/download",
+      "//chrome/browser/ui/webui/help",
+    ]
   }
 }

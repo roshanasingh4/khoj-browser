@@ -1,0 +1,60 @@
+Subject: About Khoj shows Khoj's version and Khoj's update help
+Purpose: About Khoj showed Chromium's version number and "(Official
+  Build)", and its "Learn more" link after a failed update check went to
+  Google's Chrome help. This patch shows "Khoj X.Y.Z (based on Chromium
+  A.B.C.D)" (khoj::AboutVersionString(), from khoj_version.txt and
+  chromium_version.txt) and links "Learn more" to khoj://update.
+  - about_page.html.ts: the update error "Learn more" link
+  - settings_localized_strings_provider.cc: aboutBrowserVersion
+  - settings/BUILD.gn: dep on //chrome/browser/khoj:resources
+Origin: khoj
+License: BSD-3-Clause
+
+diff --git a/chrome/browser/resources/settings/about_page/about_page.html.ts b/chrome/browser/resources/settings/about_page/about_page.html.ts
+index f736b23..d1b5c22 100644
+--- a/chrome/browser/resources/settings/about_page/about_page.html.ts
++++ b/chrome/browser/resources/settings/about_page/about_page.html.ts
+@@ -37,7 +37,7 @@ export function getHtml(this: SettingsAboutPageElement) {
+             .innerHTML="${this.getUpdateStatusMessage_()}">
+         </div>
+         <a ?hidden="${!this.shouldShowLearnMoreLink_()}" target="_blank"
+-            href="https://support.google.com/chrome?p=update_error"
++            href="chrome://update"
+             aria-label="$i18nPolymer{aboutLearnMoreUpdatingErrors}">
+           $i18n{learnMore}
+         </a>
+diff --git a/chrome/browser/ui/webui/settings/settings_localized_strings_provider.cc b/chrome/browser/ui/webui/settings/settings_localized_strings_provider.cc
+index f7eca2d..fdbf204 100644
+--- a/chrome/browser/ui/webui/settings/settings_localized_strings_provider.cc
++++ b/chrome/browser/ui/webui/settings/settings_localized_strings_provider.cc
+@@ -16,6 +16,7 @@
+ #include "base/strings/escape.h"
+ #include "base/strings/string_number_conversions.h"
+ #include "base/strings/utf_string_conversions.h"
++#include "chrome/browser/khoj/khoj_strings.h"
+ #include "build/branding_buildflags.h"
+ #include "build/build_config.h"
+ #include "build/buildflag.h"
+@@ -363,7 +364,8 @@ void AddAboutStrings(content::WebUIDataSource* html_source, Profile* profile) {
+       l10n_util::GetStringUTF16(IDS_SETTINGS_UPGRADE_UP_TO_DATE));
+ #endif
+ 
+-  std::u16string browser_version = VersionUI::GetAnnotatedVersionStringForUi();
++  // Khoj: "Khoj 0.1.1 (based on Chromium 159.0.8154.113)".
++  std::u16string browser_version = khoj::AboutVersionString();
+ 
+   html_source->AddString("aboutBrowserVersion", browser_version);
+   html_source->AddString(
+diff --git a/chrome/browser/ui/webui/settings/BUILD.gn b/chrome/browser/ui/webui/settings/BUILD.gn
+index 9b02231..e3d6af1 100644
+--- a/chrome/browser/ui/webui/settings/BUILD.gn
++++ b/chrome/browser/ui/webui/settings/BUILD.gn
+@@ -204,6 +204,8 @@ source_set("impl") {
+   deps = [
+     ":settings",
+     "//chrome/app:command_ids",
++    # Khoj: the version line on About Khoj (khoj_strings.h).
++    "//chrome/browser/khoj:resources",
+     "//chrome/app:generated_resources",
+     "//chrome/app/vector_icons",
+     "//chrome/browser:browser_features",
