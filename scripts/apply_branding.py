@@ -26,6 +26,7 @@ script fail loudly instead of producing a half-branded browser.
 """
 
 import argparse
+import os
 import re
 import shutil
 import sys
@@ -77,12 +78,25 @@ def log(msg):
     print(f'[branding] {msg}', flush=True)
 
 
+def write_text(path, text, encoding=None):
+    """Path.write_text that leaves a file alone when its content is unchanged.
+
+    Fast test builds (khoj_build.py refresh) reuse an earlier build's tree,
+    where ninja rebuilds whatever a newer timestamp touches, so files must
+    only be rewritten when their content changes.
+    """
+    data = text.replace('\n', os.linesep).encode(encoding or 'utf-8')
+    if path.is_file() and path.read_bytes() == data:
+        return
+    path.write_bytes(data)
+
+
 def replace_exact(path, old, new, count=1):
     text = path.read_text(encoding='utf-8')
     found = text.count(old)
     if found != count:
         sys.exit(f'{path}: expected {count} occurrence(s) of {old!r}, found {found}')
-    path.write_text(text.replace(old, new), encoding='utf-8')
+    write_text(path, text.replace(old, new), encoding='utf-8')
 
 
 # 1. BRANDING ------------------------------------------------------------
@@ -110,7 +124,7 @@ def brand_file(src):
     missing = set(values) - seen
     if missing:
         sys.exit(f'BRANDING is missing keys: {sorted(missing)}')
-    path.write_text('\n'.join(lines) + '\n')
+    write_text(path, '\n'.join(lines) + '\n')
     log('BRANDING updated')
 
 
@@ -123,7 +137,8 @@ def copy_overlay(src):
             target = src / file.relative_to(overlay)
             if not target.exists():
                 sys.exit(f'Overlay target does not exist upstream: {target}')
-            shutil.copy2(file, target)
+            if target.read_bytes() != file.read_bytes():
+                shutil.copy2(file, target)
             count += 1
     log(f'{count} icon files replaced')
 
@@ -152,7 +167,7 @@ def install_modes(src):
     if len(toast.findall(text)) != 1:
         sys.exit(f'{path}: toast activator CLSID not found as expected')
     text = toast.sub(r'\1{0x8E2A4C71, 0x3B5D, 0x4F96, {0xA1, 0x7C, 0x2E, 0x94, 0xD3, 0x6B, 0x58, 0x0F}}', text)
-    path.write_text(text)
+    write_text(path, text)
     log('Windows install identity updated')
 
     # macOS profile directory (~/Library/Application Support/<name>); Windows
@@ -219,7 +234,7 @@ def linux_names(src):
     missing = set(LINUX_INFO) - seen
     if missing:
         sys.exit(f'{path}: missing keys {sorted(missing)}')
-    path.write_text('\n'.join(lines) + '\n')
+    write_text(path, '\n'.join(lines) + '\n')
 
     # Profile folder: ~/.config/khoj instead of ~/.config/chromium.
     replace_exact(src / 'chrome/common/chrome_paths_linux.cc',
@@ -247,7 +262,7 @@ def linux_names(src):
     replace_exact(src / 'chrome/installer/linux/debian/postinst',
                   '## MAIN ##\ninstall_key\ninstall_deb822_sources\n',
                   '## MAIN ##\n# Khoj adds no apt repository or signing key.\n')
-    (src / 'chrome/installer/linux/common/repo.cron').write_text(
+    write_text(src / 'chrome/installer/linux/common/repo.cron',
         '#!/bin/sh\n'
         '# Khoj adds no apt repository, so there is nothing to check.\n'
         '# Khoj updates itself through khoj://update.\n'
@@ -341,7 +356,7 @@ def strings(src):
         old_ids, root = message_ids(grd_reader, grd)
         sources, xtbs = grd_files(root, grd)
         for source in sources:
-            source.write_text(rebrand_source(source.read_text(encoding='utf-8'), word), encoding='utf-8')
+            write_text(source, rebrand_source(source.read_text(encoding='utf-8'), word), encoding='utf-8')
         new_ids, _ = message_ids(grd_reader, grd)
         if [n for n, _ in old_ids] != [n for n, _ in new_ids]:
             sys.exit(f'{rel}: message list changed while rebranding')
@@ -364,7 +379,7 @@ def strings(src):
 
             updated = pattern.sub(retarget, text)
             total_translations += sum(1 for i, _ in pattern.findall(text) if i in remap)
-            xtb.write_text(updated, encoding='utf-8')
+            write_text(xtb, updated, encoding='utf-8')
         log(f'{rel}: {len(remap)} messages rebranded across {len(xtbs)} languages')
     log(f'strings: {total_messages} messages, {total_translations} translations re-keyed')
 
@@ -439,7 +454,7 @@ def management_strings(src):
                 text = pattern.sub(lambda m, en=en: m.group(1) + reword(m.group(2), en) + m.group(3),
                                    text)
                 found.add(name)
-            source.write_text(text, encoding='utf-8')
+            write_text(source, text, encoding='utf-8')
         if found != set(overrides):
             sys.exit(f'{rel}: messages not found: {sorted(set(overrides) - found)}')
         new_ids, _ = message_ids(grd_reader, grd)
@@ -465,7 +480,7 @@ def management_strings(src):
                     # organization") stays true; keep it under the new id.
                     text = element.sub(lambda m, n=new: f'<translation id="{n}">{m.group(1)}</translation>',
                                        text, count=1)
-            xtb.write_text(text, encoding='utf-8')
+            write_text(xtb, text, encoding='utf-8')
         log(f'{rel}: {len(remap)} management messages reworded')
 
 

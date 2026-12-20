@@ -15,6 +15,7 @@ runners can build Chromium across several chained jobs.
 Commands (run in order on the first CI stage; later stages run unpack/build):
   fetch      Clone depot_tools and the pinned Chromium source, run hooks.
   patch      Apply patches listed in patches/series.
+  refresh    Update a kept build's tree to this checkout (fast test builds).
   configure  Write out/Default/args.gn and run `gn gen`.
   build      Run ninja until finished or until the deadline is reached.
   pack       Archive the source + build tree as a checkpoint.
@@ -180,8 +181,8 @@ def read_series():
             yield REPO / 'patches' / line
 
 
-def cmd_patch(args):
-    _, _, src, _ = paths(args.workdir)
+def apply_khoj(src):
+    """Applies everything Khoj changes in a Chromium tree."""
     patches = list(read_series())
     log(f'{len(patches)} patch(es) in series')
     for patch in patches:
@@ -197,6 +198,155 @@ def cmd_patch(args):
     write_safe_browsing_key(src)
     if TARGET == 'macos':
         write_mac_asset_catalog(src)
+
+
+def cmd_patch(args):
+    workdir, _, src, _ = paths(args.workdir)
+    if not (src / '.git').exists():
+        sys.exit(f'{src} is not a fresh checkout; use refresh on a kept build')
+    before = git_changes(src)
+    saved = {}
+    for rel in before:
+        if (src / rel).is_file():
+            saved[rel] = (src / rel).read_bytes()
+    apply_khoj(src)
+    save_khoj_state(workdir, src, before, saved)
+
+
+# What Khoj changed in the tree, kept with the build so a later fast build
+# (refresh) can put the upstream files back before applying newer changes.
+STATE_DIR = 'khoj-state'
+
+
+def git_changes(src):
+    """{path: status} for files git sees as changed or new in Chromium's src."""
+    out = subprocess.run(['git', 'status', '--porcelain=v1', '-z', '--no-renames',
+                          '--untracked-files=all'],
+                         cwd=src, check=True, capture_output=True).stdout
+    changes = {}
+    for entry in out.split(b'\0'):
+        if len(entry) > 3 and not entry.endswith(b'/'):
+            changes[entry[3:].decode('utf-8')] = entry[:2].decode('ascii')
+    return changes
+
+
+def git_blobs(src, paths_):
+    """Reads the committed content of files with one `git cat-file --batch`."""
+    request = ''.join(f'HEAD:{p}\n' for p in paths_).encode('utf-8')
+    out = subprocess.run(['git', 'cat-file', '--batch'], cwd=src, input=request,
+                         check=True, capture_output=True).stdout
+    blobs, pos = {}, 0
+    for rel in paths_:
+        end = out.index(b'\n', pos)
+        header = out[pos:end].split()
+        pos = end + 1
+        if header[-1] == b'missing':
+            continue
+        size = int(header[2])
+        blobs[rel] = out[pos:pos + size]
+        pos += size + 1
+    return blobs
+
+
+def save_khoj_state(workdir, src, before, saved):
+    """Records the upstream copy of every file Khoj changed or added.
+
+    `before` and `saved` describe the tree just before Khoj's changes (gclient
+    hooks leave a few generated files). A file is Khoj's if it changed then.
+    """
+    after = git_changes(src)
+    changed = {}   # path -> upstream bytes (None = file did not exist)
+    for rel in after.keys() | before.keys():
+        path = src / rel
+        if rel in before:
+            old = saved.get(rel)
+            now = path.read_bytes() if path.is_file() else None
+            if old != now:
+                changed[rel] = old
+        elif after[rel] == '??':
+            changed[rel] = None
+        else:
+            changed[rel] = b''   # filled from git below
+    committed = git_blobs(src, sorted(r for r, v in changed.items() if v == b''))
+    for rel, value in list(changed.items()):
+        if value == b'':
+            changed[rel] = committed.get(rel)
+    state = workdir / STATE_DIR
+    if state.exists():
+        shutil.rmtree(state)
+    upstream = state / 'upstream'
+    for rel, data in changed.items():
+        if data is not None:
+            target = upstream / rel
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(data)
+    manifest = {
+        'workdir': workdir.as_posix(),
+        'khoj_commit': os.environ.get('GITHUB_SHA', ''),
+        'chromium_version': chromium_version(),
+        'target': TARGET,
+        'changed': sorted(r for r, v in changed.items() if v is not None),
+        'added': sorted(r for r, v in changed.items() if v is None),
+    }
+    (state / 'manifest.json').write_text(json.dumps(manifest, indent=1) + '\n')
+    log(f'recorded {len(manifest["changed"])} changed and {len(manifest["added"])} '
+        f'added file(s) for fast builds')
+
+
+def cmd_refresh(args):
+    """Brings a kept build's tree up to date with this checkout of Khoj.
+
+    Puts back the upstream copy of every file Khoj changed, applies Khoj's
+    current changes, then gives each file whose content ended up the same its
+    old timestamp, so ninja rebuilds only what really changed.
+    """
+    workdir, _, src, _ = paths(args.workdir)
+    manifest_path = workdir / STATE_DIR / 'manifest.json'
+    if not manifest_path.is_file():
+        sys.exit('This build has no khoj-state; it cannot be refreshed')
+    manifest = json.loads(manifest_path.read_text())
+    if manifest['chromium_version'] != chromium_version():
+        sys.exit(f'The kept build is Chromium {manifest["chromium_version"]}; this checkout '
+                 f'needs {chromium_version()}. Run a full build.')
+    if manifest['target'] != TARGET:
+        sys.exit(f'The kept build is for {manifest["target"]}, not {TARGET}')
+    if Path(manifest['workdir']) != workdir:
+        sys.exit(f'The kept build was made in {manifest["workdir"]}, not {workdir}; '
+                 'ninja would rebuild everything')
+    log(f'refreshing a build of Khoj {manifest["khoj_commit"][:12] or "(unknown)"}')
+
+    def digest(path):
+        return hashlib.sha256(path.read_bytes()).digest()
+
+    known = manifest['changed'] + manifest['added']
+    before = {}
+    for rel in known:
+        path = src / rel
+        if path.is_file():
+            before[rel] = (digest(path), path.stat().st_mtime_ns)
+    upstream = workdir / STATE_DIR / 'upstream'
+    for rel in manifest['changed']:
+        (src / rel).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(upstream / rel, src / rel)
+    for rel in manifest['added']:
+        (src / rel).unlink(missing_ok=True)
+
+    apply_khoj(src)
+
+    kept = rebuilt = 0
+    for rel, (old_digest, old_mtime) in before.items():
+        path = src / rel
+        if not path.is_file():
+            continue
+        if digest(path) == old_digest:
+            stat = path.stat()
+            os.utime(path, ns=(stat.st_atime_ns, old_mtime))
+            kept += 1
+        else:
+            rebuilt += 1
+            log(f'changed: {rel}')
+    log(f'{kept} file(s) unchanged, {rebuilt} changed from the kept build '
+        '(plus any newly changed files)')
 
 
 def write_mac_asset_catalog(src):
@@ -423,18 +573,23 @@ def cmd_pack(args):
     archive = Path(args.output).resolve()
     archive.parent.mkdir(parents=True, exist_ok=True)
     disk_report('before pack', workdir)
+    parts = ['src', 'depot_tools', '.gclient']
+    if (workdir / STATE_DIR).is_dir():
+        parts.append(STATE_DIR)
     if IS_WIN:
         # Same format the ungoogled-chromium Windows CI uses; .git folders are not
         # needed after the first stage.
         run(['7z', 'a', '-tzip', '-mx=3', '-mtc=on', '-snl', '-xr!.git', archive,
-             'src', 'depot_tools', '.gclient'], cwd=workdir)
+             *parts], cwd=workdir)
     else:
-        tar = subprocess.Popen(['tar', '--exclude=.git', '-cf', '-', 'src', 'depot_tools', '.gclient'],
+        tar = subprocess.Popen(['tar', '--exclude=.git', '-cf', '-', *parts],
                                cwd=workdir, stdout=subprocess.PIPE)
         subprocess.run(['zstd', '-T0', '-6', '-q', '-o', str(archive)], stdin=tar.stdout, check=True)
         if tar.wait() != 0:
             sys.exit('tar failed')
     (archive.parent / (archive.name + '.sha256')).write_text(sha256(archive) + '\n')
+    # A kept build must be unpacked at the same path (ninja's records use it).
+    (archive.parent / (archive.name + '.workdir')).write_text(workdir.as_posix() + '\n')
     log(f'checkpoint {archive.name}: {archive.stat().st_size / 2**30:.2f} GiB')
 
 
@@ -576,6 +731,9 @@ def cmd_package(args):
         'safe_browsing': safe_browsing_ready(src),
         'artifact': {'name': artifact.name, 'size': size, 'sha256': digest},
     }
+    if os.environ.get('KHOJ_BASE_RUN'):
+        # A fast test build (fast-build.yml), never released.
+        info['fast_build_from_run'] = os.environ['KHOJ_BASE_RUN']
     with open(dist / 'build-info.json', 'w', newline='\n') as handle:
         json.dump(info, handle, indent=2)
         handle.write('\n')
@@ -592,6 +750,7 @@ def main():
     sub = parser.add_subparsers(dest='command', required=True)
     sub.add_parser('fetch')
     sub.add_parser('patch')
+    sub.add_parser('refresh', help="update a kept build's tree to this checkout")
     sub.add_parser('configure')
     build = sub.add_parser('build')
     build.add_argument('--jobs', type=int, default=os.cpu_count())
@@ -619,7 +778,8 @@ def main():
         sys.exit(f'{TARGET} builds need a {TARGET} machine')
     log(f'{args.command} for {TARGET} on {PLATFORM} ({platform.machine()})')
     handler = {
-        'fetch': cmd_fetch, 'patch': cmd_patch, 'configure': cmd_configure,
+        'fetch': cmd_fetch, 'patch': cmd_patch, 'refresh': cmd_refresh,
+        'configure': cmd_configure,
         'build': cmd_build, 'check': cmd_check, 'smoke': cmd_smoke, 'pack': cmd_pack, 'unpack': cmd_unpack, 'package': cmd_package,
     }[args.command]
     sys.exit(handler(args) or 0)

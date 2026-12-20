@@ -13,6 +13,12 @@ Read [ARCHITECTURE.md](ARCHITECTURE.md) first, then the decision records in
   The 32-bit Android build for budget phones is platform `android-arm`.
   Linux x64 also builds on Ubuntu (platforms `linux` or `all`); its smoke
   test installs the `.deb` and runs the installed browser.
+- For a test browser after a small change, run `fast-build.yml` (1.5 to 3
+  hours). It reuses the tree the last full build kept, so a full build must
+  have run in the last 30 days. Releases always use `build.yml`.
+- Files Khoj changes in the Chromium tree must only be rewritten when their
+  content changes (see `write_text` in `scripts/apply_branding.py`), or fast
+  builds rebuild them for nothing.
 - App icons come from `scripts/make_icons.py` (needs `rsvg-convert`) and are
   committed under `branding/`. Only macOS's `Assets.car` is compiled during
   the macOS build, because it needs Xcode.

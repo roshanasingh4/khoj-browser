@@ -62,6 +62,11 @@ built on Ubuntu; see [ADR 0014](docs/adr/0014-android-app.md) and
 `compile-check.yml` is the fast feedback loop: it compiles only Khoj's own and
 patched C++ files against the pinned Chromium, in about an hour.
 
+`fast-build.yml` builds test browsers in about 1.5 to 3 hours. It starts from
+the tree a full build kept (`khoj-base-<platform>`), runs `khoj_build.py
+refresh` to bring it up to date, and lets ninja rebuild only what changed.
+Releases never use it. See [ADR 0023](docs/adr/0023-fast-test-builds.md).
+
 `release.yml` turns a finished build run into a GitHub Release with a signed
 update manifest. See [docs/releasing.md](docs/releasing.md).
 

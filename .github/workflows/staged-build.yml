@@ -20,6 +20,12 @@ on:
         description: Parallel compile jobs
         type: number
         required: true
+      keep_base:
+        description: >-
+          Keep the finished build tree for 30 days as khoj-base-<platform>,
+          so fast test builds (fast-build.yml) can start from it
+        type: boolean
+        default: false
     secrets:
       KHOJ_SAFE_BROWSING_API_KEY:
         description: Google API key restricted to the Safe Browsing API
@@ -115,6 +121,29 @@ jobs:
       - name: Smoke tests
         if: steps.build.outputs.finished == 'true' && !startsWith(inputs.platform, 'android')
         run: python scripts/khoj_build.py --workdir "${{ env.KHOJ_WORK }}" smoke
+      # Keeping the tree is a bonus: if there is not enough time left in this
+      # job, or it fails, the build itself still counts as finished.
+      - name: Check time for keeping the build tree
+        id: base
+        if: steps.build.outputs.finished == 'true' && inputs.keep_base
+        run: |
+          left=$(( (KHOJ_DEADLINE + 60 * 60 - $(date +%s)) / 60 ))
+          if [ "$left" -ge 50 ]; then echo "keep=true" >> "$GITHUB_OUTPUT";
+          else echo "::warning::Only $left minutes left; not keeping the build tree for fast builds."; fi
+      - name: Save the build tree
+        if: steps.base.outputs.keep == 'true'
+        continue-on-error: true
+        run: python scripts/khoj_build.py --workdir "${{ env.KHOJ_WORK }}" pack --output "${{ env.KHOJ_CKPT }}/base/base.archive"
+      - name: Upload the build tree
+        if: steps.base.outputs.keep == 'true'
+        continue-on-error: true
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: khoj-base-${{ inputs.platform }}
+          path: ${{ env.KHOJ_CKPT }}/base
+          retention-days: 30
+          compression-level: 0
+          if-no-files-found: error
 
   stage-2:
     name: Stage 2
@@ -194,6 +223,29 @@ jobs:
       - name: Smoke tests
         if: steps.build.outputs.finished == 'true' && !startsWith(inputs.platform, 'android')
         run: python scripts/khoj_build.py --workdir "${{ env.KHOJ_WORK }}" smoke
+      # Keeping the tree is a bonus: if there is not enough time left in this
+      # job, or it fails, the build itself still counts as finished.
+      - name: Check time for keeping the build tree
+        id: base
+        if: steps.build.outputs.finished == 'true' && inputs.keep_base
+        run: |
+          left=$(( (KHOJ_DEADLINE + 60 * 60 - $(date +%s)) / 60 ))
+          if [ "$left" -ge 50 ]; then echo "keep=true" >> "$GITHUB_OUTPUT";
+          else echo "::warning::Only $left minutes left; not keeping the build tree for fast builds."; fi
+      - name: Save the build tree
+        if: steps.base.outputs.keep == 'true'
+        continue-on-error: true
+        run: python scripts/khoj_build.py --workdir "${{ env.KHOJ_WORK }}" pack --output "${{ env.KHOJ_CKPT }}/base/base.archive"
+      - name: Upload the build tree
+        if: steps.base.outputs.keep == 'true'
+        continue-on-error: true
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: khoj-base-${{ inputs.platform }}
+          path: ${{ env.KHOJ_CKPT }}/base
+          retention-days: 30
+          compression-level: 0
+          if-no-files-found: error
 
   stage-3:
     name: Stage 3
@@ -273,6 +325,29 @@ jobs:
       - name: Smoke tests
         if: steps.build.outputs.finished == 'true' && !startsWith(inputs.platform, 'android')
         run: python scripts/khoj_build.py --workdir "${{ env.KHOJ_WORK }}" smoke
+      # Keeping the tree is a bonus: if there is not enough time left in this
+      # job, or it fails, the build itself still counts as finished.
+      - name: Check time for keeping the build tree
+        id: base
+        if: steps.build.outputs.finished == 'true' && inputs.keep_base
+        run: |
+          left=$(( (KHOJ_DEADLINE + 60 * 60 - $(date +%s)) / 60 ))
+          if [ "$left" -ge 50 ]; then echo "keep=true" >> "$GITHUB_OUTPUT";
+          else echo "::warning::Only $left minutes left; not keeping the build tree for fast builds."; fi
+      - name: Save the build tree
+        if: steps.base.outputs.keep == 'true'
+        continue-on-error: true
+        run: python scripts/khoj_build.py --workdir "${{ env.KHOJ_WORK }}" pack --output "${{ env.KHOJ_CKPT }}/base/base.archive"
+      - name: Upload the build tree
+        if: steps.base.outputs.keep == 'true'
+        continue-on-error: true
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: khoj-base-${{ inputs.platform }}
+          path: ${{ env.KHOJ_CKPT }}/base
+          retention-days: 30
+          compression-level: 0
+          if-no-files-found: error
 
   stage-4:
     name: Stage 4
@@ -352,6 +427,29 @@ jobs:
       - name: Smoke tests
         if: steps.build.outputs.finished == 'true' && !startsWith(inputs.platform, 'android')
         run: python scripts/khoj_build.py --workdir "${{ env.KHOJ_WORK }}" smoke
+      # Keeping the tree is a bonus: if there is not enough time left in this
+      # job, or it fails, the build itself still counts as finished.
+      - name: Check time for keeping the build tree
+        id: base
+        if: steps.build.outputs.finished == 'true' && inputs.keep_base
+        run: |
+          left=$(( (KHOJ_DEADLINE + 60 * 60 - $(date +%s)) / 60 ))
+          if [ "$left" -ge 50 ]; then echo "keep=true" >> "$GITHUB_OUTPUT";
+          else echo "::warning::Only $left minutes left; not keeping the build tree for fast builds."; fi
+      - name: Save the build tree
+        if: steps.base.outputs.keep == 'true'
+        continue-on-error: true
+        run: python scripts/khoj_build.py --workdir "${{ env.KHOJ_WORK }}" pack --output "${{ env.KHOJ_CKPT }}/base/base.archive"
+      - name: Upload the build tree
+        if: steps.base.outputs.keep == 'true'
+        continue-on-error: true
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: khoj-base-${{ inputs.platform }}
+          path: ${{ env.KHOJ_CKPT }}/base
+          retention-days: 30
+          compression-level: 0
+          if-no-files-found: error
 
   stage-5:
     name: Stage 5
@@ -431,6 +529,29 @@ jobs:
       - name: Smoke tests
         if: steps.build.outputs.finished == 'true' && !startsWith(inputs.platform, 'android')
         run: python scripts/khoj_build.py --workdir "${{ env.KHOJ_WORK }}" smoke
+      # Keeping the tree is a bonus: if there is not enough time left in this
+      # job, or it fails, the build itself still counts as finished.
+      - name: Check time for keeping the build tree
+        id: base
+        if: steps.build.outputs.finished == 'true' && inputs.keep_base
+        run: |
+          left=$(( (KHOJ_DEADLINE + 60 * 60 - $(date +%s)) / 60 ))
+          if [ "$left" -ge 50 ]; then echo "keep=true" >> "$GITHUB_OUTPUT";
+          else echo "::warning::Only $left minutes left; not keeping the build tree for fast builds."; fi
+      - name: Save the build tree
+        if: steps.base.outputs.keep == 'true'
+        continue-on-error: true
+        run: python scripts/khoj_build.py --workdir "${{ env.KHOJ_WORK }}" pack --output "${{ env.KHOJ_CKPT }}/base/base.archive"
+      - name: Upload the build tree
+        if: steps.base.outputs.keep == 'true'
+        continue-on-error: true
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: khoj-base-${{ inputs.platform }}
+          path: ${{ env.KHOJ_CKPT }}/base
+          retention-days: 30
+          compression-level: 0
+          if-no-files-found: error
 
   stage-6:
     name: Stage 6
@@ -510,6 +631,29 @@ jobs:
       - name: Smoke tests
         if: steps.build.outputs.finished == 'true' && !startsWith(inputs.platform, 'android')
         run: python scripts/khoj_build.py --workdir "${{ env.KHOJ_WORK }}" smoke
+      # Keeping the tree is a bonus: if there is not enough time left in this
+      # job, or it fails, the build itself still counts as finished.
+      - name: Check time for keeping the build tree
+        id: base
+        if: steps.build.outputs.finished == 'true' && inputs.keep_base
+        run: |
+          left=$(( (KHOJ_DEADLINE + 60 * 60 - $(date +%s)) / 60 ))
+          if [ "$left" -ge 50 ]; then echo "keep=true" >> "$GITHUB_OUTPUT";
+          else echo "::warning::Only $left minutes left; not keeping the build tree for fast builds."; fi
+      - name: Save the build tree
+        if: steps.base.outputs.keep == 'true'
+        continue-on-error: true
+        run: python scripts/khoj_build.py --workdir "${{ env.KHOJ_WORK }}" pack --output "${{ env.KHOJ_CKPT }}/base/base.archive"
+      - name: Upload the build tree
+        if: steps.base.outputs.keep == 'true'
+        continue-on-error: true
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: khoj-base-${{ inputs.platform }}
+          path: ${{ env.KHOJ_CKPT }}/base
+          retention-days: 30
+          compression-level: 0
+          if-no-files-found: error
 
   stage-7:
     name: Stage 7
@@ -589,6 +733,29 @@ jobs:
       - name: Smoke tests
         if: steps.build.outputs.finished == 'true' && !startsWith(inputs.platform, 'android')
         run: python scripts/khoj_build.py --workdir "${{ env.KHOJ_WORK }}" smoke
+      # Keeping the tree is a bonus: if there is not enough time left in this
+      # job, or it fails, the build itself still counts as finished.
+      - name: Check time for keeping the build tree
+        id: base
+        if: steps.build.outputs.finished == 'true' && inputs.keep_base
+        run: |
+          left=$(( (KHOJ_DEADLINE + 60 * 60 - $(date +%s)) / 60 ))
+          if [ "$left" -ge 50 ]; then echo "keep=true" >> "$GITHUB_OUTPUT";
+          else echo "::warning::Only $left minutes left; not keeping the build tree for fast builds."; fi
+      - name: Save the build tree
+        if: steps.base.outputs.keep == 'true'
+        continue-on-error: true
+        run: python scripts/khoj_build.py --workdir "${{ env.KHOJ_WORK }}" pack --output "${{ env.KHOJ_CKPT }}/base/base.archive"
+      - name: Upload the build tree
+        if: steps.base.outputs.keep == 'true'
+        continue-on-error: true
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: khoj-base-${{ inputs.platform }}
+          path: ${{ env.KHOJ_CKPT }}/base
+          retention-days: 30
+          compression-level: 0
+          if-no-files-found: error
 
   stage-8:
     name: Stage 8
@@ -668,6 +835,29 @@ jobs:
       - name: Smoke tests
         if: steps.build.outputs.finished == 'true' && !startsWith(inputs.platform, 'android')
         run: python scripts/khoj_build.py --workdir "${{ env.KHOJ_WORK }}" smoke
+      # Keeping the tree is a bonus: if there is not enough time left in this
+      # job, or it fails, the build itself still counts as finished.
+      - name: Check time for keeping the build tree
+        id: base
+        if: steps.build.outputs.finished == 'true' && inputs.keep_base
+        run: |
+          left=$(( (KHOJ_DEADLINE + 60 * 60 - $(date +%s)) / 60 ))
+          if [ "$left" -ge 50 ]; then echo "keep=true" >> "$GITHUB_OUTPUT";
+          else echo "::warning::Only $left minutes left; not keeping the build tree for fast builds."; fi
+      - name: Save the build tree
+        if: steps.base.outputs.keep == 'true'
+        continue-on-error: true
+        run: python scripts/khoj_build.py --workdir "${{ env.KHOJ_WORK }}" pack --output "${{ env.KHOJ_CKPT }}/base/base.archive"
+      - name: Upload the build tree
+        if: steps.base.outputs.keep == 'true'
+        continue-on-error: true
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: khoj-base-${{ inputs.platform }}
+          path: ${{ env.KHOJ_CKPT }}/base
+          retention-days: 30
+          compression-level: 0
+          if-no-files-found: error
 
   stage-9:
     name: Stage 9
@@ -747,6 +937,29 @@ jobs:
       - name: Smoke tests
         if: steps.build.outputs.finished == 'true' && !startsWith(inputs.platform, 'android')
         run: python scripts/khoj_build.py --workdir "${{ env.KHOJ_WORK }}" smoke
+      # Keeping the tree is a bonus: if there is not enough time left in this
+      # job, or it fails, the build itself still counts as finished.
+      - name: Check time for keeping the build tree
+        id: base
+        if: steps.build.outputs.finished == 'true' && inputs.keep_base
+        run: |
+          left=$(( (KHOJ_DEADLINE + 60 * 60 - $(date +%s)) / 60 ))
+          if [ "$left" -ge 50 ]; then echo "keep=true" >> "$GITHUB_OUTPUT";
+          else echo "::warning::Only $left minutes left; not keeping the build tree for fast builds."; fi
+      - name: Save the build tree
+        if: steps.base.outputs.keep == 'true'
+        continue-on-error: true
+        run: python scripts/khoj_build.py --workdir "${{ env.KHOJ_WORK }}" pack --output "${{ env.KHOJ_CKPT }}/base/base.archive"
+      - name: Upload the build tree
+        if: steps.base.outputs.keep == 'true'
+        continue-on-error: true
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: khoj-base-${{ inputs.platform }}
+          path: ${{ env.KHOJ_CKPT }}/base
+          retention-days: 30
+          compression-level: 0
+          if-no-files-found: error
 
   stage-10:
     name: Stage 10
@@ -826,6 +1039,29 @@ jobs:
       - name: Smoke tests
         if: steps.build.outputs.finished == 'true' && !startsWith(inputs.platform, 'android')
         run: python scripts/khoj_build.py --workdir "${{ env.KHOJ_WORK }}" smoke
+      # Keeping the tree is a bonus: if there is not enough time left in this
+      # job, or it fails, the build itself still counts as finished.
+      - name: Check time for keeping the build tree
+        id: base
+        if: steps.build.outputs.finished == 'true' && inputs.keep_base
+        run: |
+          left=$(( (KHOJ_DEADLINE + 60 * 60 - $(date +%s)) / 60 ))
+          if [ "$left" -ge 50 ]; then echo "keep=true" >> "$GITHUB_OUTPUT";
+          else echo "::warning::Only $left minutes left; not keeping the build tree for fast builds."; fi
+      - name: Save the build tree
+        if: steps.base.outputs.keep == 'true'
+        continue-on-error: true
+        run: python scripts/khoj_build.py --workdir "${{ env.KHOJ_WORK }}" pack --output "${{ env.KHOJ_CKPT }}/base/base.archive"
+      - name: Upload the build tree
+        if: steps.base.outputs.keep == 'true'
+        continue-on-error: true
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: khoj-base-${{ inputs.platform }}
+          path: ${{ env.KHOJ_CKPT }}/base
+          retention-days: 30
+          compression-level: 0
+          if-no-files-found: error
 
   stage-11:
     name: Stage 11
@@ -905,6 +1141,29 @@ jobs:
       - name: Smoke tests
         if: steps.build.outputs.finished == 'true' && !startsWith(inputs.platform, 'android')
         run: python scripts/khoj_build.py --workdir "${{ env.KHOJ_WORK }}" smoke
+      # Keeping the tree is a bonus: if there is not enough time left in this
+      # job, or it fails, the build itself still counts as finished.
+      - name: Check time for keeping the build tree
+        id: base
+        if: steps.build.outputs.finished == 'true' && inputs.keep_base
+        run: |
+          left=$(( (KHOJ_DEADLINE + 60 * 60 - $(date +%s)) / 60 ))
+          if [ "$left" -ge 50 ]; then echo "keep=true" >> "$GITHUB_OUTPUT";
+          else echo "::warning::Only $left minutes left; not keeping the build tree for fast builds."; fi
+      - name: Save the build tree
+        if: steps.base.outputs.keep == 'true'
+        continue-on-error: true
+        run: python scripts/khoj_build.py --workdir "${{ env.KHOJ_WORK }}" pack --output "${{ env.KHOJ_CKPT }}/base/base.archive"
+      - name: Upload the build tree
+        if: steps.base.outputs.keep == 'true'
+        continue-on-error: true
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: khoj-base-${{ inputs.platform }}
+          path: ${{ env.KHOJ_CKPT }}/base
+          retention-days: 30
+          compression-level: 0
+          if-no-files-found: error
 
   stage-12:
     name: Stage 12
@@ -984,6 +1243,29 @@ jobs:
       - name: Smoke tests
         if: steps.build.outputs.finished == 'true' && !startsWith(inputs.platform, 'android')
         run: python scripts/khoj_build.py --workdir "${{ env.KHOJ_WORK }}" smoke
+      # Keeping the tree is a bonus: if there is not enough time left in this
+      # job, or it fails, the build itself still counts as finished.
+      - name: Check time for keeping the build tree
+        id: base
+        if: steps.build.outputs.finished == 'true' && inputs.keep_base
+        run: |
+          left=$(( (KHOJ_DEADLINE + 60 * 60 - $(date +%s)) / 60 ))
+          if [ "$left" -ge 50 ]; then echo "keep=true" >> "$GITHUB_OUTPUT";
+          else echo "::warning::Only $left minutes left; not keeping the build tree for fast builds."; fi
+      - name: Save the build tree
+        if: steps.base.outputs.keep == 'true'
+        continue-on-error: true
+        run: python scripts/khoj_build.py --workdir "${{ env.KHOJ_WORK }}" pack --output "${{ env.KHOJ_CKPT }}/base/base.archive"
+      - name: Upload the build tree
+        if: steps.base.outputs.keep == 'true'
+        continue-on-error: true
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: khoj-base-${{ inputs.platform }}
+          path: ${{ env.KHOJ_CKPT }}/base
+          retention-days: 30
+          compression-level: 0
+          if-no-files-found: error
 
   result:
     name: Result

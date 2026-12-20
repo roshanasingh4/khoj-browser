@@ -48,6 +48,12 @@ on:
         description: Parallel compile jobs
         type: number
         required: true
+      keep_base:
+        description: >-
+          Keep the finished build tree for 30 days as khoj-base-<platform>,
+          so fast test builds (fast-build.yml) can start from it
+        type: boolean
+        default: false
     secrets:
       KHOJ_SAFE_BROWSING_API_KEY:
         description: Google API key restricted to the Safe Browsing API
@@ -158,6 +164,29 @@ def stage_job(n):
       - name: Smoke tests
         if: steps.build.outputs.finished == 'true' && !startsWith(inputs.platform, 'android')
         run: python scripts/khoj_build.py --workdir "${{{{ env.KHOJ_WORK }}}}" smoke
+      # Keeping the tree is a bonus: if there is not enough time left in this
+      # job, or it fails, the build itself still counts as finished.
+      - name: Check time for keeping the build tree
+        id: base
+        if: steps.build.outputs.finished == 'true' && inputs.keep_base
+        run: |
+          left=$(( (KHOJ_DEADLINE + 60 * 60 - $(date +%s)) / 60 ))
+          if [ "$left" -ge 50 ]; then echo "keep=true" >> "$GITHUB_OUTPUT";
+          else echo "::warning::Only $left minutes left; not keeping the build tree for fast builds."; fi
+      - name: Save the build tree
+        if: steps.base.outputs.keep == 'true'
+        continue-on-error: true
+        run: python scripts/khoj_build.py --workdir "${{{{ env.KHOJ_WORK }}}}" pack --output "${{{{ env.KHOJ_CKPT }}}}/base/base.archive"
+      - name: Upload the build tree
+        if: steps.base.outputs.keep == 'true'
+        continue-on-error: true
+        uses: {UPLOAD}
+        with:
+          name: khoj-base-${{{{ inputs.platform }}}}
+          path: ${{{{ env.KHOJ_CKPT }}}}/base
+          retention-days: 30
+          compression-level: 0
+          if-no-files-found: error
 
 '''
 

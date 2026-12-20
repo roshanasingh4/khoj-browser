@@ -32,6 +32,7 @@ jobs:
       platform: windows
       runner: windows-2022
       jobs: 4
+      keep_base: true
     secrets:
       KHOJ_SAFE_BROWSING_API_KEY: ${{ secrets.KHOJ_SAFE_BROWSING_API_KEY }}
 
@@ -42,6 +43,7 @@ jobs:
       platform: macos
       runner: ${{ inputs.macos_runner }}
       jobs: 3
+      keep_base: true
     secrets:
       KHOJ_SAFE_BROWSING_API_KEY: ${{ secrets.KHOJ_SAFE_BROWSING_API_KEY }}
 
@@ -52,6 +54,7 @@ jobs:
       platform: android
       runner: ubuntu-24.04
       jobs: 4
+      keep_base: true
 
   # 32-bit Android, for budget phones that run only 32-bit apps.
   android-arm:
@@ -61,6 +64,7 @@ jobs:
       platform: android-arm
       runner: ubuntu-24.04
       jobs: 4
+      keep_base: true
 
   linux:
     if: contains(fromJSON('["linux","all"]'), inputs.platforms)
@@ -69,6 +73,7 @@ jobs:
       platform: linux
       runner: ubuntu-24.04
       jobs: 4
+      keep_base: true
     secrets:
       KHOJ_SAFE_BROWSING_API_KEY: ${{ secrets.KHOJ_SAFE_BROWSING_API_KEY }}
 
