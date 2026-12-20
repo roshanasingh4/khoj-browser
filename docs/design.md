@@ -1,9 +1,10 @@
 # Design
 
 How Khoj's own pages (`webui/`) look, and the rules that keep them
-consistent. The look is calm and adult, close to what Safari, Edge and Arc
-do on their start pages. No illustrations, no paper textures, no cartoon
-colours.
+consistent. The new tab is calm and adult, close to what Safari, Edge and
+Arc do on their start pages. Every other page looks like part of the
+browser: like Chromium's own Settings. No illustrations, no paper
+textures, no cartoon colours.
 
 ## Two kinds of page
 
@@ -13,14 +14,26 @@ colours.
   date, the search pill, the shortcut tiles, the photo credit and the
   Customise button. Students can pick a photo, keep "New each day" or use a
   plain colour.
-- **Every other page** (welcome, privacy, guardian, learning, update,
-  report, blocked) has a clean neutral background with a soft blue tint at
-  the top, the Khoj pill as its masthead, a large title, and content in
-  white (or near-black) panels.
+- **Every other page** (privacy, guardian, learning, update, report) uses
+  the Settings frame in `webui/shared/khoj_settings.css` and
+  `khoj_settings.js`: a toolbar with the Khoj logo and "Khoj settings", a
+  side menu (a drawer below 900 pixels), and a 680 pixel column of cards
+  made of rows with thin dividers. Toggles, radios, checkboxes, buttons,
+  fields and toasts are drawn like Chromium's cr-elements, with the colours
+  of Chromium's `cr_shared_vars.css` (the `--cr-*` tokens) in light and
+  dark. The pages cannot load `chrome://resources` themselves, because the
+  local preview has no cr-elements, so the frame recreates them in CSS.
+  The menu's strings are in `webui/strings/shell.*.json`.
+- **Welcome** follows Chromium's first-run pages (one centred card) and
+  **blocked** follows its interstitial pages, both without the side menu.
+- **On Android** (`?platform=android` in the preview) these pages follow
+  Chrome's Android settings: one full-width column, blue section headings,
+  no toolbar, menu or floating cards.
 
-## Tokens
+## New tab tokens
 
-All shared tokens live in `webui/shared/khoj_base.css`. Pages use the
+The new tab's tokens live in `webui/shared/khoj_base.css`. The other pages
+use the `--cr-*` tokens in `khoj_settings.css` instead. Pages use the
 tokens, not raw colours.
 
 | Token | Light | Dark | Use |
@@ -47,8 +60,10 @@ semibold with slightly tight letter spacing; body text is regular at
 
 ## Shapes and spacing
 
-- Buttons, chips, the search box and the masthead are pills.
-- Panels have a 20 to 24 pixel radius, a 1 pixel edge and a soft shadow.
+- On the new tab, buttons, chips and the search box are pills. On the
+  other pages, shapes follow Chromium's Settings: 8 pixel cards, pill
+  buttons, 48 to 64 pixel rows.
+- New tab panels have a 20 to 24 pixel radius, a 1 pixel edge and a soft shadow.
 - Spacing is generous: about 32 pixels between title and content, 16
   between panels, 20 to 28 inside them.
 
