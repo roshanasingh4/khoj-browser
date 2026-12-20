@@ -177,6 +177,22 @@ def vector_icons():
         dest.write_text(vector_icon(size, colour))
 
 
+
+def extra_desktop_icons(tmp):
+    """Windows file type icons (.htm and .pdf files once Khoj is the default
+    browser) and the monochrome tray icon."""
+    win = THEME / 'chromium' / 'win'
+    write_ico(win / 'chromium_doc.ico', [16, 24, 32, 48, 256], tmp)
+    write_ico(win / 'chromium_pdf.ico', [16, 24, 32, 48, 256], tmp)
+    # The tray icon is a white silhouette: the ring and needle of the logo.
+    mono = (
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">'
+        '<path fill="#fff" fill-rule="evenodd" d="M12 1a11 11 0 1 0 0 22a11 11 0 1 0 0-22z'
+        'M12 2.7a9.3 9.3 0 1 1 0 18.6a9.3 9.3 0 1 1 0-18.6z"/>'
+        '<path fill="#fff" d="M16.07 6.18L13.72 13.2L10.28 10.8z'
+        'M7.93 17.82L13.72 13.2L10.28 10.8z"/></svg>')
+    render_svg(mono, 22, THEME / 'chromium' / 'product_logo_22_mono.png', tmp)
+
 MAC_APPICONSET = REPO / 'branding' / 'mac' / 'AppIcon.appiconset'
 # (type, pixels) of the PNG entries in app.icns. Apple's icns format: a
 # header, then one (type, length, PNG data) entry per size.
@@ -277,6 +293,7 @@ def main():
         write_ico(win / 'app_list.ico', [16, 24, 32, 48, 256], tmp)
         render(600, win / 'tiles' / 'Logo.png')
         render(176, win / 'tiles' / 'SmallLogo.png')
+        extra_desktop_icons(tmp)
 
         # macOS: app.icns here; Assets.car is compiled on the macOS runner.
         write_icns(chromium / 'mac' / 'app.icns', tmp)

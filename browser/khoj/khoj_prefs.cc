@@ -22,6 +22,21 @@ namespace khoj {
 
 namespace {
 
+// Chromium's names for the prefs whose defaults Khoj changes to keep data on
+// the device (PRIVACY.md). Written out like the ones below; checked against
+// Chromium 159.
+//   prefs::kSearchSuggestEnabled (chrome/common/pref_names.h): suggestions
+//   from the search engine while typing in the address bar.
+constexpr char kSearchSuggestPref[] = "search.suggest_enabled";
+//   translate::prefs::kOfferTranslateEnabled: Google Translate offers.
+constexpr char kOfferTranslatePref[] = "translate.enabled";
+#if !BUILDFLAG(IS_ANDROID)
+//   lens::prefs::kLensOverlaySettings: 1 turns Google Lens off.
+constexpr char kLensOverlayPref[] = "lens.policy.lens_overlay_settings";
+//   omnibox::kAIModeSettings: 1 turns Google's AI Mode off in the address bar.
+constexpr char kAiModePref[] = "omnibox.ai_mode_settings";
+#endif  // !BUILDFLAG(IS_ANDROID)
+
 #if !BUILDFLAG(IS_ANDROID)
 // Chromium's names for the prefs whose defaults Khoj changes. Written out
 // rather than included because their headers are behind build flags or in
@@ -32,6 +47,7 @@ namespace {
 constexpr char kFirstRunFinishedPref[] = "browser.first_run_finished";
 //   prefs::kPinnedActions (chrome/browser/ui/toolbar/toolbar_pref_names.h)
 constexpr char kPinnedActionsPref[] = "toolbar.pinned_actions";
+#endif  // !BUILDFLAG(IS_ANDROID)
 
 // The registered default of `name`, or null if it is not registered.
 const base::Value* RegisteredDefault(PrefRegistry* registry,
@@ -52,7 +68,6 @@ void ReplaceDefault(PrefRegistry* registry,
     registry->SetDefaultPrefValue(name, std::move(value));
   }
 }
-#endif  // !BUILDFLAG(IS_ANDROID)
 
 PageLanguage ToPageLanguage(std::string_view value) {
   if (value == "en") {
@@ -81,6 +96,17 @@ void RegisterLocalStatePrefs(PrefRegistrySimple* registry) {
 
 void RegisterProfilePrefs(user_prefs::PrefRegistrySyncable* registry) {
   registry->RegisterBooleanPref(kWelcomeShownPref, false);
+
+  // Off by default so nothing typed or read leaves the device (PRIVACY.md).
+  // Only defaults: a guardian or student can turn them on in Settings.
+  ReplaceDefault(registry, kSearchSuggestPref, base::Value(false));
+  ReplaceDefault(registry, kOfferTranslatePref, base::Value(false));
+#if !BUILDFLAG(IS_ANDROID)
+  // Google Lens sends screenshots to Google; AI Mode sends searches to
+  // Google's AI. Khoj has no cloud AI.
+  ReplaceDefault(registry, kLensOverlayPref, base::Value(1));
+  ReplaceDefault(registry, kAiModePref, base::Value(1));
+#endif
 #if !BUILDFLAG(IS_ANDROID)
   // Khoj's blue as the browser colour. Users who pick another colour (or
   // "Default") in Customize Chrome store their own value, which wins.

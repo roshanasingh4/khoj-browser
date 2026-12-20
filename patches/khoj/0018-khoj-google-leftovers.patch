@@ -1,0 +1,138 @@
+Subject: Turn off Chromium's Google leftovers
+Purpose: Things Chromium shows or sends that Khoj does not want: Khoj has
+  no Google sign-in, sync or cloud AI (PRIVACY.md).
+  - infobar_utils.cc: no "Google API keys are missing" bar at start;
+    Khoj ships without Google API keys on purpose
+  - chrome_features.cc: kGoogleSearchAiModeWorkspace off, the only row of
+    Settings' "AI innovations" section, so the section is gone
+  - aim_eligibility_service_features.cc: Google's AI Mode off, so the
+    address bar does not offer it and no eligibility request goes to
+    Google at start
+  - template_url_starter_pack_data.cc: no @gemini and @aimode shortcuts
+  - url_constants.h: Help center and F1 open Khoj's help, not Google
+    Chrome's
+  - people_page.html.ts: no "Google services" row in Settings
+Origin: khoj
+License: BSD-3-Clause
+
+diff --git a/components/omnibox/browser/aim_eligibility_service_features.cc b/components/omnibox/browser/aim_eligibility_service_features.cc
+index c23cef8..23ad44a 100644
+--- a/components/omnibox/browser/aim_eligibility_service_features.cc
++++ b/components/omnibox/browser/aim_eligibility_service_features.cc
+@@ -8,9 +8,10 @@
+ 
+ namespace omnibox {
+ 
+-BASE_FEATURE(kAimEnabled, base::FEATURE_ENABLED_BY_DEFAULT);
++// Khoj: Google's AI Mode is off, and no eligibility request goes to Google.
++BASE_FEATURE(kAimEnabled, base::FEATURE_DISABLED_BY_DEFAULT);
+ 
+-BASE_FEATURE(kAimServerEligibilityEnabled, base::FEATURE_ENABLED_BY_DEFAULT);
++BASE_FEATURE(kAimServerEligibilityEnabled, base::FEATURE_DISABLED_BY_DEFAULT);
+ 
+ BASE_FEATURE(kAimCoBrowseEligibilityCheckEnabled,
+              base::FEATURE_ENABLED_BY_DEFAULT);
+diff --git a/components/search_engines/template_url_starter_pack_data.cc b/components/search_engines/template_url_starter_pack_data.cc
+index 4ad0bb0..dd72382 100644
+--- a/components/search_engines/template_url_starter_pack_data.cc
++++ b/components/search_engines/template_url_starter_pack_data.cc
+@@ -108,6 +108,11 @@ std::vector<std::unique_ptr<TemplateURLData>> GetStarterPackEngines() {
+   std::vector<std::unique_ptr<TemplateURLData>> t_urls;
+ 
+   for (auto* engine : engines) {
++    // Khoj: no @gemini or @aimode shortcuts; Khoj has no cloud AI.
++    if (engine->id == StarterPackId::kGemini ||
++        engine->id == StarterPackId::kAiMode) {
++      continue;
++    }
+     t_urls.push_back(TemplateURLDataFromStarterPackEngine(*engine));
+   }
+   return t_urls;
+diff --git a/chrome/browser/ui/startup/infobar_utils.cc b/chrome/browser/ui/startup/infobar_utils.cc
+index 94d977b..59a3f4d 100644
+--- a/chrome/browser/ui/startup/infobar_utils.cc
++++ b/chrome/browser/ui/startup/infobar_utils.cc
+@@ -253,19 +253,8 @@ void AddInfoBarsIfNecessary(BrowserWindowInterface* browser,
+   infobars::ContentInfoBarManager* infobar_manager =
+       infobars::ContentInfoBarManager::FromWebContents(web_contents);
+ 
+-  if (!google_apis::HasAPIKeyConfigured()) {
+-    if (infobars::IsInfoBarMigrated(
+-            infobars::InfoBarDelegate::GOOGLE_API_KEYS_INFOBAR_DELEGATE)) {
+-      if (auto* manager =
+-              infobars::BrowserInfoBarManager::From(g_browser_process)) {
+-        manager->Show(
+-            tabs::TabInterface::GetFromContents(web_contents),
+-            infobars::InfoBarDelegate::GOOGLE_API_KEYS_INFOBAR_DELEGATE);
+-      }
+-    } else {
+-      GoogleApiKeysInfoBarDelegate::Create(infobar_manager);
+-    }
+-  }
++  // Khoj: no "Google API keys are missing" bar. Khoj ships without Google
++  // API keys on purpose (no Google sign-in, sync or cloud services).
+ 
+   if (ObsoleteSystem::IsObsoleteNowOrSoon()) {
+     PrefService* local_state = g_browser_process->local_state();
+diff --git a/chrome/browser/resources/settings/people_page/people_page.html.ts b/chrome/browser/resources/settings/people_page/people_page.html.ts
+index 62ecdd2..0f0e8e6 100644
+--- a/chrome/browser/resources/settings/people_page/people_page.html.ts
++++ b/chrome/browser/resources/settings/people_page/people_page.html.ts
+@@ -90,10 +90,12 @@ export function getHtml(this: SettingsPeoplePageElement) {
+         ?hidden="${this.shouldHideSyncSetupLinkRow_()}">
+     </cr-link-row>
+ 
++    <!-- Khoj: no "Google services" row; Khoj has no Google sign-in or sync,
++         and its options are off by default. -->
+     <cr-link-row id="google-services" label="$i18n{googleServicesPageTitle}"
+         @click="${this.onGoogleServicesClick_}"
+         role-description="$i18n{subpageArrowRoleDescription}"
+-        ?hidden="${!this.shouldHideSyncSetupLinkRow_()}">
++        hidden>
+     </cr-link-row>
+ 
+ <if expr="not is_chromeos">
+diff --git a/chrome/common/url_constants.h b/chrome/common/url_constants.h
+index 1f8b6ec..4e15445 100644
+--- a/chrome/common/url_constants.h
++++ b/chrome/common/url_constants.h
+@@ -91,7 +91,8 @@ inline constexpr char kChromeHelpViaKeyboardURL[] =
+     "https://support.google.com/chromebook?p=help&ctx=keyboard";
+ #endif  // BUILDFLAG(GOOGLE_CHROME_BRANDING)
+ #else
+-    "https://support.google.com/chrome?p=help&ctx=keyboard";
++    // Khoj: Khoj's own help, not Google Chrome's.
++    "https://github.com/roshanasingh4/khoj-browser#readme";
+ #endif  // BUILDFLAG(IS_CHROMEOS)
+ 
+ inline constexpr char kChromeHelpViaMenuURL[] =
+@@ -102,11 +103,13 @@ inline constexpr char kChromeHelpViaMenuURL[] =
+     "https://support.google.com/chromebook?p=help&ctx=menu";
+ #endif  // BUILDFLAG(GOOGLE_CHROME_BRANDING)
+ #else
+-    "https://support.google.com/chrome?p=help&ctx=menu";
++    // Khoj: Khoj's own help, not Google Chrome's.
++    "https://github.com/roshanasingh4/khoj-browser#readme";
+ #endif  // BUILDFLAG(IS_CHROMEOS)
+ 
+ inline constexpr char kChromeHelpViaWebUIURL[] =
+-    "https://support.google.com/chrome?p=help&ctx=settings";
++    // Khoj: Khoj's own help, not Google Chrome's.
++    "https://github.com/roshanasingh4/khoj-browser#readme";
+ #if BUILDFLAG(IS_CHROMEOS)
+ inline constexpr char kChromeOsHelpViaWebUIURL[] =
+ #if BUILDFLAG(GOOGLE_CHROME_BRANDING)
+diff --git a/chrome/common/chrome_features.cc b/chrome/common/chrome_features.cc
+index cae451c..8fa22ea 100644
+--- a/chrome/common/chrome_features.cc
++++ b/chrome/common/chrome_features.cc
+@@ -1064,7 +1064,8 @@ BASE_FEATURE(kGoogleChromeScheme, base::FEATURE_ENABLED_BY_DEFAULT);
+ 
+ // Controls whether the Google Search AI Mode Workspace link (Connected Apps) is
+ // shown in AI Settings. Acts as a killswitch.
+-BASE_FEATURE(kGoogleSearchAiModeWorkspace, base::FEATURE_ENABLED_BY_DEFAULT);
++// Khoj: off; Khoj has no cloud AI (this was the only row of "AI innovations").
++BASE_FEATURE(kGoogleSearchAiModeWorkspace, base::FEATURE_DISABLED_BY_DEFAULT);
+ 
+ // Force Privacy Guide to be available even if it would be unavailable
+ // otherwise. This is meant for development and test purposes only.

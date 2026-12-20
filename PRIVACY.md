@@ -26,7 +26,7 @@ Khoj is built for students. Privacy is a core design rule, not a setting.
 | School or family dashboard | **Only if a guardian links one** at `khoj://guardian`. Sends daily totals only; see below. | Yes, the guardian can unlink it |
 | Website requests (to the linked dashboard) | **Only when a student taps "Ask my guardian" on a blocked page and sends the request.** Sends that site's name (for example `www.example.com`, never the full address) and an optional note of up to 140 characters. See below. | Yes: don't send one, or unlink the dashboard |
 
-Khoj removes or disables Google sign-in, sync, usage statistics (UMA/UKM) reporting, crash uploads, and remote search suggestions by default. You can still visit and sign in to Google websites such as Search, YouTube and Classroom like any other site.
+Khoj removes or disables Google sign-in, sync, usage statistics (UMA/UKM) reporting, crash uploads, and remote search suggestions by default. Google Translate offers, Google Lens, Google's AI Mode in the address bar (with its check at every start), the @gemini and @aimode shortcuts and the "AI innovations" settings are also off. Suggestions and Translate can be turned back on in Settings; they then send what you type, or the page you translate, to the search engine or Google. You can still visit and sign in to Google websites such as Search, YouTube and Classroom like any other site.
 
 ## Safety defaults
 

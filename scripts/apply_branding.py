@@ -394,6 +394,20 @@ MANAGEMENT_STRINGS = [
     ('chrome/app/chromium_strings.grd', 'IDS_MANAGEMENT_DIALOG_BROWSER_MANAGED',
      f'{PRODUCT} is protected by your guardian or school',
      f'{PRODUCT} आपके अभिभावक या स्कूल द्वारा सुरक्षित है'),
+    # Other Chromium wording Khoj replaces: Google and "Chrome" names that
+    # Chromium builds still show (they are not in the *chromium_strings*
+    # files that the brand word pass covers).
+    ('chrome/app/generated_resources.grd', 'IDS_SETTINGS_PEOPLE',
+     'Your profile', 'आपकी प्रोफ़ाइल'),
+    ('chrome/app/generated_resources.grd', 'IDS_SHOW_CUSTOMIZE_CHROME_SIDE_PANEL',
+     f'Customize {PRODUCT}', 'खोज को अपने हिसाब से बनाएँ'),
+    ('chrome/app/generated_resources.grd', 'IDS_NTP_CUSTOMIZE_NO_BACKGROUND_LABEL',
+     'Default', 'डिफ़ॉल्ट'),
+    ('chrome/app/generated_resources.grd', 'IDS_SETTINGS_CHROME_COLORS',
+     f'{PRODUCT} colors', 'खोज के रंग'),
+    ('chrome/app/generated_resources.grd', 'IDS_SETTINGS_SITE_SETTINGS_BLOCK_AUTOPLAY',
+     f'Let {PRODUCT} choose when sites can play sound (recommended)',
+     'साइटें कब आवाज़ चला सकती हैं, यह खोज को तय करने दें (सुझाया गया)'),
 ]
 
 
