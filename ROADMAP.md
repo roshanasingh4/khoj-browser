@@ -44,7 +44,7 @@ explain how to open it.
 | Native look | Khoj pages use the look of Chromium's Settings, with a side menu, cards and Chromium controls (0.1.1) | Done |
 | Fast test builds | Test builds start from a kept full build and take 1.5 to 3 hours ([ADR 0023](docs/adr/0023-fast-test-builds.md)) | Done |
 
-## Build 3: shared devices, exams and classrooms
+## Build 3: shared devices, exams and classrooms (0.2.0)
 
 | Feature | What | Status |
 |---|---|---|
