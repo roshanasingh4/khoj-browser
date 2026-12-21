@@ -320,6 +320,16 @@ async function findTab() {
   throw new Error(`no open tab in DevTools: ${JSON.stringify(targets)}`);
 }
 
+// What Khoj, its page processes and Android said about them, for the CI log.
+async function printDeviceLog() {
+  const text = await adb(['logcat', '-d', '-v', 'time'], {check: false});
+  const lines = text.split('\n').filter((l) =>
+    /chromium|cr_|khoj|ndk_translation|berberis|lowmemorykiller|\bDEBUG\b/i.test(l));
+  console.log(`Device log, first 60 and last 120 of ${lines.length} lines about Khoj:`);
+  console.log((lines.length > 180 ? [...lines.slice(0, 60), '...', ...lines.slice(-120)] : lines)
+      .map((l) => l.slice(0, 300)).join('\n'));
+}
+
 async function runTest(test) {
   const target = await findTab();
   let page;
@@ -379,6 +389,7 @@ async function main() {
       console.log(crashLog.split('\n').slice(0, 120).join('\n'));
     }
     await screenshot('end');
+    if (failures) await printDeviceLog();
     await adb(['forward', '--remove', `tcp:${PORT}`], {check: false});
     logcat?.kill();
   }

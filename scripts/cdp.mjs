@@ -6,6 +6,8 @@
 // (smoke_test.mjs on computers, android_smoke_test.mjs on Android). No
 // dependencies: needs Node 22+ (built-in WebSocket).
 
+const ANSWER_SECONDS = 90;
+
 export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 // One page (tab), driven over its webSocketDebuggerUrl.
@@ -34,7 +36,15 @@ export class Page {
   send(method, params = {}) {
     const id = this.nextId++;
     this.ws.send(JSON.stringify({id, method, params}));
-    return new Promise((resolve, reject) => this.pending.set(id, {resolve, reject}));
+    // A page whose process crashed or hangs never answers.
+    return new Promise((resolve, reject) => {
+      const timer = setTimeout(() => {
+        this.pending.delete(id);
+        reject(new Error(`no answer to ${method} in ${ANSWER_SECONDS} s`));
+      }, ANSWER_SECONDS * 1000);
+      const done = (settle) => (value) => { clearTimeout(timer); settle(value); };
+      this.pending.set(id, {resolve: done(resolve), reject: done(reject)});
+    });
   }
   async eval(expression) {
     const result = await this.send('Runtime.evaluate',
