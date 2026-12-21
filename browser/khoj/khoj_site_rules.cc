@@ -276,6 +276,12 @@ base::DictValue SiteListsToDict(const SiteLists& lists) {
     }
     entry.Set("toDashboard", request.to_dashboard);
     entry.Set("serverId", request.server_id);
+    if (!request.student_id.empty()) {
+      entry.Set("student", request.student_id);
+    }
+    if (!request.dashboard_link.empty()) {
+      entry.Set("dashboardLink", request.dashboard_link);
+    }
     requests.Append(std::move(entry));
   }
   dict.Set("requests", std::move(requests));
@@ -328,6 +334,12 @@ SiteLists SiteListsFromDict(const base::DictValue& dict) {
     request.to_dashboard = entry->FindBool("toDashboard").value_or(false);
     if (const std::string* id = entry->FindString("serverId")) {
       request.server_id = id->substr(0, 64);
+    }
+    if (const std::string* student = entry->FindString("student")) {
+      request.student_id = student->substr(0, 16);
+    }
+    if (const std::string* link = entry->FindString("dashboardLink")) {
+      request.dashboard_link = link->substr(0, 16);
     }
     lists.requests.push_back(std::move(request));
   }
@@ -491,7 +503,9 @@ void SiteRules::Clear() {
 
 void SiteRules::AddRequest(const std::string& host,
                            const std::string& note,
-                           bool to_dashboard) {
+                           bool to_dashboard,
+                           const std::string& student_id,
+                           const std::string& dashboard_link) {
   std::erase_if(lists_.requests, [&](const SiteRequest& request) {
     return request.host == host;
   });
@@ -505,6 +519,8 @@ void SiteRules::AddRequest(const std::string& host,
   request.note = base::UTF16ToUTF8(note16);
   request.created = base::Time::Now();
   request.to_dashboard = to_dashboard;
+  request.student_id = student_id;
+  request.dashboard_link = to_dashboard ? dashboard_link : std::string();
   lists_.requests.insert(lists_.requests.begin(), std::move(request));
   Save();
 }
@@ -517,10 +533,11 @@ void SiteRules::SetServerId(const std::string& host,
   }
 }
 
-std::vector<SiteRequest> SiteRules::PendingDashboardRequests() const {
+std::vector<SiteRequest> SiteRules::PendingDashboardRequests(
+    const std::string& dashboard_link) const {
   std::vector<SiteRequest> pending;
   for (const SiteRequest& request : lists().requests) {
-    if (request.to_dashboard &&
+    if (request.to_dashboard && request.dashboard_link == dashboard_link &&
         request.status == SiteRequest::Status::kPending) {
       pending.push_back(request);
     }
@@ -552,10 +569,10 @@ void SiteRules::ApplyDashboardDecision(const std::string& server_id,
   }
 }
 
-void SiteRules::ExpireDashboardRequests() {
+void SiteRules::ExpireDashboardRequests(const std::string& dashboard_link) {
   bool changed = false;
   for (SiteRequest& request : lists_.requests) {
-    if (request.to_dashboard &&
+    if (request.to_dashboard && request.dashboard_link == dashboard_link &&
         request.status == SiteRequest::Status::kPending) {
       request.status = SiteRequest::Status::kExpired;
       changed = true;

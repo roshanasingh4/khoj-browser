@@ -141,7 +141,9 @@ void BlockedHandler::ReplyState(const std::string& callback_id) {
 }
 
 void BlockedHandler::OnPinState(const std::string& callback_id, bool has_pin) {
-  DashboardClient* client = GetDashboardClient();
+  // On a shared device, the asking student's own dashboard link if they
+  // have one (khoj_students.h).
+  DashboardClient* client = GetRequestDashboardClient();
   if (!client) {
     OnDashboardState(callback_id, has_pin, DashboardState());
     return;
@@ -305,7 +307,7 @@ void BlockedHandler::HandleSendRequest(const base::ListValue& args) {
   const std::string note = args.size() > 1 && args[1].is_string()
                                ? args[1].GetString()
                                : std::string();
-  DashboardClient* client = GetDashboardClient();
+  DashboardClient* client = GetRequestDashboardClient();
   if (CurrentReason() != "guardian" || !client) {
     base::DictValue reply;
     reply.Set("ok", false);
@@ -334,7 +336,13 @@ void BlockedHandler::HandleSendRequest(const base::ListValue& args) {
 
 void BlockedHandler::HandleCheckAgain(const base::ListValue& args) {
   const std::string callback_id = args[0].GetString();
-  DashboardClient* client = GetDashboardClient();
+  // The link the request for this site went to.
+  std::optional<SiteRequest> request =
+      host_.empty() ? std::nullopt : GetSiteRules()->RequestFor(host_);
+  DashboardClient* client =
+      request && !request->dashboard_link.empty()
+          ? GetStudentDashboardClient(request->dashboard_link)
+          : GetDashboardClient();
   if (!client) {
     ReplyState(callback_id);
     return;

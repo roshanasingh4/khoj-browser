@@ -5,6 +5,7 @@
 #include "chrome/browser/khoj/khoj_time_limit.h"
 
 #include <algorithm>
+#include <limits>
 #include <map>
 #include <optional>
 #include <utility>
@@ -12,6 +13,7 @@
 #include "base/files/file_util.h"
 #include "base/files/important_file_writer.h"
 #include "base/functional/bind.h"
+#include "base/functional/callback_helpers.h"
 #include "base/json/json_reader.h"
 #include "base/json/json_writer.h"
 #include "base/task/thread_pool.h"
@@ -19,7 +21,9 @@
 #include "chrome/browser/khoj/khoj_blocked_page.h"
 #include "chrome/browser/khoj/khoj_guardian.h"
 #include "chrome/browser/khoj/khoj_learning.h"
+#include "chrome/browser/khoj/khoj_services.h"
 #include "chrome/browser/khoj/khoj_site_rules.h"
+#include "chrome/browser/khoj/khoj_students.h"
 #include "content/public/browser/web_contents.h"
 #include "url/gurl.h"
 
@@ -30,7 +34,6 @@
 #endif
 
 #if !BUILDFLAG(IS_ANDROID)
-#include "base/functional/callback_helpers.h"
 #include "base/strings/utf_string_conversions.h"
 #include "chrome/browser/khoj/khoj_strings.h"
 #include "chrome/browser/khoj/khoj_webui_resources.h"
@@ -72,11 +75,6 @@ int ClampMinutes(int minutes) {
 
 // File and registry functions: run on the file sequence only.
 
-base::FilePath DayFile() {
-  const base::FilePath dir = GuardianDir();
-  return dir.empty() ? base::FilePath() : dir.Append(kFileName);
-}
-
 TimeLimitConfig ReadConfig() {
   TimeLimitConfig config;
 #if BUILDFLAG(IS_WIN)
@@ -106,6 +104,7 @@ TimeLimitConfig ReadConfig() {
   }
 #endif
   const GuardianState guardian = LoadGuardianState(GuardianDir());
+  config.guardian_pin = guardian.has_pin;
   // Like the guardian's other settings, the limit applies only while a PIN
   // is set.
   if (guardian.has_pin && guardian.settings.time_limit) {
@@ -118,9 +117,8 @@ TimeLimitConfig ReadConfig() {
   return config;
 }
 
-TimeLimitDay ReadDay() {
+TimeLimitDay ReadDay(base::FilePath file) {
   TimeLimitDay day;
-  const base::FilePath file = DayFile();
   std::string json;
   if (file.empty() ||
       !base::ReadFileToStringWithMaxSize(file, &json, kMaxFileBytes)) {
@@ -142,8 +140,7 @@ TimeLimitDay ReadDay() {
   return day;
 }
 
-void WriteDay(TimeLimitDay day) {
-  const base::FilePath file = DayFile();
+void WriteDay(base::FilePath file, TimeLimitDay day) {
   if (file.empty()) {
     return;
   }
@@ -188,6 +185,18 @@ const char* SourceName(TimeLimitSource source) {
 
 }  // namespace
 
+base::FilePath TimeLimitDayFile(std::string_view student_id) {
+  const base::FilePath dir = GuardianDir();
+  if (dir.empty()) {
+    return base::FilePath();
+  }
+  if (student_id.empty()) {
+    return dir.Append(kFileName);
+  }
+  return dir.AppendASCII(std::string("time-limit-") + std::string(student_id) +
+                         ".json");
+}
+
 TimeLimit::TimeLimit()
     : file_runner_(base::ThreadPool::CreateSequencedTaskRunner(
           {base::MayBlock(), base::TaskPriority::USER_VISIBLE,
@@ -197,9 +206,7 @@ TimeLimit::~TimeLimit() = default;
 
 void TimeLimit::Start() {
   Reload();
-  file_runner_->PostTaskAndReplyWithResult(
-      FROM_HERE, base::BindOnce(&ReadDay),
-      base::BindOnce(&TimeLimit::OnDayRead, weak_factory_.GetWeakPtr()));
+  OnStudentsChanged();
   save_timer_.Start(FROM_HERE, kSaveInterval,
                     base::BindRepeating(&TimeLimit::Flush,
                                         base::Unretained(this)));
@@ -216,55 +223,194 @@ void TimeLimit::OnConfigRead(TimeLimitConfig config) {
   config_loaded_ = true;
 }
 
-void TimeLimit::OnDayRead(TimeLimitDay day) {
-  day_loaded_ = true;
-  RollOver();
-  if (day.date != today_.date) {
+std::vector<TimeLimit::Learner> TimeLimit::ActiveLearners() const {
+  std::vector<Learner> learners;
+  Students* students = GetStudents();
+  // Until the list is read (a moment at start), the device's day counts,
+  // as with no students.
+  ActiveLearner active =
+      students->loaded() ? students->active() : ActiveLearner::kDevice;
+  switch (active) {
+    case ActiveLearner::kDevice:
+      learners.push_back({StudentTimeLimitFile(nullptr), nullptr});
+      break;
+    case ActiveLearner::kStudent:
+      if (const Student* student = students->active_student()) {
+        learners.push_back({StudentTimeLimitFile(student), student});
+      }
+      break;
+    case ActiveLearner::kNobody:
+      // Every student's time counts, and the strictest limit applies.
+      for (const Student& student : students->list()) {
+        learners.push_back({StudentTimeLimitFile(&student), &student});
+      }
+      break;
+    case ActiveLearner::kGuardian:
+      break;
+  }
+  std::erase_if(learners,
+                [](const Learner& learner) { return learner.file.empty(); });
+  return learners;
+}
+
+void TimeLimit::OnStudentsChanged() {
+  // Days that belong to nobody any more (the students changed) are saved
+  // and dropped; the first student keeps the device's file, so their day
+  // carries on.
+  Flush();
+  Students* students = GetStudents();
+  std::vector<base::FilePath> keep;
+  if (!students->loaded() || students->list().empty()) {
+    keep.push_back(StudentTimeLimitFile(nullptr));
+  } else {
+    for (const Student& student : students->list()) {
+      keep.push_back(StudentTimeLimitFile(&student));
+    }
+  }
+  std::erase_if(buckets_, [&keep](const auto& entry) {
+    return !std::ranges::contains(keep, entry.first);
+  });
+  for (const Learner& learner : ActiveLearners()) {
+    BucketFor(learner);
+  }
+}
+
+void TimeLimit::ForgetStudent(const std::string& student_id,
+                              const base::FilePath& file) {
+  if (file.empty()) {
+    return;
+  }
+  buckets_.erase(file);
+  // After any write queued before.
+  file_runner_->PostTask(
+      FROM_HERE, base::BindOnce(base::IgnoreResult(&base::DeleteFile), file));
+}
+
+TimeLimit::Bucket& TimeLimit::BucketFor(const Learner& learner) {
+  auto [it, inserted] = buckets_.try_emplace(learner.file);
+  if (inserted) {
+    file_runner_->PostTaskAndReplyWithResult(
+        FROM_HERE, base::BindOnce(&ReadDay, learner.file),
+        base::BindOnce(&TimeLimit::OnDayRead, weak_factory_.GetWeakPtr(),
+                       learner.file));
+  }
+  RollOver(it->second);
+  return it->second;
+}
+
+void TimeLimit::OnDayRead(base::FilePath file, TimeLimitDay day) {
+  auto it = buckets_.find(file);
+  if (it == buckets_.end()) {
+    return;  // Forgotten meanwhile.
+  }
+  Bucket& bucket = it->second;
+  bucket.loaded = true;
+  RollOver(bucket);
+  if (day.date != bucket.day.date) {
     return;  // An earlier day: start afresh.
   }
   // Time counted before the file was read is added to the saved total.
-  today_.used_seconds = std::min(today_.used_seconds + day.used_seconds, 86400);
-  today_.extra_minutes = std::max(today_.extra_minutes, day.extra_minutes);
-  today_.heads_up_shown = today_.heads_up_shown || day.heads_up_shown;
-  dirty_ = true;
+  bucket.day.used_seconds =
+      std::min(bucket.day.used_seconds + day.used_seconds, 86400);
+  bucket.day.extra_minutes =
+      std::max(bucket.day.extra_minutes, day.extra_minutes);
+  bucket.day.heads_up_shown =
+      bucket.day.heads_up_shown || day.heads_up_shown;
+  bucket.dirty = true;
 }
 
 void TimeLimit::Flush() {
-  if (!dirty_ || !day_loaded_) {
-    return;
+  for (auto& [file, bucket] : buckets_) {
+    if (!bucket.dirty || !bucket.loaded) {
+      continue;
+    }
+    bucket.dirty = false;
+    file_runner_->PostTask(FROM_HERE,
+                           base::BindOnce(&WriteDay, file, bucket.day));
   }
-  dirty_ = false;
-  file_runner_->PostTask(FROM_HERE, base::BindOnce(&WriteDay, today_));
 }
 
-void TimeLimit::RollOver() {
+void TimeLimit::RollOver(Bucket& bucket) {
   const std::string date = LocalDateString(base::Time::Now());
-  if (today_.date == date) {
+  if (bucket.day.date == date) {
     return;
   }
-  today_ = TimeLimitDay();
-  today_.date = date;
-  dirty_ = true;
+  bucket.day = TimeLimitDay();
+  bucket.day.date = date;
+  bucket.dirty = true;
 }
 
-int TimeLimit::TodayLimitMinutes() const {
-  if (!config_loaded_ || (config_.source != TimeLimitSource::kGuardian &&
-                          config_.source != TimeLimitSource::kSchool)) {
-    return 0;
+TimeLimitSource TimeLimit::SourceFor(const Learner& learner) const {
+  if (!config_loaded_) {
+    return TimeLimitSource::kNone;
   }
-  const int base_minutes = IsWeekend(base::Time::Now())
-                               ? config_.weekend_minutes
-                               : config_.weekday_minutes;
-  return base_minutes > 0 ? base_minutes + today_.extra_minutes : 0;
+  // The school's policy wins over every guardian setting.
+  if (config_.source == TimeLimitSource::kSchool ||
+      config_.source == TimeLimitSource::kOffBySchool) {
+    return config_.source;
+  }
+  if (learner.student && learner.student->own_limit && config_.guardian_pin) {
+    return TimeLimitSource::kGuardian;
+  }
+  return config_.source;
 }
 
-int TimeLimit::RemainingSeconds() const {
-  return std::max(0, TodayLimitMinutes() * 60 - today_.used_seconds);
+int TimeLimit::BaseMinutes(const Learner& learner) const {
+  const bool weekend = IsWeekend(base::Time::Now());
+  switch (SourceFor(learner)) {
+    case TimeLimitSource::kSchool:
+      return weekend ? config_.weekend_minutes : config_.weekday_minutes;
+    case TimeLimitSource::kGuardian:
+      if (learner.student && learner.student->own_limit) {
+        return ClampMinutes(weekend ? learner.student->weekend_minutes
+                                    : learner.student->weekday_minutes);
+      }
+      return weekend ? config_.weekend_minutes : config_.weekday_minutes;
+    case TimeLimitSource::kNone:
+    case TimeLimitSource::kOffBySchool:
+      return 0;
+  }
+  return 0;
+}
+
+int TimeLimit::TodayLimitMinutes(const Learner& learner,
+                                 const Bucket& bucket) const {
+  const int base_minutes = BaseMinutes(learner);
+  return base_minutes > 0 ? base_minutes + bucket.day.extra_minutes : 0;
+}
+
+int TimeLimit::RemainingSeconds(const Learner& learner,
+                                const Bucket& bucket) const {
+  return std::max(0, TodayLimitMinutes(learner, bucket) * 60 -
+                         bucket.day.used_seconds);
+}
+
+std::optional<TimeLimit::Learner> TimeLimit::ShownLearner() {
+  std::optional<Learner> shown;
+  int least = std::numeric_limits<int>::max();
+  for (const Learner& learner : ActiveLearners()) {
+    const Bucket& bucket = BucketFor(learner);
+    if (!shown) {
+      shown = learner;
+    }
+    if (TodayLimitMinutes(learner, bucket) > 0 &&
+        RemainingSeconds(learner, bucket) < least) {
+      least = RemainingSeconds(learner, bucket);
+      shown = learner;
+    }
+  }
+  return shown;
 }
 
 bool TimeLimit::IsTimeUp() {
-  RollOver();
-  return TodayLimitMinutes() > 0 && RemainingSeconds() == 0;
+  for (const Learner& learner : ActiveLearners()) {
+    const Bucket& bucket = BucketFor(learner);
+    if (TodayLimitMinutes(learner, bucket) > 0 &&
+        RemainingSeconds(learner, bucket) == 0) {
+      return true;
+    }
+  }
+  return false;
 }
 
 void TimeLimit::OnTick(content::WebContents* contents,
@@ -277,25 +423,36 @@ void TimeLimit::OnTick(content::WebContents* contents,
   if (!url.SchemeIsHTTPOrHTTPS()) {
     return;  // Khoj's own pages, the new tab page and the like.
   }
-  RollOver();
-  if (TodayLimitMinutes() == 0) {
-    return;
+  bool time_up = false;
+  Bucket* nearest = nullptr;
+  int least = std::numeric_limits<int>::max();
+  for (const Learner& learner : ActiveLearners()) {
+    Bucket& bucket = BucketFor(learner);
+    if (TodayLimitMinutes(learner, bucket) == 0) {
+      continue;
+    }
+    if (RemainingSeconds(learner, bucket) > 0) {
+      bucket.day.used_seconds += static_cast<int>(tick.InSeconds());
+      bucket.dirty = true;
+    }
+    const int remaining = RemainingSeconds(learner, bucket);
+    time_up = time_up || remaining == 0;
+    if (remaining < least) {
+      least = remaining;
+      nearest = &bucket;
+    }
   }
-  if (RemainingSeconds() > 0) {
-    today_.used_seconds += static_cast<int>(tick.InSeconds());
-    dirty_ = true;
-  }
-  if (RemainingSeconds() == 0) {
+  if (time_up) {
     // Time's up: the page on screen makes way for the block page. The
     // address stays in memory in this tab only, for "Open the site" after
     // the guardian adds time.
     OpenBlockedPage(contents, url, BlockReason::kTimeLimit);
     return;
   }
-  if (!today_.heads_up_shown &&
-      RemainingSeconds() <= kTimeLimitHeadsUpMinutes * 60) {
-    today_.heads_up_shown = true;
-    dirty_ = true;
+  if (nearest && !nearest->day.heads_up_shown &&
+      least <= kTimeLimitHeadsUpMinutes * 60) {
+    nearest->day.heads_up_shown = true;
+    nearest->dirty = true;
     ShowHeadsUp(contents);
   }
 }
@@ -338,49 +495,84 @@ void TimeLimit::ShowHeadsUp(content::WebContents* contents) {
 }
 
 bool TimeLimit::CanAddTime() {
-  RollOver();
-  return config_loaded_ && config_.source == TimeLimitSource::kGuardian &&
-         TodayLimitMinutes() > 0 &&
-         today_.extra_minutes < kMaxExtraMinutesPerDay;
+  const std::vector<Learner> learners = ActiveLearners();
+  // While nobody has picked their name, the time belongs to no one student.
+  if (learners.size() != 1 ||
+      (GetStudents()->loaded() &&
+       GetStudents()->active() == ActiveLearner::kNobody)) {
+    return false;
+  }
+  const Learner& learner = learners.front();
+  const Bucket& bucket = BucketFor(learner);
+  return SourceFor(learner) == TimeLimitSource::kGuardian &&
+         TodayLimitMinutes(learner, bucket) > 0 &&
+         bucket.day.extra_minutes < kMaxExtraMinutesPerDay;
 }
 
 bool TimeLimit::AddTime(int minutes) {
   if ((minutes != 15 && minutes != 30 && minutes != 60) || !CanAddTime()) {
     return false;
   }
+  const Learner learner = ActiveLearners().front();
+  Bucket& bucket = BucketFor(learner);
   // Extra time counts from the time already used, so time that ran over
   // (up to one tick) is not lost.
-  const int limit_seconds = TodayLimitMinutes() * 60;
-  if (today_.used_seconds > limit_seconds) {
-    today_.used_seconds = limit_seconds;
+  const int limit_seconds = TodayLimitMinutes(learner, bucket) * 60;
+  if (bucket.day.used_seconds > limit_seconds) {
+    bucket.day.used_seconds = limit_seconds;
   }
-  today_.extra_minutes =
-      std::min(today_.extra_minutes + minutes, kMaxExtraMinutesPerDay);
+  bucket.day.extra_minutes =
+      std::min(bucket.day.extra_minutes + minutes, kMaxExtraMinutesPerDay);
   // Another heads-up near the end of the extra time.
-  today_.heads_up_shown =
-      RemainingSeconds() <= kTimeLimitHeadsUpMinutes * 60;
-  dirty_ = true;
+  bucket.day.heads_up_shown =
+      RemainingSeconds(learner, bucket) <= kTimeLimitHeadsUpMinutes * 60;
+  bucket.dirty = true;
   Flush();
   return true;
 }
 
 base::DictValue TimeLimit::GetStatus() {
-  RollOver();
-  const int limit = TodayLimitMinutes();
-  const int remaining = RemainingSeconds();
+  const bool nobody = GetStudents()->loaded() &&
+                      GetStudents()->active() == ActiveLearner::kNobody;
   base::DictValue status;
-  status.Set("source", SourceName(config_loaded_ ? config_.source
-                                                 : TimeLimitSource::kNone));
-  status.Set("active", limit > 0);
   status.Set("weekend", IsWeekend(base::Time::Now()));
+  status.Set("nobody", nobody);
+  const std::optional<Learner> learner = ShownLearner();
+  if (!learner) {
+    // The guardian is using Khoj: nothing counts.
+    status.Set("paused", true);
+    status.Set("source", SourceName(config_loaded_ ? config_.source
+                                                   : TimeLimitSource::kNone));
+    status.Set("active", false);
+    status.Set("limitMinutes", 0);
+    status.Set("extraMinutes", 0);
+    status.Set("usedMinutes", 0);
+    status.Set("remainingMinutes", 0);
+    status.Set("timeUp", false);
+    status.Set("weekdayMinutes", config_.weekday_minutes);
+    status.Set("weekendMinutes", config_.weekend_minutes);
+    status.Set("canAddTime", false);
+    return status;
+  }
+  const Bucket& bucket = BucketFor(*learner);
+  const int limit = TodayLimitMinutes(*learner, bucket);
+  const int remaining = RemainingSeconds(*learner, bucket);
+  const bool own = SourceFor(*learner) == TimeLimitSource::kGuardian &&
+                   learner->student && learner->student->own_limit;
+  status.Set("paused", false);
+  status.Set("source", SourceName(SourceFor(*learner)));
+  status.Set("active", limit > 0);
   status.Set("limitMinutes", limit);
-  status.Set("extraMinutes", today_.extra_minutes);
-  status.Set("usedMinutes", std::min(today_.used_seconds / 60, 1440));
+  status.Set("extraMinutes", bucket.day.extra_minutes);
+  status.Set("usedMinutes", std::min(bucket.day.used_seconds / 60, 1440));
   // Rounded up, so "1 minute left" shows until the time is up.
   status.Set("remainingMinutes", limit > 0 ? (remaining + 59) / 60 : 0);
   status.Set("timeUp", limit > 0 && remaining == 0);
-  status.Set("weekdayMinutes", config_.weekday_minutes);
-  status.Set("weekendMinutes", config_.weekend_minutes);
+  status.Set("weekdayMinutes", own ? learner->student->weekday_minutes
+                                   : config_.weekday_minutes);
+  status.Set("weekendMinutes", own ? learner->student->weekend_minutes
+                                   : config_.weekend_minutes);
+  status.Set("ownLimit", own);
   status.Set("canAddTime", CanAddTime());
   return status;
 }

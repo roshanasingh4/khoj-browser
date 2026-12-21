@@ -7,6 +7,7 @@
 
 #include <map>
 #include <string>
+#include <string_view>
 #include <vector>
 
 #include "base/files/file_path.h"
@@ -28,7 +29,10 @@ class Profile;
 // topic for today. Incognito and Guest windows are never measured.
 //
 // The data is stored per profile in <profile>/Khoj Learning/learning.json,
-// for 90 days. It holds sites, subjects and topics with seconds per day, and
+// for 90 days. On a device shared by students (khoj_students.h), each
+// student has their own file, learning-<student id>.json, next to it (the
+// first student keeps learning.json); while nobody has picked their name,
+// nothing is recorded. It holds sites, subjects and topics with seconds per day, and
 // the student's corrections; never addresses, titles or searches.
 // The student can see, correct and delete it in khoj://learning.
 //
@@ -58,6 +62,11 @@ struct DayTotals {
 // Today's date in local time, as YYYY-MM-DD.
 std::string LocalDateString(base::Time time);
 
+// The learning file in `profile_dir`: the device's (empty `student_id`) or a
+// student's. Only builds the path.
+base::FilePath LearningDataFile(const base::FilePath& profile_dir,
+                                std::string_view student_id);
+
 class LearningTracker {
  public:
   LearningTracker();
@@ -72,7 +81,10 @@ class LearningTracker {
   // before shutdown).
   void Flush();
 
-  // Counts a page the family filter blocked.
+  // Counts a page the family filter blocked, for whoever uses the profile
+  // now. Like the methods below that take a profile, it uses the active
+  // student's file (khoj_students.h), and does nothing (or replies with
+  // nothing) while nobody has picked their name.
   void RecordBlocked(const base::FilePath& profile_dir);
 
   // The data for khoj://learning for the last `days` days: a dictionary
@@ -92,15 +104,18 @@ class LearningTracker {
   void ClearHistory(const base::FilePath& profile_dir,
                     base::OnceCallback<void(bool)> callback);
 
-  // Totals of every listed profile for each date in `dates`, with the
-  // student's corrections applied.
-  void GetDayTotals(std::vector<base::FilePath> profile_dirs,
+  // Deletes these learning files (a student was removed).
+  void DeleteFiles(std::vector<base::FilePath> files);
+
+  // Totals of every listed learning file (LearningDataFile()) for each date
+  // in `dates`, with the student's corrections applied.
+  void GetDayTotals(std::vector<base::FilePath> files,
                     std::vector<std::string> dates,
                     base::OnceCallback<void(std::vector<DayTotals>)> callback);
 
  private:
-  // Unsaved seconds, by profile, then date, site and key
-  // ("s:<subject>" or "t:<topic>"), and blocked pages by profile and date.
+  // Unsaved seconds, by learning file, then date, site and key
+  // ("s:<subject>" or "t:<topic>"), and blocked pages by file and date.
   using SiteSeconds = std::map<std::string, std::map<std::string, int>>;
   struct Pending {
     Pending();
@@ -112,7 +127,8 @@ class LearningTracker {
   };
 
   void Tick();
-  void Add(const base::FilePath& profile_dir,
+  // `file`: a learning file (LearningDataFile()).
+  void Add(const base::FilePath& file,
            const std::string& domain,
            const std::string& subject,
            const std::string& topic);

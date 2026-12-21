@@ -296,6 +296,40 @@ async function renderTimeLimit() {
       `${total > 0 ? Math.round(used / total * 100) : 0}%`;
 }
 
+// On a shared device: whose learning this is (StudentsHandler, read only).
+interface Students {
+  students: unknown[];
+  active: {kind: 'device'|'student'|'nobody'|'guardian', name?: string,
+           color?: number};
+}
+const STUDENT_COLOURS = ['blue', 'green', 'red', 'purple', 'orange', 'teal',
+                         'pink', 'brown'];
+
+async function renderStudent() {
+  const state = await sendWithPromise('getStudents') as Students;
+  const bar = $('student-bar');
+  bar.hidden = state.students.length === 0;
+  if (bar.hidden) {
+    return;
+  }
+  const avatar = $('student-avatar');
+  const active = state.active;
+  if (active.kind === 'student' && active.name) {
+    const first = new Intl.Segmenter(document.documentElement.lang || 'en',
+                                     {granularity: 'grapheme'})
+                      .segment(active.name)[Symbol.iterator]().next();
+    avatar.textContent = first.done ? '' : first.value.segment.toLocaleUpperCase();
+    avatar.dataset['colour'] = STUDENT_COLOURS[active.color ?? 0] ?? 'blue';
+    $('student-text').textContent = text('studentShowing', active.name);
+  } else {
+    avatar.textContent = '';
+    avatar.dataset['colour'] = 'none';
+    $('student-text').textContent = active.kind === 'guardian' ?
+        text('studentGuardian') : text('studentNobody');
+  }
+}
+
+renderStudent();
 renderSharing();
 renderTimeLimit();
 render();

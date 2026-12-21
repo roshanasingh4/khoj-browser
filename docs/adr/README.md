@@ -27,4 +27,5 @@ Each record explains one significant choice: the situation, the decision and wha
 | [0021](0021-website-approval-requests.md) | Students can ask a guardian to allow a blocked website |
 | [0022](0022-daily-time-limits.md) | Daily time limits for sites that are not learning sites |
 | [0023](0023-fast-test-builds.md) | Fast test builds start from a kept build |
+| [0024](0024-students-on-shared-devices.md) | Students on a shared family device |
 | [0025](0025-exam-mode.md) | Exam mode for online tests |

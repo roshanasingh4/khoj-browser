@@ -194,7 +194,12 @@ builds with a screen reader, in English and in Hindi.
 9. Make the window narrower than 900 pixels and open the menu with the
    toolbar button. Focus moves into the menu, Tab moves through its links, and
    Escape closes it and puts focus back on the button.
-10. Turn on the operating system's reduce motion setting: the new tab compass
+10. With two students added at `khoj://students/?manage` (one with a PIN),
+    restart Khoj. "Who is using Khoj?" is read as the page heading, each
+    student card is one button with the name and class, the PIN dialog takes
+    focus and a wrong PIN is announced, and Escape closes the dialog and puts
+    focus back on the card.
+11. Turn on the operating system's reduce motion setting: the new tab compass
     needle and the update spinner stay still. Zoom to 200%: nothing is cut
     off.
 

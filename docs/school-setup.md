@@ -80,6 +80,11 @@ for today" page until midnight (device time).
 - macOS, Linux and Android have no school setting for this yet; a guardian
   can set it with the PIN.
 
+On a shared device a guardian can give each student their own limit at
+`khoj://students` ([ADR 0024](adr/0024-students-on-shared-devices.md)). The
+school's values still win over every student's, and `0` turns students'
+limits off too.
+
 Nothing about the limit is sent to a dashboard. Someone who can change the
 computer's clock or files can get around it; use standard accounts.
 

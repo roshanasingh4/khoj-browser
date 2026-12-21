@@ -4,6 +4,8 @@
   "menuLearning": "पढ़ाई का समय",
   "menuGuardian": "अभिभावक सेटिंग",
   "menuPrivacy": "निजता",
+  "menuSwitchStudent": "छात्र बदलें",
+  "menuSwitchStudentNamed": "छात्र बदलें ($1)",
   "timeLimitHeadsUpTitle": "आज 5 मिनट बचे हैं",
   "timeLimitHeadsUpText": "पढ़ाई के अलावा दूसरी साइटों का आपका समय जल्द पूरा होगा। पढ़ाई की साइटें चलती रहेंगी।",
   "examHeadsUpTitle": "परीक्षा में 5 मिनट बचे हैं",

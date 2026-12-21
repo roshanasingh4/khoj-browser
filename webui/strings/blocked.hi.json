@@ -83,5 +83,8 @@
   "timeAvailableText": "अब आप साइट खोल सकते हैं।",
   "minutesShort": "$1 मिनट",
   "hoursShort": "$1 घंटे",
-  "hoursMinutesShort": "$1 घंटे $2 मिनट"
+  "hoursMinutesShort": "$1 घंटे $2 मिनट",
+  "timeNobody": "अभी किसी ने नाम नहीं चुना है, इसलिए इस कंप्यूटर की सबसे सख्त समय-सीमा लागू है।",
+  "timeNobodyAndroid": "अभी किसी ने नाम नहीं चुना है, इसलिए इस डिवाइस की सबसे सख्त समय-सीमा लागू है।",
+  "timeNobodyLink": "अपना नाम चुनें"
 }

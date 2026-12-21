@@ -20,7 +20,8 @@ class View;
 // toolbar action, added to each window's actions by
 // chrome/browser/ui/browser_actions.cc (patches/khoj/0009) and pinned by
 // default (khoj_prefs.cc). Clicking it opens a small menu with Learning time,
-// Guardian settings and Privacy.
+// Guardian settings and Privacy, and "Switch student" on a device shared by
+// students (khoj_students.h).
 namespace khoj {
 
 // Khoj's compass logo as a single-colour toolbar icon.

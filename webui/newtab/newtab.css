@@ -652,3 +652,29 @@ fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
   .glass { border: 1px solid CanvasText; }
   .bg-scrim, .hero::before { display: none; }
 }
+
+/* On a shared device: who is using Khoj. */
+.student-chip { padding-inline-start: 6px; }
+.student-avatar {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #1446a0;
+  color: #ffffff;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1;
+}
+.student-avatar[data-colour="green"] { background: #0b7a4b; }
+.student-avatar[data-colour="red"] { background: #b42318; }
+.student-avatar[data-colour="purple"] { background: #8e24aa; }
+.student-avatar[data-colour="orange"] { background: #c2410c; }
+.student-avatar[data-colour="teal"] { background: #00796b; }
+.student-avatar[data-colour="pink"] { background: #ad1457; }
+.student-avatar[data-colour="brown"] { background: #5d4037; }
+.student-avatar[data-colour="none"], .student-avatar[data-colour="guardian"] { display: none; }
+.student-chip:has(.student-avatar[data-colour="none"]) { padding-inline-start: 14px; }
+.student-chip:has(.student-avatar[data-colour="guardian"]) { padding-inline-start: 14px; }

@@ -554,5 +554,41 @@
   "hoursMinutesShort": {
     "text": "$1 h $2 min",
     "desc": "Duration. $1 hours, $2 minutes."
+  },
+  "studentsTitle": {
+    "text": "Students",
+    "desc": "Heading of the students section on the guardian page."
+  },
+  "studentsManage": {
+    "text": "Students on this computer",
+    "desc": "Link to the list of students."
+  },
+  "studentsManageAndroid": {
+    "text": "Students on this device",
+    "desc": "Android variant of the string above."
+  },
+  "studentsNone": {
+    "text": "For brothers and sisters sharing it: each gets their own learning record and time limit.",
+    "desc": "Under the link when no students were added."
+  },
+  "studentsCount": {
+    "text": "$1 students",
+    "desc": "Under the link. $1 is a number of students."
+  },
+  "studentsActive": {
+    "text": "$1 is using Khoj now",
+    "desc": "$1 is the name of the student using Khoj."
+  },
+  "studentsActiveGuardian": {
+    "text": "A guardian is using Khoj now",
+    "desc": "When the guardian picked themselves."
+  },
+  "studentsSwitch": {
+    "text": "Switch student",
+    "desc": "Link to the student picker."
+  },
+  "requestByStudent": {
+    "text": "asked by $1",
+    "desc": "In a website request. $1 is the student who asked."
   }
 }
