@@ -182,6 +182,44 @@ type SiteRequest struct {
 	DecidedAt time.Time
 }
 
+// Class sessions and school time (docs/adr/0026-classroom-sessions.md).
+
+// ClassSessionRetention is how long ended class sessions are kept.
+const ClassSessionRetention = 30 * 24 * time.Hour
+
+// ClassSession is a lesson a teacher started for a group: while it runs,
+// the group's browsers open only its sites (and Khoj's learning sites if
+// LearningSites is set).
+type ClassSession struct {
+	ID            string
+	GroupID       int64
+	Title         string
+	Sites         []string // site patterns: "example.com" or "*.example.com"
+	LearningSites bool
+	StartsAt      time.Time
+	EndsAt        time.Time // moved to the time it was ended early, if it was
+	CreatedBy     string    // email of the account that started it
+	EndedBy       string    // email of the account that ended it early, or ""
+}
+
+// SchoolPeriod is one weekly range of school time, in the schedule's zone.
+type SchoolPeriod struct {
+	Day   int // ISO weekday: 1 is Monday, 7 is Sunday
+	Start int // minutes after midnight, 0 to 1439
+	End   int // minutes after midnight, Start+1 to 1440
+}
+
+// SchoolTime is a group's weekly school time: during its periods, the
+// group's browsers open only Khoj's learning sites and Sites.
+type SchoolTime struct {
+	GroupID   int64
+	Zone      string // IANA time zone of the periods, such as "Asia/Kolkata"
+	Sites     []string
+	Periods   []SchoolPeriod
+	UpdatedBy string
+	UpdatedAt time.Time
+}
+
 // PurgeStats counts rows removed by Purge.
 type PurgeStats struct {
 	Days     int64
@@ -190,6 +228,7 @@ type PurgeStats struct {
 	Invites  int64
 	Audit    int64
 	Requests int64
+	Classes  int64
 }
 
 // Store is the server's persistent storage.
@@ -280,12 +319,31 @@ type Store interface {
 	// ErrNotFound if the request is unknown or already decided.
 	DecideSiteRequest(ctx context.Context, id, status, scope, by string, now time.Time) error
 
+	// StartClassSession stores a new session for s.GroupID. A session of
+	// the group that is still running ends at s.StartsAt.
+	StartClassSession(ctx context.Context, s ClassSession) error
+	// EndClassSession ends the group's running session id at now.
+	// ErrNotFound if it is unknown, another group's or already over.
+	EndClassSession(ctx context.Context, groupID int64, id, by string, now time.Time) error
+	// CurrentClassSession returns the group's session running at now, or
+	// ErrNotFound.
+	CurrentClassSession(ctx context.Context, groupID int64, now time.Time) (ClassSession, error)
+	// ListClassSessions returns the group's sessions that ended at or after
+	// since, newest first, at most limit.
+	ListClassSessions(ctx context.Context, groupID int64, since time.Time, limit int) ([]ClassSession, error)
+	// SchoolTime returns the group's weekly school time, or ErrNotFound.
+	SchoolTime(ctx context.Context, groupID int64) (SchoolTime, error)
+	// SaveSchoolTime replaces the group's school time. With no periods it
+	// removes it.
+	SaveSchoolTime(ctx context.Context, st SchoolTime) error
+
 	AddAudit(ctx context.Context, e AuditEntry) error
 	// ListAudit returns up to limit entries older than beforeID (0 for newest).
 	ListAudit(ctx context.Context, beforeID int64, limit int) ([]AuditEntry, error)
 
 	// Purge deletes daily data older than retentionDays before today,
-	// expired sessions, codes and invites, old audit entries, and website
-	// requests older than SiteRequestRetention.
+	// expired sessions, codes and invites, old audit entries, website
+	// requests older than SiteRequestRetention, and class sessions that
+	// ended more than ClassSessionRetention ago.
 	Purge(ctx context.Context, now time.Time, retentionDays int, sessionIdle, sessionMax time.Duration) (PurgeStats, error)
 }

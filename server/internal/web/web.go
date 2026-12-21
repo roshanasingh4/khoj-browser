@@ -113,6 +113,7 @@ func (w *Web) parseTemplates() error {
 		"asset": func(name string) string {
 			return "/static/" + name + "?v=" + w.assetVersion[name]
 		},
+		"add1": func(i int) int { return i + 1 },
 	}
 	base, err := template.New("layout.html").Funcs(funcs).ParseFS(templateFS, "templates/layout.html")
 	if err != nil {
@@ -198,6 +199,10 @@ func (w *Web) Register(mux *http.ServeMux) {
 	mux.HandleFunc("GET /groups/{id}/pairing", w.withAdmin(w.pairingPage))
 	mux.HandleFunc("POST /groups/{id}/pairing", w.withAdmin(w.pairingCreate))
 	mux.HandleFunc("POST /groups/{id}/pairing/{cid}/revoke", w.withAdmin(w.pairingRevoke))
+	mux.HandleFunc("GET /groups/{id}/classroom", w.withUser(w.classroomPage))
+	mux.HandleFunc("POST /groups/{id}/classroom/start", w.withUser(w.classStart))
+	mux.HandleFunc("POST /groups/{id}/classroom/end", w.withUser(w.classEnd))
+	mux.HandleFunc("POST /groups/{id}/schooltime", w.withUser(w.schoolTimeSave))
 
 	mux.HandleFunc("GET /devices/{id}", w.withUser(w.devicePage))
 	mux.HandleFunc("POST /devices/{id}/rename", w.withAdmin(w.deviceRename))

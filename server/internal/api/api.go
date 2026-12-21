@@ -3,8 +3,8 @@
 // found in the LICENSE file.
 
 // Package api implements the device API in docs/dashboard-protocol.md:
-// enrollment with a pairing code, daily-total reports, website requests and
-// unlinking.
+// enrollment with a pairing code, daily-total reports, website requests,
+// class sessions and school time, and unlinking.
 package api
 
 import (
@@ -23,6 +23,7 @@ import (
 	"unicode/utf8"
 
 	"github.com/roshanasingh4/khoj-browser/server/internal/auth"
+	"github.com/roshanasingh4/khoj-browser/server/internal/hostname"
 	"github.com/roshanasingh4/khoj-browser/server/internal/ratelimit"
 	"github.com/roshanasingh4/khoj-browser/server/internal/store"
 	"github.com/roshanasingh4/khoj-browser/server/internal/subjects"
@@ -46,7 +47,7 @@ const (
 	PairingCodeTTL    = 24 * time.Hour
 	deviceTokenLength = 43
 
-	MaxHostLen          = 253
+	MaxHostLen          = hostname.MaxLen
 	MaxNoteLen          = 140
 	MaxPendingRequests  = 20
 	MaxStatusIDs        = 50
@@ -63,7 +64,7 @@ const FeatureSiteRequests = "site_requests"
 // Features are the optional protocol features this server supports. They
 // are sent in enroll and report responses; browsers ignore names they do
 // not know, and older servers send none.
-var Features = []string{FeatureSiteRequests}
+var Features = []string{FeatureSiteRequests, FeatureClassroom}
 
 // Error codes.
 const (
@@ -86,6 +87,8 @@ type API struct {
 	reportLimit  *ratelimit.Limiter
 	requestLimit *ratelimit.Limiter
 	statusLimit  *ratelimit.Limiter
+
+	classroomLimit *ratelimit.Limiter
 }
 
 // New returns an API with protocol rate limits.
@@ -99,6 +102,8 @@ func New(st store.Store, log *slog.Logger, clientIP func(*http.Request) string) 
 		reportLimit:  ratelimit.New(ReportLimit, ReportWindow),
 		requestLimit: ratelimit.New(SiteRequestLimit, SiteRequestWindow),
 		statusLimit:  ratelimit.New(RequestStatusLimit, RequestStatusWindow),
+
+		classroomLimit: ratelimit.New(ClassroomLimit, ClassroomWindow),
 	}
 }
 
@@ -109,6 +114,7 @@ func (a *API) SetClock(now func() time.Time) {
 	a.reportLimit.SetClock(now)
 	a.requestLimit.SetClock(now)
 	a.statusLimit.SetClock(now)
+	a.classroomLimit.SetClock(now)
 }
 
 // Register adds the API routes to mux.
@@ -118,10 +124,11 @@ func (a *API) Register(mux *http.ServeMux) {
 	mux.HandleFunc("POST /api/v1/unenroll", a.unenroll)
 	mux.HandleFunc("POST /api/v1/site-requests", a.createSiteRequest)
 	mux.HandleFunc("POST /api/v1/site-requests/status", a.siteRequestStatus)
+	mux.HandleFunc("POST /api/v1/classroom", a.classroom)
 	mux.HandleFunc("/api/", func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
 		case "/api/v1/enroll", "/api/v1/report", "/api/v1/unenroll",
-			"/api/v1/site-requests", "/api/v1/site-requests/status":
+			"/api/v1/site-requests", "/api/v1/site-requests/status", "/api/v1/classroom":
 			w.Header().Set("Allow", http.MethodPost)
 			writeError(w, http.StatusMethodNotAllowed, "method_not_allowed")
 		default:
@@ -421,29 +428,7 @@ func (a *API) internal(w http.ResponseWriter, what string, err error) {
 // ValidHost reports whether h is a host name as browsers write it: lower
 // case, ASCII (international names in their xn-- form), at least two
 // labels, no trailing dot, and not an IP address.
-func ValidHost(h string) bool {
-	if len(h) < 3 || len(h) > MaxHostLen {
-		return false
-	}
-	labels := strings.Split(h, ".")
-	if len(labels) < 2 {
-		return false
-	}
-	for _, l := range labels {
-		if len(l) < 1 || len(l) > 63 || l[0] == '-' || l[len(l)-1] == '-' {
-			return false
-		}
-		for i := 0; i < len(l); i++ {
-			c := l[i]
-			if !(c >= 'a' && c <= 'z' || c >= '0' && c <= '9' || c == '-') {
-				return false
-			}
-		}
-	}
-	// A top-level label of digits only would make this an IPv4 address.
-	tld := labels[len(labels)-1]
-	return strings.Trim(tld, "0123456789") != ""
-}
+func ValidHost(h string) bool { return hostname.Valid(h) }
 
 // ValidNote reports whether s is an acceptable note: at most MaxNoteLen
 // characters on one line, with no control characters.

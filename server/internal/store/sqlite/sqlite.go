@@ -975,6 +975,7 @@ func (s *DB) Purge(ctx context.Context, now time.Time, retentionDays int, idle, 
 		{&st.Invites, `DELETE FROM invites WHERE used_at IS NOT NULL OR expires_at <= ?`, []any{unix(now)}},
 		{&st.Audit, `DELETE FROM audit_log WHERE at < ?`, []any{unix(cutoffTime)}},
 		{&st.Requests, `DELETE FROM site_requests WHERE created_at < ?`, []any{unix(now.Add(-store.SiteRequestRetention))}},
+		{&st.Classes, `DELETE FROM class_sessions WHERE ends_at < ?`, []any{unix(now.Add(-store.ClassSessionRetention))}},
 	}
 	for _, step := range steps {
 		res, err := tx.ExecContext(ctx, step.q, step.args...)

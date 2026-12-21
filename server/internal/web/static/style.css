@@ -300,3 +300,25 @@ form.inline { display: inline; }
   .muted, .hint, .sub, .hbar-value { color: #333 !important; }
   a { color: inherit; text-decoration: none; }
 }
+
+/* Class sessions and school time */
+textarea {
+  font: inherit; color: var(--text); background: var(--surface);
+  border: 1px solid #8a95a8; border-radius: 8px; padding: .55rem .7rem; width: 100%; resize: vertical;
+}
+@media (prefers-color-scheme: dark) { textarea { border-color: #4a5874; } }
+textarea:focus-visible { outline: 3px solid var(--focus); outline-offset: 1px; }
+#sites, #school-sites { font-family: var(--mono); font-size: .92rem; }
+.check-flat { margin-top: 0; flex: none; }
+.notice-class { background: var(--accent-soft); border-color: transparent; font-weight: 600; }
+.notice-class a { color: var(--accent); }
+.sitelist { list-style: none; margin: 0 0 1rem; padding: 0; display: flex; flex-wrap: wrap; gap: .4rem; }
+.sitelist li { background: var(--surface-2); border: 1px solid var(--border); border-radius: 999px; padding: .2rem .7rem; font-size: .88rem; overflow-wrap: anywhere; }
+.status-line { font-weight: 600; }
+.schedule td { padding-top: .4rem; padding-bottom: .4rem; }
+.schedule .range { display: inline-flex; align-items: center; gap: .4rem; }
+.schedule input[type="time"] { width: 7.5rem; min-height: 2.3rem; padding: .3rem .5rem; }
+.clear-form { margin-top: 1rem; }
+@media (max-width: 640px) {
+  .schedule .range { flex-wrap: wrap; }
+}

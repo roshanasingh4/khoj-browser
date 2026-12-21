@@ -65,7 +65,7 @@ func TestEnrollAdvertisesFeatures(t *testing.T) {
 	e := newEnv(t)
 	rec := e.do("POST", "/api/v1/enroll", enrollBody(e.code(e.group("G"), "Ravi", time.Hour)))
 	var v struct{ Features []string }
-	if err := json.Unmarshal(rec.Body.Bytes(), &v); err != nil || strings.Join(v.Features, ",") != "site_requests" {
+	if err := json.Unmarshal(rec.Body.Bytes(), &v); err != nil || strings.Join(v.Features, ",") != "site_requests,classroom" {
 		t.Fatalf("features: %s", rec.Body)
 	}
 }

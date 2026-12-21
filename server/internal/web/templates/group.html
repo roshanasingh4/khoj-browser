@@ -10,10 +10,15 @@
   <div class="actions">
     {{template "range" .}}
     <a class="btn btn-secondary" href="/groups/{{$g.ID}}/weekly">{{.T "weekly.link"}}</a>
+    <a class="btn btn-secondary" href="/groups/{{$g.ID}}/classroom">{{.T "class.link"}}</a>
     <a class="btn btn-secondary" href="/groups/{{$g.ID}}/export.csv" download>{{.T "group.export"}}</a>
     {{if .IsAdmin}}<a class="btn btn-primary" href="/groups/{{$g.ID}}/pairing">{{.T "group.link"}}</a>{{end}}
   </div>
 </div>
+
+{{with .Data.Class}}
+<p class="notice notice-class" role="status"><a href="/groups/{{$g.ID}}/classroom">{{$.T "class.now" .Title}}</a></p>
+{{end}}
 
 {{if .Data.Requests}}
 <section class="card card-attention" id="requests" aria-labelledby="requests-h">
