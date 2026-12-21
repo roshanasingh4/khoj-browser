@@ -1,7 +1,8 @@
 # Publishes a GitHub Release from finished runs of the build workflow.
 #
 # Checks the build run and its artifacts, writes and signs update.json
-# (docs/update-protocol.md), and creates the release, as a draft by default
+# (docs/update-protocol.md), attaches the Linux build's network audit
+# (docs/network-audit.md), and creates the release, as a draft by default
 # so a person reviews and publishes it. See docs/releasing.md.
 name: release
 
@@ -185,6 +186,7 @@ jobs:
             echo "build_commits=${commits[*]}"
             echo "android=$([ -n "${seen[android]:-}" ] && echo true || echo false)"
             echo "android_arm=$([ -n "${seen[android-arm]:-}" ] && echo true || echo false)"
+            echo "linux_run=${seen[linux]:-}"
           } >> "$GITHUB_OUTPUT"
 
       - name: Download the builds
@@ -197,6 +199,23 @@ jobs:
             gh run download "$run_id" --repo "$REPO" --name "khoj-$platform-$run_id" \
               --dir "$RUNNER_TEMP/builds/$platform"
           done < "$RUNNER_TEMP/artifacts.txt"
+
+      # The Linux build's network audit (docs/network-audit.md), published
+      # with the release.
+      - name: Download the network audit
+        if: steps.check.outputs.linux_run != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          LINUX_RUN: ${{ steps.check.outputs.linux_run }}
+        run: |
+          set -euo pipefail
+          if ! gh run download "$LINUX_RUN" --repo "$REPO" --name "khoj-network-audit-linux-$LINUX_RUN" \
+              --dir "$RUNNER_TEMP/audit"; then
+            echo "::error::Build run $LINUX_RUN has no network audit (khoj-network-audit-linux-$LINUX_RUN). Build Linux again, or leave linux out."
+            exit 1
+          fi
+          test -f "$RUNNER_TEMP/audit/network-audit.md"
 
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
         with:
@@ -233,6 +252,9 @@ jobs:
           args=(--version "$VERSION" --commit "$COMMIT")
           for c in $BUILD_COMMITS; do args+=(--build-commit "$c"); done
           if [ "$CRITICAL" = true ]; then args+=(--critical); fi
+          if [ -f "$RUNNER_TEMP/audit/network-audit.md" ]; then
+            args+=(--network-audit "$RUNNER_TEMP/audit/network-audit.md")
+          fi
           python scripts/release/assemble_release.py --input "$RUNNER_TEMP/builds" \
             --output "$RUNNER_TEMP/release" "${args[@]}"
           cat "$RUNNER_TEMP/release/update.json"
@@ -298,6 +320,9 @@ jobs:
           fi
           if [ -f "khoj-$VERSION-linux-x64.deb" ]; then
             optional+=("khoj-$VERSION-linux-x64.deb" "khoj-$VERSION-linux-x64-build-info.json")
+          fi
+          if [ -f "khoj-$VERSION-network-audit.md" ]; then
+            optional+=("khoj-$VERSION-network-audit.md")
           fi
           files=(
             "khoj-$VERSION-windows-x64-setup.exe"

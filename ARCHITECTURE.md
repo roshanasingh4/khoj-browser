@@ -58,6 +58,15 @@ built on Ubuntu; see [ADR 0014](docs/adr/0014-android-app.md) and
    Android `khoj-<version>-android-arm64.apk` (and the 32-bit
    `khoj-<version>-android-arm.apk` for budget phones),
    plus `SHA256SUMS.txt` and `build-info.json`.
+6. **smoke** and, on Linux, **audit**: the last stage runs
+   `scripts/smoke_test.mjs` on the finished browser. On Linux it then runs
+   the network audit (`scripts/network_audit.mjs` under `xvfb-run`) on the
+   installed `.deb`: a fresh profile with Chromium's network log on, every
+   host checked against `scripts/network_audit_expected.json`, an
+   unexpected host fails the build. The report is uploaded as
+   `khoj-network-audit-linux-<run id>` and published with the release
+   ([ADR 0031](docs/adr/0031-network-audit-and-tab-memory.md),
+   [docs/network-audit.md](docs/network-audit.md)).
 
 `compile-check.yml` is the fast feedback loop: it compiles only Khoj's own and
 patched C++ files against the pinned Chromium, in about an hour.
@@ -300,6 +309,13 @@ Patch 0012 calls `khoj::SetLocalStateDefaults()` (`khoj_performance.*`)
 from `chrome::RegisterLocalState()`: Memory Saver on, Energy Saver on
 battery, and no background apps after the browser closes, as defaults the
 user can change ([ADR 0018](docs/adr/0018-low-memory-defaults.md)).
+
+On computers, `khoj::TabMemoryGuard` (`khoj_tab_memory.*`, started with the
+other services) checks every tab every 30 seconds with the classifier and
+marks learning tabs as not auto discardable
+(`PageLiveStateDecorator::SetIsAutoDiscardable`), so Memory Saver keeps them
+and Chromium discards other tabs first under memory pressure
+([ADR 0031](docs/adr/0031-network-audit-and-tab-memory.md)).
 
 ## Android
 

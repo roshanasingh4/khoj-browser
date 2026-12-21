@@ -257,10 +257,20 @@ class AssembleTest(unittest.TestCase):
                 'artifact': {'name': name, 'size': len(content), 'sha256': digest}}
         (directory / 'build-info.json').write_text(json.dumps(info))
 
-    def assemble(self, root):
-        return subprocess.run([sys.executable, str(HERE / 'assemble_release.py'), '--input', str(root / 'in'),
-                               '--output', str(root / 'out'), '--version', VERSION, '--commit', self.COMMIT],
-                              capture_output=True, text=True)
+    AUDIT = ('# Khoj network audit\n\nResult: **passed**\n\n| Host | From |\n| --- | --- |\n'
+             '| `github.com` | Khoj |\n\n## Details\n\n| not | in the notes |\n')
+
+    def assemble(self, root, audit=None, extra=()):
+        """Assembles root/in into root/out; with Linux, passes a passing audit
+        unless `audit` is given ('' for none)."""
+        args = [sys.executable, str(HERE / 'assemble_release.py'), '--input', str(root / 'in'),
+                '--output', str(root / 'out'), '--version', VERSION, '--commit', self.COMMIT, *extra]
+        if audit is None and (root / 'in' / 'linux-x64').exists():
+            audit = self.AUDIT
+        if audit:
+            (root / 'network-audit.md').write_text(audit)
+            args += ['--network-audit', str(root / 'network-audit.md')]
+        return subprocess.run(args, capture_output=True, text=True)
 
     def test_assembles_release(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -277,6 +287,31 @@ class AssembleTest(unittest.TestCase):
             self.assertIn(CHROMIUM, notes)
             self.assertNotIn('{{', notes)
             self.assertIn('| Windows (x64) | `khoj-', notes)
+            # The network audit is an asset, in the checksums and in the notes.
+            self.assertEqual((out / 'khoj-0.2.0-network-audit.md').read_text(), self.AUDIT)
+            self.assertIn('khoj-0.2.0-network-audit.md', sums)
+            self.assertIn('| `github.com` | Khoj |', notes)
+            self.assertNotIn('in the notes', notes)
+
+    def test_linux_release_needs_a_passing_network_audit(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for platform in ('windows-x64', 'macos-arm64', 'linux-x64'):
+                self.make_build(root / 'in', platform)
+            self.assertIn('no --network-audit', self.assemble(root, audit='').stderr)
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for platform in ('windows-x64', 'macos-arm64', 'linux-x64'):
+                self.make_build(root / 'in', platform)
+            failed = self.AUDIT.replace('**passed**', '**FAILED, unexpected hosts**')
+            self.assertIn('did not pass', self.assemble(root, audit=failed).stderr)
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for platform in ('windows-x64', 'macos-arm64'):
+                self.make_build(root / 'in', platform)
+            result = self.assemble(root)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertIn('has no network audit', (root / 'out' / 'release-notes.md').read_text())
 
     def test_rejects_wrong_commit_and_missing_platform(self):
         with tempfile.TemporaryDirectory() as tmp:

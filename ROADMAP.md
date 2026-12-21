@@ -52,11 +52,13 @@ explain how to open it.
 | Exam mode | `khoj://exam`: a teacher makes an exam file with the test's sites, time and a quit code; starting it keeps the whole browser on the test, fullscreen on computers, counts leaving, and test sites can check an exam key header ([ADR 0025](docs/adr/0025-exam-mode.md), [docs/exam-file.md](docs/exam-file.md)) | Written, needs a build |
 | Class sessions and school time | On the dashboard a teacher starts a lesson for a group (title, sites, until when) or sets weekly school time; linked browsers then open only the lesson's sites, or learning sites and the school's sites, offline too, and show "Class: Fractions until 11:40" ([ADR 0026](docs/adr/0026-classroom-sessions.md)) | Written, needs a build |
 
-## Build 4: wellbeing and lighter browsing
+## Build 4: wellbeing, lighter browsing and trust
 
 | Feature | What | Status |
 |---|---|---|
 | Eye care breaks | After a long stretch on screen, a gentle break reminder (pop-up on computers, a message on Android, never during exams or class), an optional 20-20-20 reminder, today's longest stretch and breaks with an outdoor tip on `khoj://learning`, and a private "Check your eyes" suggestion when pages are often zoomed; guardian default with the PIN ([ADR 0029](docs/adr/0029-eye-care.md)) | Written, needs a build |
+| Network audit | Every release publishes the list of every host a fresh Khoj contacts and why, from Chromium's own network log on the Linux build; an unexpected host fails the build; anyone can run it ([ADR 0031](docs/adr/0031-network-audit-and-tab-memory.md), [docs/network-audit.md](docs/network-audit.md)) | Written, needs a build |
+| Learning tabs kept in memory | On computers, Memory Saver keeps tabs Khoj sees as learning and lets other tabs go first ([ADR 0031](docs/adr/0031-network-audit-and-tab-memory.md)) | Written, needs a build |
 
 ## Later
 

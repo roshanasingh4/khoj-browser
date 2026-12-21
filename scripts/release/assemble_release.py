@@ -14,7 +14,10 @@ The output directory receives:
   khoj-<v>-android-arm64.apk and khoj-<v>-android-arm.apk (signed by
   android_signing.py first) and khoj-<v>-linux-x64.deb
   khoj-<v>-<platform>-build-info.json
-  SHA256SUMS.txt     (installers and build-info files)
+  khoj-<v>-network-audit.md  (when given: the Linux build's network audit,
+                     scripts/network_audit.mjs; required when Linux is in
+                     the release)
+  SHA256SUMS.txt     (installers, build-info files and the network audit)
   update.json        (unsigned; sign with sign_update_manifest.py)
   release-notes.md   (from release_notes.md; not uploaded as an asset)
 
@@ -101,6 +104,32 @@ def downloads_table(installers):
                      for platform, name in installers)
 
 
+def check_network_audit(path):
+    """The Markdown report of scripts/network_audit.mjs; returns its text."""
+    if not path.is_file():
+        fail(f'{path} not found')
+    text = path.read_text(encoding='utf-8')
+    if not text.startswith('# Khoj network audit'):
+        fail(f'{path} is not a network audit report (scripts/network_audit.mjs)')
+    if 'Result: **passed**' not in text:
+        fail(f'{path}: the network audit did not pass; Khoj is never released with '
+             'unexpected hosts (docs/network-audit.md)')
+    return text
+
+
+def audit_notes(text, asset):
+    """The release notes' network audit section: the report's host table."""
+    if text is None:
+        return ('This release has no Linux build, so it has no network audit. '
+                'See docs/network-audit.md to run one yourself.')
+    table = [line for line in text.split('## Details')[0].splitlines()
+             if line.startswith('|')]
+    return ('Every host a fresh copy of this release contacted (Linux build, new '
+            f'profile, default settings) is listed in `{asset}`, with the reason '
+            'for each. All of them are expected and explained in PRIVACY.md.\n\n' +
+            '\n'.join(table))
+
+
 def render_notes(template, values):
     text = template
     for key, value in values.items():
@@ -122,6 +151,8 @@ def main():
                         help='Head commit of a build run (repeat for each run; default: --commit). '
                              'The workflow checks each one is an ancestor of --commit.')
     parser.add_argument('--critical', action='store_true')
+    parser.add_argument('--network-audit', type=Path,
+                        help="network-audit.md of the Linux build's run (required with Linux)")
     parser.add_argument('--notes-template', type=Path, default=HERE / 'release_notes.md')
     args = parser.parse_args()
 
@@ -148,6 +179,10 @@ def main():
     if len(chromium) != 1:
         fail(f'platforms were built from different Chromium versions: {sorted(chromium)}')
     chromium = chromium.pop()
+    audit_text = check_network_audit(args.network_audit) if args.network_audit else None
+    if 'linux-x64' in found and audit_text is None:
+        fail('the release has a Linux build but no --network-audit; every release with '
+             'Linux publishes its network audit (docs/network-audit.md)')
 
     names = []
     for platform in (p for p in mum.PLATFORMS if p in found):
@@ -156,6 +191,10 @@ def main():
         info_name = f'khoj-{args.version}-{platform}-build-info.json'
         shutil.copy2(installer.parent / 'build-info.json', args.output / info_name)
         names += [installer.name, info_name]
+    audit_name = f'khoj-{args.version}-network-audit.md'
+    if audit_text is not None:
+        (args.output / audit_name).write_text(audit_text, encoding='utf-8', newline='\n')
+        names.append(audit_name)
     sums = ''.join(f'{mum.file_sha256(args.output / n)}  {n}\n' for n in names)
     (args.output / 'SHA256SUMS.txt').write_text(sums, encoding='utf-8', newline='\n')
 
@@ -176,6 +215,7 @@ def main():
         'CHECKSUMS': sums.rstrip('\n'),
         'DOWNLOADS': downloads_table((p, found[p][1].name)
                                      for p in mum.PLATFORMS if p in found),
+        'NETWORK_AUDIT': audit_notes(audit_text, audit_name),
     })
     (args.output / 'release-notes.md').write_text(notes, encoding='utf-8', newline='\n')
     print(f'assembled {tag} (Chromium {chromium}) in {args.output}')
