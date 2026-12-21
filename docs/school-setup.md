@@ -88,6 +88,29 @@ limits off too.
 Nothing about the limit is sent to a dashboard. Someone who can change the
 computer's clock or files can get around it; use standard accounts.
 
+## Trackers, ads and third-party cookies
+
+Khoj blocks trackers, ad networks and third-party cookies for every student
+by default ([ADR 0030](adr/0030-tracker-blocking.md)), which helps schools
+meet the DPDP Act's rule against tracking children. Websites still open;
+only what they load from other companies' tracker and ad domains is
+blocked.
+
+- **Guardian:** at `khoj://guardian`, turn off "Block trackers and ads" for
+  the device, or add a site that does not work (for example a fee payment
+  page) to "Sites where trackers are allowed".
+- **School (Windows):** set the DWORD `TrackerBlocking` under
+  `HKLM\SOFTWARE\Policies\Khoj`: `1` keeps it on (a guardian cannot turn
+  it off), `0` turns it off for the device. The school's value wins.
+- **Third-party cookies (every platform):** Chromium's
+  `BlockThirdPartyCookies` policy (`true` or `false`) locks the cookie
+  setting through Group Policy, MDM or the policy folder.
+- macOS, Linux and Android have no school setting for tracker blocking yet;
+  a guardian can change it with the PIN.
+
+If a school web application stops working, try it with a guardian's allowed
+site first, then tell us at `khoj://report` which domain it needs.
+
 ## Exam mode for online tests
 
 Exam mode ([ADR 0025](adr/0025-exam-mode.md)) keeps Khoj on an online test

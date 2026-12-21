@@ -206,7 +206,13 @@ builds with a screen reader, in English and in Hindi.
     a minute the page offers "Open the site", and the screen reader reads
     the new heading when you reach it. The class line on `khoj://learning`
     is read once, as plain text.
-12. Turn on the operating system's reduce motion setting: the new tab compass
+12. At `khoj://guardian` (unlocked), turn "Block trackers and ads" off and
+    on, add a site to "Sites where trackers are allowed" with an empty and
+    then a valid address, and remove it. The error and "Saved" are
+    announced each time and focus stays on the list. On `khoj://privacy`,
+    the Trackers card reads its state ("On" or "Off") and today's count as
+    plain text.
+13. Turn on the operating system's reduce motion setting: the new tab compass
     needle and the update spinner stay still. Zoom to 200%: nothing is cut
     off.
 

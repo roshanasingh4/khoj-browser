@@ -113,6 +113,11 @@ from the computer. Then put the printed certificate fingerprint in
 
 ## Cutting a release
 
+Before you start, refresh the tracker list (ADR 0030): run
+`python3 scripts/update_tracker_list.py`, check what it kept off the list,
+run `python3 -m unittest scripts/test_tracker_list.py` and commit
+`browser/khoj/trackers/trackers.txt` if it changed.
+
 1. Set `khoj_version.txt` to the new version (`MAJOR.MINOR.PATCH`, greater
    than the last release; Khoj only offers updates to higher versions) on
    `main`.

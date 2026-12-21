@@ -93,6 +93,17 @@ interface Sites {
   maxSites: number;
 }
 
+// Tracker and ad blocking (GuardianHandler::TrackersReply(),
+// browser/khoj/khoj_trackers.h).
+interface Trackers {
+  enabled: boolean;
+  source: 'default'|'guardianOff'|'school'|'schoolOff';
+  blockedToday: number;
+  allowedSites?: string[];
+  maxSites?: number;
+  error?: string;  // locked, school, invalid, full.
+}
+
 type SiteAction =
     'block'|'unblock'|'allowToday'|'allowAlways'|'deny'|'removeApproval';
 
@@ -418,6 +429,7 @@ async function render() {
   $('dashboard').hidden = $('controls').hidden;
   $('sites').hidden = $('controls').hidden;
   $('time-limit').hidden = $('controls').hidden;
+  $('trackers').hidden = $('controls').hidden;
   // Students can switch even while the page is locked (Android has no
   // toolbar menu for it).
   $('students').hidden = !state.hasPin;
@@ -445,6 +457,10 @@ async function render() {
   } else {
     // Just unlocked: start at the controls.
     keepFocus($('controls-title'));
+  }
+  // Last, so focus has already moved to the controls.
+  if (!$('trackers').hidden) {
+    renderTrackers(await sendWithPromise('getTrackers') as Trackers);
   }
 }
 
@@ -781,6 +797,89 @@ $('block-form').addEventListener('submit', async (event) => {
     return;
   }
   if (await changeSite('block', value)) {
+    input.value = '';
+  }
+});
+
+function renderTrackers(t: Trackers) {
+  const bySchool = t.source === 'school' || t.source === 'schoolOff';
+  const school = $('trackers-school');
+  school.hidden = !bySchool;
+  school.textContent = bySchool ?
+      loadTimeData.getString(
+          t.source === 'school' ? 'trackersSchoolOn' : 'trackersSchoolOff') :
+      '';
+  const toggle = $<HTMLInputElement>('trackers-on');
+  toggle.checked = t.enabled;
+  toggle.disabled = bySchool;
+  $('trackers-today').textContent =
+      loadTimeData.getString(t.blockedToday === 1 ? 'trackersTodayOne' :
+                                                    'trackersTodayMany')
+          .replace('$1', t.blockedToday.toLocaleString(
+              document.documentElement.lang || undefined));
+  // Allowed sites matter only while blocking is on.
+  $('trackers-sites').hidden = !t.enabled;
+  const sites = t.allowedSites || [];
+  $('trackers-empty').hidden = sites.length > 0;
+  $('trackers-list').replaceChildren(...sites.map(host => {
+    const item = document.createElement('li');
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'text danger';
+    button.textContent = loadTimeData.getString('removeAllowed');
+    button.setAttribute(
+        'aria-label', `${loadTimeData.getString('removeAllowed')} ${host}`);
+    button.addEventListener('click', () => changeTrackers('remove', host));
+    item.append(hostElement(host), button);
+    return item;
+  }));
+}
+
+async function changeTrackers(action: 'on'|'off'|'allow'|'remove',
+                              host = ''): Promise<boolean> {
+  const t = await sendWithPromise('changeTrackers', action, host) as Trackers;
+  if (t.error === 'locked') {
+    await render();
+    return false;
+  }
+  const list = $('trackers-list');
+  const buttons = [...list.querySelectorAll('button')];
+  const index = buttons.indexOf(document.activeElement as HTMLButtonElement);
+  renderTrackers(t);
+  if (index >= 0) {
+    const left = [...list.querySelectorAll('button')];
+    keepFocus(left[Math.min(index, left.length - 1)] ??
+              $('trackers-allowed-title'));
+  }
+  const status = $('trackers-status');
+  status.textContent = '';
+  if (!t.error) {
+    window.setTimeout(() => {
+      status.textContent = loadTimeData.getString('saved');
+    }, 100);
+  }
+  if (t.error === 'full') {
+    showError('trackers-error', 'trackersAllowedFull', String(t.maxSites));
+  } else if (t.error === 'invalid') {
+    showError('trackers-error', 'siteInvalid');
+  }
+  return !t.error;
+}
+
+$('trackers-on').addEventListener('change', () => {
+  changeTrackers($<HTMLInputElement>('trackers-on').checked ? 'on' : 'off');
+});
+
+$('trackers-form').addEventListener('submit', async (event) => {
+  event.preventDefault();
+  const input = $<HTMLInputElement>('trackers-input');
+  const value = input.value.trim();
+  hideError('trackers-error');
+  if (!value) {
+    showError('trackers-error', 'siteInvalid');
+    return;
+  }
+  if (await changeTrackers('allow', value)) {
     input.value = '';
   }
 });

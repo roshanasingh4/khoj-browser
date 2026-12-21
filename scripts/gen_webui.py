@@ -225,6 +225,24 @@ def read_blocklist() -> list[str]:
     return domains
 
 
+def read_tracker_list() -> list[str]:
+    """browser/khoj/trackers/trackers.txt (scripts/update_tracker_list.py)."""
+    path = REPO / 'browser' / 'khoj' / 'trackers' / 'trackers.txt'
+    domains = []
+    for number, line in enumerate(path.read_text('utf-8').splitlines(), 1):
+        line = line.strip()
+        if not line or line.startswith('#'):
+            continue
+        if not re.fullmatch(r'[a-z0-9-]+(\.[a-z0-9-]+)+', line):
+            sys.exit(f'gen_webui: {path.name}:{number}: not a domain: {line!r}')
+        domains.append(line)
+    # khoj::IsTrackerHost() looks domains up with a binary search.
+    if domains != sorted(set(domains)):
+        sys.exit(f'gen_webui: {path.name} is not sorted and unique; run '
+                 'scripts/update_tracker_list.py')
+    return domains
+
+
 def read_version(name: str, parts: int) -> str:
     version = (REPO / name).read_text('utf-8').strip()
     if not re.fullmatch(r'\d+' + r'\.\d+' * (parts - 1), version):
@@ -282,6 +300,13 @@ def generate(webui: Path, node: list[str], typescript: str | None,
     out.append('// Built-in blocklist (browser/khoj/blocklist.txt).')
     out.append('inline constexpr std::string_view kBuiltInBlocklist[] = {')
     for domain in read_blocklist():
+        out.append(f'    "{domain}",')
+    out.append('};')
+    out.append('')
+    out.append('// Tracker and ad network domains, sorted, for a binary search')
+    out.append('// (browser/khoj/trackers/trackers.txt, docs/adr/0030).')
+    out.append('inline constexpr std::string_view kTrackerDomains[] = {')
+    for domain in read_tracker_list():
         out.append(f'    "{domain}",')
     out.append('};')
     out.append('')

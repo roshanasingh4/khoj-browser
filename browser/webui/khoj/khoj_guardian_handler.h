@@ -26,7 +26,8 @@ class GuardianHandler : public content::WebUIMessageHandler {
   enum class Page {
     // khoj://guardian: every message.
     kGuardian,
-    // khoj://privacy: getManagement and getDashboard, both read only.
+    // khoj://privacy: getManagement, getDashboard and getTrackers, all read
+    // only.
     kPrivacy,
     // The new tab page: getManagement only.
     kNewTab,
@@ -54,6 +55,8 @@ class GuardianHandler : public content::WebUIMessageHandler {
   void HandleUnlinkDashboard(const base::ListValue& args);
   void HandleGetSites(const base::ListValue& args);
   void HandleChangeSite(const base::ListValue& args);
+  void HandleGetTrackers(const base::ListValue& args);
+  void HandleChangeTrackers(const base::ListValue& args);
 
   void ReplyState(const std::string& callback_id, const GuardianState& state);
   void OnPinSet(const std::string& callback_id, bool ok);
@@ -67,6 +70,9 @@ class GuardianHandler : public content::WebUIMessageHandler {
   // The guardian's website lists and requests (khoj_site_rules.h), or only
   // {"ok": false} while the page is locked.
   base::DictValue SitesReply();
+  // Tracker blocking (khoj_trackers.h); the allowed sites only on an
+  // unlocked khoj://guardian.
+  base::DictValue TrackersReply();
 
   const Page page_;
   bool unlocked_ = false;

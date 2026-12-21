@@ -594,5 +594,69 @@
   "dashboardClassroom": {
     "text": "This dashboard can also set school time and class sessions for this device. During them, only the sites the school chose open, and learning sites if the school allows them. The school changes them on its dashboard; they cannot be changed here.",
     "desc": "Read-only note on khoj://guardian when the linked dashboard has class sessions and school time."
+  },
+  "trackersTitle": {
+    "text": "Trackers and ads",
+    "desc": "Heading of the guardian page's section about tracker and ad blocking."
+  },
+  "trackersExplain": {
+    "text": "Khoj stops websites from loading trackers and ad networks from other companies, and blocks third-party cookies. Students cannot turn this off.",
+    "desc": "Introduction to tracker blocking on the guardian page."
+  },
+  "trackersOn": {
+    "text": "Block trackers and ads",
+    "desc": "Toggle that turns tracker and ad blocking on or off for this device."
+  },
+  "trackersOnExplain": {
+    "text": "While this is on, third-party cookies stay blocked too and cannot be changed in Settings.",
+    "desc": "Explains the tracker blocking toggle."
+  },
+  "trackersSchoolOn": {
+    "text": "Your school's policy keeps tracker blocking on for this device.",
+    "desc": "Notice when a school's policy turns tracker blocking on."
+  },
+  "trackersSchoolOff": {
+    "text": "Your school's policy turned tracker blocking off for this device.",
+    "desc": "Notice when a school's policy turns tracker blocking off."
+  },
+  "trackersTodayOne": {
+    "text": "1 request to trackers blocked today on this device.",
+    "desc": "Count of blocked requests today, when it is one."
+  },
+  "trackersTodayMany": {
+    "text": "$1 requests to trackers blocked today on this device.",
+    "desc": "Count of blocked requests today. $1 is the number."
+  },
+  "trackersAllowedTitle": {
+    "text": "Sites where trackers are allowed",
+    "desc": "Heading of the guardian's list of sites where tracker blocking is off."
+  },
+  "trackersAllowLabel": {
+    "text": "A site that does not work",
+    "desc": "Label of the field where the guardian types a site to allow trackers on."
+  },
+  "trackersAllowAdd": {
+    "text": "Allow",
+    "desc": "Button that adds a site to the list of sites where trackers are allowed."
+  },
+  "trackersAllowHint": {
+    "text": "Use this only when a site does not work properly, for example a payment or sign-in page. Type the site you visit, such as example.com.",
+    "desc": "Hint under the field for allowing trackers on a site."
+  },
+  "trackersAllowedEmpty": {
+    "text": "No sites. Trackers are blocked everywhere.",
+    "desc": "Shown when no site is allowed to load trackers."
+  },
+  "trackersAllowedFull": {
+    "text": "You can allow at most $1 sites.",
+    "desc": "Error when the list of sites where trackers are allowed is full. $1 is the limit."
+  },
+  "trackersAlwaysOwnSite": {
+    "text": "Websites always open. Only things they load from other companies' tracker and ad domains are blocked.",
+    "desc": "Reassurance that tracker blocking never blocks the site itself."
+  },
+  "trackersAlwaysExam": {
+    "text": "Tracker blocking stays on during exams and class sessions.",
+    "desc": "Explains that exam mode and class sessions keep tracker blocking on."
   }
 }

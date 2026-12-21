@@ -52,6 +52,12 @@ explain how to open it.
 | Exam mode | `khoj://exam`: a teacher makes an exam file with the test's sites, time and a quit code; starting it keeps the whole browser on the test, fullscreen on computers, counts leaving, and test sites can check an exam key header ([ADR 0025](docs/adr/0025-exam-mode.md), [docs/exam-file.md](docs/exam-file.md)) | Written, needs a build |
 | Class sessions and school time | On the dashboard a teacher starts a lesson for a group (title, sites, until when) or sets weekly school time; linked browsers then open only the lesson's sites, or learning sites and the school's sites, offline too, and show "Class: Fractions until 11:40" ([ADR 0026](docs/adr/0026-classroom-sessions.md)) | Written, needs a build |
 
+## Build 4: privacy and comfort
+
+| Feature | What | Status |
+|---|---|---|
+| Tracker blocking | Trackers, ad networks and third-party cookies are blocked by default for every student; a guardian can allow a site or turn it off with the PIN, a school can turn it on or off; today's count is shown on `khoj://privacy` and never sent ([ADR 0030](docs/adr/0030-tracker-blocking.md)) | Written, needs a build |
+
 ## Later
 
 Roughly in this order. Each item gets a decision record before it starts.

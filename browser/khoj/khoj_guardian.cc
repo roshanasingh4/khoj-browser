@@ -353,7 +353,10 @@ std::vector<std::string> GuardianPolicyNames() {
   return {"ForceGoogleSafeSearch",     "ForceYouTubeRestrict",
           "BrowserGuestModeEnabled",   "DnsOverHttpsMode",
           "DnsOverHttpsTemplates",     "IncognitoModeAvailability",
-          "ExtensionInstallBlocklist", "ExtensionInstallAllowlist"};
+          "ExtensionInstallBlocklist", "ExtensionInstallAllowlist",
+          // Written by tracker blocking (khoj_trackers.cc) next to these,
+          // only while a PIN is set.
+          "BlockThirdPartyCookies"};
 }
 
 }  // namespace khoj

@@ -326,5 +326,85 @@
   "classroomControl": {
     "text": "Dashboard link in Guardian controls",
     "desc": "Link to khoj://guardian, where the guardian can unlink the school dashboard."
+  },
+  "trackersTitle": {
+    "text": "Trackers and ads",
+    "desc": "Heading of the privacy page's section about blocking trackers and ad networks."
+  },
+  "trackersName": {
+    "text": "Tracker and ad blocking",
+    "desc": "Name of the protection that blocks trackers and ad networks."
+  },
+  "trackersWhat": {
+    "text": "Stops websites from loading trackers and ad networks from other companies, which follow children from site to site. The website itself always opens.",
+    "desc": "Explains tracker blocking."
+  },
+  "trackersControl": {
+    "text": "Guardian controls",
+    "desc": "Link to khoj://guardian, where a guardian can turn tracker blocking off or allow a site."
+  },
+  "trackersByGuardianOff": {
+    "text": "Your guardian turned this off on this device.",
+    "desc": "Shown when a guardian turned tracker blocking off."
+  },
+  "trackersBySchool": {
+    "text": "Your school keeps this on.",
+    "desc": "Shown when a school's policy turns tracker blocking on."
+  },
+  "trackersBySchoolOff": {
+    "text": "Your school turned this off on this device.",
+    "desc": "Shown when a school's policy turns tracker blocking off."
+  },
+  "trackersTodayName": {
+    "text": "Blocked today",
+    "desc": "Name of the row with the number of tracker requests blocked today."
+  },
+  "trackersTodayOne": {
+    "text": "1 request",
+    "desc": "Number of blocked requests today, when it is one."
+  },
+  "trackersTodayMany": {
+    "text": "$1 requests",
+    "desc": "Number of blocked requests today. $1 is the number."
+  },
+  "trackersTodayWhat": {
+    "text": "Requests to trackers and ad networks that never left this device today. This number is kept only on this device and is never sent.",
+    "desc": "Explains the count of blocked requests."
+  },
+  "cookiesName": {
+    "text": "Third-party cookie blocking",
+    "desc": "Name of the setting that blocks cookies from other websites."
+  },
+  "cookiesWhat": {
+    "text": "Websites cannot read or set cookies for other companies' content they load, so those companies cannot recognise a student across sites.",
+    "desc": "Explains third-party cookie blocking."
+  },
+  "cookiesLocked": {
+    "text": "Your guardian or school keeps this on.",
+    "desc": "Shown when third-party cookie blocking is locked by a guardian or school."
+  },
+  "cookiesControl": {
+    "text": "Cookie settings",
+    "desc": "Link to the browser's cookie settings."
+  },
+  "trackersListName": {
+    "text": "What is blocked",
+    "desc": "Name of the row that explains which domains are blocked."
+  },
+  "trackersListWhat": {
+    "text": "$1 known tracker and ad network domains, from the AdAway list (CC BY 3.0) and Khoj's own additions. The list is part of Khoj and updates with Khoj; it is never downloaded on its own.",
+    "desc": "Explains the tracker list. $1 is the number of domains."
+  },
+  "trackersNeverWhat": {
+    "text": "Learning sites, video playback, sign-in pages and anything from the site you are on are never blocked.",
+    "desc": "Explains what tracker blocking never blocks."
+  },
+  "trackersKeepsName": {
+    "text": "Blocked tracker count",
+    "desc": "Name of the row about the count of blocked trackers in the list of what stays on the device."
+  },
+  "trackersKeepsWhat": {
+    "text": "How many tracker requests were blocked today, and the sites a guardian allowed. Kept only on this device.",
+    "desc": "Explains what tracker blocking keeps on the device."
   }
 }
