@@ -1,0 +1,210 @@
+<!doctype html>
+<!-- Copyright (c) 2026 The Khoj Authors. Use of this source code is governed by a BSD-style license. -->
+<html dir="$i18n{textdirection}" lang="$i18n{language}" data-platform="$i18n{platform}">
+<head>
+  <meta charset="utf-8">
+  <meta name="color-scheme" content="light dark">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>$i18n{title}</title>
+  <link rel="stylesheet" href="khoj_settings.css">
+  <link rel="stylesheet" href="reading.css">
+</head>
+<body>
+  <header class="cr-toolbar">
+    <button class="cr-icon-button cr-menu-button" type="button" id="khoj-menu-button"
+            aria-label="$i18n{shellMenuButton}" aria-haspopup="dialog" aria-expanded="false">
+      <span class="cr-icon i-menu" aria-hidden="true"></span>
+    </button>
+    <img class="cr-toolbar-logo" src="khoj-logo.svg" alt="" width="32" height="32">
+    <span class="cr-toolbar-title">$i18n{shellTitle}</span>
+  </header>
+  <div class="cr-container">
+    <nav class="cr-menu" id="khoj-menu" aria-label="$i18n{shellTitle}">
+      <a class="cr-nav-item" href="chrome://privacy"><span class="cr-icon i-privacy" aria-hidden="true"></span>$i18n{shellPrivacy}</a>
+      <a class="cr-nav-item" href="chrome://guardian"><span class="cr-icon i-guardian" aria-hidden="true"></span>$i18n{shellGuardian}</a>
+      <a class="cr-nav-item" href="chrome://learning"><span class="cr-icon i-learning" aria-hidden="true"></span>$i18n{shellLearning}</a>
+      <a class="cr-nav-item" href="chrome://reading" aria-current="page"><span class="cr-icon i-reading" aria-hidden="true"></span>$i18n{shellReading}</a>
+      <hr class="cr-menu-separator">
+      <a class="cr-nav-item" href="chrome://update"><span class="cr-icon i-update" aria-hidden="true"></span>$i18n{shellUpdate}</a>
+      <a class="cr-nav-item" href="chrome://report"><span class="cr-icon i-report" aria-hidden="true"></span>$i18n{shellReport}</a>
+      <a class="cr-nav-item" href="chrome://exam"><span class="cr-icon i-exam" aria-hidden="true"></span>$i18n{shellExam}</a>
+      <hr class="cr-menu-separator">
+      <a class="cr-nav-item" href="chrome://settings"><span class="cr-icon i-settings" aria-hidden="true"></span>$i18n{shellBrowserSettings}</a>
+    </nav>
+
+    <main class="main">
+      <h1 class="cr-page-title">$i18n{heading}</h1>
+      <p class="cr-page-lede">$i18n{lede}</p>
+
+      <!-- On a shared device: whose settings these are (khoj://students). -->
+      <div class="cr-card student-bar" id="student-bar" hidden>
+        <div class="cr-row">
+          <span class="student-avatar" id="student-avatar" aria-hidden="true"></span>
+          <span class="cr-row-text" id="student-text"></span>
+          <a class="secondary student-switch" href="chrome://students">$i18n{switchStudent}</a>
+        </div>
+      </div>
+
+      <!-- The guardian (after the PIN on khoj://students) picks a student. -->
+      <div class="cr-card guardian-bar" id="guardian-bar" hidden>
+        <p class="cr-row inline-notice">$i18n{guardianExplain}</p>
+        <div class="cr-row">
+          <label class="cr-field guardian-field">
+            <span class="cr-field-label">$i18n{guardianFor}</span>
+            <select id="guardian-student"></select>
+          </label>
+        </div>
+      </div>
+
+      <!-- Two or more students and nobody picked a name. -->
+      <section class="cr-card nobody" id="nobody" hidden aria-labelledby="nobody-title">
+        <div class="cr-block">
+          <h2 id="nobody-title">$i18n{nobodyTitle}</h2>
+          <p>$i18n{nobodyText}</p>
+          <a class="primary" href="chrome://students">$i18n{pickName}</a>
+        </div>
+      </section>
+
+      <div id="settings" hidden>
+        <section class="cr-section" aria-labelledby="preview-title">
+          <h2 class="cr-section-title" id="preview-title">$i18n{previewTitle}</h2>
+          <div class="cr-card">
+            <div class="preview" id="preview">
+              <p lang="en" dir="ltr">$i18n{previewEnglish}</p>
+              <p lang="hi" dir="ltr">$i18n{previewHindi}</p>
+              <div class="preview-ruler" id="preview-ruler" aria-hidden="true" hidden>
+                <span class="preview-shade above"></span><span class="preview-shade below"></span>
+              </div>
+            </div>
+            <p class="cr-row cr-row-sub" id="ruler-hint" hidden>$i18n{previewRulerHint}</p>
+          </div>
+        </section>
+
+        <section class="cr-section" aria-labelledby="text-title">
+          <h2 class="cr-section-title" id="text-title">$i18n{textTitle}</h2>
+          <div class="cr-card">
+            <fieldset class="choices">
+              <legend><strong class="cr-row-label">$i18n{spacingTitle}</strong><span class="cr-row-sub">$i18n{spacingExplain}</span></legend>
+              <label class="cr-radio-row">
+                <input class="cr-radio" type="radio" name="spacing" value="normal">
+                <span class="cr-row-text switch-text"><strong class="cr-row-label">$i18n{spacingNormal}</strong><span class="cr-row-sub">$i18n{spacingNormalExplain}</span></span>
+              </label>
+              <label class="cr-radio-row">
+                <input class="cr-radio" type="radio" name="spacing" value="more">
+                <span class="cr-row-text switch-text"><strong class="cr-row-label">$i18n{spacingMore}</strong><span class="cr-row-sub">$i18n{spacingMoreExplain}</span></span>
+              </label>
+              <label class="cr-radio-row">
+                <input class="cr-radio" type="radio" name="spacing" value="most">
+                <span class="cr-row-text switch-text"><strong class="cr-row-label">$i18n{spacingMost}</strong><span class="cr-row-sub">$i18n{spacingMostExplain}</span></span>
+              </label>
+            </fieldset>
+            <p class="cr-row cr-row-sub">$i18n{spacingHindiNote}</p>
+          </div>
+          <div class="cr-card">
+            <fieldset class="choices">
+              <legend><strong class="cr-row-label">$i18n{sizeTitle}</strong><span class="cr-row-sub">$i18n{sizeExplain}</span></legend>
+              <label class="cr-radio-row">
+                <input class="cr-radio" type="radio" name="size" value="default">
+                <span class="cr-row-text switch-text"><strong class="cr-row-label">$i18n{sizeDefault}</strong></span>
+              </label>
+              <label class="cr-radio-row">
+                <input class="cr-radio" type="radio" name="size" value="larger">
+                <span class="cr-row-text switch-text"><strong class="cr-row-label">$i18n{sizeLarger}</strong></span>
+              </label>
+              <label class="cr-radio-row">
+                <input class="cr-radio" type="radio" name="size" value="largest">
+                <span class="cr-row-text switch-text"><strong class="cr-row-label">$i18n{sizeLargest}</strong></span>
+              </label>
+            </fieldset>
+          </div>
+        </section>
+
+        <section class="cr-section" aria-labelledby="colour-title">
+          <h2 class="cr-section-title" id="colour-title">$i18n{colourTitle}</h2>
+          <div class="cr-card">
+            <fieldset class="choices">
+              <legend><strong class="cr-row-label">$i18n{tintTitle}</strong><span class="cr-row-sub">$i18n{tintExplain}</span></legend>
+              <div class="tints">
+                <label class="tint-choice"><input class="cr-radio" type="radio" name="tint" value="none"><span class="swatch" data-tint="none" aria-hidden="true"></span>$i18n{tintNone}</label>
+                <label class="tint-choice"><input class="cr-radio" type="radio" name="tint" value="cream"><span class="swatch" data-tint="cream" aria-hidden="true"></span>$i18n{tintCream}</label>
+                <label class="tint-choice"><input class="cr-radio" type="radio" name="tint" value="blue"><span class="swatch" data-tint="blue" aria-hidden="true"></span>$i18n{tintBlue}</label>
+                <label class="tint-choice"><input class="cr-radio" type="radio" name="tint" value="green"><span class="swatch" data-tint="green" aria-hidden="true"></span>$i18n{tintGreen}</label>
+                <label class="tint-choice"><input class="cr-radio" type="radio" name="tint" value="yellow"><span class="swatch" data-tint="yellow" aria-hidden="true"></span>$i18n{tintYellow}</label>
+              </div>
+            </fieldset>
+            <label class="cr-row two-line switch">
+              <span class="cr-row-text switch-text"><strong class="cr-row-label">$i18n{contrast}</strong><span class="cr-row-sub">$i18n{contrastExplain}</span></span>
+              <input class="cr-toggle" type="checkbox" role="switch" id="contrast">
+            </label>
+          </div>
+        </section>
+
+        <section class="cr-section" aria-labelledby="help-title">
+          <h2 class="cr-section-title" id="help-title">$i18n{focusTitle}</h2>
+          <div class="cr-card">
+            <label class="cr-row two-line switch">
+              <span class="cr-row-text switch-text"><strong class="cr-row-label">$i18n{ruler}</strong><span class="cr-row-sub">$i18n{rulerExplain}</span></span>
+              <input class="cr-toggle" type="checkbox" role="switch" id="ruler">
+            </label>
+            <label class="cr-row two-line switch">
+              <span class="cr-row-text switch-text"><strong class="cr-row-label">$i18n{focusRing}</strong><span class="cr-row-sub">$i18n{focusRingExplain}</span></span>
+              <input class="cr-toggle" type="checkbox" role="switch" id="focus">
+            </label>
+            <p class="cr-row cr-row-sub">$i18n{pagesNote}</p>
+            <div class="cr-row reset-row">
+              <button class="secondary" type="button" id="reset">$i18n{reset}</button>
+              <p class="error" id="error" role="alert" hidden>$i18n{saveFailed}</p>
+            </div>
+          </div>
+          <div role="status"><p class="status cr-toast popover" id="saved" hidden>$i18n{saved}</p></div>
+        </section>
+      </div>
+
+      <section class="cr-section" aria-labelledby="resources-title">
+        <h2 class="cr-section-title" id="resources-title">$i18n{resourcesTitle}</h2>
+        <div class="cr-card">
+          <a class="cr-link-row external" href="https://ciet.ncert.gov.in/sign" target="_blank" rel="noopener" aria-describedby="isl-text opens-website">
+            <span class="cr-row-text"><span class="cr-row-label">$i18n{islTitle}</span><span class="cr-row-sub" id="isl-text">$i18n{islText}</span></span>
+          </a>
+          <a class="cr-link-row external" href="https://depwd.gov.in/en/sugamya-pustakalaya/" target="_blank" rel="noopener" aria-describedby="sugamya-text opens-website">
+            <span class="cr-row-text"><span class="cr-row-label">$i18n{sugamyaTitle}</span><span class="cr-row-sub" id="sugamya-text">$i18n{sugamyaText}</span></span>
+          </a>
+        </div>
+        <span class="visually-hidden" id="opens-website">$i18n{opensWebsite}</span>
+      </section>
+
+      <section class="cr-section" aria-labelledby="browser-title">
+        <h2 class="cr-section-title" id="browser-title">$i18n{browserTitle}</h2>
+        <div class="cr-card">
+          <div class="cr-row two-line">
+            <span class="cr-row-text"><span class="cr-row-label">$i18n{screenReaderTitle}</span><span class="cr-row-sub">$i18n{screenReaderText}</span></span>
+          </div>
+          <div class="cr-row two-line">
+            <span class="cr-row-text"><span class="cr-row-label">$i18n{captionTitle}</span><span class="cr-row-sub">$i18n{captionText}</span></span>
+          </div>
+          <a class="cr-link-row desktop-only" href="chrome://settings/accessibility">
+            <span class="cr-row-text"><span class="cr-row-label">$i18n{browserSettings}</span><span class="cr-row-sub">$i18n{browserSettingsText}</span></span>
+          </a>
+          <div class="cr-row two-line android-only">
+            <span class="cr-row-text"><span class="cr-row-sub">$i18n{androidSettingsText}</span></span>
+          </div>
+        </div>
+      </section>
+
+      <section class="cr-section" aria-labelledby="privacy-title">
+        <h2 class="cr-section-title" id="privacy-title">$i18n{privacyTitle}</h2>
+        <div class="cr-card">
+          <ul class="cr-list notes">
+            <li>$i18n{privacyLocal}</li>
+            <li>$i18n{privacyGuardian}</li>
+            <li>$i18n{privacyDeleted}</li>
+          </ul>
+        </div>
+      </section>
+    </main>
+  </div>
+  <script type="module" src="strings.m.js"></script>
+  <script type="module" src="khoj_settings.js"></script>
+  <script type="module" src="reading.js"></script>
+</body>
+</html>

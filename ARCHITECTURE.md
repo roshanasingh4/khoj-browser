@@ -100,6 +100,7 @@ Users see them as `khoj://` addresses; internally they are still `chrome://`
 | `khoj://report` | "Report a problem": a plain-text report the user copies, saves or opens on GitHub | `ReportHandler` |
 | `khoj://exam` | Exam mode: make an exam file, start one, the running exam's clock, end with the quit code or guardian PIN, the finish screen, and "This site is not part of the exam" | `ExamHandler` (not in private windows) |
 | `khoj://students` | "Who is using Khoj?" on a shared device, and with `?manage` the guardian's list of students and their own dashboard links | `StudentsHandler` (read-only `getStudents` also on the new tab page, `khoj://learning` and `khoj://guardian`) |
+| `khoj://reading` | Reading and accessibility: the student's text spacing, text size, tint, contrast, reading ruler and focus outline; learning resources | `ReadingHandler` (the active student's settings; the guardian, after the PIN on `khoj://students`, any student's) |
 
 Each page is a folder in `webui/` (`<page>.html`, `.css`, `.ts`) with strings
 in `webui/strings/<page>.<lang>.json`. `scripts/gen_webui.py` transpiles the
@@ -143,7 +144,7 @@ Pages call C++ with `cr.sendWithPromise(...)`. For local design work,
   What's New and the new tab page.
 - **Khoj button**: patch 0010 adds `kActionKhojMenu`, a pinned toolbar
   action with the Khoj logo, to every window. Its menu opens
-  `khoj://learning`, `khoj://guardian` and `khoj://privacy`. Patch 0008 puts
+  `khoj://learning`, `khoj://reading`, `khoj://guardian` and `khoj://privacy`. Patch 0008 puts
   it at the start of the default `toolbar.pinned_actions`. Patch 0014 lists
   it in the side panel's Customize toolbar page, so a user who unpins it
   can pin it again. Desktop only.
@@ -253,9 +254,33 @@ or the guardian. The other services ask it which files to use:
   reports everyone. Website requests record the student and go to their own
   link if they have one.
 
+- `Reading` (`khoj_reading.*`, [ADR 0028](docs/adr/0028-reading-and-accessibility.md))
+  keeps each student's reading settings in
+  `<user data dir>/Khoj Guardian/reading.json` and applies the active
+  student's: see "Reading settings on web pages" below.
+
 Switching to another student can close the open tabs and clear browsing data
 with `BrowsingDataRemover`, as the guardian chose. Website lists and all
 other browser data stay shared.
+
+## Reading settings on web pages
+
+[ADR 0028](docs/adr/0028-reading-and-accessibility.md). `ReadingTabHelper`
+(`khoj_reading.*`) is attached to every `WebContents` with its first
+navigation, from `SafetyThrottle::MaybeCreateAndAdd`, so no patch is needed.
+When the active student has a setting on, it runs
+`webui/reading/reading_page_script.js` (embedded by `gen_webui.py` with the
+`reading` page) with `RenderFrameHost::ExecuteJavaScriptInIsolatedWorld` in
+Chrome's internal isolated world, in every http, https and file frame at
+`DOMContentLoaded`, on back-forward cache restores and prerender
+activations, and in every open frame when the settings change. The script
+adds one constructed style sheet (spacing, focus outline, contrast) and, in
+the top frame, one shadow-root layer for the tint and the ruler, with
+`pointer-events: none`. Text size is the default zoom of each browser
+context's `HostZoomMap`, set in memory only and put back for "Default".
+Khoj's own pages get the spacing and focus outline as root classes from the
+`readingClasses` string (`khoj_ui.cc`, `khoj_settings.js`). Exam mode and
+class sessions leave the settings on.
 
 ## Background services
 
@@ -402,6 +427,11 @@ sessions and set school time for their groups there. See
        |   X-Khoj-Exam-Key header, only to the exam's own https sites
        v
  Finish screen: times and leave count, shown once, never sent
+
+ Reading <-- each student's choices at khoj://reading
+       |   reading.json (this device only, never sent, deleted with the student)
+       v
+ Web pages: page zoom + isolated-world style sheet, tint and ruler
 
  UpdateChecker <-- signed update.json from GitHub Releases (nothing sent)
 ```

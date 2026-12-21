@@ -315,6 +315,18 @@
     "text": "Students",
     "desc": "Link to the list of students."
   },
+  "readingName": {
+    "text": "Reading and accessibility settings",
+    "desc": "Row name on the privacy page for khoj://reading."
+  },
+  "readingWhat": {
+    "text": "Text spacing, text size, colour tint, contrast, reading ruler and focus outline, chosen by each student, are kept on this device only. They are never synced, never sent to a dashboard and never shown in guardian summaries, because they can say something about a student's needs. They are deleted when the student is removed.",
+    "desc": "What Khoj keeps for khoj://reading. Must say it is never sent or shown to guardians."
+  },
+  "readingControl": {
+    "text": "Reading settings",
+    "desc": "Link to khoj://reading."
+  },
   "classroomName": {
     "text": "Class sessions and school time",
     "desc": "Row title: the browser asks a school's dashboard for its class session and school time."

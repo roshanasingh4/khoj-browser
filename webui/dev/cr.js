@@ -78,6 +78,7 @@ const handlers = {
   ...examMock(),
   ...studentsMock(),
   ...eyeCareMock(),
+  ...readingMock(),
 };
 
 // Eye care (LearningHandler messages on khoj://learning). ?eyecheck=1 shows
@@ -698,6 +699,55 @@ function studentsMock() {
       return {ok: true};
     },
     openNewTab() { location.href = '/newtab/' + location.search.replace(/[?&]manage\b/, ''); return {ok: true}; },
+  };
+}
+
+// khoj://reading (ReadingHandler): who is using Khoj comes from the students
+// mock (?students=N&active=...). Preset settings with ?spacing=more|most,
+// ?size=larger|largest, ?tint=cream|blue|green|yellow, ?contrast=1,
+// ?ruler=1, ?focus=1. Kept per student in sessionStorage.
+function readingMock() {
+  const params = new URLSearchParams(location.search);
+  const RKEY = 'khoj.dev.reading';
+  const DEFAULT = {spacing: 'normal', size: 'default', tint: 'none', contrast: false,
+                   ruler: false, focus: false};
+  const preset = {
+    ...DEFAULT,
+    ...Object.fromEntries(['spacing', 'size', 'tint'].filter(k => params.has(k))
+        .map(k => [k, params.get(k)])),
+    ...Object.fromEntries(['contrast', 'ruler', 'focus'].filter(k => params.has(k))
+        .map(k => [k, params.get(k) === '1'])),
+  };
+  const loadR = () => JSON.parse(sessionStorage.getItem(RKEY) || 'null') || {};
+  const target = studentId => {
+    const state = handlers.getStudents();
+    const kind = state.active.kind;
+    if (kind === 'device') return {kind, key: 'device'};
+    if (kind === 'student') return {kind, key: state.active.id, state};
+    if (kind === 'nobody') return {kind, key: ''};
+    const student = state.students.find(s => s.id === studentId) || state.students[0];
+    return {kind, key: student ? student.id : '', studentId: student ? student.id : '', state};
+  };
+  return {
+    getReading(studentId) {
+      const t = target(studentId);
+      const stored = loadR();
+      const reply = {learner: t.kind, canChange: !!t.key,
+                     settings: t.key ? (stored[t.key] || preset) : DEFAULT};
+      if (t.kind === 'student') Object.assign(reply, {name: t.state.active.name, color: t.state.active.color});
+      if (t.kind === 'guardian') {
+        reply.students = t.state.students.map(s => ({id: s.id, name: s.name, color: s.color}));
+        reply.studentId = t.studentId;
+      }
+      return reply;
+    },
+    setReading(settings, studentId) {
+      const t = target(studentId);
+      if (!t.key) return {ok: false};
+      const stored = loadR(); stored[t.key] = settings;
+      sessionStorage.setItem(RKEY, JSON.stringify(stored));
+      return {ok: true};
+    },
   };
 }
 

@@ -18,6 +18,7 @@
 #include "chrome/browser/browser_process.h"
 #include "chrome/browser/khoj/khoj_exam.h"
 #include "chrome/browser/khoj/khoj_prefs.h"
+#include "chrome/browser/khoj/khoj_reading.h"
 #include "chrome/browser/khoj/khoj_strings.h"
 #include "chrome/browser/khoj/khoj_webui_resources.h"
 #include "chrome/browser/profiles/profile.h"
@@ -29,6 +30,7 @@
 #include "chrome/browser/ui/webui/khoj/khoj_exam_handler.h"
 #include "chrome/browser/ui/webui/khoj/khoj_guardian_handler.h"
 #include "chrome/browser/ui/webui/khoj/khoj_learning_handler.h"
+#include "chrome/browser/ui/webui/khoj/khoj_reading_handler.h"
 #include "chrome/browser/ui/webui/khoj/khoj_report_handler.h"
 #include "chrome/browser/ui/webui/khoj/khoj_students_handler.h"
 #include "chrome/browser/ui/webui/khoj/khoj_update_handler.h"
@@ -115,6 +117,9 @@ void SetUpSource(Profile* profile,
 #else
   strings["platform"] = "desktop";
 #endif
+  // The student's text spacing and focus ring on Khoj's own pages too
+  // (khoj_reading.h, khoj_settings.js).
+  strings["readingClasses"] = ReadingPageClasses(GetReading()->current());
   for (const auto& [key, value] : extra_strings) {
     strings[key] = value;
   }
@@ -278,6 +283,9 @@ KhojUI::KhojUI(content::WebUI* web_ui,
     SetUpSource(profile, host, kStudentsResources, kStudentsStrings, {});
     web_ui->AddMessageHandler(
         std::make_unique<StudentsHandler>(StudentsHandler::Page::kStudents));
+  } else if (host == kReadingHost) {
+    SetUpSource(profile, host, kReadingResources, kReadingStrings, {});
+    web_ui->AddMessageHandler(std::make_unique<ReadingHandler>());
   } else if (host == kUpdateHost) {
     SetUpSource(profile, host, kUpdateResources, kUpdateStrings,
                 {{"currentVersion", std::string(kKhojVersion)},
@@ -430,6 +438,22 @@ std::unique_ptr<content::WebUIController>
 KhojStudentsUIConfig::CreateWebUIController(content::WebUI* web_ui,
                                             const GURL& url) {
   return std::make_unique<KhojUI>(web_ui, kStudentsHost);
+}
+
+KhojReadingUIConfig::KhojReadingUIConfig()
+    : WebUIConfig(content::kChromeUIScheme, kReadingHost) {}
+
+bool KhojReadingUIConfig::IsWebUIEnabled(
+    content::BrowserContext* browser_context) {
+  // The settings belong to the student using Khoj; Incognito and Guest
+  // windows follow them but cannot change them.
+  return !Profile::FromBrowserContext(browser_context)->IsOffTheRecord();
+}
+
+std::unique_ptr<content::WebUIController>
+KhojReadingUIConfig::CreateWebUIController(content::WebUI* web_ui,
+                                           const GURL& url) {
+  return std::make_unique<KhojUI>(web_ui, kReadingHost);
 }
 
 }  // namespace khoj

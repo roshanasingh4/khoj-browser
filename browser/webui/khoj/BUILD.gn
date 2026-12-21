@@ -4,7 +4,7 @@
 
 # Khoj's built-in pages (the new tab, khoj://privacy, khoj://guardian,
 # khoj://learning, khoj://update, khoj://welcome, khoj://report,
-# khoj://exam, khoj://students and khoj://blocked).
+# khoj://exam, khoj://students, khoj://reading and khoj://blocked).
 # Their files are in
 # //chrome/browser/khoj:resources, generated from webui/ by
 # scripts/gen_webui.py.
@@ -19,6 +19,8 @@ source_set("khoj") {
     "khoj_guardian_handler.h",
     "khoj_learning_handler.cc",
     "khoj_learning_handler.h",
+    "khoj_reading_handler.cc",
+    "khoj_reading_handler.h",
     "khoj_report_handler.cc",
     "khoj_report_handler.h",
     "khoj_students_handler.cc",

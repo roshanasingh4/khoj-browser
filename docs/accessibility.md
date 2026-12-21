@@ -148,6 +148,10 @@ After the redesign the audit is clean: 81 page states, no findings. Text
 on the new tab photos meets WCAG AA on every bundled photo, with at least
 1.4 times the contrast needed at 1280 pixels and 1.1 times at 360 pixels.
 
+`khoj://reading` (0.3) is clean in its five states. Its preview's reading
+ruler dims the sample text on purpose, so the audit checks that text with
+the ruler's shades hidden.
+
 ### The Settings look (0.1.1)
 
 In 0.1.1 every page except the new tab moved to a frame like Chromium's
@@ -211,10 +215,17 @@ builds with a screen reader, in English and in Hindi.
     stays on the control. With a short test length, the break reminder
     pop-up (on Android, the message at the top of the tab) is read by the
     screen reader, and "Remind me in 10 minutes" is reachable and named.
-13. Turn on the operating system's reduce motion setting: the new tab compass
+13. On `khoj://reading`, turn on every setting, then open an English page and
+    a Hindi page (for example a Wikipedia article in each). The spacing
+    grows, Hindi letters stay joined, the tint and ruler appear, and links
+    and buttons still work under the ruler. Press Alt+Shift+R on desktop to
+    turn the ruler off and on, and Tab through the page to see the yellow
+    and black focus outline. Pick another student: their own settings
+    apply at once. Start an exam: the settings stay on.
+14. Turn on the operating system's reduce motion setting: the new tab compass
     needle and the update spinner stay still. Zoom to 200%: nothing is cut
     off.
-14. On `khoj://privacy`, the "Other Chromium checks" and "Check it
+15. On `khoj://privacy`, the "Other Chromium checks" and "Check it
     yourself" rows read as a term and its description, and "How to check"
     is read as a link and opens the network audit instructions.
 

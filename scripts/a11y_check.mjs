@@ -264,6 +264,15 @@ const STATES = {
       await p.click('#edit-save'); await p.waitForSelector('#edit-error:not([hidden])');
     }},
   ],
+  reading: [
+    {name: 'all settings on', query: 'spacing=most&size=larger&tint=cream&contrast=1&ruler=1&focus=1'},
+    {name: 'shared device', query: 'students=2&active=0&spacing=more'},
+    {name: 'nobody picked', query: 'students=2'},
+    {name: 'guardian', query: 'students=3&active=guardian'},
+    {name: 'saved', query: 'tint=blue', announce: '#saved', act: async p => {
+      await p.click('input[name="spacing"][value="most"]'); await p.waitForSelector('#saved:not([hidden])');
+    }},
+  ],
   update: [
     ...['available', 'upToDate', 'notConfigured', 'checkFailed', 'downloadFailed', 'downloaded',
         'installing', 'restartRequired', 'installFailed'].map(state =>
@@ -334,10 +343,12 @@ const label = (state, o) =>
 // axe cannot measure text contrast over a background image. The pages'
 // soft tint on <body> is removed for the run, and so is the new tab photo,
 // whose contrast checkPhotoContrast() measures from the pixels instead.
+// The reading ruler's shades on khoj://reading dim the sample text on
+// purpose, so that text is checked without them.
 // Anything axe still cannot decide is listed as "axe-review".
 async function runAxe(tab) {
   const grid = await tab.addStyleTag({content: 'body { background-image: none !important; } ' +
-                                               '.bg-photo, .hero::before { visibility: hidden !important; }'});
+                                               '.bg-photo, .hero::before, .preview-ruler { visibility: hidden !important; }'});
   await tab.addScriptTag({path: AXE});
   const result = await tab.evaluate(photoText => window.axe.run(document, {
     runOnly: {type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'best-practice']},

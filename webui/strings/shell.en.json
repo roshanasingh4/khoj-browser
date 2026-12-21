@@ -19,6 +19,10 @@
     "text": "My learning",
     "desc": "Side menu item that opens khoj://learning."
   },
+  "shellReading": {
+    "text": "Reading and accessibility",
+    "desc": "Side menu item that opens khoj://reading."
+  },
   "shellUpdate": {
     "text": "Updates",
     "desc": "Side menu item that opens khoj://update."

@@ -1,0 +1,290 @@
+{
+  "title": {
+    "text": "Reading and accessibility",
+    "desc": "Tab title of khoj://reading."
+  },
+  "heading": {
+    "text": "Reading and accessibility",
+    "desc": "Main heading of khoj://reading."
+  },
+  "lede": {
+    "text": "Make websites easier to read for you. These settings change how every website looks while you use Khoj, also during exams and class.",
+    "desc": "Introduction. Students read it."
+  },
+  "studentFor": {
+    "text": "Settings for $1. Other students on this computer have their own.",
+    "desc": "On a shared device. $1 is the name of the student using Khoj."
+  },
+  "studentForAndroid": {
+    "text": "Settings for $1. Other students on this device have their own.",
+    "desc": "Android variant of the string above."
+  },
+  "switchStudent": {
+    "text": "Switch student",
+    "desc": "Link to the student picker (khoj://students)."
+  },
+  "nobodyTitle": {
+    "text": "Pick your name first",
+    "desc": "When two or more students share the device and nobody has picked their name yet."
+  },
+  "nobodyText": {
+    "text": "Each student has their own reading settings. Pick your name, then come back here.",
+    "desc": "Explains why the settings are not shown."
+  },
+  "pickName": {
+    "text": "Pick your name",
+    "desc": "Button that opens khoj://students."
+  },
+  "guardianFor": {
+    "text": "Settings for",
+    "desc": "Label of the student list when the guardian is using Khoj and changes a student's settings."
+  },
+  "guardianExplain": {
+    "text": "You are using Khoj as the guardian. Pages look normal for you. Changes here are for the student you choose.",
+    "desc": "Notice when the guardian is using Khoj."
+  },
+  "previewTitle": {
+    "text": "Preview",
+    "desc": "Heading of the card that shows sample text with the chosen settings."
+  },
+  "previewEnglish": {
+    "text": "Rivers carry water from the hills to the sea. On the way, they shape valleys, feed farms and give us drinking water.",
+    "desc": "Sample English text in the preview. Keep it in English in every language: it shows how English text looks."
+  },
+  "previewHindi": {
+    "text": "नदियां पहाड़ों से समुद्र तक पानी ले जाती हैं। रास्ते में वे घाटियां बनाती हैं, खेतों को सींचती हैं और हमें पीने का पानी देती हैं।",
+    "desc": "Sample Hindi text in the preview. Keep it in Hindi in every language: it shows how Devanagari text looks."
+  },
+  "previewRulerHint": {
+    "text": "Move your mouse over the preview to try the ruler.",
+    "desc": "Under the preview when the reading ruler is on."
+  },
+  "previewRulerHintAndroid": {
+    "text": "Touch the preview to try the ruler.",
+    "desc": "Android variant of the string above."
+  },
+  "textTitle": {
+    "text": "Text",
+    "desc": "Section heading: text spacing and text size."
+  },
+  "spacingTitle": {
+    "text": "Text spacing",
+    "desc": "Heading of the spacing choices."
+  },
+  "spacingExplain": {
+    "text": "More space between letters, words, lines and paragraphs can make reading easier, for example with dyslexia.",
+    "desc": "Explains text spacing. Neutral, not medical."
+  },
+  "spacingNormal": {
+    "text": "Normal",
+    "desc": "Spacing choice: as the website made it."
+  },
+  "spacingNormalExplain": {
+    "text": "As the website made it",
+    "desc": "Explanation of Normal spacing."
+  },
+  "spacingMore": {
+    "text": "More",
+    "desc": "Spacing choice."
+  },
+  "spacingMoreExplain": {
+    "text": "A little more space between lines, words and letters",
+    "desc": "Explanation of More spacing."
+  },
+  "spacingMost": {
+    "text": "Most",
+    "desc": "Spacing choice."
+  },
+  "spacingMostExplain": {
+    "text": "The most space, as web accessibility guidelines (WCAG) suggest",
+    "desc": "Explanation of Most spacing. WCAG stays in Latin letters."
+  },
+  "spacingHindiNote": {
+    "text": "Hindi and other text in Devanagari gets more space between lines and words, but not between letters, so words stay joined.",
+    "desc": "Note under the spacing choices."
+  },
+  "sizeTitle": {
+    "text": "Text size",
+    "desc": "Heading of the text size choices."
+  },
+  "sizeExplain": {
+    "text": "Makes every website bigger. A size you set for one website with zoom stays.",
+    "desc": "Explains text size, which uses page zoom."
+  },
+  "sizeDefault": {
+    "text": "Default",
+    "desc": "Text size choice: the browser's own size."
+  },
+  "sizeLarger": {
+    "text": "Larger (125%)",
+    "desc": "Text size choice."
+  },
+  "sizeLargest": {
+    "text": "Largest (150%)",
+    "desc": "Text size choice."
+  },
+  "colourTitle": {
+    "text": "Colour and contrast",
+    "desc": "Section heading."
+  },
+  "tintTitle": {
+    "text": "Colour tint",
+    "desc": "Heading of the tint choices."
+  },
+  "tintExplain": {
+    "text": "A soft colour over pages. Some readers find a tint more comfortable than bright white.",
+    "desc": "Explains the colour tint. Neutral, no medical claims."
+  },
+  "tintNone": {
+    "text": "None",
+    "desc": "Tint choice."
+  },
+  "tintCream": {
+    "text": "Cream",
+    "desc": "Tint choice."
+  },
+  "tintBlue": {
+    "text": "Light blue",
+    "desc": "Tint choice."
+  },
+  "tintGreen": {
+    "text": "Light green",
+    "desc": "Tint choice."
+  },
+  "tintYellow": {
+    "text": "Light yellow",
+    "desc": "Tint choice."
+  },
+  "contrast": {
+    "text": "More contrast",
+    "desc": "Toggle label."
+  },
+  "contrastExplain": {
+    "text": "Makes text darker and colours stronger on websites. It can make pages slower on older phones and computers.",
+    "desc": "Explains the contrast toggle."
+  },
+  "focusTitle": {
+    "text": "Reading help",
+    "desc": "Section heading: ruler and focus outline."
+  },
+  "ruler": {
+    "text": "Reading ruler",
+    "desc": "Toggle label."
+  },
+  "rulerExplain": {
+    "text": "A clear band follows your mouse or keyboard and shades the rest of the page, to help you keep your place. On a page, Alt+Shift+R hides or shows it.",
+    "desc": "Explains the reading ruler. Keep the shortcut Alt+Shift+R as it is."
+  },
+  "rulerExplainAndroid": {
+    "text": "A clear band follows your finger and shades the rest of the page, to help you keep your place. With a keyboard, Alt+Shift+R hides or shows it.",
+    "desc": "Android variant of the string above."
+  },
+  "focusRing": {
+    "text": "Clear focus outline",
+    "desc": "Toggle label."
+  },
+  "focusRingExplain": {
+    "text": "A thick yellow and black outline shows where you are when you move with the keyboard.",
+    "desc": "Explains the focus outline."
+  },
+  "reset": {
+    "text": "Back to normal",
+    "desc": "Button that turns every reading setting back to normal."
+  },
+  "saved": {
+    "text": "Saved",
+    "desc": "Toast after a change was saved."
+  },
+  "saveFailed": {
+    "text": "Could not save. Try again.",
+    "desc": "Error when saving failed."
+  },
+  "resourcesTitle": {
+    "text": "Learning resources",
+    "desc": "Section heading."
+  },
+  "islTitle": {
+    "text": "NCERT books in Indian Sign Language",
+    "desc": "Link title. NCERT stays in Latin letters."
+  },
+  "islText": {
+    "text": "NCERT textbooks for Classes 1 to 5 as Indian Sign Language videos, also on DIKSHA. More classes are being added.",
+    "desc": "Link description. DIKSHA is a government learning platform."
+  },
+  "sugamyaTitle": {
+    "text": "Sugamya Pustakalaya",
+    "desc": "Link title: the Government of India's accessible library. Keep the name."
+  },
+  "sugamyaText": {
+    "text": "A free online library of accessible books, such as audio and large print, for readers who find printed books hard to read.",
+    "desc": "Link description."
+  },
+  "opensWebsite": {
+    "text": "Opens a website",
+    "desc": "Accessible hint on links that leave Khoj."
+  },
+  "browserTitle": {
+    "text": "Help built into your device and browser",
+    "desc": "Section heading."
+  },
+  "screenReaderTitle": {
+    "text": "Screen readers",
+    "desc": "Heading: tools that read the screen aloud."
+  },
+  "screenReaderText": {
+    "text": "A screen reader reads pages aloud. Windows has Narrator (Windows key + Ctrl + Enter), Mac has VoiceOver (Command + F5) and Linux has Orca. Khoj works with them.",
+    "desc": "Desktop text about screen readers. Keep product and key names in English."
+  },
+  "screenReaderTextAndroid": {
+    "text": "A screen reader reads pages aloud. On Android, turn on TalkBack in the phone's Settings, under Accessibility. Khoj works with it.",
+    "desc": "Android variant of the string above."
+  },
+  "captionTitle": {
+    "text": "Live Caption",
+    "desc": "Heading. Keep the feature name."
+  },
+  "captionText": {
+    "text": "Where it is available, Live Caption writes out speech in videos and audio as captions. The first time, it downloads Google's speech recognition files; after that the captions are made on the device. Khoj does not turn it on.",
+    "desc": "Neutral description. Must mention the download from Google."
+  },
+  "captionTextAndroid": {
+    "text": "Android phones can show Live Caption for speech in videos and audio, in the phone's Settings, under Accessibility. It is part of Android, not Khoj.",
+    "desc": "Android variant of the string above."
+  },
+  "browserSettings": {
+    "text": "Accessibility in browser settings",
+    "desc": "Link to the browser's accessibility settings (desktop)."
+  },
+  "browserSettingsText": {
+    "text": "Live Caption, a quick highlight on the focused object, navigating with a text cursor and more.",
+    "desc": "Description of Chromium's accessibility settings page."
+  },
+  "androidSettingsText": {
+    "text": "In the Khoj menu, open Settings, then Accessibility, for text scaling and more. Khoj's text size above works on top of it.",
+    "desc": "Android only: where Chrome's own accessibility settings are."
+  },
+  "privacyTitle": {
+    "text": "Your privacy",
+    "desc": "Section heading."
+  },
+  "privacyLocal": {
+    "text": "These settings are kept on this computer only. They are never synced or sent to a dashboard.",
+    "desc": "Privacy point."
+  },
+  "privacyLocalAndroid": {
+    "text": "These settings are kept on this device only. They are never synced or sent to a dashboard.",
+    "desc": "Android variant of the string above."
+  },
+  "privacyGuardian": {
+    "text": "Guardians and teachers do not see them in any summary, and Khoj does not tell websites about them.",
+    "desc": "Privacy point. Websites can only see the visual changes, not the setting."
+  },
+  "privacyDeleted": {
+    "text": "They are deleted when a guardian removes your name from Khoj.",
+    "desc": "Privacy point."
+  },
+  "pagesNote": {
+    "text": "Khoj's own pages follow your text size, spacing and focus outline, but not the tint or the ruler. The browser's settings pages follow only the text size.",
+    "desc": "Note about which pages the settings apply to."
+  }
+}

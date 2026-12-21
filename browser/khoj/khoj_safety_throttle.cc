@@ -15,6 +15,7 @@
 #include "chrome/browser/khoj/khoj_classroom.h"
 #include "chrome/browser/khoj/khoj_exam.h"
 #include "chrome/browser/khoj/khoj_learning.h"
+#include "chrome/browser/khoj/khoj_reading.h"
 #include "chrome/browser/khoj/khoj_services.h"
 #include "chrome/browser/khoj/khoj_site_rules.h"
 #include "chrome/browser/khoj/khoj_time_limit.h"
@@ -116,6 +117,11 @@ bool IsFilterBlockedAnswer(const net::AddressList& addresses) {
 void SafetyThrottle::MaybeCreateAndAdd(
     content::NavigationThrottleRegistry& registry) {
   content::NavigationHandle& handle = registry.GetNavigationHandle();
+  // The reading settings (khoj_reading.h) follow every tab from its first
+  // navigation. Not a throttle: it only observes the tab.
+  if (handle.IsInPrimaryMainFrame()) {
+    ReadingTabHelper::MaybeAttach(handle.GetWebContents());
+  }
   // Prerendered pages are checked too, so a blocked site cannot be shown by
   // activating a page that was loaded in the background.
   if (!handle.IsInPrimaryMainFrame() && !handle.IsInPrerenderedMainFrame()) {

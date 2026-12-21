@@ -106,5 +106,9 @@
   "privacyLink": {
     "text": "How Khoj protects your privacy",
     "desc": "Footer link to khoj://privacy."
+  },
+  "readingLink": {
+    "text": "Make websites easier to read",
+    "desc": "Footer link to khoj://reading: text spacing, size, colour tint and reading ruler for each student."
   }
 }

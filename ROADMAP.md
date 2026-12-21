@@ -59,6 +59,7 @@ explain how to open it.
 | Eye care breaks | After a long stretch on screen, a gentle break reminder (pop-up on computers, a message on Android, never during exams or class), an optional 20-20-20 reminder, today's longest stretch and breaks with an outdoor tip on `khoj://learning`, and a private "Check your eyes" suggestion when pages are often zoomed; guardian default with the PIN ([ADR 0029](docs/adr/0029-eye-care.md)) | Written, needs a build |
 | Network audit | Every release publishes the list of every host a fresh Khoj contacts and why, from Chromium's own network log on the Linux build; an unexpected host fails the build; anyone can run it ([ADR 0031](docs/adr/0031-network-audit-and-tab-memory.md), [docs/network-audit.md](docs/network-audit.md)) | Written, needs a build |
 | Learning tabs kept in memory | On computers, Memory Saver keeps tabs Khoj sees as learning and lets other tabs go first ([ADR 0031](docs/adr/0031-network-audit-and-tab-memory.md)) | Written, needs a build |
+| Reading and accessibility | `khoj://reading`: each student's own text spacing (Hindi-aware), text size, colour tint, contrast, reading ruler and focus outline on every website, also in exams and classes; links to NCERT books in Indian Sign Language and Sugamya Pustakalaya ([ADR 0028](docs/adr/0028-reading-and-accessibility.md)) | Written, needs a build |
 
 ## Later
 

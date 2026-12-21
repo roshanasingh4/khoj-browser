@@ -114,8 +114,8 @@ source_set("performance") {
 # Background services, started at browser start (patches/khoj/0005):
 # learning time and its NCERT classifier, the daily time limit, the
 # guardian's website rules and requests, the students sharing the device,
-# the dashboard links, class sessions, the update check, exam mode and the
-# guard that keeps SafeSearch on.
+# the dashboard links, class sessions, the update check, exam mode, the
+# reading settings and the guard that keeps SafeSearch on.
 source_set("services") {
   public = [
     "khoj_blocked_page.h",
@@ -125,6 +125,7 @@ source_set("services") {
     "khoj_exam.h",
     "khoj_eye_care.h",
     "khoj_learning.h",
+    "khoj_reading.h",
     "khoj_safety_prefs.h",
     "khoj_services.h",
     "khoj_site_rules.h",
@@ -140,6 +141,7 @@ source_set("services") {
     "khoj_exam.cc",
     "khoj_eye_care.cc",
     "khoj_learning.cc",
+    "khoj_reading.cc",
     "khoj_safety_prefs.cc",
     "khoj_services.cc",
     "khoj_site_rules.cc",
@@ -172,6 +174,9 @@ source_set("services") {
     "//services/network/public/mojom",
     # Exam mode: the quit code hash (khoj_exam.cc).
     "//content/public/common",
+    # Reading settings: the isolated world for the page script
+    # (khoj_reading.cc).
+    "//chrome/common",
     "//third_party/boringssl",
     # Page transitions for opening the block page.
     "//ui/base",

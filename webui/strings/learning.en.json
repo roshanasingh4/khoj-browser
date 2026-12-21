@@ -15,6 +15,10 @@
     "text": "Time you spent learning in Khoj, worked out on this computer. If something looks wrong, you can correct it.",
     "desc": "Introduction."
   },
+  "readingLink": {
+    "text": "Reading settings: text spacing, size and a reading ruler",
+    "desc": "Link from khoj://learning to khoj://reading."
+  },
   "ledeAndroid": {
     "text": "Time you spent learning in Khoj, worked out on this device. If something looks wrong, you can correct it.",
     "desc": "Android variant of the string above, shown on phones and tablets."

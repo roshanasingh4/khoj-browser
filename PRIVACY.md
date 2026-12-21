@@ -123,6 +123,16 @@ If brothers and sisters share one phone or computer, a guardian (with the PIN) c
 - When a student asks to open a blocked website, the request notes which student asked, so the guardian sees the name.
 - Each student can be linked to a dashboard on their own (below). That link sends only that student's daily totals, exactly as a device link does.
 
+## Reading and accessibility settings (kept on this device)
+
+Each student can choose text spacing, text size, a colour tint, higher contrast, a reading ruler and a stronger focus outline at `khoj://reading` ([ADR 0028](docs/adr/0028-reading-and-accessibility.md)). Nothing is sent anywhere because of this.
+
+- The choices are kept in one file on the device, for each student (or for the device when nobody has been added). They are never synced, never sent to a dashboard and never put in a report.
+- Guardians do not see them on `khoj://guardian`. A guardian with the PIN can change a student's settings for them on `khoj://reading`, for example for a young child.
+- Removing a student deletes their reading settings.
+- The settings change how websites look on this device only. Websites are not told which settings are on, though a page's own code can measure the spacing or size of its text, as it can for any user's font settings.
+- They keep working in exam mode and in class sessions.
+
 ## School or family dashboard
 
 A guardian can link Khoj to a dashboard server that a school or family runs itself (see [server/README.md](server/README.md)). Linking needs the guardian PIN and a one-time pairing code. Once linked, the browser sends, at most a few times a day:
