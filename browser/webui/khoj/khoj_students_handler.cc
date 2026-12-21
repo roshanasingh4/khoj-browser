@@ -433,11 +433,11 @@ void StudentsHandler::HandleOpenNewTab(const base::ListValue& args) {
   // The new tab page of this platform: Khoj's on computers, Android's own
   // native page on Android.
 #if BUILDFLAG(IS_ANDROID)
-  content::NavigationController::LoadURLParams params(
-      GURL(chrome::kChromeUINativeNewTabURL));
+  content::NavigationController::LoadURLParams params{
+      GURL(chrome::kChromeUINativeNewTabURL)};
 #else
-  content::NavigationController::LoadURLParams params(
-      GURL(chrome::kChromeUINewTabURL));
+  content::NavigationController::LoadURLParams params{
+      GURL(chrome::kChromeUINewTabURL)};
 #endif
   params.transition_type = ui::PAGE_TRANSITION_AUTO_TOPLEVEL;
   web_ui()->GetWebContents()->GetController().LoadURLWithParams(params);
