@@ -266,7 +266,10 @@ async function installAndStart() {
   const versionName = (await shell(`dumpsys package ${PACKAGE}`)).match(/versionName=(\S+)/);
   console.log(`Installed ${PACKAGE} ${versionName ? versionName[1] : '(unknown version)'}`);
 
-  await shell(`echo '_ ${FLAGS.join(' ')}' > ${COMMAND_LINE_FILE} && chmod 644 ${COMMAND_LINE_FILE}`);
+  // Emulators' ARM translators crash on code that V8 generates while it runs,
+  // so JavaScript is only interpreted there. Phones run the test without this.
+  const flags = translated ? [...FLAGS, '--js-flags=--jitless'] : FLAGS;
+  await shell(`echo '_ ${flags.join(' ')}' > ${COMMAND_LINE_FILE} && chmod 644 ${COMMAND_LINE_FILE}`);
   // Needed for the flags file on "user" builds; harmless on userdebug.
   await shell(`am set-debug-app --persistent ${PACKAGE}`, {check: false});
 
@@ -275,7 +278,10 @@ async function installAndStart() {
   logcat = spawn(ADB, ['logcat', '-v', 'threadtime'], {stdio: ['ignore', log, log]});
   closeSync(log);
 
-  await shell(`am start -W -n ${PACKAGE}/${ACTIVITY}`, {timeout: 300_000});
+  // Chromium on Android cannot open tabs through DevTools, so the tests share
+  // the tab opened here.
+  await shell(`am start -W -a android.intent.action.VIEW -d about:blank ` +
+              `-n ${PACKAGE}/${ACTIVITY}`, {timeout: 300_000});
   await adb(['forward', `tcp:${PORT}`, `localabstract:${SOCKET}`]);
   // The DevTools server starts with Chromium's deferred startup tasks, a
   // little after the first tab has loaded.
@@ -302,19 +308,29 @@ async function crashes() {
   return text.includes(PACKAGE) ? text : '';
 }
 
+// The open tab. It appears a little after the DevTools server answers.
+async function findTab() {
+  let targets = [];
+  for (let i = 0; i < 60; i++) {
+    targets = await devtools('/json/list');
+    const tab = targets.find((t) => t.type === 'page' && t.webSocketDebuggerUrl);
+    if (tab) return tab;
+    await sleep(1000);
+  }
+  throw new Error(`no open tab in DevTools: ${JSON.stringify(targets)}`);
+}
+
 async function runTest(test) {
-  const target = await devtools('/json/new?about:blank', 'PUT');
+  const target = await findTab();
   let page;
   try {
     page = await Page.open(target.webSocketDebuggerUrl);
     await page.send('Page.enable');
-    await fetch(`http://127.0.0.1:${PORT}/json/activate/${target.id}`).catch(() => {});
     await page.go(test.url, LOAD_TRIES);
     await test.run(page);
   } finally {
     await screenshot(test.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''));
     page?.close();
-    await fetch(`http://127.0.0.1:${PORT}/json/close/${target.id}`).catch(() => {});
   }
 }
 
@@ -360,7 +376,7 @@ async function main() {
       failures++;
       crashed = true;
       console.log('FAIL  Khoj crashed (see crash.txt):');
-      console.log(crashLog.split('\n').slice(0, 40).join('\n'));
+      console.log(crashLog.split('\n').slice(0, 120).join('\n'));
     }
     await screenshot('end');
     await adb(['forward', '--remove', `tcp:${PORT}`], {check: false});
