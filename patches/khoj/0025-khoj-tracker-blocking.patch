@@ -1,0 +1,64 @@
+Subject: Khoj tracker and ad network blocking
+Purpose: Blocks requests that pages make to tracker and ad network domains
+  of other sites (docs/adr/0030-tracker-blocking.md). Khoj's code decides;
+  these two calls only hook it in.
+  - chrome_content_browser_client.cc: WillCreateURLLoaderFactory calls
+    khoj::MaybeProxyURLLoaderFactoryForTrackers(), which adds a small
+    URLLoaderFactory proxy to subresource factories of documents and
+    workers. Blocked requests fail with ERR_BLOCKED_BY_CLIENT; everything
+    else passes through untouched.
+  - chrome_content_browser_client_navigation_throttles.cc: adds
+    khoj::TrackerThrottle for frame navigations (not pages), which
+    collapses tracker and ad frames of other sites.
+  Both sources already depend on //chrome/browser/khoj:services
+  (patches/khoj/0005), which holds khoj_trackers.cc.
+Origin: khoj
+License: BSD-3-Clause
+
+diff --git a/chrome/browser/chrome_content_browser_client.cc b/chrome/browser/chrome_content_browser_client.cc
+index 1289ace..84ea268 100644
+--- a/chrome/browser/chrome_content_browser_client.cc
++++ b/chrome/browser/chrome_content_browser_client.cc
+@@ -115,6 +115,7 @@
+ #include "chrome/browser/hid/chrome_hid_delegate.h"
+ #include "chrome/browser/history/history_service_factory.h"
+ #include "chrome/browser/interstitials/enterprise_util.h"
++#include "chrome/browser/khoj/khoj_trackers.h"
+ #include "chrome/browser/language_detection/language_detection_model_service_factory.h"
+ #include "chrome/browser/lifetime/browser_shutdown.h"
+ #include "chrome/browser/loader/keep_alive_request_tracker.h"
+@@ -7021,6 +7022,12 @@ void ChromeContentBrowserClient::WillCreateURLLoaderFactory(
+       frame, type == URLLoaderFactoryType::kNavigation, request_initiator,
+       isolation_info, factory_builder);
+ 
++  // Khoj: blocks tracker and ad network requests that pages make to other
++  // sites (docs/adr/0030).
++  khoj::MaybeProxyURLLoaderFactoryForTrackers(
++      browser_context, type, request_initiator, isolation_info,
++      factory_builder);
++
+ #if BUILDFLAG(ENABLE_CAPTIVE_PORTAL_DETECTION)
+   if (disable_secure_dns) {
+     WebContents* web_contents = WebContents::FromRenderFrameHost(frame);
+diff --git a/chrome/browser/chrome_content_browser_client_navigation_throttles.cc b/chrome/browser/chrome_content_browser_client_navigation_throttles.cc
+index b9d03ee..e9a7b99 100644
+--- a/chrome/browser/chrome_content_browser_client_navigation_throttles.cc
++++ b/chrome/browser/chrome_content_browser_client_navigation_throttles.cc
+@@ -23,6 +23,7 @@
+ #include "chrome/browser/history/history_service_factory.h"
+ #include "chrome/browser/interstitials/enterprise_util.h"
+ #include "chrome/browser/khoj/khoj_safety_throttle.h"
++#include "chrome/browser/khoj/khoj_trackers.h"
+ #include "chrome/browser/lookalikes/lookalike_url_navigation_throttle.h"
+ #include "chrome/browser/omnibox/geolocation_navigation_throttle.h"
+ #include "chrome/browser/plugins/pdf_iframe_navigation_throttle.h"
+@@ -324,6 +325,9 @@ void CreateAndAddChromeThrottlesForNavigation(
+ #endif  // BUILDFLAG(IS_ANDROID)
+   }
+ 
++  // Khoj: frames from tracker and ad network domains of other sites.
++  khoj::TrackerThrottle::MaybeCreateAndAdd(registry);
++
+   DSEPrewarmNavigationThrottle::MaybeCreateAndAdd(registry);
+   if (!features::IsDsePreload2Enabled()) {
+     SearchPrefetchNavigationThrottle::MaybeCreateAndAdd(registry);

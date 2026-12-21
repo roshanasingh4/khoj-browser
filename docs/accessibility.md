@@ -222,10 +222,16 @@ builds with a screen reader, in English and in Hindi.
     turn the ruler off and on, and Tab through the page to see the yellow
     and black focus outline. Pick another student: their own settings
     apply at once. Start an exam: the settings stay on.
-14. Turn on the operating system's reduce motion setting: the new tab compass
+14. At `khoj://guardian` (unlocked), turn "Block trackers and ads" off and
+    on, add a site to "Sites where trackers are allowed" with an empty and
+    then a valid address, and remove it. The error and "Saved" are
+    announced each time and focus stays on the list. On `khoj://privacy`,
+    the Trackers card reads its state ("On" or "Off") and today's count as
+    plain text.
+15. Turn on the operating system's reduce motion setting: the new tab compass
     needle and the update spinner stay still. Zoom to 200%: nothing is cut
     off.
-15. On `khoj://privacy`, the "Other Chromium checks" and "Check it
+16. On `khoj://privacy`, the "Other Chromium checks" and "Check it
     yourself" rows read as a term and its description, and "How to check"
     is read as a link and opens the network audit instructions.
 

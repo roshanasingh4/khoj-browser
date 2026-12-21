@@ -23,6 +23,9 @@
 #include "chrome/browser/khoj/khoj_site_rules.h"
 #include "chrome/browser/khoj/khoj_students.h"
 #include "chrome/browser/khoj/khoj_time_limit.h"
+#include "chrome/browser/khoj/khoj_trackers.h"
+#include "chrome/browser/profiles/profile.h"
+#include "components/prefs/pref_service.h"
 #include "net/base/network_interfaces.h"
 #include "components/policy/core/common/policy_map.h"
 #include "components/policy/core/common/policy_namespace.h"
@@ -80,6 +83,17 @@ void ReloadTimeLimit() {
   }
 }
 
+// Tracker blocking (khoj_trackers.h) reads the PIN state and writes its
+// cookie lock again.
+void ReloadTrackers() {
+  GetTrackerBlocker()->Reload();
+}
+
+// Chromium's third-party cookie setting (prefs::kCookieControlsMode; 1 is
+// CookieControlsMode::kBlockThirdParty), whose default Khoj changes in
+// khoj_prefs.cc.
+constexpr char kCookieControlsModePref[] = "profile.cookie_controls_mode";
+
 }  // namespace
 
 GuardianHandler::GuardianHandler(Page page) : page_(page) {}
@@ -100,6 +114,11 @@ void GuardianHandler::RegisterMessages() {
       "getDashboard",
       base::BindRepeating(&GuardianHandler::HandleGetDashboard,
                           base::Unretained(this)));
+  // Read only: tracker blocking and today's count. The guardian's allowed
+  // sites are left out until khoj://guardian is unlocked.
+  web_ui()->RegisterMessageCallback(
+      "getTrackers", base::BindRepeating(&GuardianHandler::HandleGetTrackers,
+                                         base::Unretained(this)));
   if (page_ == Page::kPrivacy) {
     return;
   }
@@ -132,6 +151,10 @@ void GuardianHandler::RegisterMessages() {
   web_ui()->RegisterMessageCallback(
       "changeSite", base::BindRepeating(&GuardianHandler::HandleChangeSite,
                                         base::Unretained(this)));
+  web_ui()->RegisterMessageCallback(
+      "changeTrackers",
+      base::BindRepeating(&GuardianHandler::HandleChangeTrackers,
+                          base::Unretained(this)));
   web_ui()->RegisterMessageCallback(
       "unlinkDashboard",
       base::BindRepeating(&GuardianHandler::HandleUnlinkDashboard,
@@ -196,6 +219,7 @@ void GuardianHandler::OnPinSet(const std::string& callback_id, bool ok) {
     unlocked_ = true;
     RefreshPolicies();
     ReloadTimeLimit();
+    ReloadTrackers();
   }
   base::DictValue reply;
   reply.Set("ok", ok);
@@ -265,8 +289,10 @@ void GuardianHandler::HandleRemovePin(const base::ListValue& args) {
           [](base::WeakPtr<GuardianHandler> handler, std::string callback_id,
              bool ok) {
             if (ok) {
-              // The guardian's website lists and approvals go with the PIN.
+              // The guardian's website lists and approvals go with the PIN,
+              // and so do the tracker settings.
               GetSiteRules()->Clear();
+              GetTrackerBlocker()->ClearGuardianSettings();
             }
             if (handler) {
               handler->OnWritten(callback_id, ok);
@@ -279,6 +305,7 @@ void GuardianHandler::OnWritten(const std::string& callback_id, bool ok) {
   if (ok) {
     RefreshPolicies();
     ReloadTimeLimit();
+    ReloadTrackers();
   }
   base::DictValue reply;
   reply.Set("ok", ok);
@@ -506,6 +533,62 @@ void GuardianHandler::HandleChangeSite(const base::ListValue& args) {
     error = "invalid";
   }
   base::DictValue reply = SitesReply();
+  if (!error.empty()) {
+    reply.Set("error", error);
+  }
+  Reply(callback_id, std::move(reply));
+}
+
+base::DictValue GuardianHandler::TrackersReply() {
+  const bool guardian = page_ == Page::kGuardian && unlocked_;
+  base::DictValue reply = GetTrackerBlocker()->GetStatus(guardian);
+  // Third-party cookies in this profile: blocked by Khoj's default, or by
+  // the guardian's or a school's policy ("cookiesLocked").
+  Profile* profile = Profile::FromWebUI(web_ui());
+  const PrefService* prefs = profile->GetPrefs();
+  reply.Set("cookiesBlocked",
+            profile->IsOffTheRecord() ||
+                prefs->GetInteger(kCookieControlsModePref) == 1);
+  reply.Set("cookiesLocked",
+            prefs->IsManagedPreference(kCookieControlsModePref));
+  return reply;
+}
+
+void GuardianHandler::HandleGetTrackers(const base::ListValue& args) {
+  Reply(args[0].GetString(), TrackersReply());
+}
+
+// [callbackId, action, host]. Actions: "on", "off", "allow", "remove".
+// Replies with the status, plus "error": "locked", "school", "invalid" or
+// "full".
+void GuardianHandler::HandleChangeTrackers(const base::ListValue& args) {
+  const std::string callback_id = args[0].GetString();
+  TrackerBlocker* blocker = GetTrackerBlocker();
+  std::string error;
+  if (!unlocked_ || !blocker->config().guardian_pin || args.size() < 2 ||
+      !args[1].is_string()) {
+    error = "locked";
+  } else {
+    const std::string action = args[1].GetString();
+    const std::string host =
+        args.size() > 2 && args[2].is_string() ? args[2].GetString() : "";
+    if (action == "on" || action == "off") {
+      if (!blocker->SetGuardianEnabled(action == "on")) {
+        error = "school";
+      }
+    } else if (action == "allow") {
+      if (NormalizeSiteHost(host).empty()) {
+        error = "invalid";
+      } else if (!blocker->AllowSite(host)) {
+        error = "full";
+      }
+    } else if (action == "remove") {
+      blocker->RemoveAllowedSite(host);
+    } else {
+      error = "invalid";
+    }
+  }
+  base::DictValue reply = TrackersReply();
   if (!error.empty()) {
     reply.Set("error", error);
   }

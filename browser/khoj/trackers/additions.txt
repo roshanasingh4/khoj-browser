@@ -1,0 +1,85 @@
+# Copyright (c) 2026 The Khoj Authors. Use of this source code is governed by a BSD-style license.
+#
+# Tracker and advertising domains Khoj adds to the AdAway list (CREDITS.md).
+# Written by Khoj from public documentation of each service. One domain per
+# line; subdomains are blocked too, and only when another site loads them
+# (third-party requests). scripts/update_tracker_list.py merges this file
+# into trackers.txt.
+
+# Google advertising and measurement
+googletagmanager.com
+googletagservices.com
+googleadservices.com
+googlesyndication.com
+google-analytics.com
+doubleclick.net
+adservice.google.com
+adservice.google.co.in
+app-measurement.com
+
+# Meta (Facebook) pixel and audience network
+connect.facebook.net
+pixel.facebook.com
+an.facebook.com
+
+# Microsoft advertising and Clarity
+bat.bing.com
+clarity.ms
+
+# Amazon advertising
+amazon-adsystem.com
+
+# Advertising exchanges and networks seen on Indian sites
+adnxs.com
+criteo.com
+criteo.net
+taboola.com
+outbrain.com
+pubmatic.com
+rubiconproject.com
+openx.net
+media.net
+moatads.com
+adsrvr.org
+smartadserver.com
+yieldmo.com
+3lift.com
+sharethrough.com
+teads.tv
+inmobi.com
+vdo.ai
+izooto.com
+colombiaonline.com
+clmbtech.com
+
+# Analytics, session recording and audience measurement
+scorecardresearch.com
+quantserve.com
+quantcount.com
+hotjar.com
+hotjar.io
+mouseflow.com
+fullstory.com
+crazyegg.com
+luckyorange.com
+mixpanel.com
+amplitude.com
+segment.io
+cdn.segment.com
+api.segment.io
+heap.io
+heapanalytics.com
+chartbeat.com
+chartbeat.net
+newrelic.com
+nr-data.net
+branch.io
+appsflyer.com
+adjust.com
+kochava.com
+onesignal.com
+pushwoosh.com
+webengage.com
+clevertap.com
+wzrkt.com
+moengage.com

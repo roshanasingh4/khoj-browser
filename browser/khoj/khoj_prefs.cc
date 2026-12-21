@@ -30,6 +30,11 @@ namespace {
 constexpr char kSearchSuggestPref[] = "search.suggest_enabled";
 //   translate::prefs::kOfferTranslateEnabled: Google Translate offers.
 constexpr char kOfferTranslatePref[] = "translate.enabled";
+//   prefs::kCookieControlsMode (components/content_settings/core/common/
+//   pref_names.h): 1 is CookieControlsMode::kBlockThirdParty
+//   (components/content_settings/core/browser/cookie_settings.h).
+constexpr char kCookieControlsModePref[] = "profile.cookie_controls_mode";
+constexpr int kBlockThirdPartyCookies = 1;
 #if !BUILDFLAG(IS_ANDROID)
 //   lens::prefs::kLensOverlaySettings: 1 turns Google Lens off.
 constexpr char kLensOverlayPref[] = "lens.policy.lens_overlay_settings";
@@ -101,6 +106,12 @@ void RegisterProfilePrefs(user_prefs::PrefRegistrySyncable* registry) {
   // Only defaults: a guardian or student can turn them on in Settings.
   ReplaceDefault(registry, kSearchSuggestPref, base::Value(false));
   ReplaceDefault(registry, kOfferTranslatePref, base::Value(false));
+  // Third-party cookies are blocked by default (docs/adr/0030): Khoj is for
+  // children, who should not be tracked across sites. A default, so a
+  // guardian's PIN or a school's BlockThirdPartyCookies policy can lock it,
+  // and sites can still be allowed in Settings.
+  ReplaceDefault(registry, kCookieControlsModePref,
+                 base::Value(kBlockThirdPartyCookies));
 #if !BUILDFLAG(IS_ANDROID)
   // Google Lens sends screenshots to Google; AI Mode sends searches to
   // Google's AI. Khoj has no cloud AI.

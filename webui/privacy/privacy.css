@@ -39,6 +39,15 @@
   mask-image: var(--cr-icon-block);
 }
 
+/* Today's count of blocked requests: the number reads first. */
+.ledger .count {
+  margin: 0 0 2px;
+  color: var(--cr-primary-text-color);
+  font-size: 1.25rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
 /* Where to change it: a link, as Settings' "Learn more" links. */
 .ledger .control { margin-top: 6px; }
 .ledger .control a { font-weight: 500; text-decoration: none; }

@@ -42,6 +42,17 @@ These are on when Khoj is installed. `khoj://privacy` shows whether each one is 
 - **Built-in blocklist.** A short list of adult sites is blocked even if the family filter is off. It is checked on the device; nothing is sent.
 - **SafeSearch.** Explicit results are hidden on Google, Bing and DuckDuckGo. Khoj adds the search engines' own SafeSearch settings to search addresses on the device; nothing extra is sent.
 - **YouTube Restricted Mode** (moderate). Khoj adds YouTube's `YouTube-Restrict` request header; nothing extra is sent.
+- **Tracker and ad blocking.** See below.
+
+## Trackers, ads and third-party cookies (sends less)
+
+Khoj blocks tracking of students by default ([ADR 0030](docs/adr/0030-tracker-blocking.md)). This sends nothing new; it stops pages from sending things.
+
+- **Third-party cookies are blocked** in every profile, so companies whose content a page loads cannot recognise a student from site to site. This is Chromium's own setting with a different default; while a guardian PIN is set and tracker blocking is on, it is locked.
+- **Trackers and ad networks are blocked.** When a page tries to load something from a known tracker or advertising domain of another company (about 3,900 domains, from the AdAway list under CC BY 3.0 and Khoj's own additions), the request never leaves the device. The site itself always opens, and nothing from the site's own domain is blocked. Learning sites, video playback, sign-in and payment pages are kept off the list.
+- **The list is part of Khoj.** It updates with Khoj's signed releases; the browser never downloads it on its own, so no one learns that you use it.
+- **The count stays here.** Khoj keeps one number, how many requests it blocked today, with the guardian's settings in `Khoj Guardian/trackers.json` in the browser's data folder. It records no sites or trackers, and the number is never sent to a dashboard or anywhere else. `khoj://privacy` shows it.
+- **Who can change it.** Students cannot. A guardian, with the PIN at `khoj://guardian`, can turn it off for the device or allow trackers on sites that do not work without them. On Windows a school can turn it on or off with a policy. Exam mode and class sessions keep it on.
 
 ## Speed on low-memory computers
 

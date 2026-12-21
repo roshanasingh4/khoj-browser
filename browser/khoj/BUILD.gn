@@ -115,7 +115,8 @@ source_set("performance") {
 # learning time and its NCERT classifier, the daily time limit, the
 # guardian's website rules and requests, the students sharing the device,
 # the dashboard links, class sessions, the update check, exam mode, the
-# reading settings and the guard that keeps SafeSearch on.
+# reading settings, tracker blocking (patches/khoj/0025) and the guard that
+# keeps SafeSearch on.
 source_set("services") {
   public = [
     "khoj_blocked_page.h",
@@ -131,6 +132,7 @@ source_set("services") {
     "khoj_site_rules.h",
     "khoj_students.h",
     "khoj_time_limit.h",
+    "khoj_trackers.h",
     "khoj_update.h",
   ]
   sources = [
@@ -147,6 +149,7 @@ source_set("services") {
     "khoj_site_rules.cc",
     "khoj_students.cc",
     "khoj_time_limit.cc",
+    "khoj_trackers.cc",
     "khoj_update.cc",
     "khoj_update_key.h",
   ]
@@ -170,6 +173,8 @@ source_set("services") {
     "//components/prefs",
     "//components/safe_search_api",
     "//crypto",
+    # Tracker blocking's URLLoaderFactory proxy (khoj_trackers.cc).
+    "//mojo/public/cpp/bindings",
     "//net",
     "//services/network/public/mojom",
     # Exam mode: the quit code hash (khoj_exam.cc).

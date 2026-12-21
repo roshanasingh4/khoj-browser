@@ -143,6 +143,7 @@ const STATES = {
   privacy: [
     {name: 'default'},
     {name: 'protection off', query: 'off=youtube'},
+    {name: 'trackers off', query: 'trackers=off&cookies=off'},
     {name: 'school managed', query: 'org=1'},
     {name: 'guardian and dashboard', session: {...withPin(), [DASHBOARD_KEY]: DASHBOARD}},
   ],
@@ -172,6 +173,15 @@ const STATES = {
     {name: 'change PIN form', session: withPin(), act: async p => {
       await unlock(p); await p.click('#change-pin');
     }},
+    {name: 'tracker site allowed', session: withPin(), announce: '#trackers-status', setup: unlock,
+     act: async p => {
+      await p.fill('#trackers-input', 'pay.example.in'); await p.press('#trackers-input', 'Enter');
+    }},
+    {name: 'tracker site error', session: withPin(), announce: '#trackers-error', setup: unlock,
+     act: async p => {
+      await p.fill('#trackers-input', 'nope'); await p.press('#trackers-input', 'Enter');
+    }},
+    {name: 'trackers by school', query: 'trackers=school', session: withPin(), act: unlock},
     {name: 'site blocked', session: withPin(), announce: '#sites-status', setup: unlock, act: async p => {
       await p.fill('#block-input', 'example.org'); await p.press('#block-input', 'Enter');
       await p.waitForTimeout(300);

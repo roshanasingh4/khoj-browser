@@ -28,7 +28,7 @@ their own computer (see [ADR 0001](docs/adr/0001-build-on-github-actions.md)).
 | `flags/` | GN build arguments: `common.gn` for every platform, plus `windows.gn`, `macos.gn` and `android.gn`. |
 | `branding/` | Logo, icons and the overlay copied over Chromium's branding files. |
 | `patches/` | Patches applied with `git apply`, in the order of `patches/series`. See [patches/README.md](patches/README.md). |
-| `browser/khoj/` | Khoj's browser-process C++: safety, guardian, learning, dashboard, updates. Copied to `chrome/browser/khoj/`. |
+| `browser/khoj/` | Khoj's browser-process C++: safety, guardian, learning, dashboard, updates, tracker blocking (its domain list is in `browser/khoj/trackers/`). Copied to `chrome/browser/khoj/`. |
 | `browser/webui/khoj/` | C++ for Khoj's internal pages (WebUI controllers and message handlers). Copied to `chrome/browser/ui/webui/khoj/`. |
 | `webui/` | The internal pages themselves (HTML, CSS, TypeScript) and their English and Hindi strings. |
 | `scripts/` | The build driver, code generators, release tools and tests. |
@@ -92,8 +92,8 @@ Users see them as `khoj://` addresses; internally they are still `chrome://`
 |---|---|---|
 | `khoj://newtab` | New tab: a daily photo or plain colour, clock, search, shortcuts, today's learning time, NCERT books by class, guardian status | `LearningHandler`, `GuardianHandler` (only `getLearning` for today, `getTimeLimit` and `getManagement`) |
 | `khoj://welcome` | First-run welcome: page language, then guardian setup or "Not now" | `WelcomeHandler` |
-| `khoj://privacy` | What is on, what is sent, who manages the browser | `GuardianHandler` (only `getManagement` and `getDashboard`) |
-| `khoj://guardian` | Guardian PIN, locks, extension mode, blocked and allowed websites, dashboard link | `GuardianHandler` |
+| `khoj://privacy` | What is on, what is sent, who manages the browser, tracker blocking and today's count | `GuardianHandler` (only `getManagement`, `getDashboard` and `getTrackers`) |
+| `khoj://guardian` | Guardian PIN, locks, extension mode, blocked and allowed websites, tracker blocking and its allowed sites, dashboard link | `GuardianHandler` |
 | `khoj://blocked` | Why a site is blocked; go back, new tab, ask the guardian; for the daily time limit, the guardian adds time with the PIN | `BlockedHandler` (opened by the safety throttle and the time limit; patch 0013 registers it) |
 | `khoj://learning` | "My learning": the student's own learning time, and eye care breaks with the "Check your eyes" suggestion | `LearningHandler` (the eye care messages only here) |
 | `khoj://update` | Update check, download and (Windows, opt-in) automatic install | `UpdateHandler` |
@@ -214,6 +214,22 @@ Pages call C++ with `cr.sendWithPromise(...)`. For local design work,
   pages on mixed sites that are not about a topic. No PIN lifts it. Exam
   mode wins over it. Site patterns are matched by the helpers exam mode
   uses (`MatchesSitePatterns` in `khoj_site_rules.h`).
+- **Trackers, ads and third-party cookies**
+  ([ADR 0030](docs/adr/0030-tracker-blocking.md)): `khoj_prefs.cc` makes
+  blocking third-party cookies the default
+  (`profile.cookie_controls_mode`). `TrackerBlocker` (`khoj_trackers.*`)
+  holds the domain list (`browser/khoj/trackers/trackers.txt`, built by
+  `scripts/update_tracker_list.py` from the AdAway list and Khoj's
+  additions, embedded as `kTrackerDomains`), the guardian's and school's
+  settings and today's count (`<user data dir>/Khoj Guardian/trackers.json`).
+  Patch 0025 calls `MaybeProxyURLLoaderFactoryForTrackers()` from
+  `WillCreateURLLoaderFactory`: a `SelfDeletingURLLoaderFactory` on the
+  subresource factories of documents and workers fails requests to tracker
+  domains of another site with `ERR_BLOCKED_BY_CLIENT` and passes the rest
+  on untouched. Patch 0025 also adds `TrackerThrottle`, which collapses
+  tracker frames. Top-level navigations are never checked. While a PIN is
+  set and blocking is on, `managed/trackers.json` locks
+  `BlockThirdPartyCookies`.
 - **SafeSearch and YouTube Restricted Mode**: Chromium's own SafeSearch code,
   extended to Bing and DuckDuckGo.
 - **Safe Browsing stays on** ([ADR 0004](docs/adr/0004-keep-safe-browsing.md)).
@@ -434,4 +450,9 @@ sessions and set school time for their groups there. See
  Web pages: page zoom + isolated-world style sheet, tint and ruler
 
  UpdateChecker <-- signed update.json from GitHub Releases (nothing sent)
+
+ TrackerBlocker <-- tracker list built into Khoj (updates with Khoj)
+       |   requests to tracker domains of other sites never leave the device
+       v
+ today's count only: trackers.json (this device only, never sent)
 ```

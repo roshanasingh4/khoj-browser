@@ -1,0 +1,84 @@
+# Copyright (c) 2026 The Khoj Authors. Use of this source code is governed by a BSD-style license.
+#
+# Hosts that tracker blocking must never block, because learning sites,
+# video playback, sign-in or Khoj itself need them. The learning and mixed
+# sites in ../ncert_taxonomy.json are never blocked either.
+#
+#   host          that host may not be blocked (no entry equal to it or to
+#                 one of its parent domains)
+#   *.domain      the domain and every subdomain may not be blocked
+#
+# scripts/update_tracker_list.py drops entries that would block these, and
+# scripts/test_tracker_list.py checks trackers.txt against them.
+
+# YouTube and Google video playback, images and fonts
+*.googlevideo.com
+*.ytimg.com
+*.ggpht.com
+*.gstatic.com
+*.googleusercontent.com
+fonts.googleapis.com
+ajax.googleapis.com
+storage.googleapis.com
+www.googleapis.com
+youtubei.googleapis.com
+www.google.com
+accounts.google.com
+www.recaptcha.net
+*.recaptcha.net
+
+# Learning sites' content networks
+*.kastatic.org
+*.wikimedia.org
+*.wikipedia.org
+*.mediawiki.org
+*.mathjax.org
+*.geogebra.org
+*.desmos.com
+*.sunbirded.org
+*.ekstep.in
+*.nic.in
+*.gov.in
+*.ac.in
+*.edu.in
+*.edu
+
+# Video players learning sites embed
+*.jwplayer.com
+*.jwpcdn.com
+*.jwpsrv.com
+*.vimeocdn.com
+*.brightcove.com
+*.brightcove.net
+*.kaltura.com
+*.vdocipher.com
+
+# Common script and font networks pages need to work
+cdn.jsdelivr.net
+cdnjs.cloudflare.com
+unpkg.com
+code.jquery.com
+use.fontawesome.com
+kit.fontawesome.com
+fonts.bunny.net
+challenges.cloudflare.com
+*.hcaptcha.com
+js.hcaptcha.com
+
+# Payments (school fees, exam registration)
+checkout.razorpay.com
+*.razorpay.com
+*.paytm.com
+*.paytm.in
+*.billdesk.com
+*.payu.in
+
+# Video calls for classes
+*.zoom.us
+*.teams.microsoft.com
+meet.google.com
+
+# Khoj itself: updates and the family DNS
+*.github.com
+*.githubusercontent.com
+family.cloudflare-dns.com

@@ -79,6 +79,7 @@ const handlers = {
   ...studentsMock(),
   ...eyeCareMock(),
   ...readingMock(),
+  ...trackersMock(),
 };
 
 // Eye care (LearningHandler messages on khoj://learning). ?eyecheck=1 shows
@@ -104,6 +105,54 @@ function eyeCareMock() {
       return {ok: true};
     },
     hideEyeCheck() { store({...load(), hidden: true}); return {ok: true}; },
+  };
+}
+
+// Tracker and ad blocking (GuardianHandler::TrackersReply()), on
+// khoj://privacy and khoj://guardian:
+//   ?trackers=off|school|schoolOff (default: on, or the guardian's choice),
+//   ?blocked=<requests blocked today> (default 1284), ?cookies=off.
+function trackersMock() {
+  const TKEY = 'khoj.dev.trackers';
+  const params = new URLSearchParams(location.search);
+  const stored = () => JSON.parse(sessionStorage.getItem(TKEY) || 'null') ||
+      {enabled: true, allowedSites: ['pay.example-school.in']};
+  const status = () => {
+    const t = stored();
+    const forced = params.get('trackers');
+    const school = forced === 'school' || forced === 'schoolOff';
+    const enabled = school ? forced === 'school' :
+        forced === 'off' ? false : (!load().pin || t.enabled);
+    const source = school ? forced : enabled ? 'default' : 'guardianOff';
+    const reply = {enabled, source, guardianPin: !!load().pin,
+                   blockedToday: Number(params.get('blocked') ?? 1284), listSize: 3945,
+                   cookiesBlocked: params.get('cookies') !== 'off',
+                   cookiesLocked: !!load().pin && enabled};
+    if (unlocked && location.pathname.startsWith('/guardian')) {
+      reply.allowedSites = t.allowedSites;
+      reply.maxSites = 100;
+    }
+    return reply;
+  };
+  return {
+    getTrackers() { return status(); },
+    changeTrackers(action, host) {
+      if (!unlocked) return {...status(), error: 'locked'};
+      const t = stored();
+      const p = params.get('trackers');
+      if ((action === 'on' || action === 'off') && (p === 'school' || p === 'schoolOff')) {
+        return {...status(), error: 'school'};
+      }
+      if (action === 'on' || action === 'off') t.enabled = action === 'on';
+      if (action === 'allow') {
+        const site = String(host).trim().toLowerCase().replace(/^https?:\/\//, '').split('/')[0];
+        if (!/^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(site)) return {...status(), error: 'invalid'};
+        if (!t.allowedSites.includes(site)) t.allowedSites = [...t.allowedSites, site].sort();
+      }
+      if (action === 'remove') t.allowedSites = t.allowedSites.filter(s => s !== host);
+      sessionStorage.setItem(TKEY, JSON.stringify(t));
+      return status();
+    },
   };
 }
 

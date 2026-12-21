@@ -21,6 +21,7 @@
 #include "chrome/browser/khoj/khoj_site_rules.h"
 #include "chrome/browser/khoj/khoj_students.h"
 #include "chrome/browser/khoj/khoj_time_limit.h"
+#include "chrome/browser/khoj/khoj_trackers.h"
 #include "chrome/browser/khoj/khoj_update.h"
 
 #if !BUILDFLAG(IS_ANDROID)
@@ -72,6 +73,9 @@ void StartServices() {
   g_services->learning->Start();
   GetSiteRules();
   GetExamMode();
+  // Tracker blocking (docs/adr/0030); usually started already by the first
+  // page.
+  GetTrackerBlocker();
   g_services->dashboard->Start();
   // Reads the students; their dashboard links start once it has.
   GetStudents();
@@ -95,6 +99,7 @@ void StopServices() {
   g_services->learning->Flush();
   g_services->time_limit->Flush();
   g_services->eye_care->Flush();
+  GetTrackerBlocker()->Flush();
   GetExamMode()->Shutdown();
 #if !BUILDFLAG(IS_ANDROID)
   g_services->tab_memory.reset();

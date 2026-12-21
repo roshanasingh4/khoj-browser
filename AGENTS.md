@@ -41,6 +41,8 @@ python3 scripts/classifier_ref.py --check            # classifier test cases
 python3 -m unittest discover scripts/release         # release tools
 python3 -m unittest scripts/test_apply_branding.py   # branding string rules
 node --test scripts/test_network_audit.mjs           # network audit parser
+python3 scripts/update_tracker_list.py --check       # tracker list (ADR 0030)
+python3 -m unittest scripts/test_tracker_list.py     # tracker list keeps learning sites
 (cd server && go vet ./... && go test ./...)         # dashboard server
 ```
 

@@ -64,6 +64,45 @@
         </dl>
       </section>
 
+      <!-- Tracker and ad network blocking (docs/adr/0030), filled in by privacy.ts. -->
+      <section class="cr-section" aria-labelledby="trackers-title">
+        <h2 class="cr-section-title" id="trackers-title">$i18n{trackersTitle}</h2>
+        <dl class="cr-card ledger">
+          <div class="row cr-row">
+            <dt class="cr-row-label">$i18n{trackersName}</dt>
+            <dd>
+              <p class="state" id="trackers-state" data-state="on">$i18n{stateOn}</p>
+              <p>$i18n{trackersWhat}</p>
+              <p id="trackers-source" hidden></p>
+              <p class="control"><a href="chrome://guardian">$i18n{trackersControl}</a></p>
+            </dd>
+          </div>
+          <div class="row cr-row">
+            <dt class="cr-row-label">$i18n{trackersTodayName}</dt>
+            <dd>
+              <p class="count" id="trackers-count">0</p>
+              <p>$i18n{trackersTodayWhat}</p>
+            </dd>
+          </div>
+          <div class="row cr-row">
+            <dt class="cr-row-label">$i18n{cookiesName}</dt>
+            <dd>
+              <p class="state" id="cookies-state" data-state="on">$i18n{stateOn}</p>
+              <p>$i18n{cookiesWhat}</p>
+              <p id="cookies-locked" hidden>$i18n{cookiesLocked}</p>
+              <p class="control" id="cookies-control"><a href="chrome://settings/cookies">$i18n{cookiesControl}</a></p>
+            </dd>
+          </div>
+          <div class="row cr-row">
+            <dt class="cr-row-label">$i18n{trackersListName}</dt>
+            <dd>
+              <p id="trackers-list">$i18n{trackersListWhat}</p>
+              <p>$i18n{trackersNeverWhat}</p>
+            </dd>
+          </div>
+        </dl>
+      </section>
+
       <section class="cr-section" aria-labelledby="sends-title">
         <h2 class="cr-section-title" id="sends-title">$i18n{sendsTitle}</h2>
         <dl class="cr-card ledger">
@@ -193,6 +232,10 @@
               <p>$i18n{classroomKeepsWhat}</p>
               <p class="control"><a href="chrome://learning">$i18n{learningControl}</a></p>
             </dd>
+          </div>
+          <div class="row cr-row">
+            <dt class="cr-row-label">$i18n{trackersKeepsName}</dt>
+            <dd><p>$i18n{trackersKeepsWhat}</p></dd>
           </div>
           <div class="row cr-row">
             <dt class="cr-row-label">$i18n{studentsName}</dt>

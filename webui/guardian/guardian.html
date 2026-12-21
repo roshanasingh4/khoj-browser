@@ -226,6 +226,39 @@
         </div>
       </section>
 
+      <!-- Unlocked: tracker and ad blocking (docs/adr/0030) -->
+      <section class="cr-section panel" id="trackers" hidden aria-labelledby="trackers-title">
+        <h2 class="cr-section-title" id="trackers-title">$i18n{trackersTitle}</h2>
+        <div class="cr-card">
+          <p class="cr-row cr-row-sub">$i18n{trackersExplain}</p>
+          <p class="cr-row inline-notice" id="trackers-school" hidden></p>
+          <label class="cr-row two-line switch">
+            <span class="cr-row-text switch-text"><strong class="cr-row-label">$i18n{trackersOn}</strong><span class="cr-row-sub">$i18n{trackersOnExplain}</span></span>
+            <input class="cr-toggle" type="checkbox" role="switch" id="trackers-on">
+          </label>
+          <p class="cr-row limit-today" id="trackers-today"></p>
+          <div class="cr-block site-group" id="trackers-sites">
+            <h3 id="trackers-allowed-title" tabindex="-1">$i18n{trackersAllowedTitle}</h3>
+            <form id="trackers-form" class="field-form" novalidate>
+              <label class="cr-field-label" for="trackers-input">$i18n{trackersAllowLabel}</label>
+              <div class="field-row">
+                <input id="trackers-input" type="text" inputmode="url" autocomplete="off" spellcheck="false" maxlength="253" aria-describedby="trackers-hint trackers-error">
+                <button class="secondary" type="submit">$i18n{trackersAllowAdd}</button>
+              </div>
+              <p class="hint" id="trackers-hint">$i18n{trackersAllowHint}</p>
+              <p class="error" id="trackers-error" role="alert" hidden></p>
+            </form>
+            <p class="muted" id="trackers-empty">$i18n{trackersAllowedEmpty}</p>
+            <ul class="site-list" id="trackers-list" aria-labelledby="trackers-allowed-title"></ul>
+          </div>
+          <ul class="cr-list always">
+            <li>$i18n{trackersAlwaysOwnSite}</li>
+            <li>$i18n{trackersAlwaysExam}</li>
+          </ul>
+        </div>
+        <div role="status"><p class="status cr-status sites-status" id="trackers-status"></p></div>
+      </section>
+
       <!-- Once a PIN is set: students sharing this device (khoj://students). -->
       <section class="cr-section panel" id="students" hidden aria-labelledby="students-title">
         <h2 class="cr-section-title" id="students-title">$i18n{studentsTitle}</h2>
