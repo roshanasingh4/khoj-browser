@@ -24,3 +24,4 @@ khoj/0020-khoj-data-saver-hooks.patch
 khoj/0023-khoj-eye-care-message.patch
 khoj/0025-khoj-tracker-blocking.patch
 khoj/0029-khoj-no-google-account-check.patch
+khoj/0032-khoj-android-arm-translation.patch

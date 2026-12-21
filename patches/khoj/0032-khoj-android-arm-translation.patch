@@ -1,0 +1,38 @@
+Subject: Start on Android devices that translate ARM code
+Purpose: Chromium replaces JNIEnv's FindClass with its own function. On an
+  Intel device that runs Khoj's ARM code through a translator, Android's own
+  Intel code calls that ARM function directly and Khoj crashes at startup
+  (seen on the x86_64 emulator in ThrowException from
+  AssetManager.openNonAssetFd). Skip the hook there; ARM phones are not
+  affected. This also lets the emulator test run the APK that ships.
+Origin: khoj
+License: BSD-3-Clause
+
+diff --git a/base/android/jni_android.cc b/base/android/jni_android.cc
+index 8826612..553d0c0 100644
+--- a/base/android/jni_android.cc
++++ b/base/android/jni_android.cc
+@@ -6,6 +6,7 @@
+ 
+ #include <stddef.h>
+ #include <sys/prctl.h>
++#include <sys/system_properties.h>
+ 
+ #include <string_view>
+ 
+@@ -286,6 +287,15 @@ void HookJniFindClass(JNIEnv* env) {
+   if (g_previous_functions) {
+     return;
+   }
++  // Khoj: when the device translates ARM code (an Intel emulator or
++  // tablet), its own Intel code would jump straight into the ARM hook and
++  // crash at startup. Android then names its translator here; it is "0" or
++  // empty on ARM phones.
++  char native_bridge[PROP_VALUE_MAX] = {};
++  if (__system_property_get("ro.dalvik.vm.native.bridge", native_bridge) > 0 &&
++      std::string_view(native_bridge) != "0") {
++    return;
++  }
+   g_previous_functions = env->functions;
+   g_hooked_functions = *g_previous_functions;
+   env->functions = &g_hooked_functions;
