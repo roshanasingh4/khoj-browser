@@ -79,14 +79,6 @@
       "paths": ["/time/"]
     },
     {
-      "host": "accounts.google.com",
-      "who": "chromium",
-      "status": "review",
-      "why": "Chromium asks Google which Google accounts are signed in on the web (ListAccounts). Khoj has no browser sign-in and plans to remove this.",
-      "privacy": "PRIVACY.md, What the current browser sends: Google account check",
-      "paths": ["/ListAccounts"]
-    },
-    {
       "host": "example.com",
       "who": "test",
       "why": "The plain web page the audit opens, to show that visiting a site adds no other hosts.",

@@ -1,0 +1,41 @@
+Subject: Do not ask Google which accounts are signed in on the web
+Purpose: Chromium's Google account code calls accounts.google.com/ListAccounts
+  at start. For someone signed in to Google websites the request carries
+  their Google cookies. Khoj has no browser sign-in, so it takes the path
+  Chromium already has for "no Google cookies": no request, no accounts.
+  Signing in to Google websites is not affected. The network audit
+  (docs/adr/0031) found it and now fails if it comes back.
+Origin: khoj
+License: BSD-3-Clause
+
+diff --git a/components/signin/internal/identity_manager/gaia_cookie_manager_service.cc b/components/signin/internal/identity_manager/gaia_cookie_manager_service.cc
+index 92b4854..0d0686f 100644
+--- a/components/signin/internal/identity_manager/gaia_cookie_manager_service.cc
++++ b/components/signin/internal/identity_manager/gaia_cookie_manager_service.cc
+@@ -877,22 +877,10 @@ void GaiaCookieManagerService::StartGaiaLogOut() {
+ }
+ 
+ void GaiaCookieManagerService::MaybeStartFetchingListAccounts() {
+-  // NOTE: |cookie_manager| can be nullptr when TestSigninClient is used in
+-  // testing contexts.
+-  network::mojom::CookieManager* cookie_manager =
+-      signin_client_->GetCookieManager();
+-  if (!cookie_manager || ignore_missing_gaia_cookies_for_testing_ ||
+-      !base::FeatureList::IsEnabled(
+-          switches::kSkipListAccountsWithoutGaiaCookies)) {
+-    StartFetchingListAccounts();
+-    return;
+-  }
+-  cookie_manager->GetCookieList(
+-      GaiaUrls::GetInstance()->gaia_url(),
+-      net::CookieOptions::MakeAllInclusive(),
+-      net::CookiePartitionKeyCollection(),
+-      base::BindOnce(&GaiaCookieManagerService::OnGaiaCookiesForListAccounts,
+-                     weak_ptr_factory_.GetWeakPtr()));
++  // Khoj: never ask Google which accounts are signed in on the web. Khoj has
++  // no browser sign-in, so the answer is always treated as "none", the same
++  // way Chromium treats a profile without Google cookies.
++  OnGaiaCookiesForListAccounts({}, {});
+ }
+ 
+ void GaiaCookieManagerService::OnGaiaCookiesForListAccounts(

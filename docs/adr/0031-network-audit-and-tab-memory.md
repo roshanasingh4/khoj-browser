@@ -84,9 +84,9 @@ PRIVACY.md did not list:
   Google account code asks which Google accounts are signed in on the web.
   With no Google cookies it learns nothing, but for a student signed in to
   Google websites it sends their Google cookies at browser start. Khoj has
-  no browser sign-in, so this has no use in Khoj. It is listed in PRIVACY.md
-  now and marked `review` in the expected list; removing it is a follow-up
-  (below).
+  no browser sign-in, so this has no use in Khoj. Khoj 0.1.0, 0.1.1 and
+  0.2.0 send it. Patch 0029 removes it, and it is not in the expected list,
+  so the audit fails if it comes back.
 
 ### Part B: learning tabs are discarded last (desktop)
 
@@ -142,9 +142,6 @@ patch to the discard policy would be deep in code that changes often.
 
 ## Follow-ups
 
-- Stop `accounts.google.com/ListAccounts` (find what calls
-  `IdentityManager::GetAccountsInCookieJar()` at start when sign-in is not
-  possible), then remove the `review` rule and the PRIVACY.md row.
 - Run the audit on Windows and macOS.
 - Audit runs with a linked test dashboard, to check the dashboard
   connections against docs/dashboard-protocol.md as well.
