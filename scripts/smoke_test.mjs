@@ -67,10 +67,27 @@ const tests = [
       await page.go('chrome://privacy/');
       const states = await page.eval(
           '[...document.querySelectorAll(".state")].map(e => e.dataset.state)');
-      if (states.length !== 3 || states.some((s) => s !== 'on')) {
+      // Family filter, SafeSearch, YouTube, trackers and third-party cookies.
+      if (states.length !== 5 || states.some((s) => s !== 'on')) {
         throw new Error(`protection states: ${JSON.stringify(states)}` +
                         await safetyDiagnostics(page));
       }
+    },
+  },
+  {
+    name: 'Trackers on other sites are blocked',
+    async run(page) {
+      await page.go('https://example.com/');
+      await sleep(1000);
+      // The first request goes to an ad network, the second to a plain site.
+      const [tracker, plain] = await page.eval(`(async () => {
+        const loads = (url) => fetch(url, {mode: 'no-cors', cache: 'no-store'})
+            .then(() => true, () => false);
+        return [await loads('https://www.googletagmanager.com/gtag/js'),
+                await loads('https://www.wikipedia.org/')];
+      })()`);
+      if (!plain) throw new Error('a plain cross-site request failed too');
+      if (tracker) throw new Error('the tracker request was not blocked');
     },
   },
   {

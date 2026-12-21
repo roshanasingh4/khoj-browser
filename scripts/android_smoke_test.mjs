@@ -122,7 +122,8 @@ const tests = [
     async run(page) {
       const states = await page.eval(
           '[...document.querySelectorAll(".state")].map(e => e.dataset.state)');
-      if (states.length !== 3 || states.some((s) => s !== 'on')) {
+      // Family filter, SafeSearch, YouTube, trackers and third-party cookies.
+      if (states.length !== 5 || states.some((s) => s !== 'on')) {
         throw new Error(`protection states: ${JSON.stringify(states)}`);
       }
     },
@@ -137,6 +138,21 @@ const tests = [
       const bar = (await screenNodes()).find((n) => /:id\/url_bar$/.test(n['resource-id'] || ''));
       if (!bar) throw new Error('address bar not found on screen');
       if (!bar.text.startsWith('khoj://')) throw new Error(`address bar: ${bar.text}`);
+    },
+  },
+  {
+    name: 'Trackers on other sites are blocked',
+    url: 'https://example.com/',
+    async run(page) {
+      // The first request goes to an ad network, the second to a plain site.
+      const [tracker, plain] = await page.eval(`(async () => {
+        const loads = (url) => fetch(url, {mode: 'no-cors', cache: 'no-store'})
+            .then(() => true, () => false);
+        return [await loads('https://www.googletagmanager.com/gtag/js'),
+                await loads('https://www.wikipedia.org/')];
+      })()`);
+      if (!plain) throw new Error('a plain cross-site request failed too');
+      if (tracker) throw new Error('the tracker request was not blocked');
     },
   },
   {
