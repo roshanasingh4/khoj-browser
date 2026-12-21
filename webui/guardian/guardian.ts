@@ -78,7 +78,8 @@ interface SiteRequest {
   status: 'pending'|'approved'|'denied'|'expired';
   scope: ''|'today'|'always';
   toDashboard: boolean;
-  blocked: boolean;  // Still on the blocked list, so a decision matters.
+  blocked: boolean;
+  student?: string;  // Name of the student who asked, if any.  // Still on the blocked list, so a decision matters.
 }
 
 interface Sites {
@@ -384,6 +385,28 @@ function newPin(pinId: string, confirmId: string, errorId: string): string|null 
   return pin;
 }
 
+// Students sharing this device (StudentsHandler, read only here).
+interface StudentsState {
+  students: Array<{id: string, name: string}>;
+  active: {kind: 'device'|'student'|'nobody'|'guardian', name?: string};
+}
+
+async function renderStudents() {
+  const state = await sendWithPromise('getStudents') as StudentsState;
+  const count = state.students.length;
+  let summary = count === 0 ? loadTimeData.getString('studentsNone') :
+                              loadTimeData.getString('studentsCount')
+                                  .replace('$1', String(count));
+  if (state.active.kind === 'student' && state.active.name) {
+    summary += ' · ' +
+        loadTimeData.getString('studentsActive').replace('$1', state.active.name);
+  } else if (state.active.kind === 'guardian') {
+    summary += ' · ' + loadTimeData.getString('studentsActiveGuardian');
+  }
+  $('students-summary').textContent = summary;
+  $('students-switch').hidden = count === 0;
+}
+
 async function render() {
   const state = await sendWithPromise('getState') as State;
   $('organisation').hidden = !state.organisation;
@@ -393,12 +416,18 @@ async function render() {
   $('dashboard').hidden = $('controls').hidden;
   $('sites').hidden = $('controls').hidden;
   $('time-limit').hidden = $('controls').hidden;
+  // Students can switch even while the page is locked (Android has no
+  // toolbar menu for it).
+  $('students').hidden = !state.hasPin;
   $('time-limit-saved').hidden = true;
   $('change-form').hidden = true;
   $('change-pin').setAttribute('aria-expanded', 'false');
   $('saved').hidden = true;
   writeSettings(state.settings);
   renderTimeLimitStatus(state.timeLimit || {});
+  if (!$('students').hidden) {
+    await renderStudents();
+  }
   if (!$('dashboard').hidden) {
     await renderDashboard();
     await renderSites(await sendWithPromise('getSites') as Sites);
@@ -660,6 +689,10 @@ function renderSites(sites: Sites) {
     const via = request.toDashboard ? 'requestViaDashboard' : 'requestOnDevice';
     meta.textContent = `${loadTimeData.getString(REQUEST_STATUS[request.status])}` +
         ` · ${request.time} · ${loadTimeData.getString(via)}`;
+    if (request.student) {
+      meta.textContent += ' · ' +
+          loadTimeData.getString('requestByStudent').replace('$1', request.student);
+    }
     text.append(hostElement(request.host), meta);
     if (request.note) {
       const note = document.createElement('q');

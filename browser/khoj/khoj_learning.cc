@@ -10,6 +10,7 @@
 
 #include "base/files/file_util.h"
 #include "base/functional/bind.h"
+#include "base/functional/callback_helpers.h"
 #include "base/files/important_file_writer.h"
 #include "base/json/json_reader.h"
 #include "base/json/json_writer.h"
@@ -20,6 +21,7 @@
 #include "chrome/browser/khoj/khoj_classifier.h"
 #include "chrome/browser/khoj/khoj_exam.h"
 #include "chrome/browser/khoj/khoj_services.h"
+#include "chrome/browser/khoj/khoj_students.h"
 #include "chrome/browser/khoj/khoj_time_limit.h"
 #include "chrome/browser/profiles/profile.h"
 #include "content/public/browser/web_contents.h"
@@ -58,9 +60,6 @@ constexpr base::FilePath::CharType kFileName[] =
 constexpr char kSubjectPrefix[] = "s:";
 constexpr char kTopicPrefix[] = "t:";
 
-base::FilePath DataFile(const base::FilePath& profile_dir) {
-  return profile_dir.Append(kDirName).Append(kFileName);
-}
 
 base::DictValue EmptyData() {
   base::DictValue data;
@@ -72,10 +71,9 @@ base::DictValue EmptyData() {
 
 // File functions: run on the file sequence only.
 
-base::DictValue ReadData(const base::FilePath& profile_dir) {
+base::DictValue ReadData(const base::FilePath& file) {
   std::string json;
-  if (!base::ReadFileToStringWithMaxSize(DataFile(profile_dir), &json,
-                                         kMaxFileBytes)) {
+  if (!base::ReadFileToStringWithMaxSize(file, &json, kMaxFileBytes)) {
     return EmptyData();
   }
   std::optional<base::DictValue> data =
@@ -87,9 +85,8 @@ base::DictValue ReadData(const base::FilePath& profile_dir) {
   return std::move(*data);
 }
 
-bool WriteData(const base::FilePath& profile_dir, const base::DictValue& data) {
+bool WriteData(const base::FilePath& file, const base::DictValue& data) {
   std::optional<std::string> json = base::WriteJson(data);
-  const base::FilePath file = DataFile(profile_dir);
   return json && base::CreateDirectory(file.DirName()) &&
          base::ImportantFileWriter::WriteFileAtomically(file, *json);
 }
@@ -327,6 +324,16 @@ LearningTracker::Pending& LearningTracker::Pending::operator=(
     const Pending&) = default;
 LearningTracker::Pending::~Pending() = default;
 
+base::FilePath LearningDataFile(const base::FilePath& profile_dir,
+                                std::string_view student_id) {
+  const base::FilePath dir = profile_dir.Append(kDirName);
+  if (student_id.empty()) {
+    return dir.Append(kFileName);
+  }
+  return dir.AppendASCII(std::string("learning-") + std::string(student_id) +
+                         ".json");
+}
+
 std::string LocalDateString(base::Time time) {
   base::Time::Exploded exploded;
   time.LocalExplode(&exploded);
@@ -419,8 +426,12 @@ void LearningTracker::Tick() {
 #endif  // BUILDFLAG(IS_ANDROID)
   std::optional<Classification> result =
       Classify(contents->GetLastCommittedURL(), contents->GetTitle());
-  if (result) {
-    Add(profile->GetPath(), result->domain, result->subject, result->topic);
+  // The active student's file; none while nobody has picked their name or
+  // the guardian is using Khoj (khoj_students.h).
+  const std::optional<base::FilePath> file =
+      GetStudents()->ActiveLearningFile(profile->GetPath());
+  if (result && file) {
+    Add(*file, result->domain, result->subject, result->topic);
   }
   // The same time, on pages that are not learning, counts toward the daily
   // time limit, if one is set (khoj_time_limit.h).
@@ -429,13 +440,13 @@ void LearningTracker::Tick() {
   }
 }
 
-void LearningTracker::Add(const base::FilePath& profile_dir,
+void LearningTracker::Add(const base::FilePath& file,
                           const std::string& domain,
                           const std::string& subject,
                           const std::string& topic) {
   const int seconds = static_cast<int>(kTick.InSeconds());
   std::map<std::string, int>& keys =
-      pending_[profile_dir].seconds[LocalDateString(base::Time::Now())][domain];
+      pending_[file].seconds[LocalDateString(base::Time::Now())][domain];
   keys[kSubjectPrefix + subject] += seconds;
   if (!topic.empty()) {
     keys[kTopicPrefix + topic] += seconds;
@@ -443,16 +454,19 @@ void LearningTracker::Add(const base::FilePath& profile_dir,
 }
 
 void LearningTracker::RecordBlocked(const base::FilePath& profile_dir) {
-  ++pending_[profile_dir].blocked[LocalDateString(base::Time::Now())];
+  if (const std::optional<base::FilePath> file =
+          GetStudents()->ActiveLearningFile(profile_dir)) {
+    ++pending_[*file].blocked[LocalDateString(base::Time::Now())];
+  }
 }
 
 void LearningTracker::Flush() {
-  for (auto& [profile_dir, pending] : pending_) {
+  for (auto& [file, pending] : pending_) {
     file_runner_->PostTask(
         FROM_HERE,
         base::BindOnce(
-            [](base::FilePath profile_dir, Pending pending) {
-              base::DictValue data = ReadData(profile_dir);
+            [](base::FilePath file, Pending pending) {
+              base::DictValue data = ReadData(file);
               base::DictValue* days = data.FindDict("days");
               for (const auto& [date, sites] : pending.seconds) {
                 base::DictValue* day = days->EnsureDict(date);
@@ -470,9 +484,9 @@ void LearningTracker::Flush() {
                 day->Set("blocked", day->FindInt("blocked").value_or(0) + count);
               }
               Prune(data);
-              WriteData(profile_dir, data);
+              WriteData(file, data);
             },
-            profile_dir, std::move(pending)));
+            file, std::move(pending)));
   }
   pending_.clear();
 }
@@ -483,13 +497,19 @@ void LearningTracker::GetSummary(
     base::OnceCallback<void(base::DictValue)> callback) {
   Flush();
   days = std::clamp(days, 1, kKeepDays);
+  const std::optional<base::FilePath> file =
+      GetStudents()->ActiveLearningFile(profile_dir);
+  if (!file) {
+    std::move(callback).Run(BuildSummary(EmptyData(), days));
+    return;
+  }
   file_runner_->PostTaskAndReplyWithResult(
       FROM_HERE,
       base::BindOnce(
-          [](base::FilePath profile_dir, int days) {
-            return BuildSummary(ReadData(profile_dir), days);
+          [](base::FilePath file, int days) {
+            return BuildSummary(ReadData(file), days);
           },
-          profile_dir, days),
+          *file, days),
       std::move(callback));
 }
 
@@ -497,7 +517,9 @@ void LearningTracker::SetSiteOverride(const base::FilePath& profile_dir,
                                       const std::string& domain,
                                       const std::string& value,
                                       base::OnceCallback<void(bool)> callback) {
-  if (domain.empty() || domain.size() > 253 ||
+  const std::optional<base::FilePath> file =
+      GetStudents()->ActiveLearningFile(profile_dir);
+  if (!file || domain.empty() || domain.size() > 253 ||
       !(value.empty() || value == kNotLearning || IsSubjectId(value))) {
     std::move(callback).Run(false);
     return;
@@ -506,43 +528,51 @@ void LearningTracker::SetSiteOverride(const base::FilePath& profile_dir,
   file_runner_->PostTaskAndReplyWithResult(
       FROM_HERE,
       base::BindOnce(
-          [](base::FilePath profile_dir, std::string domain,
-             std::string value) {
-            base::DictValue data = ReadData(profile_dir);
+          [](base::FilePath file, std::string domain, std::string value) {
+            base::DictValue data = ReadData(file);
             base::DictValue* overrides = data.FindDict("overrides");
             if (value.empty()) {
               overrides->Remove(domain);
             } else {
               overrides->Set(domain, value);
             }
-            return WriteData(profile_dir, data);
+            return WriteData(file, data);
           },
-          profile_dir, domain, value),
+          *file, domain, value),
       std::move(callback));
 }
 
 void LearningTracker::ClearHistory(const base::FilePath& profile_dir,
                                    base::OnceCallback<void(bool)> callback) {
-  pending_.erase(profile_dir);
+  const std::optional<base::FilePath> file =
+      GetStudents()->ActiveLearningFile(profile_dir);
+  if (!file) {
+    std::move(callback).Run(false);
+    return;
+  }
+  pending_.erase(*file);
   file_runner_->PostTaskAndReplyWithResult(
-      FROM_HERE,
-      base::BindOnce(
-          [](base::FilePath profile_dir) {
-            return base::DeleteFile(DataFile(profile_dir));
-          },
-          profile_dir),
+      FROM_HERE, base::BindOnce(&base::DeleteFile, *file),
       std::move(callback));
 }
 
+void LearningTracker::DeleteFiles(std::vector<base::FilePath> files) {
+  for (const base::FilePath& file : files) {
+    pending_.erase(file);
+    file_runner_->PostTask(
+        FROM_HERE, base::BindOnce(base::IgnoreResult(&base::DeleteFile), file));
+  }
+}
+
 void LearningTracker::GetDayTotals(
-    std::vector<base::FilePath> profile_dirs,
+    std::vector<base::FilePath> files,
     std::vector<std::string> dates,
     base::OnceCallback<void(std::vector<DayTotals>)> callback) {
   Flush();
   file_runner_->PostTaskAndReplyWithResult(
       FROM_HERE,
       base::BindOnce(
-          [](std::vector<base::FilePath> profile_dirs,
+          [](std::vector<base::FilePath> files,
              std::vector<std::string> dates) {
             std::vector<DayTotals> out;
             for (const std::string& date : dates) {
@@ -550,8 +580,8 @@ void LearningTracker::GetDayTotals(
               sum.date = date;
               out.push_back(sum);
             }
-            for (const base::FilePath& dir : profile_dirs) {
-              const base::DictValue data = ReadData(dir);
+            for (const base::FilePath& file : files) {
+              const base::DictValue data = ReadData(file);
               for (DayTotals& sum : out) {
                 const DayTotals day = TotalsForDate(data, sum.date);
                 sum.blocked += day.blocked;
@@ -563,7 +593,7 @@ void LearningTracker::GetDayTotals(
             }
             return out;
           },
-          std::move(profile_dirs), std::move(dates)),
+          std::move(files), std::move(dates)),
       std::move(callback));
 }
 

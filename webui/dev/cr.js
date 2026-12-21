@@ -74,6 +74,7 @@ const handlers = {
   ...blockedMock(),
   ...sitesMock(),
   ...examMock(),
+  ...studentsMock(),
 };
 
 // Daily time limit for sites that are not learning sites (TimeLimit::GetStatus()),
@@ -81,7 +82,8 @@ const handlers = {
 //   ?limit=guardian|school|schoolOff|none (default: the guardian page's setting,
 //     or guardian on khoj://blocked?reason=timelimit)
 //   ?used=<minutes used today> (default 25), ?up=1 (time used up), ?weekend=1,
-//   ?extra=<minutes the guardian added>, ?maxed=1 (no more time can be added).
+//   ?extra=<minutes the guardian added>, ?maxed=1 (no more time can be added),
+//   ?nobody=1 (a shared device where no student picked their name yet).
 // Time added on the block page (PIN 1234) is kept for the tab.
 const TL_KEY = 'khoj.dev.timelimit';
 function timeLimitStatus() {
@@ -105,7 +107,9 @@ function timeLimitStatus() {
           usedMinutes: used, remainingMinutes: Math.max(0, limit - used),
           timeUp: limit > 0 && used >= limit, weekdayMinutes: weekday,
           weekendMinutes: weekendMinutes,
-          canAddTime: source === 'guardian' && limit > 0 && extra < 240 && !params.has('maxed')};
+          canAddTime: source === 'guardian' && limit > 0 && extra < 240 && !params.has('maxed') &&
+              !params.has('nobody'),
+          nobody: params.has('nobody')};
 }
 
 // khoj://learning: sample data; preview the empty state with ?empty=1 and a
@@ -332,7 +336,7 @@ function sitesMock() {
     allowed: [{host: 'chat.example-site.com', scope: 'today'}],
     requests: [
       {host: 'videos.example-site.com', note: 'I need it for my science project.', time: '10:15 am',
-       status: 'pending', scope: '', toDashboard: true, blocked: true},
+       status: 'pending', scope: '', toDashboard: true, blocked: true, student: 'Aarav'},
       {host: 'example-games.com', note: '', time: '17 Dec, 6:40 pm', status: 'denied', scope: '',
        toDashboard: false, blocked: true}],
   };
@@ -498,6 +502,146 @@ function examMock() {
       return {ok: true};
     },
     clearExamResult() { save({}); return {ok: true}; },
+  };
+}
+
+// khoj://students and the student chips on other pages (StudentsHandler):
+//   three sample students on khoj://students (none on other pages); ?students=N
+//   for N of them (0 to 3);
+//   ?active=nobody|guardian|<index> for who is using Khoj (default: nobody
+//   with two or more students); ?pin=1 sets the guardian PIN 1234;
+//   ?unlocked=1 opens ?manage unlocked. Student PIN for Aarav: 1111.
+function studentsMock() {
+  const params = new URLSearchParams(location.search);
+  const SKEY = 'khoj.dev.students';
+  if (params.has('pin') && !load().pin) {
+    const g = load(); g.pin = '1234'; save(g);
+  }
+  if (params.has('unlocked') && load().pin) unlocked = true;
+  const hi = params.get('lang') === 'hi';
+  const SAMPLE = [
+    {id: 'a1b2c3d4e5f60718', name: hi ? 'आरव' : 'Aarav', grade: 8, color: 0, pin: '1111',
+     ownLimit: true, weekdayMinutes: 60, weekendMinutes: 120, dashboardLinked: true},
+    {id: 'b1b2c3d4e5f60718', name: hi ? 'दिया' : 'Diya', grade: 5, color: 6, pin: '',
+     ownLimit: false, weekdayMinutes: 60, weekendMinutes: 60, dashboardLinked: false},
+    {id: 'c1b2c3d4e5f60718', name: hi ? 'कबीर' : 'Kabir', grade: 11, color: 1, pin: '',
+     ownLimit: false, weekdayMinutes: 90, weekendMinutes: 90, dashboardLinked: false},
+  ];
+  const loadS = () => {
+    const stored = JSON.parse(sessionStorage.getItem(SKEY) || 'null');
+    if (stored) return stored;
+    // Other pages show no students unless asked for, as on most devices.
+    const count = params.has('students') ? Number(params.get('students')) :
+        location.pathname.startsWith('/students/') ? 3 : 0;
+    const students = SAMPLE.slice(0, count);
+    const a = params.get('active');
+    let active = {kind: students.length === 0 ? 'device' : students.length > 1 ? 'nobody' : 'student',
+                  id: students.length === 1 ? students[0].id : ''};
+    if (a === 'guardian' || a === 'nobody') active = {kind: a, id: ''};
+    else if (a !== null && students[Number(a)]) active = {kind: 'student', id: students[Number(a)].id};
+    return {students, active, settings: {closeTabs: true, clearData: false}, dash: {}};
+  };
+  const saveS = s => sessionStorage.setItem(SKEY, JSON.stringify(s));
+  const pub = st => ({id: st.id, name: st.name, grade: st.grade, color: st.color});
+  return {
+    getStudents() {
+      const s = loadS();
+      const open = unlocked && !!load().pin;
+      const active = {kind: s.active.kind};
+      const who = s.students.find(st => st.id === s.active.id);
+      if (s.active.kind === 'student' && who) Object.assign(active, pub(who));
+      return {
+        students: s.students.map(st => ({...pub(st), hasPin: !!st.pin,
+          ...(open ? {ownLimit: st.ownLimit, weekdayMinutes: st.weekdayMinutes,
+                      weekendMinutes: st.weekendMinutes, dashboardLinked: !!s.dash[st.id]} : {})})),
+        active, hasGuardianPin: !!load().pin, unlocked: open, maxStudents: 6,
+        retryAfterSeconds: 0, guardianRetryAfterSeconds: 0, settings: s.settings,
+      };
+    },
+    choose(id, pin) {
+      const s = loadS();
+      const st = s.students.find(x => x.id === id);
+      if (!st) return {ok: false, error: 'invalid'};
+      if (st.pin && st.pin !== pin) return {ok: false, error: 'wrong_pin', retryAfterSeconds: 0};
+      s.active = {kind: 'student', id}; saveS(s);
+      return {ok: true, retryAfterSeconds: 0};
+    },
+    chooseGuardian(pin) {
+      if (!load().pin || pin !== load().pin) return {ok: false, error: 'wrong_pin', retryAfterSeconds: 0};
+      unlocked = true;
+      const s = loadS(); s.active = {kind: 'guardian', id: ''}; saveS(s);
+      return {ok: true, retryAfterSeconds: 0};
+    },
+    saveStudent(student) {
+      if (!unlocked) return {ok: false, error: 'locked'};
+      const s = loadS();
+      const name = String(student.name || '').trim();
+      if (!name || name.length > 20) return {ok: false, error: 'name'};
+      if (s.students.some(x => x.id !== student.id && x.name.toLowerCase() === name.toLowerCase())) {
+        return {ok: false, error: 'duplicate'};
+      }
+      if (student.pin && !/^[0-9]{4,6}$/.test(student.pin)) return {ok: false, error: 'pin'};
+      let st = s.students.find(x => x.id === student.id);
+      if (!st) {
+        if (s.students.length >= 6) return {ok: false, error: 'full'};
+        st = {id: Math.random().toString(16).slice(2, 10).padEnd(16, '0'), pin: ''};
+        s.students.push(st);
+        if (s.students.length === 1) s.active = {kind: 'student', id: st.id};
+      }
+      Object.assign(st, {name, grade: student.grade, color: student.color, ownLimit: student.ownLimit,
+                         weekdayMinutes: student.weekdayMinutes, weekendMinutes: student.weekendMinutes});
+      if (student.removePin) st.pin = '';
+      else if (student.pin) st.pin = student.pin;
+      saveS(s);
+      return {ok: true, id: st.id};
+    },
+    removeStudent(id) {
+      if (!unlocked) return {ok: false, error: 'locked'};
+      const s = loadS();
+      s.students = s.students.filter(x => x.id !== id);
+      delete s.dash[id];
+      if (s.active.id === id || s.students.length === 0) {
+        s.active = {kind: s.students.length === 0 ? 'device' : 'nobody', id: ''};
+      }
+      saveS(s);
+      return {ok: true};
+    },
+    saveSwitchSettings(settings) {
+      if (!unlocked) return {ok: false, error: 'locked'};
+      const s = loadS(); s.settings = {...s.settings, ...settings}; saveS(s);
+      return {ok: true};
+    },
+    getStudentDashboard(id) {
+      if (!unlocked) return {ok: false, error: 'locked'};
+      const s = loadS();
+      const sample = s.students.find(x => x.id === id && x.dashboardLinked);
+      const d = s.dash[id] || (sample ? {serverName: 'Sunrise Public School',
+          serverUrl: 'https://khoj.sunrise.example', deviceName: `${sample.name} on Khoj`,
+          lastReport: '20 Dec, 6:00 pm'} : null);
+      return d ? {ok: true, linked: true, revoked: false, ...d}
+               : {ok: true, linked: false, revoked: false, serverName: '', serverUrl: '',
+                  deviceName: '', lastReport: ''};
+    },
+    linkStudentDashboard(id, url, code, device) {
+      if (!unlocked) return {ok: false, error: 'locked'};
+      if (!/^https:\/\//.test(url)) return {ok: false, error: 'bad_url'};
+      if (/BADC/i.test(code)) return {ok: false, error: 'code_invalid'};
+      const s = loadS();
+      s.dash[id] = {serverName: 'Sunrise Public School', serverUrl: new URL(url).origin,
+                    deviceName: device, lastReport: ''};
+      const st = s.students.find(x => x.id === id); if (st) st.dashboardLinked = true;
+      saveS(s);
+      return {ok: true};
+    },
+    unlinkStudentDashboard(id) {
+      if (!unlocked) return {ok: false, error: 'locked'};
+      const s = loadS();
+      delete s.dash[id];
+      const st = s.students.find(x => x.id === id); if (st) st.dashboardLinked = false;
+      saveS(s);
+      return {ok: true};
+    },
+    openNewTab() { location.href = '/newtab/' + location.search.replace(/[?&]manage\b/, ''); return {ok: true}; },
   };
 }
 

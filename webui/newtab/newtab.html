@@ -23,6 +23,12 @@
         <span class="brand-name">$i18n{productName}</span>
       </span>
       <div class="top-right">
+        <!-- On a shared device: who is using Khoj (khoj://students). -->
+        <a class="glass chip student-chip" id="student-chip" href="chrome://students" hidden>
+          <span class="student-avatar" id="student-avatar" aria-hidden="true"></span>
+          <span id="student-name"></span>
+          <span class="visually-hidden">$i18n{studentChipSwitch}</span>
+        </a>
         <a class="glass chip learning-chip" href="chrome://learning">
           <svg class="chip-icon" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="10" class="ci-bg"/><path d="M10 7.1C9 6.4 7.7 6.1 6 6.2v6.9c1.7-.1 3 .2 4 .9 1-.7 2.3-1 4-.9V6.2c-1.7-.1-3 .2-4 .9Zm0 0v6.9" class="ci-fg"/></svg>
           <span class="learning-text"></span>

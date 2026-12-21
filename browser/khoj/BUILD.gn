@@ -48,6 +48,8 @@ if (!is_android) {
     ]
     deps = [
       ":resources",
+      # "Switch student" (khoj_students.h).
+      ":services",
       "//chrome/browser/ui/browser_window",
       "//ui/base",
       "//ui/base/mojom",
@@ -111,8 +113,9 @@ source_set("performance") {
 
 # Background services, started at browser start (patches/khoj/0005):
 # learning time and its NCERT classifier, the daily time limit, the
-# guardian's website rules and requests, the dashboard link, the update
-# check, exam mode and the guard that keeps SafeSearch on.
+# guardian's website rules and requests, the students sharing the device,
+# the dashboard links, the update check, exam mode and the guard that keeps
+# SafeSearch on.
 source_set("services") {
   public = [
     "khoj_blocked_page.h",
@@ -123,6 +126,7 @@ source_set("services") {
     "khoj_safety_prefs.h",
     "khoj_services.h",
     "khoj_site_rules.h",
+    "khoj_students.h",
     "khoj_time_limit.h",
     "khoj_update.h",
   ]
@@ -135,6 +139,7 @@ source_set("services") {
     "khoj_safety_prefs.cc",
     "khoj_services.cc",
     "khoj_site_rules.cc",
+    "khoj_students.cc",
     "khoj_time_limit.cc",
     "khoj_update.cc",
     "khoj_update_key.h",
@@ -151,6 +156,8 @@ source_set("services") {
     ":resources",
     "//base:i18n",
     "//chrome/browser:browser_process",
+    # Clearing browsing data when students switch (khoj_students.cc).
+    "//chrome/browser/browsing_data:constants",
     "//chrome/browser/profiles:profile",
     # SafeSearch and YouTube Restricted Mode prefs (khoj_safety_prefs.cc).
     "//components/policy/core/common:common_constants",
@@ -178,6 +185,8 @@ source_set("services") {
     deps += [ "//chrome/browser/ui/android/tab_model" ]
   } else {
     deps += [
+      # The student picker's tab and closing tabs when students switch.
+      "//chrome/browser/tab_list",
       "//chrome/browser/ui/browser_window",
       "//components/tabs:public",
       # The time limit's heads-up pop-up (khoj_time_limit.cc).

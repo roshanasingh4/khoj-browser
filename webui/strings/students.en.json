@@ -1,0 +1,526 @@
+{
+  "title": {
+    "text": "Who is using Khoj?",
+    "desc": "Tab title of khoj://students."
+  },
+  "pickTitle": {
+    "text": "Who is using Khoj?",
+    "desc": "Main heading of the student picker."
+  },
+  "pickLede": {
+    "text": "Pick your name. Khoj keeps each student's learning record and time limit separately on this computer.",
+    "desc": "Introduction on the student picker."
+  },
+  "pickLedeAndroid": {
+    "text": "Pick your name. Khoj keeps each student's learning record and time limit separately on this device.",
+    "desc": "Android variant of the string above."
+  },
+  "pickNowStudent": {
+    "text": "$1 is using Khoj now.",
+    "desc": "Shown on the picker. $1 is the name of the student using Khoj."
+  },
+  "pickNowGuardian": {
+    "text": "A guardian is using Khoj now. Time and learning are not counted.",
+    "desc": "Shown on the picker while the guardian picked themselves."
+  },
+  "pickNowNobody": {
+    "text": "Nobody has picked a name yet. Until someone does, time counts for every student and the strictest limit applies.",
+    "desc": "Shown on the picker before anyone picked a name."
+  },
+  "pickCurrent": {
+    "text": "Using Khoj now",
+    "desc": "On a student's card when they are the one using Khoj."
+  },
+  "pickHasPin": {
+    "text": "PIN",
+    "desc": "On a student's card when picking them asks for their PIN."
+  },
+  "classShort": {
+    "text": "Class $1",
+    "desc": "A student's school class. $1 is a number from 1 to 12."
+  },
+  "guardianCard": {
+    "text": "Guardian",
+    "desc": "Card on the picker for the guardian."
+  },
+  "guardianCardSub": {
+    "text": "Nothing is counted",
+    "desc": "Under the guardian's card: while the guardian uses Khoj no time or learning is counted."
+  },
+  "pickEmptyTitle": {
+    "text": "No students yet",
+    "desc": "Heading on the picker when no students were added."
+  },
+  "pickEmptyText": {
+    "text": "A guardian can add up to six students, so each one has their own learning record and time limit.",
+    "desc": "Text on the picker when no students were added."
+  },
+  "manageLink": {
+    "text": "Manage students",
+    "desc": "Link from the picker to the guardian's list of students."
+  },
+  "pinLabel": {
+    "text": "PIN",
+    "desc": "Label of the PIN field."
+  },
+  "pinTitleStudent": {
+    "text": "Hi, $1",
+    "desc": "Heading of the PIN dialog. $1 is the student's name."
+  },
+  "pinExplainStudent": {
+    "text": "Type your PIN to continue.",
+    "desc": "Text in the PIN dialog for a student."
+  },
+  "pinTitleGuardian": {
+    "text": "Guardian PIN",
+    "desc": "Heading of the PIN dialog for the guardian."
+  },
+  "pinExplainGuardian": {
+    "text": "While you use Khoj, no time or learning is counted for any student. Counting starts again when a student picks their name, or when Khoj restarts.",
+    "desc": "Text in the PIN dialog for the guardian."
+  },
+  "pinContinue": {
+    "text": "Continue",
+    "desc": "Button that checks the PIN."
+  },
+  "cancel": {
+    "text": "Cancel",
+    "desc": "Cancel button."
+  },
+  "errorPinFormat": {
+    "text": "Type the PIN, using digits only.",
+    "desc": "Error when the PIN field is empty or has letters."
+  },
+  "errorWrongPin": {
+    "text": "That PIN is wrong.",
+    "desc": "Error for a wrong PIN."
+  },
+  "tryAgainIn": {
+    "text": "Too many wrong PINs. Try again in $1 seconds.",
+    "desc": "Error after many wrong PINs. $1 is a number of seconds."
+  },
+  "readyTitle": {
+    "text": "Hi, $1!",
+    "desc": "Greeting after a student picked their name. $1 is the name."
+  },
+  "readyText": {
+    "text": "Khoj now counts your learning and time, separately from other students.",
+    "desc": "Text after a student picked their name."
+  },
+  "readyTitleGuardian": {
+    "text": "Hello, guardian",
+    "desc": "Heading after the guardian picked themselves."
+  },
+  "readyTextGuardian": {
+    "text": "Khoj is not counting time or learning now. When you are done, open \"Switch student\" so a student can pick their name.",
+    "desc": "Text after the guardian picked themselves. \"Switch student\" is the menu item."
+  },
+  "readyStart": {
+    "text": "Start browsing",
+    "desc": "Button that opens the new tab page."
+  },
+  "readyBack": {
+    "text": "Not you? Pick again",
+    "desc": "Button that goes back to the picker."
+  },
+  "manageTitle": {
+    "text": "Students on this computer",
+    "desc": "Heading of the guardian's list of students."
+  },
+  "manageTitleAndroid": {
+    "text": "Students on this device",
+    "desc": "Android variant of the string above."
+  },
+  "manageLede": {
+    "text": "If several students share this computer, add each one. Every student gets their own learning record, time limit and dashboard link. Website lists stay the same for everyone.",
+    "desc": "Introduction on the guardian's list of students."
+  },
+  "manageLedeAndroid": {
+    "text": "If several students share this device, add each one. Every student gets their own learning record, time limit and dashboard link. Website lists stay the same for everyone.",
+    "desc": "Android variant of the string above."
+  },
+  "pickerLink": {
+    "text": "Go to \"Who is using Khoj?\"",
+    "desc": "Link from the guardian's list back to the picker."
+  },
+  "needPinTitle": {
+    "text": "Set a guardian PIN first",
+    "desc": "Heading when no guardian PIN is set."
+  },
+  "needPinText": {
+    "text": "Only a guardian can add students. Set a guardian PIN on the guardian page, then come back here.",
+    "desc": "Text when no guardian PIN is set."
+  },
+  "openGuardian": {
+    "text": "Open guardian controls",
+    "desc": "Link to khoj://guardian."
+  },
+  "lockedTitle": {
+    "text": "Locked by a guardian",
+    "desc": "Heading when the list is locked."
+  },
+  "lockedText": {
+    "text": "Enter the guardian PIN to add or change students.",
+    "desc": "Text when the list is locked."
+  },
+  "guardianPinLabel": {
+    "text": "Guardian PIN",
+    "desc": "Label of the guardian PIN field."
+  },
+  "unlock": {
+    "text": "Unlock",
+    "desc": "Button that unlocks the list."
+  },
+  "lock": {
+    "text": "Lock",
+    "desc": "Button that locks the list again."
+  },
+  "studentsTitle": {
+    "text": "Students",
+    "desc": "Heading of the list of students."
+  },
+  "studentsEmpty": {
+    "text": "No students yet. Khoj counts learning and time for the whole computer.",
+    "desc": "Shown when no students were added."
+  },
+  "studentsEmptyAndroid": {
+    "text": "No students yet. Khoj counts learning and time for the whole device.",
+    "desc": "Android variant of the string above."
+  },
+  "firstStudentNote": {
+    "text": "The first student you add keeps what Khoj has already recorded.",
+    "desc": "Next to the Add button when no students were added yet."
+  },
+  "addNoteCount": {
+    "text": "$1 of $2 students",
+    "desc": "Next to the Add button. $1 is how many students there are, $2 the most allowed."
+  },
+  "addNoteFull": {
+    "text": "You can add up to $1 students.",
+    "desc": "Next to the Add button when the list is full. $1 is a number."
+  },
+  "addStudent": {
+    "text": "Add student",
+    "desc": "Button that adds a student."
+  },
+  "editStudent": {
+    "text": "Edit",
+    "desc": "Button that changes a student."
+  },
+  "editStudentNamed": {
+    "text": "Edit $1",
+    "desc": "Screen reader label of the Edit button. $1 is the student's name."
+  },
+  "removeStudent": {
+    "text": "Remove",
+    "desc": "Button that removes a student."
+  },
+  "removeStudentNamed": {
+    "text": "Remove $1",
+    "desc": "Screen reader label of the Remove button. $1 is the student's name."
+  },
+  "removeConfirm": {
+    "text": "Remove $1? Their learning record, today's time and their dashboard link are deleted from this computer. This cannot be undone.",
+    "desc": "Confirmation before removing a student. $1 is the name."
+  },
+  "removeConfirmAndroid": {
+    "text": "Remove $1? Their learning record, today's time and their dashboard link are deleted from this device. This cannot be undone.",
+    "desc": "Android variant of the string above."
+  },
+  "listNoClass": {
+    "text": "No class set",
+    "desc": "In the list when a student has no class."
+  },
+  "listPin": {
+    "text": "Asks for a PIN",
+    "desc": "In the list when a student has their own PIN."
+  },
+  "listOwnLimit": {
+    "text": "Own limit: $1 on weekdays, $2 at weekends",
+    "desc": "In the list when a student has their own time limit. $1 and $2 are durations like 1 h."
+  },
+  "listLinked": {
+    "text": "Linked to a dashboard",
+    "desc": "In the list when a student has their own dashboard link."
+  },
+  "saved": {
+    "text": "Saved.",
+    "desc": "Shown after saving."
+  },
+  "editTitleAdd": {
+    "text": "Add a student",
+    "desc": "Heading of the form for a new student."
+  },
+  "editTitleEdit": {
+    "text": "Change $1",
+    "desc": "Heading of the form for an existing student. $1 is the name."
+  },
+  "nameLabel": {
+    "text": "Name",
+    "desc": "Label of the name field."
+  },
+  "nameHint": {
+    "text": "A first name or nickname, up to 20 letters. Shown only on this computer and, if linked, on the dashboard.",
+    "desc": "Hint under the name field."
+  },
+  "nameHintAndroid": {
+    "text": "A first name or nickname, up to 20 letters. Shown only on this device and, if linked, on the dashboard.",
+    "desc": "Android variant of the string above."
+  },
+  "classLabel": {
+    "text": "Class",
+    "desc": "Label of the class field."
+  },
+  "classNone": {
+    "text": "Not set",
+    "desc": "Option when no class is chosen."
+  },
+  "classOption": {
+    "text": "Class $1",
+    "desc": "Option in the class list. $1 is a number from 1 to 12."
+  },
+  "classHint": {
+    "text": "Used to pick the NCERT class on the new tab page.",
+    "desc": "Hint under the class field."
+  },
+  "colourLabel": {
+    "text": "Colour",
+    "desc": "Label of the avatar colours."
+  },
+  "colourBlue": {
+    "text": "Blue",
+    "desc": "Avatar colour."
+  },
+  "colourGreen": {
+    "text": "Green",
+    "desc": "Avatar colour."
+  },
+  "colourRed": {
+    "text": "Red",
+    "desc": "Avatar colour."
+  },
+  "colourPurple": {
+    "text": "Purple",
+    "desc": "Avatar colour."
+  },
+  "colourOrange": {
+    "text": "Orange",
+    "desc": "Avatar colour."
+  },
+  "colourTeal": {
+    "text": "Teal",
+    "desc": "Avatar colour."
+  },
+  "colourPink": {
+    "text": "Pink",
+    "desc": "Avatar colour."
+  },
+  "colourBrown": {
+    "text": "Brown",
+    "desc": "Avatar colour."
+  },
+  "pinToggle": {
+    "text": "Ask for a PIN",
+    "desc": "Toggle that gives the student their own PIN."
+  },
+  "pinToggleExplain": {
+    "text": "So brothers and sisters cannot use each other's time. Use a different PIN from the guardian PIN.",
+    "desc": "Explanation of the toggle above."
+  },
+  "studentPinLabel": {
+    "text": "Student PIN",
+    "desc": "Label of the student's PIN field."
+  },
+  "studentPinHintNew": {
+    "text": "4 to 6 digits. The student types it when they pick their name.",
+    "desc": "Hint under the student PIN field."
+  },
+  "studentPinHintKeep": {
+    "text": "Leave empty to keep the current PIN, or type 4 to 6 digits for a new one.",
+    "desc": "Hint under the student PIN field when the student already has a PIN."
+  },
+  "ownLimitToggle": {
+    "text": "Own daily time limit",
+    "desc": "Toggle for a student's own time limit."
+  },
+  "ownLimitExplain": {
+    "text": "Time on sites that are not learning sites. Without it, the limit on the guardian page applies. A limit set by the school always wins.",
+    "desc": "Explanation of the toggle above."
+  },
+  "limitWeekdays": {
+    "text": "Monday to Friday",
+    "desc": "Label of the weekday limit."
+  },
+  "limitWeekends": {
+    "text": "Saturday and Sunday",
+    "desc": "Label of the weekend limit."
+  },
+  "minutesShort": {
+    "text": "$1 min",
+    "desc": "A duration in minutes."
+  },
+  "hoursShort": {
+    "text": "$1 h",
+    "desc": "A duration in hours."
+  },
+  "hoursMinutesShort": {
+    "text": "$1 h $2 min",
+    "desc": "A duration in hours and minutes."
+  },
+  "save": {
+    "text": "Save",
+    "desc": "Save button."
+  },
+  "errorName": {
+    "text": "Type a name of up to 20 letters.",
+    "desc": "Error for a missing or long name."
+  },
+  "errorDuplicate": {
+    "text": "Another student already has this name.",
+    "desc": "Error for a name already used."
+  },
+  "errorFull": {
+    "text": "You can add up to $1 students.",
+    "desc": "Error when the list is full. $1 is a number."
+  },
+  "errorPin": {
+    "text": "The student PIN must be 4 to 6 digits.",
+    "desc": "Error for a student PIN of the wrong length."
+  },
+  "errorWrite": {
+    "text": "Khoj could not save this. Try again.",
+    "desc": "Error when saving failed."
+  },
+  "errorLocked": {
+    "text": "The page locked. Enter the guardian PIN again.",
+    "desc": "Error when the page locked before saving."
+  },
+  "dashTitle": {
+    "text": "This student's dashboard link",
+    "desc": "Heading of a student's own dashboard link."
+  },
+  "dashExplain": {
+    "text": "Link this student to a school or family dashboard with a pairing code of their own. The dashboard then sees them as their own device and gets only their daily totals. A link made on the guardian page keeps working and shares the totals of all students together.",
+    "desc": "Explanation of a student's own dashboard link."
+  },
+  "dashServer": {
+    "text": "Dashboard address",
+    "desc": "Label of the dashboard address field."
+  },
+  "dashCode": {
+    "text": "Pairing code",
+    "desc": "Label of the pairing code field."
+  },
+  "dashCodeHint": {
+    "text": "Ask the dashboard's admin for a code for this student. It works once, within 24 hours.",
+    "desc": "Hint under the pairing code field."
+  },
+  "dashDevice": {
+    "text": "Name on the dashboard",
+    "desc": "Label of the name the dashboard shows."
+  },
+  "dashDeviceDefault": {
+    "text": "$1 on Khoj",
+    "desc": "Suggested name on the dashboard. $1 is the student's name."
+  },
+  "dashLink": {
+    "text": "Link",
+    "desc": "Button that links the student."
+  },
+  "dashLinkedTo": {
+    "text": "Linked to $1 as \"$2\".",
+    "desc": "$1 is the dashboard's name, $2 the name it shows for the student."
+  },
+  "dashLastReport": {
+    "text": "Last shared: $1.",
+    "desc": "$1 is a date and time."
+  },
+  "dashNeverReported": {
+    "text": "Not shared yet.",
+    "desc": "When nothing was shared yet."
+  },
+  "dashRevoked": {
+    "text": "The dashboard removed this link. To link again, ask for a new pairing code.",
+    "desc": "When the dashboard revoked the link."
+  },
+  "dashUnlink": {
+    "text": "Unlink",
+    "desc": "Button that unlinks the student."
+  },
+  "dashUnlinkConfirm": {
+    "text": "Unlink this student? The dashboard will delete their data.",
+    "desc": "Confirmation before unlinking."
+  },
+  "dashErrorUrl": {
+    "text": "Enter the full address, starting with https://",
+    "desc": "Error for a bad address."
+  },
+  "dashErrorMissing": {
+    "text": "Fill in the pairing code and a name.",
+    "desc": "Error for missing fields."
+  },
+  "dashErrorCode": {
+    "text": "That code didn't work. It may have expired or already been used.",
+    "desc": "Error for a bad code."
+  },
+  "dashErrorNetwork": {
+    "text": "Couldn't reach the dashboard. Check the address and the internet connection.",
+    "desc": "Network error."
+  },
+  "dashErrorRateLimited": {
+    "text": "Too many tries. Wait a few minutes, then try again.",
+    "desc": "Rate limit error."
+  },
+  "dashErrorServer": {
+    "text": "The dashboard had a problem. Try again later.",
+    "desc": "Server error."
+  },
+  "switchTitle": {
+    "text": "When students switch",
+    "desc": "Heading of the switch settings."
+  },
+  "closeTabs": {
+    "text": "Close tabs when switching",
+    "desc": "Toggle."
+  },
+  "closeTabsExplain": {
+    "text": "When a different student picks their name, Khoj closes the tabs the last student left open.",
+    "desc": "Explanation of the toggle above."
+  },
+  "clearData": {
+    "text": "Clear history and site data when switching",
+    "desc": "Toggle."
+  },
+  "clearDataExplain": {
+    "text": "Clears browsing history, cookies, cache, saved form entries and the downloads list. Everyone is signed out of websites at each switch. Khoj's own records are kept.",
+    "desc": "Explanation of the toggle above."
+  },
+  "clearDataConfirm": {
+    "text": "Turn this on? Each time a different student picks their name, everyone is signed out of websites, including email and school sites.",
+    "desc": "Confirmation before turning on clearing."
+  },
+  "sharedTitle": {
+    "text": "What students share",
+    "desc": "Heading of the honest list of what is shared."
+  },
+  "sharedOwn": {
+    "text": "Each student has their own learning record, time limit, NCERT class and dashboard link.",
+    "desc": "List item."
+  },
+  "sharedBrowser": {
+    "text": "Everything else in the browser is shared: history, bookmarks, saved passwords, website sign-ins and downloads. Turn on clearing above if that matters.",
+    "desc": "List item."
+  },
+  "sharedGuardian": {
+    "text": "Blocked and allowed websites are the same for every student. Requests to open a website show which student asked.",
+    "desc": "List item."
+  },
+  "sharedNobody": {
+    "text": "When Khoj starts, it asks who is using it. Until someone picks, nothing is added to anyone's learning record and the strictest time limit applies.",
+    "desc": "List item."
+  },
+  "sharedPins": {
+    "text": "This is not a lock between students. A student who knows another's PIN can use their time.",
+    "desc": "List item."
+  }
+}

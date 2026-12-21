@@ -128,6 +128,18 @@ class KhojExamUIConfig : public content::WebUIConfig {
       const GURL& url) override;
 };
 
+// chrome://students, shown as khoj://students: "Who is using Khoj?" on a
+// shared device, and the guardian's list of students
+// (chrome/browser/khoj/khoj_students.h).
+class KhojStudentsUIConfig : public content::WebUIConfig {
+ public:
+  KhojStudentsUIConfig();
+  bool IsWebUIEnabled(content::BrowserContext* browser_context) override;
+  std::unique_ptr<content::WebUIController> CreateWebUIController(
+      content::WebUI* web_ui,
+      const GURL& url) override;
+};
+
 }  // namespace khoj
 
 #endif  // CHROME_BROWSER_UI_WEBUI_KHOJ_KHOJ_UI_H_

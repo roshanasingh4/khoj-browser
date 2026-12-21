@@ -99,6 +99,15 @@ bool SetGuardianPin(const base::FilePath& dir,
 // True if `pin` matches the stored PIN.
 bool VerifyGuardianPin(const base::FilePath& dir, std::string_view pin);
 
+// A salted PBKDF2-HMAC-SHA256 hash of `pin`, as the guardian PIN is stored:
+// {"iterations", "salt", "hash"}. Also used for students' own PINs
+// (khoj_students.h). Slow on purpose: call on a background sequence. Empty
+// if hashing failed.
+base::DictValue HashPinForStorage(std::string_view pin);
+
+// True if `pin` matches a hash made by HashPinForStorage(). Slow on purpose.
+bool VerifyStoredPin(const base::DictValue& stored, std::string_view pin);
+
 // Changes the settings of an existing PIN and rewrites the policies.
 bool SaveGuardianSettings(const base::FilePath& dir,
                           const GuardianSettings& settings);

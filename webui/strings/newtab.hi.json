@@ -59,5 +59,8 @@
   "photoBundled": "यह खोज के साथ आती है, इसलिए बिना इंटरनेट के भी खुलती है।",
   "photoSource": "तस्वीर का स्रोत",
   "ncertDone": "बंद करें",
-  "searchPlaceholderShort": "क्या सीखना है?"
+  "searchPlaceholderShort": "क्या सीखना है?",
+  "studentChipNobody": "खोज कौन चला रहा है?",
+  "studentChipGuardian": "अभिभावक",
+  "studentChipSwitch": "(छात्र बदलें)"
 }

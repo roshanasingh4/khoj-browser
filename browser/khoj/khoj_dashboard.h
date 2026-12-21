@@ -8,7 +8,9 @@
 #include <memory>
 #include <optional>
 #include <string>
+#include <string_view>
 
+#include "base/files/file_path.h"
 #include "base/functional/callback.h"
 #include "base/memory/raw_ptr.h"
 #include "base/memory/scoped_refptr.h"
@@ -36,6 +38,13 @@ class SimpleURLLoader;
 //
 // The link is stored in <user data dir>/Khoj Guardian/dashboard.json, next to
 // the guardian PIN, and covers every profile of this browser.
+//
+// On a device shared by students (khoj_students.h), each student can also
+// have a link of their own, with their own pairing code, stored in
+// dashboard-<student id>.json. The dashboard sees each link as its own
+// device; it reports only that student's learning time. The device's link
+// then reports every student together. A website request goes to the
+// asking student's own link if they have one, otherwise to the device's.
 namespace khoj {
 
 struct DashboardState {
@@ -67,13 +76,23 @@ using SiteRequestCallback = base::OnceCallback<void(const std::string& error)>;
 // "rate_limited", "server". Empty on success.
 using LinkCallback = base::OnceCallback<void(const std::string& error)>;
 
+// The file of the device's link (empty `student_id`) or a student's link.
+// Empty if the user data dir is unknown.
+base::FilePath DashboardStateFile(std::string_view student_id);
+
+// Deletes a student's saved link (on a background sequence), for a student
+// whose link has no client to do it.
+void DeleteDashboardState(const std::string& student_id);
+
 // Returns the server's base URL (with a trailing slash) if `input` is an
 // https:// URL, or http:// to a loopback host; otherwise an invalid GURL.
 GURL ParseDashboardUrl(const std::string& input);
 
 class DashboardClient {
  public:
-  explicit DashboardClient(LearningTracker* tracker);
+  // `student_id` empty: the device's link; otherwise that student's own.
+  explicit DashboardClient(LearningTracker* tracker,
+                           const std::string& student_id = std::string());
   DashboardClient(const DashboardClient&) = delete;
   DashboardClient& operator=(const DashboardClient&) = delete;
   ~DashboardClient();
@@ -82,6 +101,10 @@ class DashboardClient {
   void Start();
 
   void GetState(base::OnceCallback<void(DashboardState)> callback);
+
+  // True once the link is read and linked.
+  bool linked() const { return state_ && state_->linked; }
+  const std::string& student_id() const { return student_id_; }
 
   void Link(const std::string& server_url,
             const std::string& pairing_code,
@@ -129,6 +152,8 @@ class DashboardClient {
   void Save();
   // Reads "features" from an enroll or report reply.
   void ReadFeatures(const base::DictValue& reply);
+  // Sends the recorded request for `host` (again).
+  void PostSiteRequest(const std::string& host, SiteRequestCallback callback);
   void OnSiteRequestSent(std::string host,
                          SiteRequestCallback callback,
                          int status,
@@ -139,6 +164,7 @@ class DashboardClient {
   void ScheduleRequestCheck();
 
   raw_ptr<LearningTracker> tracker_;
+  const std::string student_id_;
   std::optional<DashboardState> state_;  // Unset until loaded.
   std::vector<base::OnceClosure> waiting_for_load_;
   bool reporting_ = false;

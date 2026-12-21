@@ -23,9 +23,8 @@
 #include "chrome/browser/khoj/khoj_learning.h"
 #include "chrome/browser/khoj/khoj_services.h"
 #include "chrome/browser/khoj/khoj_site_rules.h"
+#include "chrome/browser/khoj/khoj_students.h"
 #include "chrome/browser/khoj/khoj_webui_resources.h"
-#include "chrome/browser/profiles/profile.h"
-#include "chrome/browser/profiles/profile_manager.h"
 #include "net/base/url_util.h"
 #include "net/http/http_request_headers.h"
 #include "net/http/http_response_headers.h"
@@ -93,15 +92,9 @@ constexpr char kPlatform[] = "android";
 constexpr char kPlatform[] = "linux";
 #endif
 
-base::FilePath StateFile() {
-  const base::FilePath dir = GuardianDir();
-  return dir.empty() ? base::FilePath() : dir.Append(kFileName);
-}
-
-DashboardState ReadState() {
+DashboardState ReadState(base::FilePath file) {
   DashboardState state;
   std::string json;
-  const base::FilePath file = StateFile();
   if (file.empty() ||
       !base::ReadFileToStringWithMaxSize(file, &json, kMaxBodyBytes)) {
     return state;
@@ -133,8 +126,7 @@ DashboardState ReadState() {
   return state;
 }
 
-bool WriteState(DashboardState state) {
-  const base::FilePath file = StateFile();
+bool WriteState(base::FilePath file, DashboardState state) {
   if (file.empty()) {
     return false;
   }
@@ -187,21 +179,31 @@ bool IsBase64UrlToken(const std::string& token) {
          });
 }
 
-std::vector<base::FilePath> LoadedProfileDirs() {
-  std::vector<base::FilePath> dirs;
-  ProfileManager* manager = g_browser_process->profile_manager();
-  if (!manager) {
-    return dirs;
+}  // namespace
+
+base::FilePath DashboardStateFile(std::string_view student_id) {
+  const base::FilePath dir = GuardianDir();
+  if (dir.empty()) {
+    return base::FilePath();
   }
-  for (Profile* profile : manager->GetLoadedProfiles()) {
-    if (profile->IsRegularProfile()) {
-      dirs.push_back(profile->GetPath());
-    }
+  if (student_id.empty()) {
+    return dir.Append(kFileName);
   }
-  return dirs;
+  return dir.AppendASCII(std::string("dashboard-") + std::string(student_id) +
+                         ".json");
 }
 
-}  // namespace
+void DeleteDashboardState(const std::string& student_id) {
+  if (student_id.empty()) {
+    return;
+  }
+  base::ThreadPool::PostTask(
+      FROM_HERE,
+      {base::MayBlock(), base::TaskPriority::USER_VISIBLE,
+       base::TaskShutdownBehavior::BLOCK_SHUTDOWN},
+      base::BindOnce(base::IgnoreResult(&base::DeleteFile),
+                     DashboardStateFile(student_id)));
+}
 
 DashboardState::DashboardState() = default;
 DashboardState::DashboardState(const DashboardState&) = default;
@@ -225,8 +227,10 @@ GURL ParseDashboardUrl(const std::string& input) {
   return GURL(spec);
 }
 
-DashboardClient::DashboardClient(LearningTracker* tracker)
+DashboardClient::DashboardClient(LearningTracker* tracker,
+                                 const std::string& student_id)
     : tracker_(tracker),
+      student_id_(student_id),
       file_runner_(base::ThreadPool::CreateSequencedTaskRunner(
           {base::MayBlock(), base::TaskPriority::USER_VISIBLE,
            base::TaskShutdownBehavior::BLOCK_SHUTDOWN})) {}
@@ -235,7 +239,7 @@ DashboardClient::~DashboardClient() = default;
 
 void DashboardClient::Start() {
   file_runner_->PostTaskAndReplyWithResult(
-      FROM_HERE, base::BindOnce(&ReadState),
+      FROM_HERE, base::BindOnce(&ReadState, DashboardStateFile(student_id_)),
       base::BindOnce(&DashboardClient::OnLoaded, weak_factory_.GetWeakPtr()));
 }
 
@@ -265,6 +269,7 @@ void DashboardClient::GetState(
 void DashboardClient::Save() {
   file_runner_->PostTask(FROM_HERE,
                          base::BindOnce(base::IgnoreResult(&WriteState),
+                                        DashboardStateFile(student_id_),
                                         *state_));
 }
 
@@ -360,7 +365,7 @@ void DashboardClient::Unlink(base::OnceCallback<void(bool)> callback) {
   state_ = DashboardState();
   Save();
   // Requests sent to that dashboard can no longer be answered.
-  GetSiteRules()->ExpireDashboardRequests();
+  GetSiteRules()->ExpireDashboardRequests(student_id_);
   std::move(callback).Run(true);
 }
 
@@ -387,8 +392,10 @@ void DashboardClient::ReportNow() {
     }
   }
   reporting_ = true;
+  // The device's link reports every student together; a student's own
+  // link only theirs (khoj_students.h).
   tracker_->GetDayTotals(
-      LoadedProfileDirs(), std::move(dates),
+      GetStudents()->ReportLearningFiles(student_id_), std::move(dates),
       base::BindOnce(&DashboardClient::SendReport, weak_factory_.GetWeakPtr()));
 }
 
@@ -430,7 +437,7 @@ void DashboardClient::OnReported(std::string last_date,
     state_ = DashboardState();
     state_->revoked = true;
     Save();
-    GetSiteRules()->ExpireDashboardRequests();
+    GetSiteRules()->ExpireDashboardRequests(student_id_);
     return;
   }
   if (status != 200) {
@@ -485,7 +492,17 @@ void DashboardClient::SendSiteRequest(const std::string& host,
   }
   // Recorded first, so a request that cannot be sent now is sent at the
   // next check-in.
-  GetSiteRules()->AddRequest(host, note, /*to_dashboard=*/true);
+  // The student who asked is noted on the device only; the dashboard sees
+  // the same request as before (no student name is sent).
+  const Student* student = GetStudents()->active_student();
+  GetSiteRules()->AddRequest(host, note, /*to_dashboard=*/true,
+                             student ? student->id : std::string(),
+                             student_id_);
+  PostSiteRequest(host, std::move(callback));
+}
+
+void DashboardClient::PostSiteRequest(const std::string& host,
+                                      SiteRequestCallback callback) {
   std::optional<SiteRequest> request = GetSiteRules()->RequestFor(host);
   base::DictValue body;
   body.Set("host", host);
@@ -514,7 +531,7 @@ void DashboardClient::OnSiteRequestSent(std::string host,
     state_ = DashboardState();
     state_->revoked = true;
     Save();
-    GetSiteRules()->ExpireDashboardRequests();
+    GetSiteRules()->ExpireDashboardRequests(student_id_);
     std::move(callback).Run("not_linked");
     return;
   }
@@ -522,7 +539,7 @@ void DashboardClient::OnSiteRequestSent(std::string host,
     // An older server without website requests.
     state_->site_requests = false;
     Save();
-    GetSiteRules()->ExpireDashboardRequests();
+    GetSiteRules()->ExpireDashboardRequests(student_id_);
     std::move(callback).Run("unsupported");
     return;
   }
@@ -542,12 +559,13 @@ void DashboardClient::CheckSiteRequests(base::OnceClosure done) {
     FinishCheck();
     return;
   }
-  std::vector<SiteRequest> pending = GetSiteRules()->PendingDashboardRequests();
+  std::vector<SiteRequest> pending =
+      GetSiteRules()->PendingDashboardRequests(student_id_);
   base::ListValue ids;
   for (const SiteRequest& request : pending) {
     if (request.server_id.empty()) {
       // Not accepted by the dashboard yet: send it again.
-      SendSiteRequest(request.host, request.note, base::DoNothing());
+      PostSiteRequest(request.host, base::DoNothing());
     } else if (ids.size() < kMaxStatusIds) {
       ids.Append(request.server_id);
     }
@@ -600,7 +618,7 @@ void DashboardClient::FinishCheck() {
 
 void DashboardClient::ScheduleRequestCheck() {
   if (!state_ || !state_->linked || !state_->site_requests ||
-      GetSiteRules()->PendingDashboardRequests().empty()) {
+      GetSiteRules()->PendingDashboardRequests(student_id_).empty()) {
     requests_timer_.Stop();
     return;
   }

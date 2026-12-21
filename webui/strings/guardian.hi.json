@@ -137,5 +137,14 @@
   "timeLimitNoLimit": "कोई सीमा नहीं",
   "minutesShort": "$1 मिनट",
   "hoursShort": "$1 घंटे",
-  "hoursMinutesShort": "$1 घंटे $2 मिनट"
+  "hoursMinutesShort": "$1 घंटे $2 मिनट",
+  "studentsTitle": "छात्र",
+  "studentsManage": "इस कंप्यूटर पर छात्र",
+  "studentsManageAndroid": "इस डिवाइस पर छात्र",
+  "studentsNone": "भाई-बहनों के लिए जो इसे साझा करते हैं: हर एक का अपना पढ़ाई का रिकॉर्ड और समय-सीमा।",
+  "studentsCount": "$1 छात्र",
+  "studentsActive": "अभी $1 खोज चला रहे हैं",
+  "studentsActiveGuardian": "अभी अभिभावक खोज चला रहे हैं",
+  "studentsSwitch": "छात्र बदलें",
+  "requestByStudent": "$1 ने पूछा"
 }

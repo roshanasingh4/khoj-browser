@@ -84,12 +84,24 @@ Khoj notes how long you spend on learning sites, so you can see your own progres
 - The subject and NCERT topic are worked out **on this device** from the site name and page title. No page contents, no typing and no cloud AI are used.
 - It is stored in your browser profile for 90 days, then deleted. You can correct which subject a site counts as, or delete all of it, on the "My learning" page.
 
+## Students sharing one device (kept on this device)
+
+If brothers and sisters share one phone or computer, a guardian (with the PIN) can add up to six students at `khoj://students`. Nothing is sent anywhere because of this.
+
+- For each student Khoj keeps a first name or nickname, an optional class, an avatar colour and, if the guardian chose, their own daily time limit. A student's PIN is stored only as a salted hash.
+- Each student's learning time and today's time against the limit are kept in separate files on the device. Who is using Khoj right now is kept in memory only.
+- Everything else in the browser is shared by the students: history, bookmarks, saved passwords, website sign-ins, downloads and the guardian's website lists. A guardian can choose to close the tabs, and to clear history and site data, each time a different student picks their name.
+- When a student asks to open a blocked website, the request notes which student asked, so the guardian sees the name.
+- Each student can be linked to a dashboard on their own (below). That link sends only that student's daily totals, exactly as a device link does.
+
 ## School or family dashboard
 
 A guardian can link Khoj to a dashboard server that a school or family runs itself (see [server/README.md](server/README.md)). Linking needs the guardian PIN and a one-time pairing code. Once linked, the browser sends, at most a few times a day:
 
 - for each day: minutes per **subject** (for example "Maths: 42") and the **number** of pages blocked
 - the device name the guardian typed, and the Khoj version
+
+On a shared device, the guardian's link sends the totals of all students together, and a student's own link (made at `khoj://students`) sends only that student's totals, with the name the guardian typed for it.
 
 It **never** sends website addresses, page titles, search queries, page contents, screenshots, keystrokes, passwords, messages or the time of day of any visit. The one exception is a website request the student chooses to send (above): the site's name, the time and their note. The exact format is public in [docs/dashboard-protocol.md](docs/dashboard-protocol.md). Students can see at `khoj://privacy` and on "My learning" whether a dashboard is linked and its name.
 

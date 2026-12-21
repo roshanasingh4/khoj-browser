@@ -16,14 +16,18 @@
 #include "base/memory/weak_ptr.h"
 #include "base/no_destructor.h"
 #include "base/task/single_thread_task_runner.h"
+#include "base/strings/string_util.h"
 #include "base/strings/utf_string_conversions.h"
+#include "chrome/browser/khoj/khoj_services.h"
 #include "chrome/browser/khoj/khoj_strings.h"
+#include "chrome/browser/khoj/khoj_students.h"
 #include "chrome/browser/khoj/khoj_webui_resources.h"
 #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
 #include "ui/base/mojom/menu_source_type.mojom-shared.h"
 #include "ui/base/mojom/window_open_disposition.mojom-shared.h"
 #include "ui/base/models/image_model.h"
 #include "ui/color/color_id.h"
+#include "ui/base/models/menu_separator_types.h"
 #include "ui/menus/simple_menu_model.h"
 #include "ui/views/controls/menu/menu_runner.h"
 #include "ui/views/controls/menu/menu_types.h"
@@ -55,6 +59,7 @@ enum Command {
   kLearning = 1,
   kGuardian,
   kPrivacy,
+  kSwitchStudent,
 };
 
 GURL CommandUrl(int command_id) {
@@ -65,6 +70,8 @@ GURL CommandUrl(int command_id) {
       return GURL("chrome://guardian/");
     case kPrivacy:
       return GURL("chrome://privacy/");
+    case kSwitchStudent:
+      return GURL(kStudentsURL);
   }
   return GURL();
 }
@@ -74,6 +81,12 @@ std::u16string Text(const std::map<std::string, std::string>& strings,
   return base::UTF8ToUTF16(strings.at(key));
 }
 
+// `text` with its "$1" replaced by `value`.
+std::string ReplaceFirst(std::string text, const std::string& value) {
+  base::ReplaceFirstSubstringAfterOffset(&text, 0, "$1", value);
+  return text;
+}
+
 // The open menu. One at a time: opening it again replaces the old one.
 class ToolbarMenu : public ui::SimpleMenuModel::Delegate {
  public:
@@ -81,6 +94,18 @@ class ToolbarMenu : public ui::SimpleMenuModel::Delegate {
       : browser_(browser), model_(this) {
     const std::map<std::string, std::string> strings =
         LocalizedStrings(kBrowserStrings);
+    // On a device shared by students (khoj_students.h): who is using Khoj,
+    // and "Switch student", first.
+    Students* students = GetStudents();
+    if (students->loaded() && !students->list().empty()) {
+      const Student* student = students->active_student();
+      model_.AddItem(
+          kSwitchStudent,
+          student ? base::UTF8ToUTF16(ReplaceFirst(
+                        strings.at("menuSwitchStudentNamed"), student->name))
+                  : Text(strings, "menuSwitchStudent"));
+      model_.AddSeparator(ui::NORMAL_SEPARATOR);
+    }
     model_.AddItem(kLearning, Text(strings, "menuLearning"));
     model_.AddItem(kGuardian, Text(strings, "menuGuardian"));
     model_.AddItem(kPrivacy, Text(strings, "menuPrivacy"));

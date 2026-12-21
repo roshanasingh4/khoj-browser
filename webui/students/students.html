@@ -1,0 +1,246 @@
+<!doctype html>
+<!-- Copyright (c) 2026 The Khoj Authors. Use of this source code is governed by a BSD-style license. -->
+<html dir="$i18n{textdirection}" lang="$i18n{language}" data-platform="$i18n{platform}">
+<head>
+  <meta charset="utf-8">
+  <meta name="color-scheme" content="light dark">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>$i18n{title}</title>
+  <link rel="stylesheet" href="khoj_settings.css">
+  <link rel="stylesheet" href="students.css">
+</head>
+<body>
+  <!-- "Who is using Khoj?": laid out as Chromium's own profile picker, a
+       centred grid of large cards. -->
+  <div class="picker-view" id="picker-view" hidden>
+    <main class="picker-main">
+      <img class="picker-logo" src="khoj-logo.svg" alt="" width="48" height="48">
+
+      <section id="pick" aria-labelledby="pick-title">
+        <h1 class="picker-title" id="pick-title" tabindex="-1">$i18n{pickTitle}</h1>
+        <p class="picker-lede">$i18n{pickLede}</p>
+        <p class="picker-now" id="pick-now" hidden></p>
+        <ul class="people" id="people" aria-labelledby="pick-title"></ul>
+        <div class="picker-empty cr-card" id="pick-empty" hidden>
+          <div class="cr-block">
+            <h2>$i18n{pickEmptyTitle}</h2>
+            <p>$i18n{pickEmptyText}</p>
+          </div>
+        </div>
+        <p class="picker-links">
+          <a href="?manage" id="manage-link">$i18n{manageLink}</a>
+        </p>
+      </section>
+
+      <!-- After a student (or the guardian) picked: a greeting and one
+           button, so nothing happens behind the student's back. -->
+      <section class="ready cr-card" id="ready" hidden aria-labelledby="ready-title">
+        <div class="ready-body">
+          <span class="avatar avatar-large" id="ready-avatar" aria-hidden="true"></span>
+          <h1 class="picker-title" id="ready-title" tabindex="-1"></h1>
+          <p class="picker-lede" id="ready-text"></p>
+          <div class="cr-button-row ready-actions">
+            <button class="text" type="button" id="ready-back">$i18n{readyBack}</button>
+            <button class="primary" type="button" id="ready-start">$i18n{readyStart}</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- A student's PIN, or the guardian PIN. -->
+    <dialog class="pin-dialog" id="pin-dialog" aria-labelledby="pin-title" aria-describedby="pin-explain">
+      <form id="pin-form" method="dialog" novalidate>
+        <span class="avatar" id="pin-avatar" aria-hidden="true"></span>
+        <h2 class="pin-title" id="pin-title"></h2>
+        <p class="pin-explain" id="pin-explain"></p>
+        <label class="cr-field">$i18n{pinLabel}
+          <input id="pin-input" type="password" inputmode="numeric" autocomplete="off" maxlength="12" aria-describedby="pin-error" required>
+        </label>
+        <p class="error" id="pin-error" role="alert" hidden></p>
+        <div class="cr-button-row">
+          <button class="text" type="button" id="pin-cancel">$i18n{cancel}</button>
+          <button class="primary" type="submit" id="pin-submit">$i18n{pinContinue}</button>
+        </div>
+      </form>
+    </dialog>
+  </div>
+
+  <!-- The guardian's list of students, in the Settings frame. -->
+  <div id="manage-view" hidden>
+    <header class="cr-toolbar">
+      <button class="cr-icon-button cr-menu-button" type="button" id="khoj-menu-button"
+              aria-label="$i18n{shellMenuButton}" aria-haspopup="dialog" aria-expanded="false">
+        <span class="cr-icon i-menu" aria-hidden="true"></span>
+      </button>
+      <img class="cr-toolbar-logo" src="khoj-logo.svg" alt="" width="32" height="32">
+      <span class="cr-toolbar-title">$i18n{shellTitle}</span>
+    </header>
+    <div class="cr-container">
+      <nav class="cr-menu" id="khoj-menu" aria-label="$i18n{shellTitle}">
+        <a class="cr-nav-item" href="chrome://privacy"><span class="cr-icon i-privacy" aria-hidden="true"></span>$i18n{shellPrivacy}</a>
+        <a class="cr-nav-item" href="chrome://guardian" aria-current="page"><span class="cr-icon i-guardian" aria-hidden="true"></span>$i18n{shellGuardian}</a>
+        <a class="cr-nav-item" href="chrome://learning"><span class="cr-icon i-learning" aria-hidden="true"></span>$i18n{shellLearning}</a>
+        <hr class="cr-menu-separator">
+        <a class="cr-nav-item" href="chrome://update"><span class="cr-icon i-update" aria-hidden="true"></span>$i18n{shellUpdate}</a>
+        <a class="cr-nav-item" href="chrome://report"><span class="cr-icon i-report" aria-hidden="true"></span>$i18n{shellReport}</a>
+        <hr class="cr-menu-separator">
+        <a class="cr-nav-item" href="chrome://settings"><span class="cr-icon i-settings" aria-hidden="true"></span>$i18n{shellBrowserSettings}</a>
+      </nav>
+
+      <main class="main">
+        <h1 class="cr-page-title" id="manage-title" tabindex="-1">$i18n{manageTitle}</h1>
+        <p class="cr-page-lede">$i18n{manageLede}</p>
+        <p class="back-row"><a href="chrome://students" id="picker-link">$i18n{pickerLink}</a></p>
+
+        <!-- No guardian PIN yet. -->
+        <section class="cr-section" id="need-pin" hidden aria-labelledby="need-pin-title">
+          <h2 class="cr-section-title" id="need-pin-title">$i18n{needPinTitle}</h2>
+          <div class="cr-card">
+            <p class="cr-row cr-row-sub">$i18n{needPinText}</p>
+            <a class="cr-link-row" href="chrome://guardian"><span class="cr-row-text">$i18n{openGuardian}</span></a>
+          </div>
+        </section>
+
+        <!-- Locked: the guardian PIN. -->
+        <section class="cr-section" id="locked" hidden aria-labelledby="locked-title">
+          <h2 class="cr-section-title" id="locked-title"><span class="cr-icon i-lock" aria-hidden="true"></span>$i18n{lockedTitle}</h2>
+          <div class="cr-card">
+            <p class="cr-row cr-row-sub">$i18n{lockedText}</p>
+            <form id="unlock-form" class="cr-block pin-form" novalidate>
+              <label class="cr-field">$i18n{guardianPinLabel}
+                <input id="unlock-pin" aria-describedby="unlock-error" type="password" inputmode="numeric" autocomplete="current-password" maxlength="12" required>
+              </label>
+              <p class="error" id="unlock-error" role="alert" hidden></p>
+              <div class="cr-button-row"><button class="primary" type="submit">$i18n{unlock}</button></div>
+            </form>
+          </div>
+        </section>
+
+        <!-- Unlocked: the students. -->
+        <section class="cr-section" id="list-section" hidden aria-labelledby="list-title">
+          <h2 class="cr-section-title" id="list-title" tabindex="-1">$i18n{studentsTitle}</h2>
+          <div class="cr-card">
+            <p class="cr-row cr-row-sub" id="list-empty">$i18n{studentsEmpty}</p>
+            <ul class="student-list" id="student-list" aria-labelledby="list-title"></ul>
+            <div class="cr-row add-row">
+              <span class="cr-row-sub" id="add-note"></span>
+              <button class="secondary" type="button" id="add-student">$i18n{addStudent}</button>
+            </div>
+          </div>
+          <div role="status"><p class="status cr-toast popover" id="saved" hidden>$i18n{saved}</p></div>
+        </section>
+
+        <!-- Adding or changing one student. -->
+        <section class="cr-section" id="edit-section" hidden aria-labelledby="edit-title">
+          <h2 class="cr-section-title" id="edit-title" tabindex="-1"></h2>
+          <div class="cr-card">
+            <form id="edit-form" class="cr-block edit-form" novalidate>
+              <label class="cr-field-label" for="name-input">$i18n{nameLabel}</label>
+              <input id="name-input" type="text" autocomplete="off" spellcheck="false" maxlength="20" aria-describedby="name-hint edit-error" required>
+              <p class="hint" id="name-hint">$i18n{nameHint}</p>
+
+              <label class="cr-field-label" for="class-select">$i18n{classLabel}</label>
+              <select id="class-select" aria-describedby="class-hint"></select>
+              <p class="hint" id="class-hint">$i18n{classHint}</p>
+
+              <fieldset class="colours">
+                <legend class="cr-field-label">$i18n{colourLabel}</legend>
+                <div class="colour-options" id="colour-options"></div>
+              </fieldset>
+
+              <label class="switch-row">
+                <span class="cr-row-text"><strong class="cr-row-label">$i18n{pinToggle}</strong><span class="cr-row-sub">$i18n{pinToggleExplain}</span></span>
+                <input class="cr-toggle" type="checkbox" role="switch" id="pin-toggle">
+              </label>
+              <div class="sub-fields" id="pin-fields" hidden>
+                <label class="cr-field-label" for="student-pin">$i18n{studentPinLabel}</label>
+                <input id="student-pin" class="pin-input" type="password" inputmode="numeric" autocomplete="new-password" maxlength="6" aria-describedby="student-pin-hint edit-error">
+                <p class="hint" id="student-pin-hint"></p>
+              </div>
+
+              <label class="switch-row">
+                <span class="cr-row-text"><strong class="cr-row-label">$i18n{ownLimitToggle}</strong><span class="cr-row-sub">$i18n{ownLimitExplain}</span></span>
+                <input class="cr-toggle" type="checkbox" role="switch" id="limit-toggle">
+              </label>
+              <div class="sub-fields limit-fields" id="limit-fields" hidden>
+                <div class="limit-row">
+                  <label for="limit-weekday">$i18n{limitWeekdays}</label>
+                  <select id="limit-weekday"></select>
+                </div>
+                <div class="limit-row">
+                  <label for="limit-weekend">$i18n{limitWeekends}</label>
+                  <select id="limit-weekend"></select>
+                </div>
+              </div>
+
+              <p class="error" id="edit-error" role="alert" hidden></p>
+              <div class="cr-button-row">
+                <button class="text" type="button" id="edit-cancel">$i18n{cancel}</button>
+                <button class="primary" type="submit" id="edit-save">$i18n{save}</button>
+              </div>
+            </form>
+          </div>
+
+          <!-- The student's own dashboard link (existing students only). -->
+          <div class="cr-card dash-card" id="dash-card" hidden>
+            <div class="cr-block">
+              <h3 class="dash-title">$i18n{dashTitle}</h3>
+              <p class="cr-row-sub">$i18n{dashExplain}</p>
+            </div>
+            <div class="cr-row dash-linked" id="dash-linked" hidden>
+              <span class="cr-row-text" id="dash-linked-text"></span>
+              <button class="secondary danger" type="button" id="dash-unlink">$i18n{dashUnlink}</button>
+            </div>
+            <form id="dash-form" class="cr-block field-form" hidden novalidate>
+              <label class="cr-field-label" for="dash-server">$i18n{dashServer}</label>
+              <input id="dash-server" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://" aria-describedby="dash-error" required>
+              <label class="cr-field-label" for="dash-code">$i18n{dashCode}</label>
+              <input id="dash-code" class="code" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="12" aria-describedby="dash-code-hint dash-error" required>
+              <p class="hint" id="dash-code-hint">$i18n{dashCodeHint}</p>
+              <label class="cr-field-label" for="dash-device">$i18n{dashDevice}</label>
+              <input id="dash-device" type="text" autocomplete="off" maxlength="64" aria-describedby="dash-error" required>
+              <p class="error" id="dash-error" role="alert" hidden></p>
+              <div class="cr-button-row"><button class="primary" type="submit" id="dash-link">$i18n{dashLink}</button></div>
+            </form>
+          </div>
+        </section>
+
+        <!-- Unlocked: what happens when students switch. -->
+        <section class="cr-section" id="switch-section" hidden aria-labelledby="switch-title">
+          <h2 class="cr-section-title" id="switch-title">$i18n{switchTitle}</h2>
+          <div class="cr-card">
+            <label class="cr-row two-line switch">
+              <span class="cr-row-text"><strong class="cr-row-label">$i18n{closeTabs}</strong><span class="cr-row-sub">$i18n{closeTabsExplain}</span></span>
+              <input class="cr-toggle" type="checkbox" role="switch" id="close-tabs">
+            </label>
+            <label class="cr-row two-line switch">
+              <span class="cr-row-text"><strong class="cr-row-label">$i18n{clearData}</strong><span class="cr-row-sub">$i18n{clearDataExplain}</span></span>
+              <input class="cr-toggle" type="checkbox" role="switch" id="clear-data">
+            </label>
+          </div>
+          <div role="status"><p class="status cr-toast popover" id="switch-saved" hidden>$i18n{saved}</p></div>
+        </section>
+
+        <section class="cr-section" id="shared-section" hidden aria-labelledby="shared-title">
+          <h2 class="cr-section-title" id="shared-title">$i18n{sharedTitle}</h2>
+          <div class="cr-card">
+            <ul class="cr-list notes">
+              <li>$i18n{sharedOwn}</li>
+              <li>$i18n{sharedBrowser}</li>
+              <li>$i18n{sharedGuardian}</li>
+              <li>$i18n{sharedNobody}</li>
+              <li>$i18n{sharedPins}</li>
+            </ul>
+            <div class="cr-row lock-row">
+              <button class="primary" type="button" id="lock">$i18n{lock}</button>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+  <script type="module" src="strings.m.js"></script>
+  <script type="module" src="khoj_settings.js"></script>
+  <script type="module" src="students.js"></script>
+</body>
+</html>
