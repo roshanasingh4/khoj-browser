@@ -4,7 +4,8 @@
 const KEY = 'khoj.dev.guardian';
 const DEFAULTS = {familyFilter: true, allowIncognito: false, extensionMode: 'all',
                   approvedExtensions: [],
-                  timeLimit: {enabled: false, weekdayMinutes: 60, weekendMinutes: 60}};
+                  timeLimit: {enabled: false, weekdayMinutes: 60, weekendMinutes: 60},
+                  eyeCare: {breakMinutes: 45, locked: false}};
 const DASH_KEY = 'khoj.dev.dashboard';
 
 function load() {
@@ -76,7 +77,34 @@ const handlers = {
   ...sitesMock(),
   ...examMock(),
   ...studentsMock(),
+  ...eyeCareMock(),
 };
+
+// Eye care (LearningHandler messages on khoj://learning). ?eyecheck=1 shows
+// "Check your eyes"; ?eyelock=1 previews a guardian who keeps reminders on.
+function eyeCareMock() {
+  const params = new URLSearchParams(location.search);
+  const EYE_KEY = 'khoj.dev.eyecare';
+  const load = () => JSON.parse(sessionStorage.getItem(EYE_KEY) || 'null') ||
+      {breakMinutes: 45, twenty: false, hidden: false};
+  const store = s => sessionStorage.setItem(EYE_KEY, JSON.stringify(s));
+  const locked = params.has('eyelock');
+  return {
+    getEyeCare() {
+      const s = load();
+      return {available: true, breakMinutes: s.breakMinutes, twenty: s.twenty,
+              locked, defaultMinutes: 45, longestMinutes: 52, breaks: 3,
+              currentMinutes: 12,
+              eyeCheck: params.has('eyecheck') && !s.hidden};
+    },
+    setEyeCare(minutes, twenty) {
+      if (minutes === 0 && locked) return {ok: false};
+      store({...load(), breakMinutes: minutes, twenty});
+      return {ok: true};
+    },
+    hideEyeCheck() { store({...load(), hidden: true}); return {ok: true}; },
+  };
+}
 
 // Daily time limit for sites that are not learning sites (TimeLimit::GetStatus()),
 // on khoj://learning, the new tab page, khoj://guardian and khoj://blocked:

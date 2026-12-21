@@ -19,6 +19,14 @@ interface Settings {
   // Daily limit for sites that are not learning sites
   // (browser/khoj/khoj_time_limit.h).
   timeLimit?: TimeLimitSettings;
+  // Eye care breaks (browser/khoj/khoj_eye_care.h): the default for
+  // students, and whether they may turn reminders off.
+  eyeCare?: EyeCareSettings;
+}
+
+interface EyeCareSettings {
+  breakMinutes: number;  // 0 (off), 30, 45 or 60.
+  locked: boolean;
 }
 
 interface TimeLimitSettings {
@@ -298,7 +306,29 @@ function readSettings(): Settings {
     extensionMode: extensionMode(),
     approvedExtensions: [...approved],
     timeLimit: readTimeLimit() ?? savedTimeLimit,
+    eyeCare: readEyeCare(),
   };
+}
+
+function readEyeCare(): EyeCareSettings {
+  return {breakMinutes: Number($<HTMLSelectElement>('eye-break').value),
+          locked: $<HTMLInputElement>('eye-lock').checked};
+}
+
+function writeEyeCare(eye: EyeCareSettings) {
+  $<HTMLSelectElement>('eye-break').value = String(eye.breakMinutes);
+  $<HTMLInputElement>('eye-lock').checked = eye.locked;
+  renderEyeCare();
+}
+
+// Keeping reminders on means nothing while the default is off.
+function renderEyeCare() {
+  const off = $<HTMLSelectElement>('eye-break').value === '0';
+  const lock = $<HTMLInputElement>('eye-lock');
+  lock.disabled = off;
+  if (off) {
+    lock.checked = false;
+  }
 }
 
 function renderApproved() {
@@ -337,6 +367,7 @@ function writeSettings(settings: Settings) {
   renderApproved();
   writeTimeLimit(settings.timeLimit ??
                  {enabled: false, weekdayMinutes: 60, weekendMinutes: 60});
+  writeEyeCare(settings.eyeCare ?? {breakMinutes: 45, locked: false});
 }
 
 // Accepts an extension id or a Chrome Web Store link
@@ -418,6 +449,7 @@ async function render() {
   $('dashboard').hidden = $('controls').hidden;
   $('sites').hidden = $('controls').hidden;
   $('time-limit').hidden = $('controls').hidden;
+  $('eye-care').hidden = $('controls').hidden;
   // Students can switch even while the page is locked (Android has no
   // toolbar menu for it).
   $('students').hidden = !state.hasPin;
@@ -462,6 +494,7 @@ $('setup-form').addEventListener('submit', async (event) => {
     extensionMode: 'all',
     approvedExtensions: [],
     timeLimit: {enabled: false, weekdayMinutes: 60, weekendMinutes: 60},
+    eyeCare: {breakMinutes: 45, locked: false},
   };
   const result = await sendWithPromise('setPin', pin, defaults) as Result;
   if (!result.ok) {
@@ -496,6 +529,13 @@ for (const id of ['time-limit-on', 'time-weekday', 'time-weekend',
                   'time-weekend-different', 'time-weekday-custom',
                   'time-weekend-custom']) {
   $(id).addEventListener('change', saveTimeLimit);
+}
+
+for (const id of ['eye-break', 'eye-lock']) {
+  $(id).addEventListener('change', async () => {
+    renderEyeCare();
+    await save();
+  });
 }
 
 for (const radio of document.querySelectorAll<HTMLInputElement>(

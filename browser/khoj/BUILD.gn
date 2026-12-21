@@ -123,6 +123,7 @@ source_set("services") {
     "khoj_classroom.h",
     "khoj_dashboard.h",
     "khoj_exam.h",
+    "khoj_eye_care.h",
     "khoj_learning.h",
     "khoj_safety_prefs.h",
     "khoj_services.h",
@@ -137,6 +138,7 @@ source_set("services") {
     "khoj_classroom.cc",
     "khoj_dashboard.cc",
     "khoj_exam.cc",
+    "khoj_eye_care.cc",
     "khoj_learning.cc",
     "khoj_safety_prefs.cc",
     "khoj_services.cc",
@@ -185,13 +187,16 @@ source_set("services") {
   if (is_android) {
     # Learning time finds the tab on screen through the Android tab models.
     deps += [ "//chrome/browser/ui/android/tab_model" ]
+    # Eye care break reminders are Chromium messages (khoj_eye_care.cc).
+    deps += [ "//components/messages/android" ]
   } else {
     deps += [
       # The student picker's tab and closing tabs when students switch.
       "//chrome/browser/tab_list",
       "//chrome/browser/ui/browser_window",
       "//components/tabs:public",
-      # The time limit's heads-up pop-up (khoj_time_limit.cc).
+      # The time limit's heads-up and eye care pop-ups (khoj_time_limit.cc,
+      # khoj_eye_care.cc).
       "//chrome/browser/notifications",
       "//ui/message_center/public/cpp",
       # Exam mode keeps the window in fullscreen and opens the test.

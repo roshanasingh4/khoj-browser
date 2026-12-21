@@ -1,0 +1,24 @@
+Subject: A message identifier for Khoj's eye care reminders on Android
+Purpose: Khoj's eye care breaks (docs/adr/0029-eye-care.md) show a quiet,
+  non-blocking reminder. On Android this is one of Chromium's messages
+  (components/messages/android), which every message needs its own
+  identifier for. This patch adds KHOJ_EYE_CARE to MessageIdentifier.
+  The Java enum is generated from this header; MessagesMetrics.java maps
+  unknown identifiers to "Unknown", and Khoj sends no metrics.
+  - message_enums.h: KHOJ_EYE_CARE = 84
+Origin: khoj
+License: BSD-3-Clause
+
+diff --git a/components/messages/android/message_enums.h b/components/messages/android/message_enums.h
+index a244065..93a77d5 100644
+--- a/components/messages/android/message_enums.h
++++ b/components/messages/android/message_enums.h
+@@ -167,6 +167,8 @@ enum class MessageIdentifier {
+   RESURRECT_CHURNED_USERS = 81,
+   EMAIL_VERIFICATION_ERROR = 82,
+   EMAIL_VERIFICATION_LOADING = 83,
++  // Khoj: eye care break reminders (chrome/browser/khoj/khoj_eye_care.cc).
++  KHOJ_EYE_CARE = 84,
+   // Insert new values before this line.
+   COUNT
+ };

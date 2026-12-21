@@ -136,6 +136,52 @@
         </section>
       </div>
 
+      <!-- Eye care breaks (browser/khoj/khoj_eye_care.h). Only for the
+           student using Khoj; nothing here is sent anywhere. -->
+      <section class="cr-section eye" id="eye" aria-labelledby="eye-title" hidden>
+        <h2 class="cr-section-title" id="eye-title">$i18n{eyeTitle}</h2>
+        <div class="cr-card eye-check" id="eye-check" hidden>
+          <div class="cr-block">
+            <h3 class="eye-check-title">$i18n{eyeCheckTitle}</h3>
+            <p>$i18n{eyeCheckText}</p>
+            <p>$i18n{eyeCheckFree}</p>
+            <p class="eye-check-private">$i18n{eyeCheckPrivate}</p>
+            <div class="cr-button-row">
+              <button class="secondary" type="button" id="eye-check-hide">$i18n{eyeCheckHide}</button>
+            </div>
+          </div>
+        </div>
+        <div class="cr-card">
+          <div class="stats eye-stats">
+            <div class="stat">
+              <span class="stat-label">$i18n{eyeLongest}</span>
+              <span class="stat-value" id="eye-longest"></span>
+            </div>
+            <div class="stat">
+              <span class="stat-label">$i18n{eyeBreaks}</span>
+              <span class="stat-value" id="eye-breaks"></span>
+            </div>
+          </div>
+          <p class="cr-row eye-tip">$i18n{eyeTip}</p>
+          <div class="cr-row two-line eye-choice">
+            <span class="cr-row-text"><label class="cr-row-label" for="eye-break">$i18n{eyeBreakLabel}</label><span class="cr-row-sub" id="eye-break-explain">$i18n{eyeBreakExplain}</span></span>
+            <select id="eye-break" aria-describedby="eye-break-explain eye-locked">
+              <option value="30">$i18n{eyeEvery30}</option>
+              <option value="45">$i18n{eyeEvery45}</option>
+              <option value="60">$i18n{eyeEvery60}</option>
+              <option value="0" id="eye-break-off">$i18n{eyeOff}</option>
+            </select>
+          </div>
+          <p class="cr-row cr-row-sub eye-locked" id="eye-locked" hidden>$i18n{eyeLocked}</p>
+          <label class="cr-row two-line switch">
+            <span class="cr-row-text"><span class="cr-row-label">$i18n{eyeTwenty}</span><span class="cr-row-sub">$i18n{eyeTwentyExplain}</span></span>
+            <input class="cr-toggle" type="checkbox" role="switch" id="eye-twenty">
+          </label>
+          <p class="cr-row cr-row-sub">$i18n{eyeLocal}</p>
+        </div>
+        <div role="status"><p class="status cr-toast popover" id="eye-saved" hidden>$i18n{eyeSaved}</p></div>
+      </section>
+
       <section class="cr-section about" aria-labelledby="about-title">
         <h2 class="cr-section-title" id="about-title">$i18n{aboutTitle}</h2>
         <div class="cr-card">

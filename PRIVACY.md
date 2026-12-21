@@ -61,6 +61,15 @@ A guardian (with the PIN) or a school can limit the time a student spends each d
 - Nothing about it is sent anywhere. Dashboards still receive only daily learning minutes per subject and the count of safety blocks; pages stopped by the time limit are not counted there.
 - When the time is up, the block page says so kindly. The guardian can add time for today with the PIN on the device. `khoj://learning` and the new tab page show the student the time left.
 
+## Eye care breaks (kept on this device)
+
+After a long stretch on screen (45 minutes by default), Khoj suggests a break and looking outside. See [ADR 0029](docs/adr/0029-eye-care.md).
+
+- Screen time is counted like learning time (a Khoj window in front and the student active), on any page. Khoj keeps, per student, today's longest stretch and the number of breaks, and the student's choices (how often, and the optional 20-20-20 reminder), in `Khoj Guardian/eye-care.json`. The guardian's default is kept with the guardian settings.
+- **"Check your eyes"**: if pages are often zoomed above 125% on several sites, on 3 of the last 14 days, `khoj://learning` suggests an eye test. Khoj keeps only which days that happened and, for today only, up to three short codes (hashes) made from site names, to count different sites. This is a health inference: **only the student sees it**, on their own page. It is never sent anywhere and never shown to a guardian, a school or a dashboard. The student can hide it.
+- Khoj never uses the camera for this.
+- Reminders are not shown during an exam, a class session or school time. Nothing about eye care is sent to a dashboard.
+
 ## Exam mode (kept on this device)
 
 A teacher can make an exam file at `khoj://exam` and start it there to keep the browser on an online test until the time is up or someone types the quit code or the guardian PIN. See [docs/exam-file.md](docs/exam-file.md).

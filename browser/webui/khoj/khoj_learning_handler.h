@@ -47,6 +47,13 @@ class LearningHandler : public content::WebUIMessageHandler {
   void HandleClearHistory(const base::ListValue& args);
   // [callbackId]
   void HandleGetSharing(const base::ListValue& args);
+  // Eye care breaks (khoj_eye_care.h), khoj://learning only:
+  // [callbackId]
+  void HandleGetEyeCare(const base::ListValue& args);
+  // [callbackId, breakMinutes (0, 30, 45 or 60), twenty (bool)]
+  void HandleSetEyeCare(const base::ListValue& args);
+  // [callbackId]: hides "Check your eyes".
+  void HandleHideEyeCheck(const base::ListValue& args);
 
   void Reply(const std::string& callback_id, base::Value reply);
   void ReplyOk(const std::string& callback_id, bool ok);

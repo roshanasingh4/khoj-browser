@@ -594,5 +594,45 @@
   "dashboardClassroom": {
     "text": "This dashboard can also set school time and class sessions for this device. During them, only the sites the school chose open, and learning sites if the school allows them. The school changes them on its dashboard; they cannot be changed here.",
     "desc": "Read-only note on khoj://guardian when the linked dashboard has class sessions and school time."
+  },
+  "eyeTitle": {
+    "text": "Eye care breaks",
+    "desc": "Heading of the eye care section on khoj://guardian."
+  },
+  "eyeExplain": {
+    "text": "After a long stretch on screen, Khoj gently reminds students to take a break and look outside. It never stops a page, and not during exams or class. Students can change it on My learning.",
+    "desc": "Explains eye care breaks to the guardian."
+  },
+  "eyeDefaultLabel": {
+    "text": "Break reminder for students",
+    "desc": "Label of the default break length."
+  },
+  "eyeEvery30": {
+    "text": "Every 30 minutes",
+    "desc": "Break length choice."
+  },
+  "eyeEvery45": {
+    "text": "Every 45 minutes",
+    "desc": "Break length choice (the default)."
+  },
+  "eyeEvery60": {
+    "text": "Every hour",
+    "desc": "Break length choice."
+  },
+  "eyeOff": {
+    "text": "Off",
+    "desc": "Break reminders off by default."
+  },
+  "eyeLock": {
+    "text": "Keep break reminders on",
+    "desc": "Toggle: students can change how often, but not turn them off."
+  },
+  "eyeLockExplain": {
+    "text": "Students can still choose how often.",
+    "desc": "Second line of the toggle."
+  },
+  "eyePrivate": {
+    "text": "Khoj does not show you how long students used the screen or anything about their eyes.",
+    "desc": "Privacy note: eye care data is only for the student."
   }
 }

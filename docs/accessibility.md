@@ -206,7 +206,12 @@ builds with a screen reader, in English and in Hindi.
     a minute the page offers "Open the site", and the screen reader reads
     the new heading when you reach it. The class line on `khoj://learning`
     is read once, as plain text.
-12. Turn on the operating system's reduce motion setting: the new tab compass
+12. On `khoj://learning`, change "Break reminder" and the 20-20-20 switch
+    in the "Eye care" section. "Saved" is announced each time and focus
+    stays on the control. With a short test length, the break reminder
+    pop-up (on Android, the message at the top of the tab) is read by the
+    screen reader, and "Remind me in 10 minutes" is reachable and named.
+13. Turn on the operating system's reduce motion setting: the new tab compass
     needle and the update spinner stay still. Zoom to 200%: nothing is cut
     off.
 

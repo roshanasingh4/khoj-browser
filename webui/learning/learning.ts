@@ -355,8 +355,64 @@ async function renderStudent() {
   }
 }
 
+// Eye care breaks (EyeCare::GetStatus(), browser/khoj/khoj_eye_care.h).
+// Only the student using Khoj sees this; "Check your eyes" is never shown
+// on any other page.
+interface EyeCare {
+  available?: boolean;
+  breakMinutes?: number;
+  twenty?: boolean;
+  locked?: boolean;
+  longestMinutes?: number;
+  breaks?: number;
+  eyeCheck?: boolean;
+}
+
+async function renderEyeCare() {
+  const eye = await sendWithPromise('getEyeCare') as EyeCare;
+  const section = $('eye');
+  section.hidden = !eye.available;
+  if (!eye.available) {
+    return;
+  }
+  $('eye-check').hidden = !eye.eyeCheck;
+  $('eye-longest').textContent = duration(eye.longestMinutes || 0);
+  $('eye-breaks').textContent =
+      new Intl.NumberFormat(document.documentElement.lang || 'en')
+          .format(eye.breaks || 0);
+  const select = $<HTMLSelectElement>('eye-break');
+  $<HTMLOptionElement>('eye-break-off').disabled = !!eye.locked;
+  $('eye-locked').hidden = !eye.locked;
+  select.value = String(eye.breakMinutes ?? 45);
+  $<HTMLInputElement>('eye-twenty').checked = !!eye.twenty;
+}
+
+async function saveEyeCare(event: Event) {
+  const result = await sendWithPromise(
+                     'setEyeCare',
+                     Number($<HTMLSelectElement>('eye-break').value),
+                     $<HTMLInputElement>('eye-twenty').checked) as Result;
+  await renderEyeCare();
+  // Keep the keyboard on the choice that was changed.
+  (event.target as HTMLElement).focus();
+  if (result.ok) {
+    reveal($('eye-saved'));
+  }
+}
+
+$('eye-break').addEventListener('change', saveEyeCare);
+$('eye-twenty').addEventListener('change', saveEyeCare);
+$('eye-check-hide').addEventListener('click', async () => {
+  await sendWithPromise('hideEyeCheck');
+  await renderEyeCare();
+  // The card is gone: keep the keyboard in the section.
+  $('eye-title').setAttribute('tabindex', '-1');
+  $('eye-title').focus();
+});
+
 renderStudent();
 renderSharing();
+renderEyeCare();
 renderTimeLimit();
 renderClassroom();
 render();

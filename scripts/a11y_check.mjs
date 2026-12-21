@@ -204,6 +204,12 @@ const STATES = {
     {name: 'school time', query: 'class=school'},
     {name: 'shared device', query: 'students=2&active=1'},
     {name: 'shared device, nobody picked', query: 'students=2'},
+    {name: 'check your eyes', query: 'eyecheck=1'},
+    {name: 'eye care kept on', query: 'eyelock=1'},
+    {name: 'eye care saved', announce: '#eye-saved', act: async p => {
+      await p.selectOption('#eye-break', '30');
+      await p.waitForSelector('#eye-saved:not([hidden])');
+    }},
     {name: 'subject changed', announce: '#saved', act: async p => {
       await p.selectOption('#sites tr:first-child select', 'not_learning');
       await p.waitForSelector('#saved:not([hidden])');

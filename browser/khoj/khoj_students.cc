@@ -22,6 +22,7 @@
 #include "chrome/browser/browser_process.h"
 #include "chrome/browser/browsing_data/chrome_browsing_data_remover_constants.h"
 #include "chrome/browser/khoj/khoj_dashboard.h"
+#include "chrome/browser/khoj/khoj_eye_care.h"
 #include "chrome/browser/khoj/khoj_guardian.h"
 #include "chrome/browser/khoj/khoj_learning.h"
 #include "chrome/browser/khoj/khoj_services.h"
@@ -702,6 +703,9 @@ bool Students::RemoveStudent(const std::string& id) {
     limit->ForgetStudent(removed.id, StudentTimeLimitFile(&removed));
   }
   ForgetStudentDashboard(removed.id);
+  if (EyeCare* eye_care = GetEyeCare()) {
+    eye_care->ForgetStudent(removed.id);
+  }
 
   Save();
   UpdateActive();

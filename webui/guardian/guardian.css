@@ -109,3 +109,7 @@ html[data-platform="android"] .choices legend { padding-inline: 16px; }
 html[data-platform="android"] .notice { margin: 0 16px 8px; }
 html[data-platform="android"] .footnote, html[data-platform="android"] .sites-status { padding-inline: 16px; }
 html[data-platform="android"] .panel > .cr-card ~ .cr-card { margin-top: 0; border-top: var(--cr-separator-line); }
+
+/* Eye care breaks: the default length. */
+.eye-row { flex-wrap: wrap; gap: 8px 16px; }
+.eye-row select { flex: none; max-width: 100%; }

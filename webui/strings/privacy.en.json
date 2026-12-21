@@ -275,6 +275,14 @@
     "text": "Only if a guardian or school sets a limit: today's total time on sites that are not learning sites, as one number, with any extra time the guardian added. It resets at midnight, is never sent to a dashboard and keeps no list of sites.",
     "desc": "What the time limit keeps on the device."
   },
+  "eyeCareName": {
+    "text": "Eye care breaks",
+    "desc": "Row title: eye care break reminders (ADR 0029)."
+  },
+  "eyeCareWhat": {
+    "text": "Today's longest time on screen and breaks taken, your break choices, and on which of the last 14 days pages were often zoomed above 125%, so My learning can suggest an eye check. To count different sites, up to three short codes made from site names are kept for today only. Only you see this. It is never sent anywhere and never shown to a guardian, a school or a dashboard.",
+    "desc": "What eye care keeps on the device. The zoom signal is a health inference, so it stays with the student."
+  },
   "examKeyName": {
     "text": "Exam key (only during an exam)",
     "desc": "Row title: the header Khoj adds to test site requests during exam mode."

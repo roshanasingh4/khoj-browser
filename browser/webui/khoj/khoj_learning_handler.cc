@@ -9,6 +9,7 @@
 #include "base/functional/bind.h"
 #include "chrome/browser/khoj/khoj_classroom.h"
 #include "chrome/browser/khoj/khoj_dashboard.h"
+#include "chrome/browser/khoj/khoj_eye_care.h"
 #include "chrome/browser/khoj/khoj_learning.h"
 #include "chrome/browser/khoj/khoj_services.h"
 #include "chrome/browser/khoj/khoj_time_limit.h"
@@ -46,6 +47,18 @@ void LearningHandler::RegisterMessages() {
   web_ui()->RegisterMessageCallback(
       "getSharing", base::BindRepeating(&LearningHandler::HandleGetSharing,
                                         base::Unretained(this)));
+  // Eye care: the student's own page only. "Check your eyes" is a health
+  // inference and is never sent to the new tab page or a guardian page.
+  web_ui()->RegisterMessageCallback(
+      "getEyeCare", base::BindRepeating(&LearningHandler::HandleGetEyeCare,
+                                        base::Unretained(this)));
+  web_ui()->RegisterMessageCallback(
+      "setEyeCare", base::BindRepeating(&LearningHandler::HandleSetEyeCare,
+                                        base::Unretained(this)));
+  web_ui()->RegisterMessageCallback(
+      "hideEyeCheck",
+      base::BindRepeating(&LearningHandler::HandleHideEyeCheck,
+                          base::Unretained(this)));
 }
 
 void LearningHandler::Reply(const std::string& callback_id,
@@ -144,6 +157,31 @@ void LearningHandler::HandleGetSharing(const base::ListValue& args) {
         handler->Reply(callback_id, base::Value(std::move(reply)));
       },
       weak_factory_.GetWeakPtr(), callback_id));
+}
+
+void LearningHandler::HandleGetEyeCare(const base::ListValue& args) {
+  EyeCare* eye_care = GetEyeCare();
+  Reply(args[0].GetString(),
+        base::Value(eye_care ? eye_care->GetStatus() : base::DictValue()));
+}
+
+void LearningHandler::HandleSetEyeCare(const base::ListValue& args) {
+  const std::string callback_id = args[0].GetString();
+  EyeCare* eye_care = GetEyeCare();
+  if (!eye_care || args.size() < 3 || !args[1].is_int() ||
+      !args[2].is_bool()) {
+    ReplyOk(callback_id, false);
+    return;
+  }
+  ReplyOk(callback_id,
+          eye_care->SetChoices(args[1].GetInt(), args[2].GetBool()));
+}
+
+void LearningHandler::HandleHideEyeCheck(const base::ListValue& args) {
+  if (EyeCare* eye_care = GetEyeCare()) {
+    eye_care->HideEyeCheck();
+  }
+  ReplyOk(args[0].GetString(), true);
 }
 
 }  // namespace khoj

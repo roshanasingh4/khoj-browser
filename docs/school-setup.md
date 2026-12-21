@@ -147,6 +147,16 @@ minutes otherwise, and keep the last answer, so school time works offline
 and a lesson ends on time. A lesson started while a browser is offline does
 not reach it. Use standard accounts so students cannot change the clock.
 
+## Eye care breaks
+
+After a long stretch on screen (45 minutes by default), Khoj gently
+suggests a break and looking outside ([ADR 0029](adr/0029-eye-care.md)). It
+never blocks a page, and it is not shown during exam mode, a class session
+or school time, so tests and lessons are not interrupted. A guardian can
+change the default length and keep reminders on at `khoj://guardian`;
+students choose their own length on `khoj://learning`. Nothing about it is
+sent to the dashboard.
+
 ## Automatic updates (Windows)
 
 By default Khoj tells students when an update is ready and they install it.

@@ -13,6 +13,7 @@
 #include "chrome/browser/khoj/khoj_classroom.h"
 #include "chrome/browser/khoj/khoj_dashboard.h"
 #include "chrome/browser/khoj/khoj_exam.h"
+#include "chrome/browser/khoj/khoj_eye_care.h"
 #include "chrome/browser/khoj/khoj_learning.h"
 #include "chrome/browser/khoj/khoj_prefs.h"
 #include "chrome/browser/khoj/khoj_safety_prefs.h"
@@ -35,6 +36,7 @@ struct Services {
   std::unique_ptr<UpdateChecker> update;
   std::unique_ptr<SafetyPrefsGuard> safety_prefs;
   std::unique_ptr<ClassroomClient> classroom;
+  std::unique_ptr<EyeCare> eye_care;
 };
 
 // Owned here between StartServices() and StopServices(). A plain pointer
@@ -57,6 +59,8 @@ void StartServices() {
       std::make_unique<DashboardClient>(g_services->learning.get());
   g_services->update = std::make_unique<UpdateChecker>();
   g_services->time_limit->Start();
+  g_services->eye_care = std::make_unique<EyeCare>();
+  g_services->eye_care->Start();
   g_services->learning->Start();
   GetSiteRules();
   GetExamMode();
@@ -77,6 +81,7 @@ void StopServices() {
   // Save unsaved learning time; the write finishes before shutdown.
   g_services->learning->Flush();
   g_services->time_limit->Flush();
+  g_services->eye_care->Flush();
   GetExamMode()->Shutdown();
   g_services->classroom.reset();
   g_services->update.reset();
@@ -85,6 +90,7 @@ void StopServices() {
   g_services->dashboard.reset();
   g_services->learning.reset();
   g_services->time_limit.reset();
+  g_services->eye_care.reset();
   delete g_services;
   g_services = nullptr;
 }
@@ -189,6 +195,10 @@ UpdateChecker* GetUpdateChecker() {
 
 ClassroomClient* GetClassroom() {
   return g_services ? g_services->classroom.get() : nullptr;
+}
+
+EyeCare* GetEyeCare() {
+  return g_services ? g_services->eye_care.get() : nullptr;
 }
 
 }  // namespace khoj

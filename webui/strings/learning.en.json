@@ -230,5 +230,85 @@
   "schoolTimeExplain": {
     "text": "Only learning sites and the sites your school chose open now. Learning time counts as usual.",
     "desc": "Under the school time line on khoj://learning."
+  },
+  "eyeTitle": {
+    "text": "Eye care",
+    "desc": "Heading of the eye care section on khoj://learning."
+  },
+  "eyeLongest": {
+    "text": "Longest time on screen today",
+    "desc": "Label: the longest stretch of use without a break today."
+  },
+  "eyeBreaks": {
+    "text": "Breaks taken today",
+    "desc": "Label: how many breaks of 5 minutes or more were taken today."
+  },
+  "eyeTip": {
+    "text": "Time in daylight is good for growing eyes. Try to spend some time outdoors every day, for example in your breaks.",
+    "desc": "Daily tip. Outdoor time is the best evidence for preventing short sight in children."
+  },
+  "eyeBreakLabel": {
+    "text": "Break reminder",
+    "desc": "Label of the break length choice."
+  },
+  "eyeBreakExplain": {
+    "text": "After this long on screen, Khoj reminds you to rest your eyes. It never stops a page. Not during exams or class.",
+    "desc": "Explains the break reminder."
+  },
+  "eyeEvery30": {
+    "text": "Every 30 minutes",
+    "desc": "Break length choice."
+  },
+  "eyeEvery45": {
+    "text": "Every 45 minutes",
+    "desc": "Break length choice (the default)."
+  },
+  "eyeEvery60": {
+    "text": "Every hour",
+    "desc": "Break length choice."
+  },
+  "eyeOff": {
+    "text": "Off",
+    "desc": "Break reminder turned off."
+  },
+  "eyeLocked": {
+    "text": "Your guardian keeps break reminders on. You can choose how often.",
+    "desc": "Shown when the guardian does not let the student turn reminders off."
+  },
+  "eyeTwenty": {
+    "text": "20-20-20 reminder",
+    "desc": "Label of the optional reminder toggle."
+  },
+  "eyeTwentyExplain": {
+    "text": "Every 20 minutes, a quiet reminder to look at something far away for 20 seconds. It can make tired eyes feel more comfortable.",
+    "desc": "Explains the 20-20-20 reminder. Comfort, not a cure."
+  },
+  "eyeLocal": {
+    "text": "All of this stays on this device. Nobody else sees it.",
+    "desc": "Privacy note of the eye care section."
+  },
+  "eyeCheckTitle": {
+    "text": "Is it hard to see the screen?",
+    "desc": "Heading of the kind card that suggests an eye test. Not alarming."
+  },
+  "eyeCheckText": {
+    "text": "You often make pages bigger. That is fine, and it may also mean your eyes would like a check. Many students need glasses, and the right glasses make reading much easier.",
+    "desc": "Card text. Kind, simple, no diagnosis."
+  },
+  "eyeCheckFree": {
+    "text": "Eye checks are often free at school through the school health programme (RBSK), and children who need glasses can often get them free. Ask your teacher, a guardian or a health centre.",
+    "desc": "Card text about free school eye screening in India."
+  },
+  "eyeCheckPrivate": {
+    "text": "Only you see this card. Khoj does not tell anyone.",
+    "desc": "Privacy line on the eye check card."
+  },
+  "eyeCheckHide": {
+    "text": "Hide this",
+    "desc": "Button that hides the card for 90 days."
+  },
+  "eyeSaved": {
+    "text": "Saved",
+    "desc": "Status after an eye care choice is saved."
   }
 }

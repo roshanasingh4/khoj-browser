@@ -12,7 +12,7 @@
 // guardian's website rules (khoj_site_rules.h), the students sharing the
 // device (khoj_students.h), the dashboard links (khoj_dashboard.h), the
 // update check (khoj_update.h), exam mode (khoj_exam.h) and class sessions
-// (khoj_classroom.h).
+// (khoj_classroom.h), and eye care breaks (khoj_eye_care.h).
 // Started by ChromeBrowserMainParts::PostBrowserStart and stopped in
 // PostMainMessageLoopRun (patches/khoj/0005). UI thread only.
 namespace khoj {
@@ -20,6 +20,7 @@ namespace khoj {
 class ClassroomClient;
 class DashboardClient;
 class ExamMode;
+class EyeCare;
 class LearningTracker;
 class SiteRules;
 class Students;
@@ -35,6 +36,7 @@ TimeLimit* GetTimeLimit();
 DashboardClient* GetDashboardClient();
 UpdateChecker* GetUpdateChecker();
 ClassroomClient* GetClassroom();
+EyeCare* GetEyeCare();
 
 // Never null: created and loading on first use, even before
 // StartServices().

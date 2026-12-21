@@ -21,6 +21,7 @@
 #include "chrome/browser/khoj/khoj_classifier.h"
 #include "chrome/browser/khoj/khoj_classroom.h"
 #include "chrome/browser/khoj/khoj_exam.h"
+#include "chrome/browser/khoj/khoj_eye_care.h"
 #include "chrome/browser/khoj/khoj_services.h"
 #include "chrome/browser/khoj/khoj_students.h"
 #include "chrome/browser/khoj/khoj_time_limit.h"
@@ -388,6 +389,11 @@ void LearningTracker::Tick() {
   // During an exam neither learning time nor the daily time limit counts
   // (khoj_exam.h).
   if (GetExamMode()->active()) {
+    // The stretch of screen time goes on, but no break reminder interrupts
+    // the exam (khoj_eye_care.h).
+    if (EyeCare* eye_care = GetEyeCare()) {
+      eye_care->OnQuietTick(kTick);
+    }
     return;
   }
 #if BUILDFLAG(IS_ANDROID)
@@ -433,6 +439,11 @@ void LearningTracker::Tick() {
       GetStudents()->ActiveLearningFile(profile->GetPath());
   if (result && file) {
     Add(*file, result->domain, result->subject, result->topic);
+  }
+  // Every measured tick, on any page, is screen time for eye care breaks
+  // (khoj_eye_care.h).
+  if (EyeCare* eye_care = GetEyeCare()) {
+    eye_care->OnTick(contents, kTick);
   }
   // A class session or school time may not allow the page on screen; it
   // then makes way for the block page (khoj_classroom.h).

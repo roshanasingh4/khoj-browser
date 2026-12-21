@@ -73,6 +73,11 @@ struct GuardianSettings {
   bool time_limit = false;
   int time_limit_weekday_minutes = 60;
   int time_limit_weekend_minutes = 60;
+  // Eye care breaks (khoj_eye_care.h): the default break length for every
+  // student (0 off, 30, 45 or 60 minutes), and whether students may turn
+  // reminders off. Not a Chromium policy: read by the eye care service.
+  int eye_break_minutes = 45;
+  bool eye_break_locked = false;
 };
 
 // True for a Chrome Web Store extension id: 32 letters from a to p.

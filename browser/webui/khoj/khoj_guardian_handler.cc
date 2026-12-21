@@ -18,6 +18,7 @@
 #include "build/build_config.h"
 #include "chrome/browser/browser_process.h"
 #include "chrome/browser/khoj/khoj_dashboard.h"
+#include "chrome/browser/khoj/khoj_eye_care.h"
 #include "chrome/browser/khoj/khoj_services.h"
 #include "chrome/browser/khoj/khoj_site_rules.h"
 #include "chrome/browser/khoj/khoj_students.h"
@@ -68,10 +69,14 @@ bool HasOrganisationPolicies(bool guardian_active) {
 }
 
 // The daily time limit is a guardian setting, read by the time limit
-// service; it applies only while a PIN is set.
+// service; it applies only while a PIN is set. So is the default for eye
+// care breaks (khoj_eye_care.h).
 void ReloadTimeLimit() {
   if (TimeLimit* limit = GetTimeLimit()) {
     limit->Reload();
+  }
+  if (EyeCare* eye_care = GetEyeCare()) {
+    eye_care->Reload();
   }
 }
 

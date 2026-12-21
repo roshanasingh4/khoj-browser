@@ -86,7 +86,7 @@ Users see them as `khoj://` addresses; internally they are still `chrome://`
 | `khoj://privacy` | What is on, what is sent, who manages the browser | `GuardianHandler` (only `getManagement` and `getDashboard`) |
 | `khoj://guardian` | Guardian PIN, locks, extension mode, blocked and allowed websites, dashboard link | `GuardianHandler` |
 | `khoj://blocked` | Why a site is blocked; go back, new tab, ask the guardian; for the daily time limit, the guardian adds time with the PIN | `BlockedHandler` (opened by the safety throttle and the time limit; patch 0013 registers it) |
-| `khoj://learning` | "My learning": the student's own learning time | `LearningHandler` |
+| `khoj://learning` | "My learning": the student's own learning time, and eye care breaks with the "Check your eyes" suggestion | `LearningHandler` (the eye care messages only here) |
 | `khoj://update` | Update check, download and (Windows, opt-in) automatic install | `UpdateHandler` |
 | `khoj://report` | "Report a problem": a plain-text report the user copies, saves or opens on GitHub | `ReportHandler` |
 | `khoj://exam` | Exam mode: make an exam file, start one, the running exam's clock, end with the quit code or guardian PIN, the finish screen, and "This site is not part of the exam" | `ExamHandler` (not in private windows) |
@@ -262,6 +262,18 @@ it (flushing data first) at shutdown. It owns these services:
   `khoj_time_limit.*`), which also shows the 5-minute heads-up as a
   Chromium pop-up on computers.
   Neither counts while an exam runs (`ExamMode`, see Safety).
+- **`EyeCare`** (`khoj_eye_care.*`, [ADR 0029](docs/adr/0029-eye-care.md)):
+  the same ticks, on any page, measure the stretch of screen time since the
+  last break (5 minutes without a tick). After the student's chosen length
+  (45 minutes by default; the guardian's default and lock are stored with
+  the guardian settings) it shows a quiet break reminder: a transient
+  Chromium pop-up on computers, a Chromium message on Android (patch 0023
+  adds its `MessageIdentifier`). An optional 20-20-20 reminder comes every
+  20 minutes. Nothing is shown during an exam, a class session or school
+  time. It also notes days when pages are zoomed above 125%
+  (`content::HostZoomMap`) on several sites, to show "Check your eyes" on
+  `khoj://learning` only. Kept in `<user data dir>/Khoj Guardian/
+  eye-care.json`, per learner; never sent.
 - **Classifier** (`khoj_classifier.*`): matches the site and the page title
   against the NCERT taxonomy (`browser/khoj/ncert_taxonomy.json`) on the
   device ([ADR 0012](docs/adr/0012-on-device-ncert-classification.md)).
@@ -362,6 +374,12 @@ sessions and set school time for their groups there. See
        |   asks with the device token only; classroom.json (last answer)
        v
  khoj://blocked?reason=class (no PIN; ends with the lesson)
+
+ EyeCare <-- same ticks, any page; page zoom of the tab on screen
+       |   eye-care.json: choices, today's longest stretch and breaks,
+       |   zoomed days (this device only, never sent)
+       v
+ Break reminder pop-up or message; "Check your eyes" on khoj://learning only
 
  ExamMode <-- exam file chosen on khoj://exam
        |   exam.json + managed/zz-exam.json (this device only, deleted at the end)

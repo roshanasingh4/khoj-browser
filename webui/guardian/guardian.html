@@ -203,6 +203,28 @@
         <p class="status cr-toast popover" id="time-limit-saved" role="status" hidden>$i18n{saved}</p>
       </section>
 
+      <!-- Unlocked: the default for eye care breaks (khoj_eye_care.h). -->
+      <section class="cr-section panel" id="eye-care" hidden aria-labelledby="eye-care-title">
+        <h2 class="cr-section-title" id="eye-care-title">$i18n{eyeTitle}</h2>
+        <div class="cr-card">
+          <p class="cr-row cr-row-sub">$i18n{eyeExplain}</p>
+          <div class="cr-row eye-row">
+            <label class="cr-row-text" for="eye-break">$i18n{eyeDefaultLabel}</label>
+            <select id="eye-break">
+              <option value="30">$i18n{eyeEvery30}</option>
+              <option value="45">$i18n{eyeEvery45}</option>
+              <option value="60">$i18n{eyeEvery60}</option>
+              <option value="0">$i18n{eyeOff}</option>
+            </select>
+          </div>
+          <label class="cr-row two-line switch">
+            <span class="cr-row-text switch-text"><strong class="cr-row-label">$i18n{eyeLock}</strong><span class="cr-row-sub">$i18n{eyeLockExplain}</span></span>
+            <input class="cr-toggle" type="checkbox" role="switch" id="eye-lock">
+          </label>
+          <p class="cr-row cr-row-sub">$i18n{eyePrivate}</p>
+        </div>
+      </section>
+
       <!-- Once a PIN is set: students sharing this device (khoj://students). -->
       <section class="cr-section panel" id="students" hidden aria-labelledby="students-title">
         <h2 class="cr-section-title" id="students-title">$i18n{studentsTitle}</h2>

@@ -183,6 +183,10 @@ base::DictValue SettingsToDict(const GuardianSettings& settings) {
   time_limit.Set("weekdayMinutes", settings.time_limit_weekday_minutes);
   time_limit.Set("weekendMinutes", settings.time_limit_weekend_minutes);
   dict.Set("timeLimit", std::move(time_limit));
+  base::DictValue eye_care;
+  eye_care.Set("breakMinutes", settings.eye_break_minutes);
+  eye_care.Set("locked", settings.eye_break_locked);
+  dict.Set("eyeCare", std::move(eye_care));
   return dict;
 }
 
@@ -213,6 +217,15 @@ GuardianSettings SettingsFromDict(const base::DictValue& dict) {
         minutes("weekdayMinutes", settings.time_limit_weekday_minutes);
     settings.time_limit_weekend_minutes =
         minutes("weekendMinutes", settings.time_limit_weekday_minutes);
+  }
+  if (const base::DictValue* eye_care = dict.FindDict("eyeCare")) {
+    const int minutes = eye_care->FindInt("breakMinutes")
+                            .value_or(settings.eye_break_minutes);
+    if (minutes == 0 || minutes == 30 || minutes == 45 || minutes == 60) {
+      settings.eye_break_minutes = minutes;
+    }
+    settings.eye_break_locked =
+        eye_care->FindBool("locked").value_or(settings.eye_break_locked);
   }
   if (const base::ListValue* approved = dict.FindList("approvedExtensions")) {
     for (const base::Value& id : *approved) {

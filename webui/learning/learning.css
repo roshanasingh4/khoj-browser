@@ -147,3 +147,32 @@ html[data-platform="android"] .topics li { padding-inline: 16px; }
 .student-avatar[data-colour="none"] { display: none; }
 .student-switch { flex: none; }
 html[data-platform="android"] .student-bar { margin-inline: 16px; }
+
+/* Eye care breaks. */
+.eye-stats .stat-value { font-size: 20px; }
+.eye-tip { gap: 12px; align-items: flex-start; color: var(--cr-primary-text-color); }
+.eye-tip::before {
+  content: "";
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin-top: 1px;
+  background-color: var(--cr-primary);
+  /* A small sun. */
+  -webkit-mask: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10zm0 8a3 3 0 1 1 0-6 3 3 0 0 1 0 6zM11 1h2v3h-2zm0 19h2v3h-2zM1 11h3v2H1zm19 0h3v2h-3zM4.22 5.64l1.42-1.42 2.12 2.12-1.42 1.42zm12.02 12.02 1.42-1.42 2.12 2.12-1.42 1.42zM4.22 18.36l2.12-2.12 1.42 1.42-2.12 2.12zM16.24 6.34l2.12-2.12 1.42 1.42-2.12 2.12z'/></svg>") center / contain no-repeat;
+  mask: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10zm0 8a3 3 0 1 1 0-6 3 3 0 0 1 0 6zM11 1h2v3h-2zm0 19h2v3h-2zM1 11h3v2H1zm19 0h3v2h-3zM4.22 5.64l1.42-1.42 2.12 2.12-1.42 1.42zm12.02 12.02 1.42-1.42 2.12 2.12-1.42 1.42zM4.22 18.36l2.12-2.12 1.42 1.42-2.12 2.12zM16.24 6.34l2.12-2.12 1.42 1.42-2.12 2.12z'/></svg>") center / contain no-repeat;
+}
+.eye-choice { flex-wrap: wrap; gap: 8px 16px; }
+.eye-choice .cr-row-text { flex: 1 1 16rem; }
+.eye-choice select { flex: none; max-width: 100%; }
+.eye-check { margin-bottom: 16px; border-inline-start: 4px solid var(--cr-primary); }
+.eye-check .cr-block { display: grid; gap: 8px; }
+.eye-check-title { font-size: 15px; font-weight: 500; color: var(--cr-primary-text-color); }
+.eye-check p { max-width: 70ch; color: var(--cr-primary-text-color); }
+.eye-check .eye-check-private { color: var(--cr-secondary-text-color); }
+@media (max-width: 560px) { .eye-stats { grid-template-columns: 1fr; } }
+#eye-title:focus { outline: none; }
+html[data-platform="android"] .eye-check { margin-inline: 0; }
+@media (forced-colors: active) {
+  .eye-tip::before { background-color: CanvasText; forced-color-adjust: none; }
+}

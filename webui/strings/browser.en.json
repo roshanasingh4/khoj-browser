@@ -62,5 +62,29 @@
   "aboutVersion": {
     "text": "Khoj $1 (based on Chromium $2)",
     "desc": "Version line on the About Khoj settings page. $1 is Khoj's version, such as 0.1.1; $2 is the Chromium version, such as 159.0.8154.113."
+  },
+  "eyeBreakTitle": {
+    "text": "Time for a break",
+    "desc": "Title of the small, quiet reminder shown after a long stretch of screen time (eye care, ADR 0029). Gentle, never alarming."
+  },
+  "eyeBreakText": {
+    "text": "Look out of a window or step outside for a few minutes.",
+    "desc": "Text of the break reminder. Daylight and looking far away are what help."
+  },
+  "eyeBreakSnooze": {
+    "text": "Remind me in 10 minutes",
+    "desc": "Button on the break reminder. Offered once per stretch."
+  },
+  "eyeBreakOk": {
+    "text": "OK",
+    "desc": "Button that closes the break reminder on Android when snoozing is not offered."
+  },
+  "eyeTwentyTitle": {
+    "text": "Rest your eyes",
+    "desc": "Title of the optional 20-20-20 reminder, every 20 minutes of screen time."
+  },
+  "eyeTwentyText": {
+    "text": "Look at something far away for 20 seconds.",
+    "desc": "Text of the 20-20-20 reminder. Framed as comfort."
   }
 }
