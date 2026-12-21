@@ -1,0 +1,122 @@
+/* Copyright (c) 2026 The Khoj Authors. Use of this source code is governed by a BSD-style license. */
+/* khoj://reading: a preview, then Settings cards of radios and toggles. */
+
+.student-bar, .guardian-bar, .nobody { margin-bottom: 16px; }
+.student-bar .cr-row { flex-wrap: wrap; }
+.student-avatar {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: #1446a0;
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 500;
+}
+.student-avatar[data-colour="green"] { background: #0b7a4b; }
+.student-avatar[data-colour="red"] { background: #b42318; }
+.student-avatar[data-colour="purple"] { background: #8e24aa; }
+.student-avatar[data-colour="orange"] { background: #c2410c; }
+.student-avatar[data-colour="teal"] { background: #00796b; }
+.student-avatar[data-colour="pink"] { background: #ad1457; }
+.student-avatar[data-colour="brown"] { background: #5d4037; }
+.student-avatar[data-colour="none"] { display: none; }
+.student-switch { flex: none; }
+.student-bar .cr-row-text { flex: 1 1 12rem; }
+.guardian-field { width: 100%; max-width: 320px; }
+.guardian-field select { width: 100%; }
+.nobody h2 { margin: 0 0 4px; font-size: 16px; font-weight: 500; }
+.nobody p { margin: 0 0 16px; color: var(--cr-secondary-text-color); }
+
+.switch-text { gap: 2px; }
+.switch-text strong { font-weight: 400; }
+.switch .cr-toggle { margin-inline-start: auto; }
+
+.choices { min-width: 0; margin: 0; padding: 0 0 4px; border: 0; }
+.choices legend {
+  display: grid;
+  gap: 2px;
+  width: 100%;
+  padding: 14px var(--cr-section-padding) 6px;
+}
+.choices legend strong { font-weight: 500; }
+.choices .cr-radio-row { border-top: 0; padding-block: 10px; }
+
+/* Colour tints: a row of swatches with their names. */
+.tints {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  padding: 8px var(--cr-section-padding) 16px;
+}
+.tint-choice { display: inline-flex; align-items: center; gap: 10px; cursor: pointer; }
+.swatch {
+  width: 24px;
+  height: 24px;
+  border: 1px solid var(--cr-outline-color);
+  border-radius: 50%;
+  background: var(--cr-card-background-color);
+}
+.swatch[data-tint="none"] {
+  background: linear-gradient(135deg, transparent calc(50% - 1px), var(--cr-secondary-text-color) calc(50% - 1px) calc(50% + 1px), transparent calc(50% + 1px)), var(--cr-card-background-color);
+}
+.swatch[data-tint="cream"] { background: #fdf0d5; }
+.swatch[data-tint="blue"] { background: #dcebfa; }
+.swatch[data-tint="green"] { background: #dff2e1; }
+.swatch[data-tint="yellow"] { background: #fff8c5; }
+
+/* The preview: sample text drawn with the chosen settings, as the page
+   script draws web pages (webui/reading/reading_page_script.js). It always
+   uses a white page, like most websites. */
+.preview {
+  position: relative;
+  overflow: hidden;
+  padding: 16px var(--cr-section-padding);
+  border-start-start-radius: inherit;
+  border-start-end-radius: inherit;
+  background: #ffffff;
+  color: #1f1f1f;
+  font-size: 16px;
+  line-height: 1.4;
+  zoom: var(--preview-zoom, 1);
+}
+.preview p { margin: 0 0 12px; max-width: 60ch; }
+.preview p:last-of-type { margin-bottom: 0; }
+.preview[data-spacing="more"] p:lang(en) { line-height: 1.5; letter-spacing: 0.05em; word-spacing: 0.1em; margin-bottom: 1.5em; }
+.preview[data-spacing="most"] p:lang(en) { line-height: 1.8; letter-spacing: 0.12em; word-spacing: 0.16em; margin-bottom: 2em; }
+.preview[data-spacing="more"] p:lang(hi) { line-height: 1.8; word-spacing: 0.15em; }
+.preview[data-spacing="most"] p:lang(hi) { line-height: 2; word-spacing: 0.25em; }
+/* On web pages the tint is adjusted so the contrast filter keeps it; here
+   the filter covers the text only, which looks the same. */
+.preview[data-contrast] p { filter: contrast(1.35); }
+/* On a white page the tint layer looks the same as a tinted background. */
+.preview[data-tint="cream"] { background: #fdf0d5; }
+.preview[data-tint="blue"] { background: #dcebfa; }
+.preview[data-tint="green"] { background: #dff2e1; }
+.preview[data-tint="yellow"] { background: #fff8c5; }
+.preview-ruler { position: absolute; inset: 0; pointer-events: none; }
+.preview-ruler[hidden] { display: none; }
+.preview-shade { position: absolute; left: 0; right: 0; background: rgba(0, 0, 0, 0.38); }
+.preview-shade.above { top: 0; height: var(--band-top, 0); border-bottom: 2px solid #3d6fd1; }
+.preview-shade.below { bottom: 0; top: var(--band-bottom, 100%); border-top: 2px solid #3d6fd1; }
+
+.reset-row { flex-wrap: wrap; }
+.reset-row .error { margin: 0; }
+
+.notes > li::before { --bullet: var(--cr-icon-lock); }
+
+html[data-platform="android"] .desktop-only,
+html:not([data-platform="android"]) .android-only { display: none; }
+html[data-platform="android"] :is(.student-bar, .guardian-bar, .nobody) { margin-inline: 16px; }
+html[data-platform="android"] .choices legend { padding-inline: 16px; }
+html[data-platform="android"] .tints { padding-inline: 16px; }
+@media (max-width: 600px) {
+  .choices legend, .tints, .preview { padding-inline: 16px; }
+}
+
+@media (forced-colors: active) {
+  .preview { forced-color-adjust: none; }
+  .swatch { forced-color-adjust: none; border-color: CanvasText; }
+}

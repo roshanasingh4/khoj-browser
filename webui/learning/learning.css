@@ -3,6 +3,8 @@
 
 .heading-row { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 0 16px; }
 .heading-text { flex: 1 1 20rem; min-width: 0; }
+.reading-link { margin: -8px 0 16px; }
+.reading-link a { color: var(--cr-link-color); }
 .heading-row .range { margin-bottom: 16px; }
 
 /* 7 or 30 days: a pair of buttons, the chosen one filled, as the chips in

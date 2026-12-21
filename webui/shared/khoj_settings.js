@@ -3,8 +3,21 @@
 // found in the LICENSE file.
 
 // The frame shared by Khoj's settings pages (khoj_settings.css): the menu
-// drawer in narrow windows, as cr-drawer in chrome://settings. Plain
-// JavaScript, so gen_webui.py serves it as it is from webui/shared/.
+// drawer in narrow windows, as cr-drawer in chrome://settings, and the
+// student's reading settings (khoj://reading). Plain JavaScript, so
+// gen_webui.py serves it as it is from webui/shared/.
+
+import {loadTimeData} from 'chrome://resources/js/load_time_data.js';
+
+// Text spacing and the focus outline chosen at khoj://reading, as classes
+// on the root element (khoj_reading.h: ReadingPageClasses()).
+if (loadTimeData.valueExists('readingClasses')) {
+  for (const name of loadTimeData.getString('readingClasses').split(' ')) {
+    if (/^khoj-[a-z-]+$/.test(name)) {
+      document.documentElement.classList.add(name);
+    }
+  }
+}
 
 const button = document.getElementById('khoj-menu-button');
 const menu = document.getElementById('khoj-menu');
@@ -61,7 +74,7 @@ if (button && menu) {
 // the preview's copies, keeping the language and platform.
 if (location.protocol !== 'chrome:') {
   const pages = ['privacy', 'guardian', 'learning', 'update', 'report', 'welcome',
-                 'blocked', 'newtab', 'exam', 'students'];
+                 'blocked', 'newtab', 'exam', 'students', 'reading'];
   const params = new URLSearchParams(location.search);
   const keep = new URLSearchParams();
   for (const name of ['lang', 'platform']) {

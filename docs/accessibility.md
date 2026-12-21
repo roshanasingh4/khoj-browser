@@ -148,6 +148,10 @@ After the redesign the audit is clean: 81 page states, no findings. Text
 on the new tab photos meets WCAG AA on every bundled photo, with at least
 1.4 times the contrast needed at 1280 pixels and 1.1 times at 360 pixels.
 
+`khoj://reading` (0.3) is clean in its five states. Its preview's reading
+ruler dims the sample text on purpose, so the audit checks that text with
+the ruler's shades hidden.
+
 ### The Settings look (0.1.1)
 
 In 0.1.1 every page except the new tab moved to a frame like Chromium's
@@ -206,7 +210,14 @@ builds with a screen reader, in English and in Hindi.
     a minute the page offers "Open the site", and the screen reader reads
     the new heading when you reach it. The class line on `khoj://learning`
     is read once, as plain text.
-12. Turn on the operating system's reduce motion setting: the new tab compass
+12. On `khoj://reading`, turn on every setting, then open an English page and
+    a Hindi page (for example a Wikipedia article in each). The spacing
+    grows, Hindi letters stay joined, the tint and ruler appear, and links
+    and buttons still work under the ruler. Press Alt+Shift+R on desktop to
+    turn the ruler off and on, and Tab through the page to see the yellow
+    and black focus outline. Pick another student: their own settings
+    apply at once. Start an exam: the settings stay on.
+13. Turn on the operating system's reduce motion setting: the new tab compass
     needle and the update spinner stay still. Zoom to 200%: nothing is cut
     off.
 

@@ -24,6 +24,7 @@
 #include "chrome/browser/khoj/khoj_dashboard.h"
 #include "chrome/browser/khoj/khoj_guardian.h"
 #include "chrome/browser/khoj/khoj_learning.h"
+#include "chrome/browser/khoj/khoj_reading.h"
 #include "chrome/browser/khoj/khoj_services.h"
 #include "chrome/browser/khoj/khoj_time_limit.h"
 #include "chrome/browser/profiles/profile.h"
@@ -702,6 +703,8 @@ bool Students::RemoveStudent(const std::string& id) {
     limit->ForgetStudent(removed.id, StudentTimeLimitFile(&removed));
   }
   ForgetStudentDashboard(removed.id);
+  // Reading settings can reveal a disability: they go with the student.
+  GetReading()->Forget(ReadingKey(removed.id, removed.legacy));
 
   Save();
   UpdateActive();
@@ -747,6 +750,8 @@ void Students::NotifyChanged() {
     limit->OnStudentsChanged();
   }
   SyncStudentDashboards();
+  // The new learner's reading settings (khoj_reading.h).
+  GetReading()->OnStudentsChanged();
 }
 
 void Students::TryOpenPicker() {

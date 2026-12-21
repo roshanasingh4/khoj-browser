@@ -18,6 +18,7 @@
 #include "base/task/single_thread_task_runner.h"
 #include "base/strings/string_util.h"
 #include "base/strings/utf_string_conversions.h"
+#include "chrome/browser/khoj/khoj_reading.h"
 #include "chrome/browser/khoj/khoj_services.h"
 #include "chrome/browser/khoj/khoj_strings.h"
 #include "chrome/browser/khoj/khoj_students.h"
@@ -60,6 +61,7 @@ enum Command {
   kGuardian,
   kPrivacy,
   kSwitchStudent,
+  kReading,
 };
 
 GURL CommandUrl(int command_id) {
@@ -72,6 +74,8 @@ GURL CommandUrl(int command_id) {
       return GURL("chrome://privacy/");
     case kSwitchStudent:
       return GURL(kStudentsURL);
+    case kReading:
+      return GURL(kReadingURL);
   }
   return GURL();
 }
@@ -107,6 +111,7 @@ class ToolbarMenu : public ui::SimpleMenuModel::Delegate {
       model_.AddSeparator(ui::NORMAL_SEPARATOR);
     }
     model_.AddItem(kLearning, Text(strings, "menuLearning"));
+    model_.AddItem(kReading, Text(strings, "menuReading"));
     model_.AddItem(kGuardian, Text(strings, "menuGuardian"));
     model_.AddItem(kPrivacy, Text(strings, "menuPrivacy"));
   }

@@ -61,6 +61,8 @@ async function strings(page, lang, params = new URLSearchParams()) {
   out.host = 'example-blocked-site.com';
   out.updateVersion = params.get('update') || '';
   out.platform = params.get('platform') === 'android' ? 'android' : 'desktop';
+  // khoj://reading's classes on the settings pages, e.g. ?reading=khoj-spacing-most
+  out.readingClasses = params.get('reading') || '';
   out.autoInstallSupported = out.platform === 'android' ? 'false' : 'true';
   if (out.platform === 'android') {
     // As in khoj_ui.cc: "<key>Android" replaces "<key>" on Android.

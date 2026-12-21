@@ -1,9 +1,9 @@
 Subject: Khoj new tab page and built-in pages
 Purpose: Register Khoj's built-in pages (new tab, khoj://privacy,
   khoj://guardian, khoj://learning, khoj://update, khoj://welcome,
-  khoj://report, khoj://exam, khoj://students) on every platform, and open
-  the Khoj page for every new tab on desktop, whatever the default search
-  engine.
+  khoj://report, khoj://exam, khoj://students, khoj://reading) on every
+  platform, and open the Khoj page for every new tab on desktop, whatever
+  the default search engine.
   - search.cc: desktop NewTabURLDetails::ForProfile returns
     chrome://khoj-new-tab/ (shown with an empty address bar, like the
     stock NTP, because IsInstantNTPURL matches it). Incognito and Guest
@@ -90,7 +90,7 @@ index c56b156..320411b 100644
      "//chrome/browser/ui/webui/location_internals",
      "//chrome/browser/ui/webui/management",
 diff --git a/chrome/browser/ui/webui/chrome_web_ui_configs.cc b/chrome/browser/ui/webui/chrome_web_ui_configs.cc
-index 4503ab6..ce843a5 100644
+index 4503ab6..733a677 100644
 --- a/chrome/browser/ui/webui/chrome_web_ui_configs.cc
 +++ b/chrome/browser/ui/webui/chrome_web_ui_configs.cc
 @@ -36,6 +36,7 @@
@@ -101,7 +101,7 @@ index 4503ab6..ce843a5 100644
  #include "chrome/browser/ui/webui/local_state/local_state_ui.h"
  #include "chrome/browser/ui/webui/location_internals/location_internals_ui.h"
  #include "chrome/browser/ui/webui/management/management_ui.h"
-@@ -336,6 +337,16 @@ void RegisterChromeWebUIConfigs() {
+@@ -336,6 +337,17 @@ void RegisterChromeWebUIConfigs() {
    map.AddWebUIConfig(std::make_unique<VersionUIConfig>());
    map.AddWebUIConfig(std::make_unique<WebRtcLogsUIConfig>());
    map.AddWebUIConfig(std::make_unique<RegionalCapabilitiesInternalsUIConfig>());
@@ -115,6 +115,7 @@ index 4503ab6..ce843a5 100644
 +  map.AddWebUIConfig(std::make_unique<khoj::KhojReportUIConfig>());
 +  map.AddWebUIConfig(std::make_unique<khoj::KhojExamUIConfig>());
 +  map.AddWebUIConfig(std::make_unique<khoj::KhojStudentsUIConfig>());
++  map.AddWebUIConfig(std::make_unique<khoj::KhojReadingUIConfig>());
  #if BUILDFLAG(ENABLE_WEBUI_NTP)
    map.AddWebUIConfig(std::make_unique<NewTabPageUIConfig>());
    map.AddWebUIConfig(std::make_unique<NewTabPageThirdPartyUIConfig>());

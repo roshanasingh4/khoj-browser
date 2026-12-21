@@ -52,6 +52,12 @@ explain how to open it.
 | Exam mode | `khoj://exam`: a teacher makes an exam file with the test's sites, time and a quit code; starting it keeps the whole browser on the test, fullscreen on computers, counts leaving, and test sites can check an exam key header ([ADR 0025](docs/adr/0025-exam-mode.md), [docs/exam-file.md](docs/exam-file.md)) | Written, needs a build |
 | Class sessions and school time | On the dashboard a teacher starts a lesson for a group (title, sites, until when) or sets weekly school time; linked browsers then open only the lesson's sites, or learning sites and the school's sites, offline too, and show "Class: Fractions until 11:40" ([ADR 0026](docs/adr/0026-classroom-sessions.md)) | Written, needs a build |
 
+## Build 4
+
+| Feature | What | Status |
+|---|---|---|
+| Reading and accessibility | `khoj://reading`: each student's own text spacing (Hindi-aware), text size, colour tint, contrast, reading ruler and focus outline on every website, also in exams and classes; links to NCERT books in Indian Sign Language and Sugamya Pustakalaya ([ADR 0028](docs/adr/0028-reading-and-accessibility.md)) | Written, needs a build |
+
 ## Later
 
 Roughly in this order. Each item gets a decision record before it starts.

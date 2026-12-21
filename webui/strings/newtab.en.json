@@ -67,6 +67,10 @@
     "text": "My learning",
     "desc": "Footer link to khoj://learning."
   },
+  "readingLink": {
+    "text": "Reading settings",
+    "desc": "Link in the Customise panel to khoj://reading (text spacing, text size, tint, reading ruler)."
+  },
   "updateAvailable": {
     "text": "Khoj $1 is available. Update now",
     "desc": "Notice when an update is available. $1 is the version."

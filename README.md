@@ -18,6 +18,7 @@ Students learn across Wikipedia, YouTube, Khan Academy, NCERT and countless othe
 - **Meaningful**: Khoj recognises on the device which NCERT subject and topic a student is studying and shows them their own learning time at `khoj://learning`, which they can see and correct. Quizzes and mastery tracking come later.
 - **Made for students**: on computers, Khoj opens with a welcome page in Hindi or English, a new tab page with today's learning time and NCERT books by class, and a Khoj button in the toolbar for "My learning", guardian settings and privacy.
 - **Shared family devices**: brothers and sisters on one phone or computer each pick their name at "Who is using Khoj?" and get their own learning record, time limit and dashboard link.
+- **Easier to read**: each student picks their own text spacing, text size, colour tint, contrast, reading ruler and focus outline at `khoj://reading`, for every website, also during exams. Hindi keeps its letters joined. The settings stay on the device ([ADR 0028](docs/adr/0028-reading-and-accessibility.md)).
 - **Light**: designed to run on inexpensive 4 GB RAM school computers.
 
 ## Principles

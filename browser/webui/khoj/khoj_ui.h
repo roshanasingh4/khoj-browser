@@ -140,6 +140,17 @@ class KhojStudentsUIConfig : public content::WebUIConfig {
       const GURL& url) override;
 };
 
+// chrome://reading, shown as khoj://reading: the student's reading and
+// accessibility settings (chrome/browser/khoj/khoj_reading.h).
+class KhojReadingUIConfig : public content::WebUIConfig {
+ public:
+  KhojReadingUIConfig();
+  bool IsWebUIEnabled(content::BrowserContext* browser_context) override;
+  std::unique_ptr<content::WebUIController> CreateWebUIController(
+      content::WebUI* web_ui,
+      const GURL& url) override;
+};
+
 }  // namespace khoj
 
 #endif  // CHROME_BROWSER_UI_WEBUI_KHOJ_KHOJ_UI_H_

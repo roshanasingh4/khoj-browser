@@ -11,6 +11,10 @@
     "text": "Learning time",
     "desc": "Menu item that opens khoj://learning."
   },
+  "menuReading": {
+    "text": "Reading settings",
+    "desc": "Khoj toolbar menu item that opens khoj://reading: text spacing, text size, colour tint, reading ruler and focus ring for the student using Khoj."
+  },
   "menuGuardian": {
     "text": "Guardian settings",
     "desc": "Menu item that opens khoj://guardian."
