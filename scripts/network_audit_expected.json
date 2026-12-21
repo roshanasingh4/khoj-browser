@@ -1,0 +1,96 @@
+{
+  "comment": [
+    "Hosts a fresh Khoj may contact during scripts/network_audit.mjs (docs/adr/0031).",
+    "Each rule names one host ('host') or a domain and everything under it ('suffix').",
+    "'paths', when given, are the only address paths allowed on that host.",
+    "'who' is khoj (Khoj's own feature), chromium (Chromium, kept on purpose) or test (the audit's own test page).",
+    "'status' review means Khoj plans to remove it; the audit lists it but does not fail.",
+    "A new host needs a row in PRIVACY.md and khoj://privacy first (AGENTS.md, privacy rules)."
+  ],
+  "hosts": [
+    {
+      "host": "family.cloudflare-dns.com",
+      "who": "khoj",
+      "why": "Family filter: encrypted DNS (DNS over HTTPS) through Cloudflare for Families. Receives the names of sites, not addresses or contents.",
+      "privacy": "PRIVACY.md, What the current browser sends: Family filter"
+    },
+    {
+      "host": "safebrowsing.googleapis.com",
+      "who": "khoj",
+      "why": "Google Safe Browsing: downloads lists of unsafe sites with Khoj's own key, and sends a short hash prefix only when an address matches.",
+      "privacy": "PRIVACY.md, What the current browser sends: Google Safe Browsing"
+    },
+    {
+      "host": "github.com",
+      "who": "khoj",
+      "why": "Khoj update check: the signed update.json and update.json.sig of the newest release.",
+      "privacy": "PRIVACY.md, What the current browser sends: Khoj update check",
+      "paths": ["/roshanasingh4/khoj-browser/releases/"]
+    },
+    {
+      "host": "release-assets.githubusercontent.com",
+      "who": "khoj",
+      "why": "Khoj update check: GitHub serves release files from here (github.com redirects to it).",
+      "privacy": "PRIVACY.md, What the current browser sends: Khoj update check"
+    },
+    {
+      "host": "objects.githubusercontent.com",
+      "who": "khoj",
+      "why": "Khoj update check: GitHub's older address for release files (github.com may redirect to it).",
+      "privacy": "PRIVACY.md, What the current browser sends: Khoj update check"
+    },
+    {
+      "host": "update.googleapis.com",
+      "who": "chromium",
+      "why": "Chromium component updates: asks which versions of Chromium's security components (certificate revocation lists, safety and filter lists) are current.",
+      "privacy": "PRIVACY.md, What the current browser sends: Chromium component updates",
+      "paths": ["/service/update2/"]
+    },
+    {
+      "host": "dl.google.com",
+      "who": "chromium",
+      "why": "Chromium component updates: downloads of the components that update.googleapis.com names.",
+      "privacy": "PRIVACY.md, What the current browser sends: Chromium component updates"
+    },
+    {
+      "host": "www.google.com",
+      "who": "chromium",
+      "why": "Chromium component updates: a download mirror for component updates (only addresses under /dl/).",
+      "privacy": "PRIVACY.md, What the current browser sends: Chromium component updates",
+      "paths": ["/dl/"]
+    },
+    {
+      "host": "redirector.gvt1.com",
+      "who": "chromium",
+      "why": "Chromium component updates and the spelling dictionary for the browser's language (/edgedl/chrome/dict/), downloaded once.",
+      "privacy": "PRIVACY.md, What the current browser sends: Chromium component updates; Spelling dictionary"
+    },
+    {
+      "suffix": "gvt1.com",
+      "who": "chromium",
+      "why": "Chromium component updates: Google's download servers for component updates (edgedl.me.gvt1.com and similar).",
+      "privacy": "PRIVACY.md, What the current browser sends: Chromium component updates"
+    },
+    {
+      "host": "clients2.google.com",
+      "who": "chromium",
+      "why": "Secure time check: asks Google for the current time so certificate dates are checked against the right clock. Sends nothing about you.",
+      "privacy": "PRIVACY.md, What the current browser sends: Secure time check",
+      "paths": ["/time/"]
+    },
+    {
+      "host": "accounts.google.com",
+      "who": "chromium",
+      "status": "review",
+      "why": "Chromium asks Google which Google accounts are signed in on the web (ListAccounts). Khoj has no browser sign-in and plans to remove this.",
+      "privacy": "PRIVACY.md, What the current browser sends: Google account check",
+      "paths": ["/ListAccounts"]
+    },
+    {
+      "host": "example.com",
+      "who": "test",
+      "why": "The plain web page the audit opens, to show that visiting a site adds no other hosts.",
+      "privacy": "docs/network-audit.md"
+    }
+  ]
+}

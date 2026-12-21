@@ -326,5 +326,25 @@
   "classroomControl": {
     "text": "Dashboard link in Guardian controls",
     "desc": "Link to khoj://guardian, where the guardian can unlink the school dashboard."
+  },
+  "chromiumChecksName": {
+    "text": "Other Chromium checks",
+    "desc": "Row title: small connections Chromium makes by itself (time check, spelling dictionary, Google account check)."
+  },
+  "chromiumChecksWhat": {
+    "text": "Chromium asks Google for the current time, so it can check website certificates, and downloads a spelling dictionary once. It also asks Google which Google accounts are signed in on websites. Khoj does not need this and is working on removing it.",
+    "desc": "Explains the time check, the spelling dictionary download and the Google account check."
+  },
+  "auditName": {
+    "text": "Check it yourself",
+    "desc": "Row title: the public network audit of each release."
+  },
+  "auditWhat": {
+    "text": "Every Khoj release publishes a list of every site a new copy of Khoj contacts, and why. Anyone can run the same check on their own computer.",
+    "desc": "Explains the network audit published with each release."
+  },
+  "auditControl": {
+    "text": "How to check",
+    "desc": "Link to the network audit instructions on GitHub."
   }
 }

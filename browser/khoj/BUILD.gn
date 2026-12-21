@@ -186,6 +186,10 @@ source_set("services") {
     # Learning time finds the tab on screen through the Android tab models.
     deps += [ "//chrome/browser/ui/android/tab_model" ]
   } else {
+    # Keeps learning tabs in memory first (khoj_tab_memory.h, ADR 0031).
+    public += [ "khoj_tab_memory.h" ]
+    sources += [ "khoj_tab_memory.cc" ]
+    deps += [ "//components/performance_manager" ]
     deps += [
       # The student picker's tab and closing tabs when students switch.
       "//chrome/browser/tab_list",

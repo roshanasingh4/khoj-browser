@@ -28,6 +28,10 @@ Only do this for files downloaded from this page, and check the checksums below 
 
 Verify with `sha256sum -c SHA256SUMS.txt` (Linux), `shasum -a 256 <file>` (macOS) or `certutil -hashfile <file> SHA256` (Windows). See [docs/releasing.md](https://github.com/roshanasingh4/khoj-browser/blob/{{COMMIT}}/docs/releasing.md) for details.
 
+## Network audit
+
+{{NETWORK_AUDIT}}
+
 ## Updates
 
 Khoj checks this release's `update.json` once a day and tells you when a new version is out. The manifest is signed (`update.json.sig`, Ed25519) and Khoj ignores it unless the signature verifies against the key built into the browser. Khoj also checks the size and SHA-256 of a downloaded installer against the signed manifest.

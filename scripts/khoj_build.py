@@ -517,6 +517,8 @@ DESKTOP_ONLY_SOURCES = {
     'chrome/browser/ui/webui/settings/settings_localized_strings_provider.cc',
     # About Khoj's update check (browser/webui/khoj/BUILD.gn, desktop only).
     'chrome/browser/ui/webui/khoj/khoj_version_updater.cc',
+    # Learning-aware tab memory saver (ADR 0031); Android keeps its own tabs.
+    'chrome/browser/khoj/khoj_tab_memory.cc',
 }
 
 
@@ -660,6 +662,33 @@ def cmd_smoke(args):
                check=False).returncode
 
 
+def cmd_audit(args):
+    """Runs scripts/network_audit.mjs on the installed Linux browser.
+
+    Lists every host a fresh Khoj contacts and fails on one that
+    scripts/network_audit_expected.json does not explain (docs/adr/0031).
+    Linux only for now: it runs with a normal window under xvfb-run.
+    """
+    _, _, src, out = paths(args.workdir)
+    if TARGET != 'linux':
+        log(f'{TARGET}: the network audit runs on Linux only (docs/network-audit.md)')
+        return 0
+    browser = Path(os.environ.get('KHOJ_SMOKE_BROWSER') or out / 'chrome')
+    if not browser.exists():
+        sys.exit(f'Browser not found: {browser}')
+    command = ['node', REPO / 'scripts' / 'network_audit.mjs', browser,
+               '--out', Path(args.output).resolve()]
+    # Names the reason (traffic annotation) of each request.
+    annotations = src / 'tools' / 'traffic_annotation' / 'summary' / 'annotations.xml'
+    if annotations.exists():
+        command += ['--annotations', annotations]
+    if not os.environ.get('DISPLAY'):
+        if not shutil.which('xvfb-run'):
+            sys.exit('xvfb-run not found; install the xvfb package')
+        command = ['xvfb-run', '-a'] + command
+    return run(command, check=False).returncode
+
+
 def khoj_version():
     version = (REPO / 'khoj_version.txt').read_text().strip()
     if not re.fullmatch(r'\d+\.\d+\.\d+', version):
@@ -773,6 +802,8 @@ def main():
     unpack = sub.add_parser('unpack')
     unpack.add_argument('--input', required=True)
     sub.add_parser('smoke', help='run smoke tests on the built browser')
+    audit = sub.add_parser('audit', help='list the hosts a fresh browser contacts (Linux)')
+    audit.add_argument('--output', default='network-audit')
     package = sub.add_parser('package')
     package.add_argument('--output', required=True)
     package.add_argument('--name', default='khoj')
@@ -790,7 +821,7 @@ def main():
     handler = {
         'fetch': cmd_fetch, 'patch': cmd_patch, 'refresh': cmd_refresh,
         'configure': cmd_configure,
-        'build': cmd_build, 'check': cmd_check, 'smoke': cmd_smoke, 'pack': cmd_pack, 'unpack': cmd_unpack, 'package': cmd_package,
+        'build': cmd_build, 'check': cmd_check, 'smoke': cmd_smoke, 'audit': cmd_audit, 'pack': cmd_pack, 'unpack': cmd_unpack, 'package': cmd_package,
     }[args.command]
     sys.exit(handler(args) or 0)
 

@@ -117,7 +117,8 @@ from the computer. Then put the printed certificate fingerprint in
    than the last release; Khoj only offers updates to higher versions) on
    `main`.
 2. Run the **build** workflow on `main` with platforms `both` (or `all` to
-   include Android) and wait for it to succeed (smoke tests included). Note
+   include Android) and wait for it to succeed (smoke tests and, for Linux,
+   the network audit included). Note
    its run ID (the number in the run's URL, `.../actions/runs/<id>`). If one
    platform had to be rebuilt, note that run's ID too.
 3. Run the **release** workflow (Actions, release, Run workflow) with:
@@ -158,6 +159,11 @@ What the release workflow checks before publishing anything:
   `build-info.json`, and was built as Khoj `X.Y.Z` from one of the runs'
   commits; Windows and macOS are present, and all platforms were built from
   the same Chromium version;
+- when the release has a Linux build, that run's network audit
+  (`khoj-network-audit-linux-<run id>`, [docs/network-audit.md](network-audit.md))
+  exists and passed; it is attached as `khoj-X.Y.Z-network-audit.md`, listed
+  in `SHA256SUMS.txt`, and its table of hosts goes into the release notes.
+  A Linux build from before the audit existed must be rebuilt or left out;
 - every platform's `build-info.json` says Safe Browsing works
   (`"safe_browsing": true`); builds without the Safe Browsing key, and
   Android for now, are refused;

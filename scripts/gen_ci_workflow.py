@@ -164,6 +164,22 @@ def stage_job(n):
       - name: Smoke tests
         if: steps.build.outputs.finished == 'true' && !startsWith(inputs.platform, 'android')
         run: python scripts/khoj_build.py --workdir "${{{{ env.KHOJ_WORK }}}}" smoke
+      # Every host a fresh Khoj contacts, checked against
+      # scripts/network_audit_expected.json; fails on an unexpected one.
+      # release.yml publishes the report (docs/adr/0031, docs/network-audit.md).
+      - name: Network audit
+        if: steps.build.outputs.finished == 'true' && inputs.platform == 'linux'
+        run: |
+          command -v xvfb-run >/dev/null || sudo apt-get install -y -q xvfb
+          python scripts/khoj_build.py --workdir "${{{{ env.KHOJ_WORK }}}}" audit --output network-audit
+      - name: Upload the network audit
+        if: ${{{{ !cancelled() && steps.build.outputs.finished == 'true' && inputs.platform == 'linux' }}}}
+        uses: {UPLOAD}
+        with:
+          name: khoj-network-audit-linux-${{{{ github.run_id }}}}
+          path: network-audit/
+          retention-days: 90
+          if-no-files-found: ignore
       # Keeping the tree is a bonus: if there is not enough time left in this
       # job, or it fails, the build itself still counts as finished.
       - name: Check time for keeping the build tree

@@ -209,6 +209,9 @@ builds with a screen reader, in English and in Hindi.
 12. Turn on the operating system's reduce motion setting: the new tab compass
     needle and the update spinner stay still. Zoom to 200%: nothing is cut
     off.
+13. On `khoj://privacy`, the "Other Chromium checks" and "Check it
+    yourself" rows read as a term and its description, and "How to check"
+    is read as a link and opens the network audit instructions.
 
 ### NVDA on Windows
 

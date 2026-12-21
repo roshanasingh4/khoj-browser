@@ -10,6 +10,7 @@
 
 #include "base/functional/callback_helpers.h"
 #include "base/no_destructor.h"
+#include "build/build_config.h"
 #include "chrome/browser/khoj/khoj_classroom.h"
 #include "chrome/browser/khoj/khoj_dashboard.h"
 #include "chrome/browser/khoj/khoj_exam.h"
@@ -20,6 +21,10 @@
 #include "chrome/browser/khoj/khoj_students.h"
 #include "chrome/browser/khoj/khoj_time_limit.h"
 #include "chrome/browser/khoj/khoj_update.h"
+
+#if !BUILDFLAG(IS_ANDROID)
+#include "chrome/browser/khoj/khoj_tab_memory.h"
+#endif
 
 namespace khoj {
 
@@ -35,6 +40,9 @@ struct Services {
   std::unique_ptr<UpdateChecker> update;
   std::unique_ptr<SafetyPrefsGuard> safety_prefs;
   std::unique_ptr<ClassroomClient> classroom;
+#if !BUILDFLAG(IS_ANDROID)
+  std::unique_ptr<TabMemoryGuard> tab_memory;
+#endif
 };
 
 // Owned here between StartServices() and StopServices(). A plain pointer
@@ -68,6 +76,11 @@ void StartServices() {
   g_services->classroom = std::make_unique<ClassroomClient>();
   g_services->classroom->Start();
   g_services->update->Start();
+#if !BUILDFLAG(IS_ANDROID)
+  // Learning tabs are discarded last (khoj_tab_memory.h).
+  g_services->tab_memory = std::make_unique<TabMemoryGuard>();
+  g_services->tab_memory->Start();
+#endif
 }
 
 void StopServices() {
@@ -78,6 +91,9 @@ void StopServices() {
   g_services->learning->Flush();
   g_services->time_limit->Flush();
   GetExamMode()->Shutdown();
+#if !BUILDFLAG(IS_ANDROID)
+  g_services->tab_memory.reset();
+#endif
   g_services->classroom.reset();
   g_services->update.reset();
   g_services->safety_prefs.reset();

@@ -30,3 +30,4 @@ Each record explains one significant choice: the situation, the decision and wha
 | [0024](0024-students-on-shared-devices.md) | Students on a shared family device |
 | [0025](0025-exam-mode.md) | Exam mode for online tests |
 | [0026](0026-classroom-sessions.md) | Class sessions and school time from a school dashboard |
+| [0031](0031-network-audit-and-tab-memory.md) | A public network audit of every release, and learning tabs kept in memory |
