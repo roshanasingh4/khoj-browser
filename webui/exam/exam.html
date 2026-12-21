@@ -1,0 +1,236 @@
+<!doctype html>
+<!-- Copyright (c) 2026 The Khoj Authors. Use of this source code is governed by a BSD-style license. -->
+<html dir="$i18n{textdirection}" lang="$i18n{language}" data-platform="$i18n{platform}">
+<head>
+  <meta charset="utf-8">
+  <meta name="color-scheme" content="light dark">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>$i18n{title}</title>
+  <link rel="stylesheet" href="khoj_settings.css">
+  <link rel="stylesheet" href="exam.css">
+</head>
+<body>
+  <header class="cr-toolbar">
+    <button class="cr-icon-button cr-menu-button" type="button" id="khoj-menu-button"
+            aria-label="$i18n{shellMenuButton}" aria-haspopup="dialog" aria-expanded="false">
+      <span class="cr-icon i-menu" aria-hidden="true"></span>
+    </button>
+    <img class="cr-toolbar-logo" src="khoj-logo.svg" alt="" width="32" height="32">
+    <span class="cr-toolbar-title">$i18n{shellTitle}</span>
+  </header>
+  <div class="cr-container">
+    <nav class="cr-menu" id="khoj-menu" aria-label="$i18n{shellTitle}">
+      <a class="cr-nav-item" href="chrome://privacy"><span class="cr-icon i-privacy" aria-hidden="true"></span>$i18n{shellPrivacy}</a>
+      <a class="cr-nav-item" href="chrome://guardian"><span class="cr-icon i-guardian" aria-hidden="true"></span>$i18n{shellGuardian}</a>
+      <a class="cr-nav-item" href="chrome://learning"><span class="cr-icon i-learning" aria-hidden="true"></span>$i18n{shellLearning}</a>
+      <hr class="cr-menu-separator">
+      <a class="cr-nav-item" href="chrome://update"><span class="cr-icon i-update" aria-hidden="true"></span>$i18n{shellUpdate}</a>
+      <a class="cr-nav-item" href="chrome://report"><span class="cr-icon i-report" aria-hidden="true"></span>$i18n{shellReport}</a>
+      <a class="cr-nav-item" href="chrome://exam" aria-current="page"><span class="cr-icon i-exam" aria-hidden="true"></span>$i18n{shellExam}</a>
+      <hr class="cr-menu-separator">
+      <a class="cr-nav-item" href="chrome://settings"><span class="cr-icon i-settings" aria-hidden="true"></span>$i18n{shellBrowserSettings}</a>
+    </nav>
+
+    <main class="main" id="main">
+      <h1 class="cr-page-title">$i18n{heading}</h1>
+      <p class="cr-page-lede" id="lede">$i18n{lede}</p>
+      <p class="cr-notice" id="load-error" aria-live="assertive" hidden>$i18n{loadFailed}</p>
+
+      <!-- An exam is running -->
+      <section class="cr-section" id="running" hidden aria-labelledby="running-title">
+        <h2 class="cr-section-title" id="running-title">$i18n{runningTitle}</h2>
+        <p class="cr-notice blocked" id="blocked-notice" role="status" hidden></p>
+        <div class="cr-card">
+          <div class="cr-row cr-card-header exam-title" id="running-exam"></div>
+          <div class="cr-block clock">
+            <span class="clock-label" id="time-left-label">$i18n{timeLeftLabel}</span>
+            <span class="clock-time" id="time-left" role="timer" aria-labelledby="time-left-label"></span>
+          </div>
+          <dl class="facts">
+            <div class="cr-row"><dt>$i18n{endsAtLabel}</dt><dd id="ends-at"></dd></div>
+            <div class="cr-row"><dt>$i18n{leftLabel}</dt><dd id="left-count"></dd></div>
+          </dl>
+          <p class="cr-row cr-row-sub">$i18n{runningExplain}</p>
+          <div class="cr-block cr-button-row start-row">
+            <a class="primary" id="open-test" href="#">$i18n{openTest}</a>
+          </div>
+        </div>
+        <p class="visually-hidden" id="announce" aria-live="polite"></p>
+      </section>
+
+      <section class="cr-section" id="finish" hidden aria-labelledby="finish-title">
+        <h2 class="cr-section-title" id="finish-title"><span class="cr-icon i-lock" aria-hidden="true"></span>$i18n{finishTitle}</h2>
+        <div class="cr-card">
+          <form class="cr-block code-form" id="code-form" novalidate>
+            <p class="cr-secondary">$i18n{finishExplain}</p>
+            <label class="cr-field">$i18n{quitCodeLabel}
+              <input id="quit-code" type="password" autocomplete="off" maxlength="32" required aria-describedby="code-error">
+            </label>
+            <p class="error" id="code-error" role="alert" hidden></p>
+            <div class="cr-button-row"><button class="primary" type="submit" id="code-submit">$i18n{finishButton}</button></div>
+          </form>
+          <div class="cr-block" id="pin-toggle-row" hidden>
+            <button class="text" type="button" id="pin-toggle" aria-expanded="false" aria-controls="pin-form">$i18n{guardianToggle}</button>
+          </div>
+          <form class="cr-block code-form" id="pin-form" novalidate hidden>
+            <p class="cr-secondary">$i18n{guardianExplain}</p>
+            <label class="cr-field">$i18n{pinLabel}
+              <input id="guardian-pin" type="password" inputmode="numeric" autocomplete="current-password" maxlength="12" required aria-describedby="pin-error">
+            </label>
+            <p class="error" id="pin-error" role="alert" hidden></p>
+            <div class="cr-button-row"><button class="secondary" type="submit">$i18n{pinButton}</button></div>
+          </form>
+        </div>
+      </section>
+
+      <!-- An exam ended -->
+      <section class="cr-section" id="result" hidden aria-labelledby="result-title">
+        <h2 class="cr-section-title" id="result-title" tabindex="-1"></h2>
+        <div class="cr-card">
+          <p class="cr-row left-summary" id="result-left"></p>
+          <dl class="facts">
+            <div class="cr-row"><dt>$i18n{resultExamLabel}</dt><dd id="result-exam"></dd></div>
+            <div class="cr-row"><dt>$i18n{resultStartedLabel}</dt><dd id="result-started"></dd></div>
+            <div class="cr-row"><dt>$i18n{resultEndedLabel}</dt><dd id="result-ended"></dd></div>
+            <div class="cr-row"><dt>$i18n{resultEndedByLabel}</dt><dd id="result-by"></dd></div>
+          </dl>
+          <p class="cr-row cr-row-sub">$i18n{resultLeftHint}</p>
+          <div class="cr-block cr-button-row start-row">
+            <button class="primary" type="button" id="result-done">$i18n{resultDone}</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- No exam: start one -->
+      <section class="cr-section" id="start" hidden aria-labelledby="start-title">
+        <h2 class="cr-section-title" id="start-title">$i18n{startTitle}</h2>
+        <div class="cr-card">
+          <p class="cr-row cr-row-sub">$i18n{startExplain}</p>
+          <div class="cr-block field-form">
+            <label class="cr-field-label" for="exam-file">$i18n{chooseFile}</label>
+            <input id="exam-file" type="file" accept=".khojexam,application/json" aria-describedby="file-hint file-error">
+            <p class="hint" id="file-hint">$i18n{fileHint}</p>
+            <p class="error" id="file-error" role="alert" hidden></p>
+          </div>
+          <div class="confirm" id="confirm" hidden>
+            <h3 class="cr-row confirm-title" id="confirm-title" tabindex="-1">$i18n{confirmTitle}</h3>
+            <dl class="facts">
+              <div class="cr-row"><dt>$i18n{summaryTitle}</dt><dd id="sum-title"></dd></div>
+              <div class="cr-row"><dt>$i18n{summaryStart}</dt><dd class="mono" id="sum-start"></dd></div>
+              <div class="cr-row"><dt>$i18n{summarySites}</dt><dd id="sum-sites"></dd></div>
+              <div class="cr-row"><dt>$i18n{summaryEnds}</dt><dd id="sum-ends"></dd></div>
+              <div class="cr-row"><dt>$i18n{summaryPrinting}</dt><dd id="sum-print"></dd></div>
+              <div class="cr-row"><dt>$i18n{summaryData}</dt><dd id="sum-data"></dd></div>
+              <div class="cr-row"><dt>$i18n{summaryKey}</dt><dd class="mono key" id="sum-key"></dd></div>
+            </dl>
+            <p class="cr-row inline-notice">$i18n{confirmNotice}</p>
+            <div class="cr-block">
+              <p class="error" id="start-error" aria-live="assertive" hidden></p>
+              <div class="cr-button-row">
+                <button class="secondary" type="button" id="cancel-start">$i18n{cancel}</button>
+                <button class="primary" type="button" id="start-exam">$i18n{startButton}</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- No exam: make an exam file (teachers) -->
+      <section class="cr-section" id="make" hidden aria-labelledby="make-title">
+        <h2 class="cr-section-title" id="make-title">$i18n{makeTitle}</h2>
+        <div class="cr-card">
+          <p class="cr-row cr-row-sub">$i18n{makeExplain}</p>
+          <form class="cr-block make-form" id="make-form" novalidate>
+            <label class="cr-field-label" for="make-name">$i18n{fieldTitle}</label>
+            <input id="make-name" type="text" maxlength="120" autocomplete="off" required aria-describedby="make-name-error">
+            <p class="error" id="make-name-error" role="alert" hidden></p>
+
+            <label class="cr-field-label" for="make-start">$i18n{fieldStart}</label>
+            <input id="make-start" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://" required aria-describedby="make-start-hint make-start-error">
+            <p class="hint" id="make-start-hint">$i18n{fieldStartHint}</p>
+            <p class="error" id="make-start-error" role="alert" hidden></p>
+
+            <label class="cr-field-label" for="make-sites">$i18n{fieldSites}</label>
+            <textarea id="make-sites" rows="3" spellcheck="false" autocomplete="off" aria-describedby="make-sites-hint make-sites-error"></textarea>
+            <p class="hint" id="make-sites-hint">$i18n{fieldSitesHint}</p>
+            <p class="error" id="make-sites-error" role="alert" hidden></p>
+
+            <div class="pair">
+              <div class="pair-item">
+                <label class="cr-field-label" for="make-duration">$i18n{fieldDuration}</label>
+                <input id="make-duration" type="number" inputmode="numeric" min="5" max="300" step="1" value="60" aria-describedby="make-duration-hint make-duration-error">
+                <p class="hint" id="make-duration-hint">$i18n{fieldDurationHint}</p>
+              </div>
+              <div class="pair-item">
+                <label class="cr-field-label" for="make-end">$i18n{fieldEnd}</label>
+                <input id="make-end" type="datetime-local" aria-describedby="make-end-hint make-duration-error">
+                <p class="hint" id="make-end-hint">$i18n{fieldEndHint}</p>
+              </div>
+            </div>
+            <p class="error" id="make-duration-error" role="alert" hidden></p>
+
+            <div class="pair">
+              <div class="pair-item">
+                <label class="cr-field-label" for="make-code">$i18n{fieldCode}</label>
+                <input id="make-code" type="password" autocomplete="new-password" maxlength="32" required aria-describedby="make-code-hint make-code-error">
+              </div>
+              <div class="pair-item">
+                <label class="cr-field-label" for="make-confirm">$i18n{fieldCodeConfirm}</label>
+                <input id="make-confirm" type="password" autocomplete="new-password" maxlength="32" required aria-describedby="make-code-hint make-code-error">
+              </div>
+            </div>
+            <p class="hint" id="make-code-hint">$i18n{fieldCodeHint}</p>
+            <p class="error" id="make-code-error" role="alert" hidden></p>
+
+            <label class="check cr-checkbox-row">
+              <input class="cr-checkbox" type="checkbox" id="make-print">
+              <span>$i18n{fieldPrint}</span>
+            </label>
+            <label class="check cr-checkbox-row">
+              <input class="cr-checkbox" type="checkbox" id="make-clear" checked aria-describedby="make-clear-hint">
+              <span>$i18n{fieldClear}</span>
+            </label>
+            <p class="hint check-hint" id="make-clear-hint">$i18n{fieldClearHint}</p>
+
+            <p class="error" id="make-error" aria-live="assertive" hidden></p>
+            <div class="cr-button-row"><button class="primary" type="submit" id="make-submit">$i18n{makeButton}</button></div>
+          </form>
+          <div class="cr-block made" id="made" hidden>
+            <h3 class="made-title" id="made-title" tabindex="-1"><span class="cr-icon i-check" aria-hidden="true"></span>$i18n{madeTitle}</h3>
+            <p id="made-explain"></p>
+            <label class="cr-field-label" for="made-key">$i18n{summaryKey}</label>
+            <input class="mono key-field" id="made-key" type="text" readonly aria-describedby="made-key-hint">
+            <p class="hint" id="made-key-hint">$i18n{madeKeyHint}</p>
+            <div class="cr-button-row made-actions">
+              <button class="secondary" type="button" id="save-again">$i18n{saveAgain}</button>
+              <button class="primary" type="button" id="copy-key">$i18n{copyKey}</button>
+            </div>
+            <p class="cr-status" id="copy-status" role="status" aria-live="polite"></p>
+          </div>
+        </div>
+      </section>
+
+      <section class="cr-section" id="about" aria-labelledby="about-title">
+        <h2 class="cr-section-title" id="about-title">$i18n{aboutTitle}</h2>
+        <div class="cr-card">
+          <ul class="cr-list about">
+            <li>$i18n{aboutSites}</li>
+            <li>$i18n{aboutTabs}</li>
+            <li>$i18n{aboutLeft}</li>
+            <li>$i18n{aboutKey}</li>
+            <li>$i18n{aboutTime}</li>
+          </ul>
+          <p class="cr-row inline-notice limits">$i18n{limits}</p>
+          <a class="cr-link-row" href="chrome://privacy">
+            <span class="cr-icon i-privacy" aria-hidden="true"></span>
+            <span class="cr-row-text">$i18n{privacyLink}</span>
+          </a>
+        </div>
+      </section>
+    </main>
+  </div>
+  <script type="module" src="strings.m.js"></script>
+  <script type="module" src="khoj_settings.js"></script>
+  <script type="module" src="exam.js"></script>
+</body>
+</html>

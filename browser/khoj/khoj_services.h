@@ -8,12 +8,14 @@
 // Khoj's background services, one each per browser process: learning time
 // (khoj_learning.h), the daily time limit (khoj_time_limit.h), the
 // guardian's website rules (khoj_site_rules.h), the dashboard link
-// (khoj_dashboard.h) and the update check (khoj_update.h).
+// (khoj_dashboard.h), the update check (khoj_update.h) and exam mode
+// (khoj_exam.h).
 // Started by ChromeBrowserMainParts::PostBrowserStart and stopped in
 // PostMainMessageLoopRun (patches/khoj/0005). UI thread only.
 namespace khoj {
 
 class DashboardClient;
+class ExamMode;
 class LearningTracker;
 class SiteRules;
 class TimeLimit;
@@ -31,6 +33,7 @@ UpdateChecker* GetUpdateChecker();
 // Never null: created and loading on first use, even before
 // StartServices().
 SiteRules* GetSiteRules();
+ExamMode* GetExamMode();
 
 }  // namespace khoj
 

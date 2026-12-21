@@ -27,6 +27,10 @@
     "text": "Report a problem",
     "desc": "Side menu item that opens khoj://report."
   },
+  "shellExam": {
+    "text": "Exam mode",
+    "desc": "Side menu item that opens khoj://exam."
+  },
   "shellBrowserSettings": {
     "text": "Browser settings",
     "desc": "Side menu item that opens the browser's own settings page."

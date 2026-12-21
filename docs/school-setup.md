@@ -83,6 +83,40 @@ for today" page until midnight (device time).
 Nothing about the limit is sent to a dashboard. Someone who can change the
 computer's clock or files can get around it; use standard accounts.
 
+## Exam mode for online tests
+
+Exam mode ([ADR 0025](adr/0025-exam-mode.md)) keeps Khoj on an online test
+until the time is up or the teacher types a quit code. It needs no server
+and no account.
+
+1. On any computer with Khoj, open `khoj://exam` and fill in "Make an exam
+   file": the test's start address (it must start with `https://`), the
+   other sites the test loads, the time, and a quit code. Save the file.
+2. List **every** site the test needs: sign-in pages, image or video hosts,
+   and sites shown in frames. Khoj blocks everything else, frames included.
+   Try the file on one computer or phone before the test. The format is in
+   [docs/exam-file.md](exam-file.md).
+3. On each computer, open `khoj://exam`, choose the file, check the summary
+   and press Start. Other tabs close, the test opens in fullscreen, and
+   developer tools, private windows, downloads, printing (unless allowed)
+   and new extensions are off until the end.
+4. To end early, type the quit code (or the guardian PIN) on `khoj://exam`.
+   At the end, Khoj clears the test sites' cookies and saved data, so the
+   next student starts signed out, and shows how many times Khoj stopped
+   being the window in front. That count is not sent anywhere; note it down
+   if you need it.
+
+Your test site can check the `X-Khoj-Exam-Key` header to see that the test
+is open in exam mode with your file ([docs/exam-file.md](exam-file.md) has a
+short example). In a lab, start the file yourself and do not hand it to
+students: anyone with the file can compute the key.
+
+Exam mode locks the browser, not the computer. For a stronger lock in a lab,
+combine it with the operating system's own kiosk tools: Windows assigned
+access or a standard account with no other apps, and on Android, screen
+pinning (Settings, Security, App pinning). Use standard accounts so students
+cannot change the clock or Khoj's files.
+
 ## Automatic updates (Windows)
 
 By default Khoj tells students when an update is ready and they install it.

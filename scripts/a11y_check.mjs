@@ -209,6 +209,19 @@ const STATES = {
       await p.click('#copy'); await p.waitForTimeout(300);
     }},
   ],
+  exam: [
+    {name: 'default'},
+    {name: 'running', query: 'exam=running&pin=1&blocked=www.example.com'},
+    {name: 'ending', query: 'exam=ending'},
+    {name: 'finished', query: 'exam=done'},
+    {name: 'wrong quit code', query: 'exam=running', announce: '#code-error', act: async p => {
+      await p.fill('#quit-code', '9999'); await p.press('#quit-code', 'Enter');
+      await p.waitForSelector('#code-error:not([hidden])');
+    }},
+    {name: 'make errors', announce: '#make-name-error', act: async p => {
+      await p.click('#make-submit'); await p.waitForSelector('#make-name-error:not([hidden])');
+    }},
+  ],
   update: [
     ...['available', 'upToDate', 'notConfigured', 'checkFailed', 'downloadFailed', 'downloaded',
         'installing', 'restartRequired', 'installFailed'].map(state =>
@@ -421,6 +434,12 @@ async function focusDelta(scratch, before, after) {
   }, [before.toString('base64'), after.toString('base64')]);
 }
 
+// Native date and time fields take one Tab stop per part (day, month, year,
+// hours, minutes, AM/PM), so focus stays on them for a few presses.
+const FIELD_PARTS = 'input[type=date], input[type=time], input[type=datetime-local], ' +
+    'input[type=month], input[type=week]';
+const MAX_PARTS = 8;
+
 // Tab through the page: reachability, traps, order and visible focus.
 async function checkKeyboard(tab, scratch, page, state, where) {
   await helpers(tab);
@@ -431,14 +450,15 @@ async function checkKeyboard(tab, scratch, page, state, where) {
   let previous = start;
   let same = 0;
   let outside = 0;  // Times focus left the page (it wraps round after).
-  for (let i = 0; i < expected.length * 2 + 6; i++) {
+  for (let i = 0; i < expected.length * 2 + 6 + MAX_PARTS; i++) {
     await tab.keyboard.press('Tab');
-    const info = await tab.evaluate(() => {
+    const info = await tab.evaluate(parts => {
       const el = document.activeElement;
       const r = el.getBoundingClientRect();
       return {d: __a11y.describe(el), top: r.top + scrollY, left: r.left, right: r.right,
-              body: el === document.body || el === document.documentElement};
-    });
+              body: el === document.body || el === document.documentElement,
+              parts: el.matches(parts)};
+    }, FIELD_PARTS);
     if (info.body) {
       if (++outside >= 2) break;
       previous = 'body';
@@ -446,7 +466,7 @@ async function checkKeyboard(tab, scratch, page, state, where) {
       continue;
     }
     if (info.d === previous) {
-      if (++same >= 2) {
+      if (++same >= (info.parts ? MAX_PARTS : 2)) {
         report(page, state, where, 'keyboard-trap', `Tab stays on ${info.d}`);
         break;
       }
@@ -499,8 +519,12 @@ async function checkKeyboard(tab, scratch, page, state, where) {
   // Shift+Tab must also move.
   const here = await tab.evaluate(() => __a11y.describe(document.activeElement));
   if (here !== 'body') {
-    await tab.keyboard.press('Shift+Tab');
-    const back = await tab.evaluate(() => __a11y.describe(document.activeElement));
+    const parts = await tab.evaluate(sel => document.activeElement.matches(sel), FIELD_PARTS);
+    let back = here;
+    for (let i = 0; i < (parts ? MAX_PARTS : 1) && back === here; i++) {
+      await tab.keyboard.press('Shift+Tab');
+      back = await tab.evaluate(() => __a11y.describe(document.activeElement));
+    }
     if (back === here) report(page, state, where, 'keyboard-trap', `Shift+Tab stays on ${here}`);
   }
 }

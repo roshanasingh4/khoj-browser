@@ -8,9 +8,11 @@
 
 #include "base/functional/bind.h"
 #include "base/location.h"
+#include "base/strings/escape.h"
 #include "base/strings/string_util.h"
 #include "base/task/sequenced_task_runner.h"
 #include "chrome/browser/khoj/khoj_classifier.h"
+#include "chrome/browser/khoj/khoj_exam.h"
 #include "chrome/browser/khoj/khoj_learning.h"
 #include "chrome/browser/khoj/khoj_services.h"
 #include "chrome/browser/khoj/khoj_site_rules.h"
@@ -25,6 +27,9 @@
 #include "net/base/net_errors.h"
 #include "net/base/network_anonymization_key.h"
 #include "net/base/schemeful_site.h"
+#include "content/public/browser/navigation_controller.h"
+#include "content/public/common/url_constants.h"
+#include "ui/base/page_transition_types.h"
 #include "services/network/public/cpp/simple_host_resolver.h"
 #include "services/network/public/mojom/host_resolver.mojom.h"
 #include "services/network/public/mojom/network_context.mojom.h"
@@ -53,6 +58,24 @@ void OpenBlockedPageLater(base::WeakPtr<content::WebContents> web_contents,
   if (web_contents) {
     OpenBlockedPage(web_contents.get(), url, reason);
   }
+}
+
+// Opens khoj://exam with "This site is not part of the exam" in the tab.
+// Posted, as OpenBlockedPageLater.
+void OpenExamPageLater(base::WeakPtr<content::WebContents> web_contents,
+                       GURL url) {
+  if (!web_contents) {
+    return;
+  }
+  std::string page = std::string(content::kChromeUIScheme) + "://" +
+                     kExamHost + "/";
+  if (url.SchemeIsHTTPOrHTTPS() && !url.host().empty()) {
+    page += "?blocked=" + base::EscapeQueryParamValue(url.host(),
+                                                      /*use_plus=*/true);
+  }
+  content::NavigationController::LoadURLParams params((GURL(page)));
+  params.transition_type = ui::PAGE_TRANSITION_AUTO_TOPLEVEL;
+  web_contents->GetController().LoadURLWithParams(params);
 }
 
 }  // namespace
@@ -139,27 +162,86 @@ std::optional<BlockReason> SafetyThrottle::CheckRules() {
 
 content::NavigationThrottle::ThrottleCheckResult
 SafetyThrottle::CheckBeforeRequest() {
-  if (!navigation_handle()->GetURL().SchemeIsHTTPOrHTTPS()) {
-    return PROCEED;
+  if (WaitUntilLoaded()) {
+    return DEFER;
   }
+  return Check();
+}
+
+bool SafetyThrottle::WaitUntilLoaded() {
+  // Only right after start-up: wait for the guardian's list and for exam
+  // mode, which may be on from before a restart.
   SiteRules* rules = GetSiteRules();
   if (rules && !rules->loaded()) {
-    // Only right after start-up: wait for the guardian's list.
     rules->WhenLoaded(base::BindOnce(&SafetyThrottle::OnRulesLoaded,
                                      weak_factory_.GetWeakPtr()));
-    return DEFER;
+    return true;
+  }
+  ExamMode* exam = GetExamMode();
+  if (!exam->loaded()) {
+    exam->WhenLoaded(base::BindOnce(&SafetyThrottle::OnRulesLoaded,
+                                    weak_factory_.GetWeakPtr()));
+    return true;
+  }
+  return false;
+}
+
+content::NavigationThrottle::ThrottleCheckResult SafetyThrottle::Check() {
+  if (GetExamMode()->active()) {
+    return CheckExam();
+  }
+  if (exam_header_) {
+    // The exam ended during a redirect chain.
+    navigation_handle()->RemoveRequestHeader(kExamKeyHeader);
+    exam_header_ = false;
+  }
+  if (!navigation_handle()->GetURL().SchemeIsHTTPOrHTTPS()) {
+    return PROCEED;
   }
   std::optional<BlockReason> reason = CheckRules();
   return reason ? Block(*reason) : PROCEED;
 }
 
+content::NavigationThrottle::ThrottleCheckResult SafetyThrottle::CheckExam() {
+  ExamMode* exam = GetExamMode();
+  const GURL& url = navigation_handle()->GetURL();
+  if (!exam->AllowsNavigation(url)) {
+    if (navigation_handle()->IsInPrerenderedMainFrame()) {
+      return CANCEL;
+    }
+    content::WebContents* web_contents = navigation_handle()->GetWebContents();
+    base::SequencedTaskRunner::GetCurrentDefault()->PostTask(
+        FROM_HERE,
+        base::BindOnce(&OpenExamPageLater, web_contents->GetWeakPtr(), url));
+    return CANCEL;
+  }
+  // Khoj's adult list applies even to an exam's sites.
+  if (url.SchemeIsHTTPOrHTTPS() && IsOnBlocklist(url.host())) {
+    return Block(BlockReason::kAdultList);
+  }
+  // The exam key, for the exam's https sites only. A redirect to anything
+  // else drops it (RemoveRequestHeader may only be called on redirects;
+  // the header is only ever set before one).
+  if (std::optional<std::string> key = exam->RequestKeyFor(url)) {
+    navigation_handle()->SetRequestHeader(kExamKeyHeader, *key);
+    exam_header_ = true;
+  } else if (exam_header_) {
+    navigation_handle()->RemoveRequestHeader(kExamKeyHeader);
+    exam_header_ = false;
+  }
+  return PROCEED;
+}
+
 void SafetyThrottle::OnRulesLoaded() {
-  std::optional<BlockReason> reason = CheckRules();
-  if (!reason) {
+  if (WaitUntilLoaded()) {
+    return;
+  }
+  ThrottleCheckResult result = Check();
+  if (result.action() == PROCEED) {
     Resume();
     return;
   }
-  CancelDeferredNavigation(Block(*reason));
+  CancelDeferredNavigation(result);
 }
 
 content::NavigationThrottle::ThrottleCheckResult SafetyThrottle::Block(

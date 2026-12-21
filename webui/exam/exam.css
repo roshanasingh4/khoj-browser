@@ -1,0 +1,133 @@
+/* Copyright (c) 2026 The Khoj Authors. Use of this source code is governed by a BSD-style license. */
+/* khoj://exam: the running exam with its clock, the finish forms, the
+   finish screen, starting an exam file and making one, each a Settings
+   section of cards and rows. */
+
+.exam-title { font-weight: 500; overflow-wrap: anywhere; }
+.blocked { margin: 0 0 12px; }
+.blocked::before {
+  -webkit-mask-image: var(--cr-icon-block);
+  mask-image: var(--cr-icon-block);
+}
+
+/* The time left: large and calm, as the clock on About Chrome's update. */
+.clock { display: grid; gap: 4px; justify-items: start; padding-block: 20px; }
+.clock-label { color: var(--cr-secondary-text-color); font-size: 13px; }
+.clock-time {
+  font-size: clamp(36px, 9vw, 56px);
+  font-weight: 300;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+  color: var(--cr-primary-text-color);
+}
+.clock-time[data-ending="true"] { color: var(--cr-error-color); font-weight: 400; }
+
+/* Label and value rows. */
+.facts { margin: 0; }
+.facts > .cr-row { justify-content: space-between; flex-wrap: wrap; }
+.facts dt { color: var(--cr-primary-text-color); }
+.facts dd { margin: 0; color: var(--cr-secondary-text-color); text-align: end; overflow-wrap: anywhere; min-width: 0; }
+.facts dd.mono { font-family: var(--cr-mono); font-size: 12px; }
+.facts dd.key { flex-basis: 100%; text-align: start; }
+.cr-card > .facts > .cr-row + .cr-row { border-top: var(--cr-separator-line); }
+
+.start-row { justify-content: flex-start; }
+.left-summary { font-size: 15px; font-weight: 500; color: var(--cr-primary-text-color); }
+
+/* Quit code and PIN. */
+.code-form { display: grid; gap: 12px; min-width: 0; }
+.code-form .cr-field { max-width: 320px; color: var(--cr-secondary-text-color); font-size: 12px; font-weight: 500; }
+.code-form input { width: 100%; font-size: 16px; letter-spacing: 0.2em; }
+.code-form .cr-button-row { justify-content: flex-start; }
+.code-form p { margin: 0; max-width: 60ch; }
+#pin-toggle-row { padding-block: 8px; }
+
+/* Start: the file chooser and the confirm step. */
+.field-form { display: grid; gap: 6px; min-width: 0; }
+.field-form p { margin: 0; }
+input[type="file"] {
+  max-width: 100%;
+  color: var(--cr-primary-text-color);
+  font-size: 13px;
+}
+input[type="file"]::file-selector-button {
+  margin-inline-end: 12px;
+  min-height: 36px;
+  padding: 8px 16px;
+  border: 1px solid var(--cr-button-border-color);
+  border-radius: 100px;
+  background: transparent;
+  color: var(--cr-link-color);
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+}
+input[type="file"]::file-selector-button:hover { background: var(--cr-hover-background-color); }
+input[type="file"]:focus-visible { outline: 2px solid var(--cr-focus-outline-color, var(--cr-primary)); outline-offset: 2px; border-radius: 4px; }
+.confirm { border-top: var(--cr-separator-line); }
+.confirm > * + * { border-top: var(--cr-separator-line); }
+.confirm-title { margin: 0; font-size: 14px; font-weight: 500; color: var(--cr-primary-text-color); }
+.confirm-title:focus { outline: none; }
+.confirm .cr-block p { margin: 0 0 12px; }
+
+/* Make an exam file. */
+.make-form { display: grid; gap: 4px; min-width: 0; }
+.make-form > .cr-field-label { margin-top: 12px; }
+.make-form > .cr-field-label:first-child { margin-top: 0; }
+.make-form input:not([type="checkbox"]), .make-form textarea { width: 100%; max-width: 560px; }
+.make-form p { margin: 0; max-width: 60ch; }
+.make-form textarea { min-height: 72px; font-family: var(--cr-mono); }
+.pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); gap: 4px 24px; max-width: 560px; margin-top: 12px; }
+.pair-item { display: grid; gap: 4px; align-content: start; min-width: 0; }
+.pair-item p { margin: 0; }
+.make-form .check { margin-top: 12px; }
+.make-form .check + .check { margin-top: 4px; }
+.check-hint { padding-inline-start: 34px; }
+.make-form .cr-button-row { justify-content: flex-start; margin-top: 16px; }
+
+.made { display: grid; gap: 8px; }
+.made p { margin: 0; }
+.made-title { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 14px; font-weight: 500; color: var(--cr-success-color); }
+.made-title .cr-icon { background-color: currentColor; }
+.made-title:focus { outline: none; }
+.key-field { width: 100%; max-width: 560px; font-family: var(--cr-mono); font-size: 12px; }
+.made-actions { justify-content: flex-start; }
+
+.about > li { color: var(--cr-secondary-text-color); }
+.about > li::before { --bullet: var(--cr-icon-check); }
+.limits::before {
+  -webkit-mask-image: var(--cr-icon-info);
+  mask-image: var(--cr-icon-info);
+}
+
+@media (max-width: 520px) {
+  .cr-button-row > * { flex: 1 1 100%; }
+  .facts dd { text-align: start; flex-basis: 100%; }
+}
+@media (forced-colors: active) {
+  .clock-time[data-ending="true"] { color: CanvasText; }
+  .made-title .cr-icon { background-color: CanvasText; }
+}
+
+/* The end time field, drawn as the other fields (cr-input). */
+input[type="datetime-local"] {
+  min-width: 0;
+  max-width: 100%;
+  min-height: 36px;
+  padding: 6px 8px;
+  border: 0;
+  border-bottom: 1px solid var(--cr-outline-color);
+  border-radius: 4px 4px 0 0;
+  background: var(--cr-input-background-color);
+  color: var(--cr-primary-text-color);
+  font: inherit;
+  font-size: 13px;
+  line-height: 20px;
+}
+input[type="datetime-local"]:focus-visible {
+  outline: none;
+  border-bottom-color: var(--cr-primary);
+  box-shadow: inset 0 -2px 0 var(--cr-primary);
+}
+input[type="datetime-local"][aria-invalid="true"] { border-bottom-color: var(--cr-error-color); box-shadow: inset 0 -1px 0 var(--cr-error-color); }

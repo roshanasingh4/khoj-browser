@@ -18,6 +18,7 @@
 #include "base/time/time.h"
 #include "build/build_config.h"
 #include "chrome/browser/khoj/khoj_classifier.h"
+#include "chrome/browser/khoj/khoj_exam.h"
 #include "chrome/browser/khoj/khoj_services.h"
 #include "chrome/browser/khoj/khoj_time_limit.h"
 #include "chrome/browser/profiles/profile.h"
@@ -376,6 +377,11 @@ content::WebContents* VisibleAndroidTab() {
 #endif  // BUILDFLAG(IS_ANDROID)
 
 void LearningTracker::Tick() {
+  // During an exam neither learning time nor the daily time limit counts
+  // (khoj_exam.h).
+  if (GetExamMode()->active()) {
+    return;
+  }
 #if BUILDFLAG(IS_ANDROID)
   content::WebContents* contents = VisibleAndroidTab();
   if (!contents) {

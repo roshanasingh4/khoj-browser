@@ -25,6 +25,7 @@ Khoj is built for students. Privacy is a core design rule, not a setting.
 | Problem reports (`github.com`), only if you choose | Khoj has no crash reporting. At `khoj://report` you can describe a problem. Khoj shows you the exact report: your text, the Khoj, Chromium and operating system versions, and which Khoj features are on. Nothing is sent unless you choose "Open a GitHub issue", which opens GitHub with the report in the page address; it is posted publicly only when you press Submit there. You can copy or save it instead. | Nothing is sent unless you choose |
 | School or family dashboard | **Only if a guardian links one** at `khoj://guardian`. Sends daily totals only; see below. | Yes, the guardian can unlink it |
 | Website requests (to the linked dashboard) | **Only when a student taps "Ask my guardian" on a blocked page and sends the request.** Sends that site's name (for example `www.example.com`, never the full address) and an optional note of up to 140 characters. See below. | Yes: don't send one, or unlink the dashboard |
+| Exam key (to the exam's own sites), only during an exam | **Only while an exam started at `khoj://exam` runs.** Page requests to the `https` sites listed in the exam file carry an `X-Khoj-Exam-Key` header: a hash of the page address and the exam file, so the test site can check that the test is open in Khoj's exam mode with that file. It names no person and no device, and other sites never get it. See below. | Yes: it stops when the exam ends |
 
 Khoj removes or disables Google sign-in, sync, usage statistics (UMA/UKM) reporting, crash uploads, and remote search suggestions by default. Google Translate offers, Google Lens, Google's AI Mode in the address bar (with its check at every start), the @gemini and @aimode shortcuts and the "AI innovations" settings are also off. Suggestions and Translate can be turned back on in Settings; they then send what you type, or the page you translate, to the search engine or Google. You can still visit and sign in to Google websites such as Search, YouTube and Classroom like any other site.
 
@@ -58,6 +59,16 @@ A guardian (with the PIN) or a school can limit the time a student spends each d
 - Khoj keeps only **today's total** as one number, with any extra time the guardian added and whether the "5 minutes left" pop-up was shown, in `Khoj Guardian/time-limit.json` in the browser's data folder. It keeps no list of sites, resets at midnight, and the file is removed when there is nothing to keep.
 - Nothing about it is sent anywhere. Dashboards still receive only daily learning minutes per subject and the count of safety blocks; pages stopped by the time limit are not counted there.
 - When the time is up, the block page says so kindly. The guardian can add time for today with the PIN on the device. `khoj://learning` and the new tab page show the student the time left.
+
+## Exam mode (kept on this device)
+
+A teacher can make an exam file at `khoj://exam` and start it there to keep the browser on an online test until the time is up or someone types the quit code or the guardian PIN. See [docs/exam-file.md](docs/exam-file.md).
+
+- The exam file is made in the page and saved as a normal download. Its quit code is stored only as a salted hash (PBKDF2-HMAC-SHA256). Nothing is uploaded.
+- While the exam runs, Khoj keeps the exam file, when it started and ends, and **how many times Khoj stopped being the window in front** (on Android, how many times the app went to the background) in `Khoj Guardian/exam.json`, and the exam's browser rules in `Khoj Guardian/managed/zz-exam.json`. Both files are deleted when the exam ends.
+- The only thing sent is the exam key header above, to the exam's own sites. The leave count, the times and the result are **not** sent anywhere; the finish screen shows them once on the device and they are gone after a restart.
+- When the exam ends, Khoj clears cookies, site storage and cache of the exam's sites (unless the exam file says not to), so the next student does not stay signed in.
+- Learning time and the daily time limit do not count during an exam.
 
 ## Guardian PIN and school policies
 

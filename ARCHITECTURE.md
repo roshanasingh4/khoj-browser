@@ -89,6 +89,7 @@ Users see them as `khoj://` addresses; internally they are still `chrome://`
 | `khoj://learning` | "My learning": the student's own learning time | `LearningHandler` |
 | `khoj://update` | Update check, download and (Windows, opt-in) automatic install | `UpdateHandler` |
 | `khoj://report` | "Report a problem": a plain-text report the user copies, saves or opens on GitHub | `ReportHandler` |
+| `khoj://exam` | Exam mode: make an exam file, start one, the running exam's clock, end with the quit code or guardian PIN, the finish screen, and "This site is not part of the exam" | `ExamHandler` (not in private windows) |
 
 Each page is a folder in `webui/` (`<page>.html`, `.css`, `.ts`) with strings
 in `webui/strings/<page>.<lang>.json`. `scripts/gen_webui.py` transpiles the
@@ -170,6 +171,22 @@ Pages call C++ with `cr.sendWithPromise(...)`. For local design work,
   `<user data dir>/Khoj Guardian/time-limit.json`. `khoj_blocked_page.*`
   holds the block page address and the per-tab blocked address, shared by
   the throttle and the time limit.
+- **Exam mode** ([ADR 0025](docs/adr/0025-exam-mode.md),
+  [docs/exam-file.md](docs/exam-file.md)): `ExamMode` (`khoj_exam.*`) runs
+  one exam for the whole browser, saved in
+  `<user data dir>/Khoj Guardian/exam.json`. While it runs, the throttle
+  checks the exam's sites before anything else: other pages are cancelled
+  and the tab shows `khoj://exam/?blocked=<host>`, the adult list still
+  applies, the guardian's list and the time limit do not, and page requests
+  to the exam's `https` sites get the `X-Khoj-Exam-Key` header. A policy
+  file, `managed/zz-exam.json`, sorts after `guardian.json` and so wins over
+  it: `URLBlocklist` `["*"]` with the exam's sites allowed (this also covers
+  frames), and no developer tools, private or guest windows, downloads,
+  password manager, printing (unless allowed) or new extensions. A
+  one-second timer ends the exam on time, counts the times no Khoj window
+  is in front (on Android, the app in the background) and keeps the window
+  fullscreen on computers. At the end it closes the exam's tabs, clears the
+  exam sites' data by registrable domain and removes both files.
 - **SafeSearch and YouTube Restricted Mode**: Chromium's own SafeSearch code,
   extended to Bing and DuckDuckGo.
 - **Safe Browsing stays on** ([ADR 0004](docs/adr/0004-keep-safe-browsing.md)).
@@ -202,6 +219,7 @@ it (flushing data first) at shutdown. It owns these services:
   pages that are not learning go to the daily time limit (`TimeLimit`,
   `khoj_time_limit.*`), which also shows the 5-minute heads-up as a
   Chromium pop-up on computers.
+  Neither counts while an exam runs (`ExamMode`, see Safety).
 - **Classifier** (`khoj_classifier.*`): matches the site and the page title
   against the NCERT taxonomy (`browser/khoj/ncert_taxonomy.json`) on the
   device ([ADR 0012](docs/adr/0012-on-device-ncert-classification.md)).
@@ -292,6 +310,12 @@ shows them to signed-in guardians and teachers. See
        |   today's total only: time-limit.json (this device only, never sent)
        v
  khoj://blocked?reason=timelimit (guardian adds time with the PIN)
+
+ ExamMode <-- exam file chosen on khoj://exam
+       |   exam.json + managed/zz-exam.json (this device only, deleted at the end)
+       |   X-Khoj-Exam-Key header, only to the exam's own https sites
+       v
+ Finish screen: times and leave count, shown once, never sent
 
  UpdateChecker <-- signed update.json from GitHub Releases (nothing sent)
 ```

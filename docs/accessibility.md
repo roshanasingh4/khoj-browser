@@ -85,7 +85,8 @@ For every page and state, in English and Hindi, light and dark, at 1280 and
 At desktop width in English, light and dark:
 
 - **Keyboard**: Tab reaches every visible control (a radio group counts as
-  one stop), never gets stuck, and Shift+Tab moves back. Big jumps up the
+  one stop, and a date or time field may take one stop per part), never
+  gets stuck, and Shift+Tab moves back. Big jumps up the
   page are reported as a possible focus order problem.
 - **Visible focus**: each control is captured with and without focus. No
   difference fails; a difference with less than 3:1 contrast is reported as
@@ -184,12 +185,18 @@ builds with a screen reader, in English and in Hindi.
    falls back to the start of the page.
 7. On `khoj://report`, copy the report twice. "Copied" is announced both
    times.
-8. Make the window narrower than 900 pixels and open the menu with the
+8. On `khoj://exam`, make an exam file with every field empty, then with a
+   wrong quit code confirmation. Each error is announced and focus moves to
+   the first wrong field. Start a short exam: the time left is read when you
+   reach it but is not announced every second, and a wrong quit code is
+   announced each time. On computers, check that the screen reader still
+   works in fullscreen.
+9. Make the window narrower than 900 pixels and open the menu with the
    toolbar button. Focus moves into the menu, Tab moves through its links, and
    Escape closes it and puts focus back on the button.
-9. Turn on the operating system's reduce motion setting: the new tab compass
-   needle and the update spinner stay still. Zoom to 200%: nothing is cut
-   off.
+10. Turn on the operating system's reduce motion setting: the new tab compass
+    needle and the update spinner stay still. Zoom to 200%: nothing is cut
+    off.
 
 ### NVDA on Windows
 

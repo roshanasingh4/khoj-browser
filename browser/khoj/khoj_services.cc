@@ -8,6 +8,7 @@
 
 #include "base/no_destructor.h"
 #include "chrome/browser/khoj/khoj_dashboard.h"
+#include "chrome/browser/khoj/khoj_exam.h"
 #include "chrome/browser/khoj/khoj_learning.h"
 #include "chrome/browser/khoj/khoj_prefs.h"
 #include "chrome/browser/khoj/khoj_safety_prefs.h"
@@ -49,6 +50,7 @@ void StartServices() {
   g_services->time_limit->Start();
   g_services->learning->Start();
   GetSiteRules();
+  GetExamMode();
   g_services->dashboard->Start();
   g_services->update->Start();
 }
@@ -60,6 +62,7 @@ void StopServices() {
   // Save unsaved learning time; the write finishes before shutdown.
   g_services->learning->Flush();
   g_services->time_limit->Flush();
+  GetExamMode()->Shutdown();
   g_services->update.reset();
   g_services->safety_prefs.reset();
   g_services->dashboard.reset();
@@ -92,6 +95,18 @@ SiteRules* GetSiteRules() {
     rules->Start();
   }
   return rules.get();
+}
+
+ExamMode* GetExamMode() {
+  // As GetSiteRules(): restored tabs are checked against a running exam
+  // before StartServices(). Never destroyed; its timer stops at shutdown.
+  static base::NoDestructor<ExamMode> exam;
+  static bool started = false;
+  if (!started) {
+    started = true;
+    exam->Start();
+  }
+  return exam.get();
 }
 
 UpdateChecker* GetUpdateChecker() {

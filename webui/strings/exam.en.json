@@ -1,0 +1,522 @@
+{
+  "title": {
+    "text": "Exam mode",
+    "desc": "Page title of khoj://exam."
+  },
+  "productName": {
+    "text": "Khoj",
+    "desc": "Product name."
+  },
+  "heading": {
+    "text": "Exam mode",
+    "desc": "Main heading of khoj://exam."
+  },
+  "lede": {
+    "text": "Keep Khoj to the sites a test needs, for a set time. Made for practice tests and exams in school computer labs and on phones.",
+    "desc": "Introduction under the heading."
+  },
+  "loadFailed": {
+    "text": "Exam mode could not be loaded. Close this page and open it again.",
+    "desc": "Error when the page cannot read the exam state."
+  },
+  "runningTitle": {
+    "text": "Exam in progress",
+    "desc": "Section heading while an exam runs."
+  },
+  "timeLeftLabel": {
+    "text": "Time left",
+    "desc": "Label of the countdown."
+  },
+  "endsAtLabel": {
+    "text": "Ends at",
+    "desc": "Label of the time the exam ends, such as 11:30 am."
+  },
+  "leftLabel": {
+    "text": "Left the exam window",
+    "desc": "Label of how many times the student switched away from the Khoj window."
+  },
+  "leftLabelAndroid": {
+    "text": "Left Khoj",
+    "desc": "Android: label of how many times the student left the Khoj app."
+  },
+  "leftNone": {
+    "text": "Not yet",
+    "desc": "Count of leaving the exam window: zero."
+  },
+  "leftOne": {
+    "text": "1 time",
+    "desc": "Count of leaving the exam window: one."
+  },
+  "leftMany": {
+    "text": "$1 times",
+    "desc": "Count of leaving the exam window. $1 is a number of 2 or more."
+  },
+  "openTest": {
+    "text": "Open the test",
+    "desc": "Button that opens the test's start page."
+  },
+  "runningExplain": {
+    "text": "Only this exam's sites open until it ends. Other Khoj pages, settings and downloads are off.",
+    "desc": "Text in the running exam card."
+  },
+  "blockedNotice": {
+    "text": "$1 is not part of this exam, so it did not open.",
+    "desc": "Notice when a site outside the exam was stopped. $1 is the site's name, such as www.example.com."
+  },
+  "blockedNoticeGeneric": {
+    "text": "That page is not part of this exam, so it did not open.",
+    "desc": "Notice when a page outside the exam was stopped and its name is not known."
+  },
+  "announceMinutes": {
+    "text": "$1 minutes left in the exam.",
+    "desc": "Read out by screen readers. $1 is 10 or 5."
+  },
+  "announceOneMinute": {
+    "text": "1 minute left in the exam.",
+    "desc": "Read out by screen readers one minute before the end."
+  },
+  "finishTitle": {
+    "text": "Finish the exam",
+    "desc": "Section heading for ending the exam early."
+  },
+  "finishExplain": {
+    "text": "For the teacher: type the exam's quit code to end exam mode now.",
+    "desc": "Text above the quit code field."
+  },
+  "quitCodeLabel": {
+    "text": "Quit code",
+    "desc": "Label of the quit code field."
+  },
+  "finishButton": {
+    "text": "Finish the exam",
+    "desc": "Button that ends the exam with the quit code."
+  },
+  "wrongCode": {
+    "text": "That quit code is not right.",
+    "desc": "Error for a wrong quit code."
+  },
+  "retryWait": {
+    "text": "Too many tries. Try again in $1 seconds.",
+    "desc": "Error after too many wrong codes. $1 is a number of seconds."
+  },
+  "finishFailed": {
+    "text": "Exam mode could not be ended. Try again.",
+    "desc": "Error when ending failed."
+  },
+  "guardianToggle": {
+    "text": "Use the guardian PIN instead",
+    "desc": "Button that shows the guardian PIN field."
+  },
+  "guardianExplain": {
+    "text": "A guardian can also end exam mode with the guardian PIN.",
+    "desc": "Text above the guardian PIN field."
+  },
+  "pinLabel": {
+    "text": "Guardian PIN",
+    "desc": "Label of the guardian PIN field."
+  },
+  "pinButton": {
+    "text": "End with the PIN",
+    "desc": "Button that ends the exam with the guardian PIN."
+  },
+  "wrongPin": {
+    "text": "That PIN is not right.",
+    "desc": "Error for a wrong guardian PIN."
+  },
+  "resultTitleTime": {
+    "text": "Time is up",
+    "desc": "Heading when the exam's time ran out."
+  },
+  "resultTitleEnded": {
+    "text": "The exam has ended",
+    "desc": "Heading when the exam was ended early."
+  },
+  "resultExamLabel": {
+    "text": "Exam",
+    "desc": "Label of the exam's title on the finish screen."
+  },
+  "resultStartedLabel": {
+    "text": "Started",
+    "desc": "Label of the start time on the finish screen."
+  },
+  "resultEndedLabel": {
+    "text": "Ended",
+    "desc": "Label of the end time on the finish screen."
+  },
+  "resultEndedByLabel": {
+    "text": "Ended by",
+    "desc": "Label of how the exam ended."
+  },
+  "endedByTime": {
+    "text": "The time ran out",
+    "desc": "How the exam ended: time."
+  },
+  "endedByQuitCode": {
+    "text": "The teacher's quit code",
+    "desc": "How the exam ended: quit code."
+  },
+  "endedByGuardian": {
+    "text": "The guardian PIN",
+    "desc": "How the exam ended: guardian PIN."
+  },
+  "resultLeftNone": {
+    "text": "You stayed in the exam window the whole time.",
+    "desc": "Finish screen: the student never left the window."
+  },
+  "resultLeftNoneAndroid": {
+    "text": "You stayed in Khoj the whole time.",
+    "desc": "Android finish screen: never left the app."
+  },
+  "resultLeftOne": {
+    "text": "You left the exam window 1 time.",
+    "desc": "Finish screen: left once."
+  },
+  "resultLeftOneAndroid": {
+    "text": "You left Khoj 1 time.",
+    "desc": "Android finish screen: left once."
+  },
+  "resultLeftMany": {
+    "text": "You left the exam window $1 times.",
+    "desc": "Finish screen. $1 is a number of 2 or more."
+  },
+  "resultLeftManyAndroid": {
+    "text": "You left Khoj $1 times.",
+    "desc": "Android finish screen. $1 is a number of 2 or more."
+  },
+  "resultLeftHint": {
+    "text": "Show this screen to your teacher. The count stays on this computer and is not sent anywhere.",
+    "desc": "Under the count on the finish screen."
+  },
+  "resultLeftHintAndroid": {
+    "text": "Show this screen to your teacher. The count stays on this device and is not sent anywhere.",
+    "desc": "Android: under the count on the finish screen."
+  },
+  "resultDone": {
+    "text": "Done",
+    "desc": "Button that closes the finish screen."
+  },
+  "startTitle": {
+    "text": "Start an exam",
+    "desc": "Section heading."
+  },
+  "startExplain": {
+    "text": "Choose the exam file (.khojexam) from your teacher. Khoj shows what the exam allows before it starts.",
+    "desc": "Text in the start card."
+  },
+  "chooseFile": {
+    "text": "Exam file",
+    "desc": "Label of the file chooser."
+  },
+  "fileHint": {
+    "text": "Exam files end in .khojexam.",
+    "desc": "Hint under the file chooser."
+  },
+  "errTooLarge": {
+    "text": "This file is too large to be an exam file.",
+    "desc": "Exam file error."
+  },
+  "errNotJson": {
+    "text": "This is not an exam file.",
+    "desc": "Exam file error."
+  },
+  "errVersion": {
+    "text": "This exam file is for another version of Khoj. Update Khoj, or make the file again.",
+    "desc": "Exam file error."
+  },
+  "errUnknownKey": {
+    "text": "This exam file has a setting Khoj does not know. Make the file again on this page.",
+    "desc": "Exam file error."
+  },
+  "errTitle": {
+    "text": "The exam file's title is missing or too long.",
+    "desc": "Exam file error."
+  },
+  "errStartUrl": {
+    "text": "The exam file's start address must be a secure web address that starts with https://.",
+    "desc": "Exam file error."
+  },
+  "errSites": {
+    "text": "One of the exam file's sites is not a valid site name.",
+    "desc": "Exam file error."
+  },
+  "errDuration": {
+    "text": "The exam must last between 5 and 300 minutes.",
+    "desc": "Exam file error."
+  },
+  "errEndTime": {
+    "text": "The exam file's end time is not valid.",
+    "desc": "Exam file error."
+  },
+  "errEnded": {
+    "text": "This exam's end time has already passed.",
+    "desc": "Exam file error."
+  },
+  "errQuitCode": {
+    "text": "The exam file has no valid quit code.",
+    "desc": "Exam file error."
+  },
+  "errOptions": {
+    "text": "The exam file's options are not valid.",
+    "desc": "Exam file error."
+  },
+  "errRunning": {
+    "text": "An exam is already running.",
+    "desc": "Exam file error."
+  },
+  "errRead": {
+    "text": "The file could not be read. Choose it again.",
+    "desc": "Error reading the chosen file."
+  },
+  "confirmTitle": {
+    "text": "Check this exam",
+    "desc": "Heading of the confirm step."
+  },
+  "summaryTitle": {
+    "text": "Title",
+    "desc": "Confirm step label."
+  },
+  "summaryStart": {
+    "text": "Start address",
+    "desc": "Confirm step label."
+  },
+  "summarySites": {
+    "text": "Other allowed sites",
+    "desc": "Confirm step label."
+  },
+  "summarySitesNone": {
+    "text": "None",
+    "desc": "When the file lists no other sites."
+  },
+  "summaryEnds": {
+    "text": "Ends",
+    "desc": "Confirm step label."
+  },
+  "summaryEndsValue": {
+    "text": "At $1, in $2 minutes",
+    "desc": "When the exam would end if started now. $1 is a time such as 11:30 am, $2 a number of minutes."
+  },
+  "summaryPrinting": {
+    "text": "Printing",
+    "desc": "Confirm step label."
+  },
+  "printAllowed": {
+    "text": "Allowed",
+    "desc": "Printing allowed."
+  },
+  "printNotAllowed": {
+    "text": "Not allowed",
+    "desc": "Printing not allowed."
+  },
+  "summaryData": {
+    "text": "When it ends",
+    "desc": "Confirm step label: what happens to site data at the end."
+  },
+  "dataCleared": {
+    "text": "The exam sites' cookies and data are cleared",
+    "desc": "Site data option: cleared."
+  },
+  "dataKept": {
+    "text": "The exam sites' cookies and data are kept",
+    "desc": "Site data option: kept."
+  },
+  "summaryKey": {
+    "text": "Exam key",
+    "desc": "Confirm step label for the config key hash."
+  },
+  "confirmNotice": {
+    "text": "When the exam starts, every other tab closes, the window goes full screen and only the sites above open until it ends.",
+    "desc": "Notice before starting (computers)."
+  },
+  "confirmNoticeAndroid": {
+    "text": "When the exam starts, every other tab closes and only the sites above open until it ends. To see the time left, open khoj://exam.",
+    "desc": "Notice before starting (Android)."
+  },
+  "startButton": {
+    "text": "Start the exam",
+    "desc": "Button that starts the exam."
+  },
+  "cancel": {
+    "text": "Cancel",
+    "desc": "Button that cancels the confirm step."
+  },
+  "makeTitle": {
+    "text": "Make an exam file",
+    "desc": "Section heading for teachers."
+  },
+  "makeExplain": {
+    "text": "For teachers. Fill in the test's details and save the file, then give it to each student or computer. The quit code is saved only as a hash, so it cannot be read from the file.",
+    "desc": "Text in the make card."
+  },
+  "fieldTitle": {
+    "text": "Exam title",
+    "desc": "Field label."
+  },
+  "fieldStart": {
+    "text": "Test start address",
+    "desc": "Field label."
+  },
+  "fieldStartHint": {
+    "text": "The page the test opens on. It must start with https://.",
+    "desc": "Field hint."
+  },
+  "fieldSites": {
+    "text": "Other sites the test needs (optional)",
+    "desc": "Field label."
+  },
+  "fieldSitesHint": {
+    "text": "One per line, such as forms.example.com, or *.example.com for a site with all its parts. The start address's site is always allowed.",
+    "desc": "Field hint."
+  },
+  "fieldDuration": {
+    "text": "Duration in minutes",
+    "desc": "Field label."
+  },
+  "fieldDurationHint": {
+    "text": "From 5 to 300 minutes.",
+    "desc": "Field hint."
+  },
+  "fieldEnd": {
+    "text": "Ends at (optional)",
+    "desc": "Field label for an end date and time."
+  },
+  "fieldEndHint": {
+    "text": "If this comes before the duration is over, the exam ends at this time.",
+    "desc": "Field hint."
+  },
+  "fieldCode": {
+    "text": "Quit code",
+    "desc": "Field label."
+  },
+  "fieldCodeConfirm": {
+    "text": "Type the quit code again",
+    "desc": "Field label."
+  },
+  "fieldCodeHint": {
+    "text": "4 to 32 characters. You need it to end an exam early, so keep it to yourself.",
+    "desc": "Field hint."
+  },
+  "fieldPrint": {
+    "text": "Allow printing",
+    "desc": "Checkbox label."
+  },
+  "fieldClear": {
+    "text": "Clear the exam sites' cookies and data when the exam ends",
+    "desc": "Checkbox label."
+  },
+  "fieldClearHint": {
+    "text": "Recommended on shared computers, so the next student is not signed in.",
+    "desc": "Checkbox hint."
+  },
+  "makeButton": {
+    "text": "Save the exam file",
+    "desc": "Button that builds and downloads the file."
+  },
+  "makeErrTitle": {
+    "text": "Type a title of up to 120 characters.",
+    "desc": "Make form error."
+  },
+  "makeErrStart": {
+    "text": "Type an address that starts with https://.",
+    "desc": "Make form error."
+  },
+  "makeErrSites": {
+    "text": "This is not a site name: $1",
+    "desc": "Make form error. $1 is what the teacher typed."
+  },
+  "makeErrSitesMany": {
+    "text": "Use at most 100 sites.",
+    "desc": "Make form error."
+  },
+  "makeErrDuration": {
+    "text": "Type a number from 5 to 300, or choose an end time.",
+    "desc": "Make form error."
+  },
+  "makeErrEnd": {
+    "text": "Choose a time in the future.",
+    "desc": "Make form error."
+  },
+  "makeErrCode": {
+    "text": "Use 4 to 32 characters.",
+    "desc": "Make form error."
+  },
+  "makeErrConfirm": {
+    "text": "The two quit codes are not the same.",
+    "desc": "Make form error."
+  },
+  "makeErrFailed": {
+    "text": "The file could not be made. Try again.",
+    "desc": "Make form error."
+  },
+  "madeTitle": {
+    "text": "Exam file saved",
+    "desc": "Heading after saving."
+  },
+  "madeExplain": {
+    "text": "$1 is in your Downloads folder.",
+    "desc": "After saving. $1 is the file name."
+  },
+  "madeKeyHint": {
+    "text": "If the test site checks that students use Khoj, give it this exam key. It changes whenever the file changes.",
+    "desc": "Hint about the exam key."
+  },
+  "copyKey": {
+    "text": "Copy the key",
+    "desc": "Button that copies the exam key."
+  },
+  "copied": {
+    "text": "Copied.",
+    "desc": "After copying the key."
+  },
+  "copyFailed": {
+    "text": "Could not copy. Select the key and copy it.",
+    "desc": "Copy failed."
+  },
+  "saveAgain": {
+    "text": "Save the file again",
+    "desc": "Button that downloads the same file again."
+  },
+  "aboutTitle": {
+    "text": "What exam mode does",
+    "desc": "Section heading."
+  },
+  "aboutSites": {
+    "text": "Only the exam's sites open. Settings, other Khoj pages, private windows, developer tools and downloads are off until the exam ends.",
+    "desc": "About list item."
+  },
+  "aboutTabs": {
+    "text": "Other tabs close when the exam starts, and the window stays in full screen.",
+    "desc": "About list item (computers)."
+  },
+  "aboutTabsAndroid": {
+    "text": "Other tabs close when the exam starts.",
+    "desc": "About list item (Android)."
+  },
+  "aboutLeft": {
+    "text": "Khoj counts each time the student leaves the exam window and shows it at the end. The count stays on this computer.",
+    "desc": "About list item."
+  },
+  "aboutLeftAndroid": {
+    "text": "Khoj counts each time the student leaves Khoj and shows it at the end. The count stays on this device.",
+    "desc": "About list item (Android)."
+  },
+  "aboutKey": {
+    "text": "Pages of the exam's own secure sites receive an exam key, so the test site can check that this exact exam file is in use. Nothing else is sent.",
+    "desc": "About list item about the X-Khoj-Exam-Key header."
+  },
+  "aboutTime": {
+    "text": "Learning time and the daily time limit do not count during an exam.",
+    "desc": "About list item."
+  },
+  "limits": {
+    "text": "Khoj locks the browser, not the computer. A student can still switch to other apps: Khoj counts it but cannot stop it. For important exams, supervise the room, and use the computer's own lock too, such as assigned access on Windows.",
+    "desc": "Honest limits notice (computers)."
+  },
+  "limitsAndroid": {
+    "text": "Khoj locks the browser, not the phone. A student can still switch to other apps: Khoj counts it but cannot stop it. For important exams, supervise the room, and pin Khoj to the screen with Android's app pinning.",
+    "desc": "Honest limits notice (Android)."
+  },
+  "privacyLink": {
+    "text": "What Khoj sends and keeps",
+    "desc": "Link to khoj://privacy."
+  }
+}

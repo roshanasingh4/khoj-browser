@@ -16,6 +16,7 @@
 #include "base/strings/string_util.h"
 #include "build/build_config.h"
 #include "chrome/browser/browser_process.h"
+#include "chrome/browser/khoj/khoj_exam.h"
 #include "chrome/browser/khoj/khoj_prefs.h"
 #include "chrome/browser/khoj/khoj_strings.h"
 #include "chrome/browser/khoj/khoj_webui_resources.h"
@@ -24,6 +25,7 @@
 #include "chrome/browser/khoj/khoj_services.h"
 #include "chrome/browser/khoj/khoj_update.h"
 #include "chrome/browser/ui/webui/khoj/khoj_blocked_handler.h"
+#include "chrome/browser/ui/webui/khoj/khoj_exam_handler.h"
 #include "chrome/browser/ui/webui/khoj/khoj_guardian_handler.h"
 #include "chrome/browser/ui/webui/khoj/khoj_learning_handler.h"
 #include "chrome/browser/ui/webui/khoj/khoj_report_handler.h"
@@ -279,6 +281,9 @@ KhojUI::KhojUI(content::WebUI* web_ui,
   } else if (host == kReportHost) {
     SetUpSource(profile, host, kReportResources, kReportStrings, {});
     web_ui->AddMessageHandler(std::make_unique<ReportHandler>(profile));
+  } else if (host == kExamHost) {
+    SetUpSource(profile, host, kExamResources, kExamStrings, {});
+    web_ui->AddMessageHandler(std::make_unique<ExamHandler>());
   } else {
     SetUpSource(profile, host, kPrivacyResources, kPrivacyStrings,
                 ProtectionStates(profile));
@@ -380,6 +385,22 @@ std::unique_ptr<content::WebUIController>
 KhojReportUIConfig::CreateWebUIController(content::WebUI* web_ui,
                                           const GURL& url) {
   return std::make_unique<KhojUI>(web_ui, kReportHost);
+}
+
+KhojExamUIConfig::KhojExamUIConfig()
+    : WebUIConfig(content::kChromeUIScheme, kExamHost) {}
+
+bool KhojExamUIConfig::IsWebUIEnabled(
+    content::BrowserContext* browser_context) {
+  // Exam mode covers the whole browser; it is started and ended from normal
+  // windows only (private windows are off while an exam runs).
+  return !Profile::FromBrowserContext(browser_context)->IsOffTheRecord();
+}
+
+std::unique_ptr<content::WebUIController>
+KhojExamUIConfig::CreateWebUIController(content::WebUI* web_ui,
+                                        const GURL& url) {
+  return std::make_unique<KhojUI>(web_ui, kExamHost);
 }
 
 }  // namespace khoj

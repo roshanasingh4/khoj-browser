@@ -73,6 +73,7 @@ const handlers = {
   ...reportMock(),
   ...blockedMock(),
   ...sitesMock(),
+  ...examMock(),
 };
 
 // Daily time limit for sites that are not learning sites (TimeLimit::GetStatus()),
@@ -362,6 +363,141 @@ function sitesMock() {
       save(s);
       return reply(s);
     },
+  };
+}
+
+// khoj://exam (ExamHandler): ?exam=running (an exam with 42 minutes left;
+// quit code 4321), ?exam=ending (4 minutes left), ?exam=done (the finish
+// screen), ?pin=1 (a guardian PIN is set: 1234), ?left=<count>. A started
+// file's own quit code is checked with WebCrypto, as Khoj does.
+function examMock() {
+  const EKEY = 'khoj.dev.exam';
+  const params = new URLSearchParams(location.search);
+  const hasPin = params.has('pin');
+  const left = Number(params.get('left') || 2);
+  const seeded = () => {
+    const kind = params.get('exam');
+    const now = Date.now();
+    const sample = {title: 'Class 10 Science: practice test 3',
+                    startUrl: 'https://tests.example-school.in/science/3',
+                    sites: ['*.example-cdn.com', 'forms.example-school.in'],
+                    configKey: '5d1f0c0e9a7b3c2d4e6f8091a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4d5',
+                    allowPrinting: false, clearSiteData: true, code: '4321'};
+    if (kind === 'running' || kind === 'ending') {
+      const minutes = kind === 'ending' ? 4 : 42;
+      return {active: {...sample, startedAt: now - 18 * 60000,
+                       endsAt: now + minutes * 60000, leftCount: left}};
+    }
+    if (kind === 'done') {
+      return {result: {title: sample.title, reason: 'time', startedAt: now - 60 * 60000,
+                       endedAt: now - 60000, leftCount: left}};
+    }
+    return {};
+  };
+  const load = () => JSON.parse(sessionStorage.getItem(EKEY) || 'null') || seeded();
+  const save = s => sessionStorage.setItem(EKEY, JSON.stringify(s));
+  const hex = buf => [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
+  const unb64 = t => Uint8Array.from(atob(t), c => c.charCodeAt(0));
+  const host = /^(\*\.)?[a-z0-9-]+(\.[a-z0-9-]+)+$/;
+  async function parse(fileText) {
+    if (fileText.length > 65536) return {error: 'too_large'};
+    let f;
+    try { f = JSON.parse(fileText); } catch { return {error: 'not_json'}; }
+    if (!f || typeof f !== 'object' || Array.isArray(f)) return {error: 'not_json'};
+    if (f.khojExam !== 1) return {error: 'version'};
+    const keys = ['khojExam', 'title', 'startUrl', 'allowedSites', 'durationMinutes', 'endTime',
+                  'quitCode', 'allowPrinting', 'clearSiteData'];
+    if (Object.keys(f).some(k => !keys.includes(k))) return {error: 'unknown_key'};
+    if (typeof f.title !== 'string' || !f.title.trim() || f.title.length > 120) return {error: 'title'};
+    if (typeof f.startUrl !== 'string' || !/^https:\/\/[a-z0-9.-]+\.[a-z]/.test(f.startUrl)) return {error: 'start_url'};
+    const sites = f.allowedSites || [];
+    if (!Array.isArray(sites) || sites.some(x => typeof x !== 'string' || !host.test(x))) return {error: 'sites'};
+    const d = f.durationMinutes;
+    if (d !== undefined && (!Number.isInteger(d) || d < 5 || d > 300)) return {error: 'duration'};
+    let end = null;
+    if (f.endTime !== undefined) {
+      if (!/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$/.test(f.endTime)) return {error: 'end_time'};
+      end = Date.parse(f.endTime);
+      if (end <= Date.now()) return {error: 'ended'};
+    }
+    if (d === undefined && end === null) return {error: 'duration'};
+    const q = f.quitCode;
+    if (!q || q.algorithm !== 'PBKDF2-SHA256' || !q.salt || !q.hash) return {error: 'quit_code'};
+    const now = Date.now();
+    let endsAt = now + 300 * 60000;
+    if (d) endsAt = Math.min(endsAt, now + d * 60000);
+    if (end !== null) endsAt = Math.min(endsAt, end);
+    const configKey = hex(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(fileText)));
+    return {exam: {title: f.title.replace(/\s+/g, ' ').trim(), startUrl: f.startUrl, sites,
+                   durationMinutes: d || 0, endTime: end ?? undefined, endsAt,
+                   allowPrinting: !!f.allowPrinting, clearSiteData: f.clearSiteData !== false,
+                   configKey}, quitCode: q};
+  }
+  let failures = 0;
+  return {
+    getExamState() {
+      const s = load();
+      const reply = {active: !!s.active, hasPin, pinRetryAfterSeconds: 0};
+      if (s.active) {
+        const a = s.active;
+        Object.assign(reply, {title: a.title, startUrl: a.startUrl, sites: a.sites,
+                              startedAt: a.startedAt, endsAt: a.endsAt,
+                              remainingSeconds: Math.max(0, Math.round((a.endsAt - Date.now()) / 1000)),
+                              leftCount: a.leftCount, configKey: a.configKey,
+                              allowPrinting: a.allowPrinting, clearSiteData: a.clearSiteData,
+                              retryAfterSeconds: 0});
+        if (a.endsAt <= Date.now()) {
+          save({result: {title: a.title, reason: 'time', startedAt: a.startedAt,
+                         endedAt: a.endsAt, leftCount: a.leftCount}});
+          return this.getExamState();
+        }
+      }
+      if (s.result) reply.result = s.result;
+      return reply;
+    },
+    async checkExamFile(fileText) {
+      const r = await parse(fileText);
+      return r.error ? {ok: false, error: r.error} : {ok: true, exam: r.exam};
+    },
+    async startExam(fileText) {
+      if (load().active) return {ok: false, error: 'running'};
+      const r = await parse(fileText);
+      if (r.error) return {ok: false, error: r.error};
+      save({active: {...r.exam, quitCode: r.quitCode, startedAt: Date.now(), leftCount: 0}});
+      return {ok: true};
+    },
+    async finishWithCode(code) {
+      const s = load();
+      if (!s.active) return {ok: false, error: 'not_running'};
+      let ok = code === s.active.code;
+      if (s.active.quitCode) {
+        const q = s.active.quitCode;
+        const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(code), 'PBKDF2', false, ['deriveBits']);
+        const bits = await crypto.subtle.deriveBits({name: 'PBKDF2', hash: 'SHA-256', salt: unb64(q.salt),
+                                                     iterations: q.iterations}, key, 256);
+        ok = hex(bits) === hex(unb64(q.hash));
+      }
+      if (!ok) {
+        failures++;
+        return {ok: false, error: 'wrong_code', retryAfterSeconds: failures >= 5 ? 30 : 0};
+      }
+      failures = 0;
+      const a = s.active;
+      save({result: {title: a.title, reason: 'quitCode', startedAt: a.startedAt,
+                     endedAt: Date.now(), leftCount: a.leftCount}});
+      return {ok: true};
+    },
+    finishWithPin(pin) {
+      const s = load();
+      if (!s.active) return {ok: false, error: 'not_running'};
+      if (!hasPin) return {ok: false, error: 'no_pin'};
+      if (pin !== '1234') return {ok: false, error: 'wrong_pin', retryAfterSeconds: 0};
+      const a = s.active;
+      save({result: {title: a.title, reason: 'guardian', startedAt: a.startedAt,
+                     endedAt: Date.now(), leftCount: a.leftCount}});
+      return {ok: true};
+    },
+    clearExamResult() { save({}); return {ok: true}; },
   };
 }
 

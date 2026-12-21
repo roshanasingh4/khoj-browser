@@ -61,7 +61,8 @@ if (!is_android) {
 }
 
 # Family filter, built-in blocklist and the guardian's website list: opens
-# Khoj's block page (khoj://blocked).
+# Khoj's block page (khoj://blocked). While an exam runs, it also keeps the
+# browser to the exam's sites (khoj_exam.h).
 source_set("safety") {
   public = [ "khoj_safety_throttle.h" ]
   sources = [ "khoj_safety_throttle.cc" ]
@@ -74,6 +75,7 @@ source_set("safety") {
   ]
   deps = [
     ":resources",
+    "//content/public/common",
     "//services/network/public/cpp",
     "//services/network/public/mojom",
     "//ui/base",
@@ -110,12 +112,13 @@ source_set("performance") {
 # Background services, started at browser start (patches/khoj/0005):
 # learning time and its NCERT classifier, the daily time limit, the
 # guardian's website rules and requests, the dashboard link, the update
-# check and the guard that keeps SafeSearch on.
+# check, exam mode and the guard that keeps SafeSearch on.
 source_set("services") {
   public = [
     "khoj_blocked_page.h",
     "khoj_classifier.h",
     "khoj_dashboard.h",
+    "khoj_exam.h",
     "khoj_learning.h",
     "khoj_safety_prefs.h",
     "khoj_services.h",
@@ -127,6 +130,7 @@ source_set("services") {
     "khoj_blocked_page.cc",
     "khoj_classifier.cc",
     "khoj_dashboard.cc",
+    "khoj_exam.cc",
     "khoj_learning.cc",
     "khoj_safety_prefs.cc",
     "khoj_services.cc",
@@ -155,6 +159,9 @@ source_set("services") {
     "//crypto",
     "//net",
     "//services/network/public/mojom",
+    # Exam mode: the quit code hash (khoj_exam.cc).
+    "//content/public/common",
+    "//third_party/boringssl",
     # Page transitions for opening the block page.
     "//ui/base",
     "//ui/base/idle",
@@ -176,6 +183,9 @@ source_set("services") {
       # The time limit's heads-up pop-up (khoj_time_limit.cc).
       "//chrome/browser/notifications",
       "//ui/message_center/public/cpp",
+      # Exam mode keeps the window in fullscreen and opens the test.
+      "//chrome/browser/ui/exclusive_access",
+      "//ui/base/mojom",
     ]
   }
 }

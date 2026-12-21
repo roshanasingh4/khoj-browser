@@ -27,6 +27,14 @@
     "text": "Your time for sites that are not learning sites ends soon. Learning sites keep working.",
     "desc": "Text of the heads-up pop-up. Calm, not alarming."
   },
+  "examHeadsUpTitle": {
+    "text": "5 minutes left in the exam",
+    "desc": "Title of the small pop-up shown 5 minutes before an exam in exam mode ends."
+  },
+  "examHeadsUpText": {
+    "text": "Check your answers. The exam ends on its own when the time is up.",
+    "desc": "Text of the exam's 5 minutes pop-up. Calm, not alarming."
+  },
   "updaterDownloaded": {
     "text": "Khoj $1 is in your Downloads folder. Open it to install the update.",
     "desc": "About Khoj page, after the new version's installer was downloaded. $1 is the new version, such as 0.2.0."

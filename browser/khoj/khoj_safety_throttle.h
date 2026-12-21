@@ -41,6 +41,13 @@ namespace khoj {
 // opened in the tab instead, so the page can offer "Ask my guardian".
 // Prerendered pages that would be blocked are simply cancelled.
 //
+// While an exam runs (khoj_exam.h), only the exam's sites, khoj://exam and
+// about:blank open; anything else, Khoj's other pages and Chromium's
+// settings included, opens khoj://exam/?blocked=<host> instead. Khoj's
+// adult list still applies; the guardian's list and the time limit do not
+// apply to the exam's sites. Requests to the exam's https sites get the
+// X-Khoj-Exam-Key header, on redirects too.
+//
 // Not handled here, because Chromium shows its own page for them: Safe
 // Browsing warnings, a school's URLBlocklist policy, and extensions that
 // block requests.
@@ -63,6 +70,13 @@ class SafetyThrottle : public content::NavigationThrottle {
   // Why the current URL is blocked before its request, if it is.
   std::optional<BlockReason> CheckRules();
   ThrottleCheckResult CheckBeforeRequest();
+  // True (and waits) while the guardian's list or exam mode is loading.
+  bool WaitUntilLoaded();
+  // The decision once both are loaded.
+  ThrottleCheckResult Check();
+  // While an exam runs: the exam's sites proceed with the exam key header,
+  // anything else opens khoj://exam.
+  ThrottleCheckResult CheckExam();
   // Cancels the navigation and opens the block page.
   ThrottleCheckResult Block(BlockReason reason);
   void OnRulesLoaded();
@@ -74,6 +88,8 @@ class SafetyThrottle : public content::NavigationThrottle {
                   const net::HostResolverEndpointResults& endpoints);
 
   std::unique_ptr<network::SimpleHostResolver> resolver_;
+  // The exam key header was added to this navigation's request.
+  bool exam_header_ = false;
   base::WeakPtrFactory<SafetyThrottle> weak_factory_{this};
 };
 

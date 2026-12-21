@@ -11,6 +11,7 @@ Khoj is an open-source, privacy-first, education-focused web browser built on Ch
 Students learn across Wikipedia, YouTube, Khan Academy, NCERT and countless other sites. Khoj aims to make that browsing:
 
 - **Safe**: website filtering, SafeSearch and YouTube Restricted Mode, with guardian and school controls, website approval requests and daily time limits.
+- **Ready for tests**: exam mode at `khoj://exam` keeps the browser on an online test until the time is up or the teacher types a quit code. Teachers make the exam file in the page; nothing is uploaded, and test sites can check an exam key header ([docs/exam-file.md](docs/exam-file.md)).
 - **Private**: no third-party telemetry, no advertising identifiers, no sale of data, and no full browsing history sent to anyone by default.
 - **Local-first**: safety and learning features run on the device and keep working offline. No cloud AI is required.
 - **Meaningful**: Khoj recognises on the device which NCERT subject and topic a student is studying and shows them their own learning time at `khoj://learning`, which they can see and correct. Quizzes and mastery tracking come later.
