@@ -91,6 +91,7 @@ Users see them as `khoj://` addresses; internally they are still `chrome://`
 | `khoj://report` | "Report a problem": a plain-text report the user copies, saves or opens on GitHub | `ReportHandler` |
 | `khoj://exam` | Exam mode: make an exam file, start one, the running exam's clock, end with the quit code or guardian PIN, the finish screen, and "This site is not part of the exam" | `ExamHandler` (not in private windows) |
 | `khoj://students` | "Who is using Khoj?" on a shared device, and with `?manage` the guardian's list of students and their own dashboard links | `StudentsHandler` (read-only `getStudents` also on the new tab page, `khoj://learning` and `khoj://guardian`) |
+| `khoj://data` | "Data saver": the on-device data meter, the data budget and data saver mode | `DataHandler` (not in private windows; read-only `getDataSaverStatus` also on the new tab page) |
 
 Each page is a folder in `webui/` (`<page>.html`, `.css`, `.ts`) with strings
 in `webui/strings/<page>.<lang>.json`. `scripts/gen_webui.py` transpiles the
@@ -281,6 +282,16 @@ it (flushing data first) at shutdown. It owns these services:
   school policy or a guardian turns it on, it downloads, verifies and runs
   the installer itself and asks for a restart
   ([ADR 0020](docs/adr/0020-automatic-install-for-schools.md)).
+- **`DataSaver`** (`khoj_data_saver.*`, [ADR 0027](docs/adr/0027-data-saver.md)):
+  counts the bytes of every finished request, which the network service
+  reports through `OnNetworkServiceDataUseUpdate` (patch 0020), per day, per
+  site of the page and as mobile data or not, in
+  `<user data dir>/Khoj Guardian/data-usage.json` (31 days, this device
+  only, never sent). It shows a pop-up on computers at 80% and 100% of the
+  data budget. While data saver is on it turns on Chromium's `Save-Data`
+  plumbing (`data_saver::SetEnabledByKhoj()`, patch 0019) and changes each
+  tab's web preferences (autoplay, and images for "Fewer images") from
+  `ChromeContentBrowserClient::OverrideWebPreferences` (patch 0020).
 
 ## Performance defaults
 
@@ -368,6 +379,12 @@ sessions and set school time for their groups there. See
        |   X-Khoj-Exam-Key header, only to the exam's own https sites
        v
  Finish screen: times and leave count, shown once, never sent
+
+ DataSaver <-- byte counts of every request from the network service
+       |   data-usage.json: days, sites, settings (this device only, never sent)
+       |   Save-Data: on, to websites only while data saver is on
+       v
+ khoj://data (meter, budget, data saver) and a pop-up at 80% and 100%
 
  UpdateChecker <-- signed update.json from GitHub Releases (nothing sent)
 ```

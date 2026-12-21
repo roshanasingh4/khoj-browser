@@ -61,7 +61,7 @@ if (button && menu) {
 // the preview's copies, keeping the language and platform.
 if (location.protocol !== 'chrome:') {
   const pages = ['privacy', 'guardian', 'learning', 'update', 'report', 'welcome',
-                 'blocked', 'newtab', 'exam', 'students'];
+                 'blocked', 'newtab', 'exam', 'students', 'data'];
   const params = new URLSearchParams(location.search);
   const keep = new URLSearchParams();
   for (const name of ['lang', 'platform']) {

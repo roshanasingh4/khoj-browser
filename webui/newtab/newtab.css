@@ -206,6 +206,9 @@ body.plain .bg-scrim {
 /* Both notices can show; each on its own line. */
 .update-notice:not([hidden]) + .class-notice { margin-top: -16px; }
 .class-notice::before { background: #2e9d5b; box-shadow: 0 0 0 3px rgb(46 157 91 / 0.25); }
+.update-notice:not([hidden]) ~ .data-notice:not([hidden]) { margin-top: -16px; }
+.data-notice::before { background: #0f8f8a; box-shadow: 0 0 0 3px rgb(15 143 138 / 0.25); }
+.data-notice[data-budget]::before { background: #c2410c; box-shadow: 0 0 0 3px rgb(194 65 12 / 0.25); }
 
 .hero {
   position: relative;

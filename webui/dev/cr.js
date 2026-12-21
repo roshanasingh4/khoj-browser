@@ -76,6 +76,7 @@ const handlers = {
   ...sitesMock(),
   ...examMock(),
   ...studentsMock(),
+  ...dataMock(),
 };
 
 // Daily time limit for sites that are not learning sites (TimeLimit::GetStatus()),
@@ -670,6 +671,97 @@ function studentsMock() {
       return {ok: true};
     },
     openNewTab() { location.href = '/newtab/' + location.search.replace(/[?&]manage\b/, ''); return {ok: true}; },
+  };
+}
+
+// khoj://data (DataHandler): sample usage. Options: ?empty=1, ?mode=off|
+// mobile|always, ?budget=daily|monthly with ?dataUsed=<MB used>, ?wifi=1,
+// ?fewer=1 (Fewer images), ?examRunning=1, ?unmetered=1 (a system that does
+// not report metered networks, as macOS and Linux).
+function dataMock() {
+  const params = new URLSearchParams(location.search);
+  const KEY = 'khoj.dev.data';
+  const android = params.get('platform') === 'android';
+  const MB = 1e6;
+  const load = () => JSON.parse(sessionStorage.getItem(KEY) || 'null') || {
+    settings: {mode: params.get('mode') || (android ? 'mobile' : 'off'),
+               fewerImages: params.has('fewer'),
+               budget: params.get('budget') || 'none',
+               budgetMB: params.get('budget') === 'monthly' ? 25000 : 1500,
+               renewDay: 5, countAll: false,
+               imageSites: params.has('fewer') ? ['ncert.nic.in'] : []},
+    cleared: params.has('empty'),
+  };
+  const store = s => sessionStorage.setItem(KEY, JSON.stringify(s));
+  const onMobile = !params.has('wifi');
+  const SITES = [['youtube.com', 640, 210], ['khanacademy.org', 180, 95],
+    ['wikipedia.org', 42, 30], ['ncert.nic.in', 35, 60], ['diksha.gov.in', 28, 12],
+    ['google.com', 14, 9]];
+  const pad = n => String(n).padStart(2, '0');
+  const iso = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  function usage() {
+    const s = load();
+    const active = s.settings.mode === 'always' || (s.settings.mode === 'mobile' && onMobile);
+    const days = [];
+    for (let i = 29; i >= 0; i--) {
+      const d = new Date(); d.setDate(d.getDate() - i);
+      const f = s.cleared ? 0 : (0.4 + ((i * 37) % 11) / 10);
+      days.push({date: iso(d), mobile: Math.round(f * 38 * MB * (i % 7 === 3 ? 0.2 : 1)),
+                 other: Math.round(f * 55 * MB * (i % 7 === 0 ? 0 : 1))});
+    }
+    const today = days[days.length - 1];
+    const budget = s.settings.budget;
+    const bytes = budget === 'none' ? 0 : s.settings.budgetMB * MB;
+    let used = today.mobile;
+    if (params.has('dataUsed') && !s.cleared) used = Number(params.get('dataUsed')) * MB;
+    const todayBytes = {mobile: budget === 'daily' ? used : today.mobile, other: today.other};
+    const now = new Date();
+    const start = new Date(now.getFullYear(), now.getMonth() - (now.getDate() < s.settings.renewDay ? 1 : 0), s.settings.renewDay);
+    const end = new Date(start.getFullYear(), start.getMonth() + 1, s.settings.renewDay - 1);
+    if (budget === 'monthly' && !params.has('dataUsed')) used = days.reduce((a, d) => a + d.mobile, 0);
+    const percent = bytes ? Math.min(999, Math.floor(used * 100 / bytes)) : 0;
+    const prefix = budget === 'daily' ? 'day' : 'cycle';
+    const notice = !bytes ? '' : percent >= 100 ? `${prefix}100` : percent >= 80 ? `${prefix}80` : '';
+    return {
+      loaded: true, active, onMobile,
+      connection: onMobile ? 'mobile' : 'wifi',
+      meteredKnown: android || !params.has('unmetered'),
+      examRunning: params.has('examRunning'),
+      settings: s.settings,
+      today: todayBytes,
+      budget: {period: budget, bytes, used, percent, cycleStart: iso(start), cycleEnd: iso(end)},
+      notice, days,
+      sites: s.cleared ? [] : SITES.map(([site, m, o]) => ({site, mobile: m * MB, other: o * MB,
+          images: s.settings.imageSites.includes(site)})),
+      noPage: s.cleared ? {mobile: 0, other: 0} : {mobile: 61 * MB, other: 140 * MB},
+      privateWindows: s.cleared ? {mobile: 0, other: 0} : {mobile: 4 * MB, other: 0},
+    };
+  }
+  return {
+    getDataUsage: usage,
+    getDataSaverStatus() {
+      const u = usage();
+      return {active: u.active, reason: !u.active ? 'off' : u.settings.mode === 'always' ? 'always' : 'mobile',
+              notice: u.notice, percent: u.budget.percent};
+    },
+    setDataSettings(settings) {
+      const s = load();
+      s.settings = {...settings, imageSites: s.settings.imageSites};
+      store(s);
+      return {ok: true};
+    },
+    setSiteImages(site, show) {
+      const clean = String(site).trim().toLowerCase().replace(/^https?:\/\//, '')
+          .replace(/[/:].*$/, '').replace(/^www\./, '');
+      if (!/^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(clean)) return {ok: false};
+      const s = load();
+      const list = s.settings.imageSites.filter(x => x !== clean);
+      if (show) list.push(clean);
+      s.settings.imageSites = list.sort();
+      store(s);
+      return {ok: true};
+    },
+    clearDataUsage() { const s = load(); s.cleared = true; store(s); return {ok: true}; },
   };
 }
 

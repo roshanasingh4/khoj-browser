@@ -166,6 +166,16 @@ const tests = [
     },
   },
   {
+    name: 'khoj://data loads with data saver on for mobile data',
+    url: 'chrome://data/',
+    async run(page) {
+      await sleep(2000);
+      const mode = await page.eval(
+          'document.querySelector("input[name=mode]:checked")?.value');
+      if (mode !== 'mobile') throw new Error(`data saver mode: ${mode}`);
+    },
+  },
+  {
     name: 'khoj://update shows the Khoj version',
     url: 'chrome://update/',
     async run(page) {

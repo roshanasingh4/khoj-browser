@@ -326,5 +326,25 @@
   "classroomControl": {
     "text": "Dashboard link in Guardian controls",
     "desc": "Link to khoj://guardian, where the guardian can unlink the school dashboard."
+  },
+  "saveDataName": {
+    "text": "Save-Data hint",
+    "desc": "Row name on khoj://privacy: the Save-Data request header."
+  },
+  "saveDataWhat": {
+    "text": "While data saver is on, Khoj adds \"Save-Data: on\" to requests, so websites can send lighter pages. Websites can see that data saver is on. Nothing else is added. Not sent in private windows.",
+    "desc": "What the Save-Data header is and who sees it. Keep \"Save-Data: on\" in English."
+  },
+  "dataControl": {
+    "text": "Data saver",
+    "desc": "Link to khoj://data."
+  },
+  "dataMeterName": {
+    "text": "Data meter",
+    "desc": "Row name on khoj://privacy: the on-device data meter."
+  },
+  "dataMeterWhat": {
+    "text": "How much data Khoj used each day for the last 30 days, mobile data and other, and which sites used it. It stays on this device, is never sent and never goes to a dashboard. Private windows count only in the totals.",
+    "desc": "What the data meter keeps."
   }
 }

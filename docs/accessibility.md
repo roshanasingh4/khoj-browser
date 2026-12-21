@@ -206,7 +206,14 @@ builds with a screen reader, in English and in Hindi.
     a minute the page offers "Open the site", and the screen reader reads
     the new heading when you reach it. The class line on `khoj://learning`
     is read once, as plain text.
-12. Turn on the operating system's reduce motion setting: the new tab compass
+12. On `khoj://data`, choose each data saver option, turn "Fewer images" on
+    and press "Show images" on a site, then save a budget of 0 and then of
+    2 GB. "Saved" is announced each time, the error is announced and focus
+    moves to the amount, "Show images" is read as a pressed or not pressed
+    toggle button with the site's name, and the budget meter is read as a
+    progress bar with the percent used. The 30-day chart is read as one
+    image with the total.
+13. Turn on the operating system's reduce motion setting: the new tab compass
     needle and the update spinner stay still. Zoom to 200%: nothing is cut
     off.
 

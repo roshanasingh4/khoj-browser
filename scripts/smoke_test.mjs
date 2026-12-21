@@ -103,6 +103,35 @@ const tests = [
     },
   },
   {
+    name: 'khoj://data loads with data saver off on a computer',
+    async run(page) {
+      await page.go('chrome://data/');
+      await sleep(1000);
+      const mode = await page.eval(
+          'document.querySelector("input[name=mode]:checked")?.value');
+      if (mode !== 'off') throw new Error(`data saver mode: ${mode}`);
+      const status = await page.eval('document.getElementById("status-title").textContent');
+      if (!status) throw new Error('status line is empty');
+    },
+  },
+  {
+    name: 'Data saver "Always" makes websites see Save-Data',
+    async run(page) {
+      await page.go('chrome://data/');
+      await sleep(1000);
+      await page.eval('document.getElementById("mode-always").click()');
+      await sleep(1000);
+      await page.go('https://example.com/');
+      await sleep(1000);
+      const saveData = await page.eval('navigator.connection.saveData');
+      await page.go('chrome://data/');
+      await sleep(1000);
+      await page.eval('document.getElementById("mode-off").click()');
+      await sleep(1000);
+      if (saveData !== true) throw new Error(`navigator.connection.saveData: ${saveData}`);
+    },
+  },
+  {
     name: 'khoj://update shows the Khoj version',
     async run(page) {
       await page.go('chrome://update/');

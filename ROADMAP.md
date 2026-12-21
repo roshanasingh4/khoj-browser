@@ -52,6 +52,12 @@ explain how to open it.
 | Exam mode | `khoj://exam`: a teacher makes an exam file with the test's sites, time and a quit code; starting it keeps the whole browser on the test, fullscreen on computers, counts leaving, and test sites can check an exam key header ([ADR 0025](docs/adr/0025-exam-mode.md), [docs/exam-file.md](docs/exam-file.md)) | Written, needs a build |
 | Class sessions and school time | On the dashboard a teacher starts a lesson for a group (title, sites, until when) or sets weekly school time; linked browsers then open only the lesson's sites, or learning sites and the school's sites, offline too, and show "Class: Fractions until 11:40" ([ADR 0026](docs/adr/0026-classroom-sessions.md)) | Written, needs a build |
 
+## Build 4: saving mobile data
+
+| Feature | What | Status |
+|---|---|---|
+| Data meter, budget and data saver | `khoj://data`: an on-device meter of mobile and other data per day and per site, a daily or monthly budget with notices at 80% and 100% (never blocks), and data saver (Off, on mobile data, Always) with the `Save-Data` hint, no autoplay and optional "Fewer images" ([ADR 0027](docs/adr/0027-data-saver.md)) | Written, needs a build |
+
 ## Later
 
 Roughly in this order. Each item gets a decision record before it starts.
@@ -67,6 +73,9 @@ Roughly in this order. Each item gets a decision record before it starts.
 - **Quizzes and mastery**: short offline quizzes on topics a student has
   studied, spaced revision, and mastery estimates the student can see and
   correct. No cloud AI.
+- **Data saver follow-ups** (after ADR 0027): a warning before downloads
+  over 20 MB on mobile data, the budget notice in Android's Messages UI, and
+  an optional guardian or school lock for the budget.
 - **Postgres** support in the dashboard server for larger schools.
 - **Windows ARM64, Linux ARM64**, and RPM packages for Linux.
 - **More Indian languages** after English and Hindi.

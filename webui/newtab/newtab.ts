@@ -380,6 +380,34 @@ async function renderTimeLimit() {
   });
 }
 
+// Data saver and the data budget (DataSaver::GetStatus(), khoj://data).
+// A budget notice comes first; otherwise whether data saver is on.
+interface DataSaverStatus {
+  active?: boolean;
+  reason?: 'off'|'mobile'|'always';
+  notice?: string;
+  percent?: number;
+}
+
+async function renderDataSaver() {
+  let status: DataSaverStatus = {};
+  try {
+    status = await sendWithPromise('getDataSaverStatus') as DataSaverStatus;
+  } catch {
+    return;
+  }
+  const notice = status.notice || '';
+  const label = notice.endsWith('100') ? loadTimeData.getString('dataBudget100') :
+      notice.endsWith('80') ? text('dataBudget80', status.percent || 80) :
+      !status.active ? '' :
+      status.reason === 'always' ? loadTimeData.getString('dataSaverOnAlways') :
+                                   loadTimeData.getString('dataSaverOnMobile');
+  const el = $<HTMLAnchorElement>('data-notice');
+  el.hidden = !label;
+  el.textContent = label;
+  el.toggleAttribute('data-budget', !!notice);
+}
+
 // "Class: Fractions until 11:40" or "School time until 14:00", from the
 // school's dashboard (ClassroomClient::GetStatus()).
 interface Classroom {
@@ -791,7 +819,10 @@ setUpPopovers();
 renderLearning();
 renderTimeLimit();
 renderClassroom();
+renderDataSaver();
 // A class may start or end while the page is open.
 setInterval(renderClassroom, 60000);
+// The connection may change while the page is open.
+setInterval(renderDataSaver, 60000);
 renderProtection();
 renderStudent();

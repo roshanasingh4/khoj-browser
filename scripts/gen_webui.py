@@ -40,6 +40,7 @@ PAGES = {
     'exam': 'Exam',
     'blocked': 'Blocked',
     'students': 'Students',
+    'data': 'Data',
 }
 # Strings for Khoj's native browser UI (the toolbar button and its menu):
 # strings only, no page. table name -> C++ name.

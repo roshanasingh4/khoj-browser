@@ -12,6 +12,7 @@
 #include "base/no_destructor.h"
 #include "chrome/browser/khoj/khoj_classroom.h"
 #include "chrome/browser/khoj/khoj_dashboard.h"
+#include "chrome/browser/khoj/khoj_data_saver.h"
 #include "chrome/browser/khoj/khoj_exam.h"
 #include "chrome/browser/khoj/khoj_learning.h"
 #include "chrome/browser/khoj/khoj_prefs.h"
@@ -35,6 +36,7 @@ struct Services {
   std::unique_ptr<UpdateChecker> update;
   std::unique_ptr<SafetyPrefsGuard> safety_prefs;
   std::unique_ptr<ClassroomClient> classroom;
+  std::unique_ptr<DataSaver> data_saver;
 };
 
 // Owned here between StartServices() and StopServices(). A plain pointer
@@ -50,6 +52,9 @@ void StartServices() {
   // The language chosen on khoj://welcome, for pages and learning labels.
   LoadPageLanguage();
   g_services = new Services();
+  // First, so pages that open now already save data on mobile data.
+  g_services->data_saver = std::make_unique<DataSaver>();
+  g_services->data_saver->Start();
   g_services->safety_prefs = std::make_unique<SafetyPrefsGuard>();
   g_services->learning = std::make_unique<LearningTracker>();
   g_services->time_limit = std::make_unique<TimeLimit>();
@@ -77,6 +82,7 @@ void StopServices() {
   // Save unsaved learning time; the write finishes before shutdown.
   g_services->learning->Flush();
   g_services->time_limit->Flush();
+  g_services->data_saver->Flush();
   GetExamMode()->Shutdown();
   g_services->classroom.reset();
   g_services->update.reset();
@@ -85,6 +91,7 @@ void StopServices() {
   g_services->dashboard.reset();
   g_services->learning.reset();
   g_services->time_limit.reset();
+  g_services->data_saver.reset();
   delete g_services;
   g_services = nullptr;
 }
@@ -189,6 +196,10 @@ UpdateChecker* GetUpdateChecker() {
 
 ClassroomClient* GetClassroom() {
   return g_services ? g_services->classroom.get() : nullptr;
+}
+
+DataSaver* GetDataSaver() {
+  return g_services ? g_services->data_saver.get() : nullptr;
 }
 
 }  // namespace khoj

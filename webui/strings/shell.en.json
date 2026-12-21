@@ -19,6 +19,10 @@
     "text": "My learning",
     "desc": "Side menu item that opens khoj://learning."
   },
+  "shellData": {
+    "text": "Data saver",
+    "desc": "Side menu item that opens khoj://data: the data meter, data budget and data saver."
+  },
   "shellUpdate": {
     "text": "Updates",
     "desc": "Side menu item that opens khoj://update."

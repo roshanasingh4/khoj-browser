@@ -14,5 +14,10 @@
   "updaterCheckFailed": "खोज अपडेट नहीं देख सका। अपना इंटरनेट कनेक्शन जाँचें, फिर यह पेज दोबारा खोलें।",
   "updaterDownloadFailed": "अपडेट डाउनलोड नहीं हो सका। फिर से कोशिश करने के लिए यह पेज दोबारा खोलें।",
   "updaterInstallFailed": "अपडेट इंस्टॉल नहीं हो सका। खोज बाद में फिर कोशिश करेगा।",
-  "aboutVersion": "खोज $1 (Chromium $2 पर आधारित)"
+  "aboutVersion": "खोज $1 (Chromium $2 पर आधारित)",
+  "dataNoticeDayTitle": "आज के डेटा बजट का 80% इस्तेमाल हो गया",
+  "dataNoticeDayFullTitle": "आज का डेटा बजट पूरा इस्तेमाल हो गया",
+  "dataNoticeCycleTitle": "इस प्लान के डेटा बजट का 80% इस्तेमाल हो गया",
+  "dataNoticeCycleFullTitle": "इस प्लान का डेटा बजट पूरा इस्तेमाल हो गया",
+  "dataNoticeText": "$2 में से $1 इस्तेमाल हुआ। साइटें चलती रहेंगी। khoj://data पर डेटा सेवर मदद कर सकता है।"
 }
