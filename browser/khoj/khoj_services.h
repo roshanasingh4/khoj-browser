@@ -5,10 +5,13 @@
 #ifndef CHROME_BROWSER_KHOJ_KHOJ_SERVICES_H_
 #define CHROME_BROWSER_KHOJ_KHOJ_SERVICES_H_
 
+#include <string>
+
 // Khoj's background services, one each per browser process: learning time
 // (khoj_learning.h), the daily time limit (khoj_time_limit.h), the
-// guardian's website rules (khoj_site_rules.h), the dashboard link
-// (khoj_dashboard.h) and the update check (khoj_update.h).
+// guardian's website rules (khoj_site_rules.h), the students sharing the
+// device (khoj_students.h), the dashboard links (khoj_dashboard.h) and the
+// update check (khoj_update.h).
 // Started by ChromeBrowserMainParts::PostBrowserStart and stopped in
 // PostMainMessageLoopRun (patches/khoj/0005). UI thread only.
 namespace khoj {
@@ -16,6 +19,7 @@ namespace khoj {
 class DashboardClient;
 class LearningTracker;
 class SiteRules;
+class Students;
 class TimeLimit;
 class UpdateChecker;
 
@@ -31,6 +35,21 @@ UpdateChecker* GetUpdateChecker();
 // Never null: created and loading on first use, even before
 // StartServices().
 SiteRules* GetSiteRules();
+Students* GetStudents();
+
+// Dashboard links of students (docs/adr/0024): each student can have their
+// own link, besides the device's (GetDashboardClient()). Null for an empty
+// id, an unknown student, or outside StartServices()/StopServices().
+DashboardClient* GetStudentDashboardClient(const std::string& student_id);
+// The link a website request from the block page goes to: the active
+// student's own link if they have one, otherwise the device's. Null
+// outside StartServices()/StopServices().
+DashboardClient* GetRequestDashboardClient();
+// Creates and starts a dashboard client for each student that has none.
+// Called by Students when the list changes.
+void SyncStudentDashboards();
+// Unlinks a removed student's dashboard and deletes the link.
+void ForgetStudentDashboard(const std::string& student_id);
 
 }  // namespace khoj
 

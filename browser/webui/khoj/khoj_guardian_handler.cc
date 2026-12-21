@@ -20,6 +20,7 @@
 #include "chrome/browser/khoj/khoj_dashboard.h"
 #include "chrome/browser/khoj/khoj_services.h"
 #include "chrome/browser/khoj/khoj_site_rules.h"
+#include "chrome/browser/khoj/khoj_students.h"
 #include "chrome/browser/khoj/khoj_time_limit.h"
 #include "net/base/network_interfaces.h"
 #include "components/policy/core/common/policy_map.h"
@@ -433,6 +434,11 @@ base::DictValue GuardianHandler::SitesReply() {
                        : *request.scope == ApprovalScope::kToday ? "today"
                                                                  : "always");
     entry.Set("toDashboard", request.to_dashboard);
+    // On a shared device: the student who asked (khoj_students.h).
+    const Student* student = request.student_id.empty()
+                                 ? nullptr
+                                 : GetStudents()->Find(request.student_id);
+    entry.Set("student", student ? student->name : std::string());
     // Still blocked by the guardian's list, so a decision here matters.
     entry.Set("blocked", GetSiteRules()->IsBlockedByGuardian(request.host));
     requests.Append(std::move(entry));

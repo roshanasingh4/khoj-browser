@@ -38,6 +38,7 @@ PAGES = {
     'welcome': 'Welcome',
     'report': 'Report',
     'blocked': 'Blocked',
+    'students': 'Students',
 }
 # Strings for Khoj's native browser UI (the toolbar button and its menu):
 # strings only, no page. table name -> C++ name.

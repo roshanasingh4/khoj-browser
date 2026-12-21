@@ -89,6 +89,11 @@ struct SiteRequest {
   // dashboard's id for it, empty until the dashboard accepted it.
   bool to_dashboard = false;
   std::string server_id;
+  // On a shared device (khoj_students.h): the student who asked, and the
+  // dashboard link the request went to (a student's own link has their id;
+  // empty for the device's link). Kept on the device only.
+  std::string student_id;
+  std::string dashboard_link;
 };
 
 struct SiteLists {
@@ -149,18 +154,26 @@ class SiteRules {
   void Clear();
 
   // Student requests. Replaces any earlier request for the same host.
+  // `student_id` is the student who asked (or empty), `dashboard_link` the
+  // link it is sent to (see SiteRequest).
   void AddRequest(const std::string& host,
                   const std::string& note,
-                  bool to_dashboard);
+                  bool to_dashboard,
+                  const std::string& student_id = std::string(),
+                  const std::string& dashboard_link = std::string());
   void SetServerId(const std::string& host, const std::string& server_id);
-  // Requests sent to the dashboard that wait for an answer.
-  std::vector<SiteRequest> PendingDashboardRequests() const;
+  // Requests sent to the dashboard link `dashboard_link` (empty: the
+  // device's link) that wait for an answer.
+  std::vector<SiteRequest> PendingDashboardRequests(
+      const std::string& dashboard_link = std::string()) const;
   // A decision from the dashboard. `status` is the protocol's string.
   void ApplyDashboardDecision(const std::string& server_id,
                               const std::string& status,
                               const std::string& scope);
-  // The dashboard link ended: its pending requests will get no answer.
-  void ExpireDashboardRequests();
+  // The dashboard link `dashboard_link` ended: its pending requests will get
+  // no answer.
+  void ExpireDashboardRequests(
+      const std::string& dashboard_link = std::string());
 
  private:
   void OnLoaded(SiteLists lists);

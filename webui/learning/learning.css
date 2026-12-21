@@ -117,3 +117,29 @@ html[data-platform="android"] .topics li { padding-inline: 16px; }
   .range button[aria-pressed="true"] { outline: 2px solid Highlight; }
   .day-bar, .bars .fill, .time-fill { background: Highlight; forced-color-adjust: none; }
 }
+
+/* On a shared device: whose learning this is. */
+.student-bar { margin-bottom: 16px; }
+.student-bar .cr-row { flex-wrap: wrap; }
+.student-avatar {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: #1446a0;
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 500;
+}
+.student-avatar[data-colour="green"] { background: #0b7a4b; }
+.student-avatar[data-colour="red"] { background: #b42318; }
+.student-avatar[data-colour="purple"] { background: #8e24aa; }
+.student-avatar[data-colour="orange"] { background: #c2410c; }
+.student-avatar[data-colour="teal"] { background: #00796b; }
+.student-avatar[data-colour="pink"] { background: #ad1457; }
+.student-avatar[data-colour="brown"] { background: #5d4037; }
+.student-avatar[data-colour="none"] { display: none; }
+.student-switch { flex: none; }
+html[data-platform="android"] .student-bar { margin-inline: 16px; }

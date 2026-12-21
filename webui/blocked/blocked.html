@@ -32,6 +32,9 @@
         <li>$i18n{timeResets}</li>
       </ul>
       <p class="next" id="time-no-add" hidden></p>
+      <!-- On a shared device before anyone picked a name: the strictest
+           limit applies, so picking a name may give time back. -->
+      <p class="next" id="time-nobody" hidden>$i18n{timeNobody} <a href="chrome://students">$i18n{timeNobodyLink}</a></p>
 
       <!-- Request status, when the student asked before. -->
       <section class="cr-card status-card" id="status" hidden aria-labelledby="status-title" aria-live="polite">

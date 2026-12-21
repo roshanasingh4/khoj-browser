@@ -274,5 +274,17 @@
   "timeLimitWhat": {
     "text": "Only if a guardian or school sets a limit: today's total time on sites that are not learning sites, as one number, with any extra time the guardian added. It resets at midnight, is never sent to a dashboard and keeps no list of sites.",
     "desc": "What the time limit keeps on the device."
+  },
+  "studentsName": {
+    "text": "Students sharing this device",
+    "desc": "Row name on the privacy page."
+  },
+  "studentsWhat": {
+    "text": "If a guardian adds students, each one's name, class, learning time and time limit are kept separately on this device. A student's PIN is stored only as a scrambled hash. Each student can be linked to a dashboard on their own; it then gets only that student's daily totals.",
+    "desc": "What Khoj keeps about students on a shared device."
+  },
+  "studentsControl": {
+    "text": "Students",
+    "desc": "Link to the list of students."
   }
 }

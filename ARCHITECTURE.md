@@ -89,6 +89,7 @@ Users see them as `khoj://` addresses; internally they are still `chrome://`
 | `khoj://learning` | "My learning": the student's own learning time | `LearningHandler` |
 | `khoj://update` | Update check, download and (Windows, opt-in) automatic install | `UpdateHandler` |
 | `khoj://report` | "Report a problem": a plain-text report the user copies, saves or opens on GitHub | `ReportHandler` |
+| `khoj://students` | "Who is using Khoj?" on a shared device, and with `?manage` the guardian's list of students and their own dashboard links | `StudentsHandler` (read-only `getStudents` also on the new tab page, `khoj://learning` and `khoj://guardian`) |
 
 Each page is a folder in `webui/` (`<page>.html`, `.css`, `.ts`) with strings
 in `webui/strings/<page>.<lang>.json`. `scripts/gen_webui.py` transpiles the
@@ -167,7 +168,8 @@ Pages call C++ with `cr.sendWithPromise(...)`. For local design work,
   sites that are neither learning nor mixed sites, and the tracker moves the
   page on screen there on its next tick. The guardian can add time with the
   PIN on that page. Only today's total is kept, in
-  `<user data dir>/Khoj Guardian/time-limit.json`. `khoj_blocked_page.*`
+  `<user data dir>/Khoj Guardian/time-limit.json` (one file per student on a
+  shared device, see below). `khoj_blocked_page.*`
   holds the block page address and the per-tab blocked address, shared by
   the throttle and the time limit.
 - **SafeSearch and YouTube Restricted Mode**: Chromium's own SafeSearch code,
@@ -188,6 +190,31 @@ policies through Group Policy or MDM (see [docs/school-setup.md](docs/school-set
 
 Extensions follow the guardian's chosen mode: all, approved only, or none
 ([ADR 0013](docs/adr/0013-extension-modes.md)).
+
+## Students on a shared device
+
+[ADR 0024](docs/adr/0024-students-on-shared-devices.md). `Students`
+(`khoj_students.*`) keeps the guardian's list of up to six students in
+`<user data dir>/Khoj Guardian/students.json` (student PINs as PBKDF2 hashes)
+and, in memory only, who is using Khoj: the whole device (no students), one
+student, nobody yet (two or more students at start; `khoj://students` opens)
+or the guardian. The other services ask it which files to use:
+
+- `LearningTracker` records to the active student's file
+  (`learning.json` for the first student, `learning-<id>.json` for the
+  others) and records nothing while nobody or the guardian is picked.
+- `TimeLimit` keeps today's total per student (`time-limit.json` or
+  `time-limit-<id>.json`). While nobody is picked it counts for every student
+  and the time is up when any student's is; a student's own limit replaces
+  the guardian's, and a school's always wins.
+- Each student can have their own `DashboardClient`
+  (`dashboard-<id>.json`) that reports only that student; the device's link
+  reports everyone. Website requests record the student and go to their own
+  link if they have one.
+
+Switching to another student can close the open tabs and clear browsing data
+with `BrowsingDataRemover`, as the guardian chose. Website lists and all
+other browser data stay shared.
 
 ## Background services
 
@@ -287,6 +314,9 @@ shows them to signed-in guardians and teachers. See
        |   + a website's name, only in a request the student sends
        v
  Self-hosted dashboard server --> guardian / teacher
+
+ Students (who is using Khoj) picks which files the above use:
+   one learning file, time-limit file and optional dashboard link per student
 
  TimeLimit <-- same ticks, pages that are not learning
        |   today's total only: time-limit.json (this device only, never sent)

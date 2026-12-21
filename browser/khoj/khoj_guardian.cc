@@ -241,42 +241,27 @@ GuardianState LoadGuardianState(const base::FilePath& dir) {
   return state;
 }
 
-bool SetGuardianPin(const base::FilePath& dir,
-                    std::string_view pin,
-                    const GuardianSettings& settings) {
-  if (dir.empty() || !IsValidPin(pin)) {
-    return false;
-  }
+base::DictValue HashPinForStorage(std::string_view pin) {
   std::array<uint8_t, kSaltBytes> salt;
   base::RandBytes(salt);
   std::optional<std::array<uint8_t, kHashBytes>> hash =
       HashPin(pin, salt, kIterations);
+  base::DictValue stored;
   if (!hash) {
-    return false;
+    return stored;
   }
-  base::DictValue dict;
-  dict.Set("version", kFormatVersion);
-  dict.Set("iterations", kIterations);
-  dict.Set("salt", base::Base64Encode(salt));
-  dict.Set("hash", base::Base64Encode(*hash));
-  dict.Set("settings", SettingsToDict(settings));
-  // Write the policies first: a PIN without its locks would be misleading.
-  return WritePolicies(dir, settings) &&
-         WriteJson(dir.Append(kPinFile), dict);
+  stored.Set("iterations", kIterations);
+  stored.Set("salt", base::Base64Encode(salt));
+  stored.Set("hash", base::Base64Encode(*hash));
+  return stored;
 }
 
-bool VerifyGuardianPin(const base::FilePath& dir, std::string_view pin) {
-  if (!IsValidPin(pin)) {
-    return false;
-  }
-  std::optional<base::DictValue> dict = ReadPinFile(dir);
-  if (!dict) {
-    return false;
-  }
-  const std::string* salt_b64 = dict->FindString("salt");
-  const std::string* hash_b64 = dict->FindString("hash");
-  const std::optional<int> iterations = dict->FindInt("iterations");
-  if (!salt_b64 || !hash_b64 || !iterations || *iterations < 1) {
+bool VerifyStoredPin(const base::DictValue& stored, std::string_view pin) {
+  const std::string* salt_b64 = stored.FindString("salt");
+  const std::string* hash_b64 = stored.FindString("hash");
+  const std::optional<int> iterations = stored.FindInt("iterations");
+  if (!salt_b64 || !hash_b64 || !iterations || *iterations < 1 ||
+      *iterations > 10 * kIterations) {
     return false;
   }
   std::optional<std::vector<uint8_t>> salt = base::Base64Decode(*salt_b64);
@@ -288,6 +273,31 @@ bool VerifyGuardianPin(const base::FilePath& dir, std::string_view pin) {
       HashPin(pin, *salt, *iterations);
   return actual &&
          CRYPTO_memcmp(actual->data(), expected->data(), kHashBytes) == 0;
+}
+
+bool SetGuardianPin(const base::FilePath& dir,
+                    std::string_view pin,
+                    const GuardianSettings& settings) {
+  if (dir.empty() || !IsValidPin(pin)) {
+    return false;
+  }
+  base::DictValue dict = HashPinForStorage(pin);
+  if (dict.empty()) {
+    return false;
+  }
+  dict.Set("version", kFormatVersion);
+  dict.Set("settings", SettingsToDict(settings));
+  // Write the policies first: a PIN without its locks would be misleading.
+  return WritePolicies(dir, settings) &&
+         WriteJson(dir.Append(kPinFile), dict);
+}
+
+bool VerifyGuardianPin(const base::FilePath& dir, std::string_view pin) {
+  if (!IsValidPin(pin)) {
+    return false;
+  }
+  std::optional<base::DictValue> dict = ReadPinFile(dir);
+  return dict && VerifyStoredPin(*dict, pin);
 }
 
 bool SaveGuardianSettings(const base::FilePath& dir,

@@ -202,6 +202,19 @@
         <p class="status cr-toast popover" id="time-limit-saved" role="status" hidden>$i18n{saved}</p>
       </section>
 
+      <!-- Once a PIN is set: students sharing this device (khoj://students). -->
+      <section class="cr-section panel" id="students" hidden aria-labelledby="students-title">
+        <h2 class="cr-section-title" id="students-title">$i18n{studentsTitle}</h2>
+        <div class="cr-card">
+          <a class="cr-link-row two-line" href="chrome://students/?manage">
+            <span class="cr-row-text"><span class="cr-row-label">$i18n{studentsManage}</span><span class="cr-row-sub" id="students-summary">$i18n{studentsNone}</span></span>
+          </a>
+          <a class="cr-link-row" id="students-switch" href="chrome://students" hidden>
+            <span class="cr-row-text">$i18n{studentsSwitch}</span>
+          </a>
+        </div>
+      </section>
+
       <!-- Unlocked: the guardian's own blocked and allowed websites -->
       <section class="cr-section panel" id="sites" hidden aria-labelledby="sites-title">
         <h2 class="cr-section-title" id="sites-title">$i18n{sitesTitle}</h2>

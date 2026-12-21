@@ -405,10 +405,18 @@ function ncertClasses(): NcertClasses {
   return JSON.parse(loadTimeData.getString('ncertClasses')) as NcertClasses;
 }
 
+// On a shared device each student keeps their own NCERT class, starting
+// from the class the guardian set for them (khoj://students).
+let classKey = CLASS_KEY;
+let studentGrade = 0;
+
 function storedClass(classes: NcertClasses): number {
-  const stored = Number(localStorage.getItem(CLASS_KEY));
+  const stored = Number(localStorage.getItem(classKey));
   if (classes.classes.some(c => c.class === stored)) {
     return stored;
+  }
+  if (classes.classes.some(c => c.class === studentGrade)) {
+    return studentGrade;
   }
   return classes.classes[Math.floor(classes.classes.length / 2)]?.class ?? 0;
 }
@@ -446,7 +454,7 @@ function setUpNcert() {
     input.setAttribute('aria-label', text('ncertClassLabel', entry.class));
     input.addEventListener('change', () => {
       selected = entry.class;
-      localStorage.setItem(CLASS_KEY, String(selected));
+      localStorage.setItem(classKey, String(selected));
       renderNcertSubjects(classes, selected);
     });
     const number = document.createElement('span');
@@ -699,6 +707,54 @@ function setUpBackground() {
   addPopover($<HTMLButtonElement>('customise-button'), $('customise-panel'));
 }
 
+// ---------------------------------------------------------------- students
+
+interface StudentsState {
+  students: unknown[];
+  active: {kind: 'device'|'student'|'nobody'|'guardian', id?: string,
+           name?: string, grade?: number, color?: number};
+}
+const STUDENT_COLOURS = ['blue', 'green', 'red', 'purple', 'orange', 'teal',
+                         'pink', 'brown'];
+
+async function renderStudent() {
+  let state: StudentsState;
+  try {
+    state = await sendWithPromise('getStudents') as StudentsState;
+  } catch {
+    return;
+  }
+  const chip = $<HTMLAnchorElement>('student-chip');
+  chip.hidden = state.students.length === 0;
+  if (chip.hidden) {
+    return;
+  }
+  const active = state.active;
+  const avatar = $('student-avatar');
+  if (active.kind === 'student' && active.name) {
+    const first = new Intl.Segmenter(document.documentElement.lang || 'en',
+                                     {granularity: 'grapheme'})
+                      .segment(active.name)[Symbol.iterator]().next();
+    avatar.textContent = first.done ? '' : first.value.segment.toLocaleUpperCase();
+    avatar.dataset['colour'] = STUDENT_COLOURS[active.color ?? 0] ?? 'blue';
+    $('student-name').textContent = active.name;
+    classKey = `${CLASS_KEY}.${active.id}`;
+    studentGrade = active.grade ?? 0;
+    const classes = ncertClasses();
+    const selected = storedClass(classes);
+    for (const input of document.querySelectorAll<HTMLInputElement>(
+             'input[name="ncert-class"]')) {
+      input.checked = input.value === String(selected);
+    }
+    renderNcertSubjects(classes, selected);
+  } else {
+    avatar.textContent = '';
+    avatar.dataset['colour'] = active.kind === 'guardian' ? 'guardian' : 'none';
+    $('student-name').textContent = active.kind === 'guardian' ?
+        text('studentChipGuardian') : text('studentChipNobody');
+  }
+}
+
 renderClock();
 setInterval(renderClock, 15000);
 renderUpdateNotice();
@@ -711,3 +767,4 @@ setUpPopovers();
 renderLearning();
 renderTimeLimit();
 renderProtection();
+renderStudent();

@@ -342,5 +342,17 @@
   "hoursMinutesShort": {
     "text": "$1 h $2 min",
     "desc": "Duration. $1 hours, $2 minutes."
+  },
+  "timeNobody": {
+    "text": "Nobody has picked a name yet, so the strictest limit on this computer applies.",
+    "desc": "On the time-up page of a shared computer before a student picked their name."
+  },
+  "timeNobodyAndroid": {
+    "text": "Nobody has picked a name yet, so the strictest limit on this device applies.",
+    "desc": "Android variant of the string above."
+  },
+  "timeNobodyLink": {
+    "text": "Pick your name",
+    "desc": "Link to the student picker."
   }
 }

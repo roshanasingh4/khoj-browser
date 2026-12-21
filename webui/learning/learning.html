@@ -42,6 +42,15 @@
         </div>
       </div>
 
+      <!-- On a shared device: whose learning this is (khoj://students). -->
+      <div class="cr-card student-bar" id="student-bar" hidden>
+        <div class="cr-row">
+          <span class="student-avatar" id="student-avatar" aria-hidden="true"></span>
+          <span class="cr-row-text" id="student-text"></span>
+          <a class="secondary student-switch" href="chrome://students">$i18n{switchStudent}</a>
+        </div>
+      </div>
+
       <p class="cr-notice sharing" id="sharing" data-linked="false"></p>
 
       <!-- Today's time on sites that are not learning sites, when a guardian

@@ -44,6 +44,12 @@ explain how to open it.
 | Native look | Khoj pages use the look of Chromium's Settings, with a side menu, cards and Chromium controls (0.1.1) | Done |
 | Fast test builds | Test builds start from a kept full build and take 1.5 to 3 hours ([ADR 0023](docs/adr/0023-fast-test-builds.md)) | Done |
 
+## Build 3: shared devices and exams
+
+| Feature | What | Status |
+|---|---|---|
+| Students on a shared device | Up to six students on one phone or computer, each with their own learning record, time limit, NCERT class and dashboard link; "Who is using Khoj?" at start ([ADR 0024](docs/adr/0024-students-on-shared-devices.md)) | Written, needs a build |
+
 ## Later
 
 Roughly in this order. Each item gets a decision record before it starts.

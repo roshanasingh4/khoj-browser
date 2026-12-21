@@ -242,5 +242,17 @@
   "searchPlaceholderShort": {
     "text": "What do you want to learn?",
     "desc": "Shorter placeholder in the search box on narrow windows."
+  },
+  "studentChipNobody": {
+    "text": "Who is using Khoj?",
+    "desc": "Chip text before any student picked their name."
+  },
+  "studentChipGuardian": {
+    "text": "Guardian",
+    "desc": "Chip text while the guardian uses Khoj."
+  },
+  "studentChipSwitch": {
+    "text": "(switch student)",
+    "desc": "Read by screen readers after the name on the student chip, which opens the student picker."
   }
 }

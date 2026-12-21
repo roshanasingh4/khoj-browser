@@ -19,6 +19,14 @@
     "text": "Privacy",
     "desc": "Menu item that opens khoj://privacy."
   },
+  "menuSwitchStudent": {
+    "text": "Switch student",
+    "desc": "Khoj toolbar menu item on a device shared by students, when nobody has picked their name. Opens khoj://students (\"Who is using Khoj?\")."
+  },
+  "menuSwitchStudentNamed": {
+    "text": "Switch student ($1)",
+    "desc": "Khoj toolbar menu item on a device shared by students. $1 is the name of the student using Khoj now, such as Asha. Opens khoj://students."
+  },
   "timeLimitHeadsUpTitle": {
     "text": "5 minutes left today",
     "desc": "Title of the small pop-up shown 5 minutes before today's time for sites that are not learning sites is used up."

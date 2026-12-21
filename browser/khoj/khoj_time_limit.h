@@ -5,8 +5,14 @@
 #ifndef CHROME_BROWSER_KHOJ_KHOJ_TIME_LIMIT_H_
 #define CHROME_BROWSER_KHOJ_KHOJ_TIME_LIMIT_H_
 
+#include <map>
+#include <optional>
 #include <string>
+#include <string_view>
+#include <vector>
 
+#include "base/files/file_path.h"
+#include "base/memory/raw_ptr.h"
 #include "base/memory/scoped_refptr.h"
 #include "base/memory/weak_ptr.h"
 #include "base/task/sequenced_task_runner.h"
@@ -45,6 +51,14 @@ class WebContents;
 // time-limit.json, with the date, extra minutes and whether the heads-up
 // was shown. It covers every profile, never leaves the device, and resets
 // at midnight in the device's local time.
+//
+// Students on a shared device (khoj_students.h, ADR 0024) each have their
+// own day, in time-limit-<student id>.json (the first student keeps
+// time-limit.json), and may have their own limit, which replaces the
+// guardian's limit for the device. A school's limit still wins over both.
+// While nobody has picked their name, the time counts for every student and
+// the strictest of them applies, so not picking is never a way around a
+// limit. While the guardian uses Khoj, nothing counts and no limit applies.
 namespace khoj {
 
 // Minutes left when the heads-up is shown.
@@ -64,7 +78,16 @@ struct TimeLimitConfig {
   TimeLimitSource source = TimeLimitSource::kNone;
   int weekday_minutes = 0;  // Monday to Friday. 0: no limit.
   int weekend_minutes = 0;  // Saturday and Sunday. 0: no limit.
+  // A guardian PIN is set: students' own limits apply only then, like every
+  // guardian setting.
+  bool guardian_pin = false;
 };
+
+struct Student;
+
+// The file of today's state for the device (empty `student_id`) or for a
+// student. Empty if the user data dir is unknown. Only builds the path.
+base::FilePath TimeLimitDayFile(std::string_view student_id);
 
 // Today, as kept in time-limit.json.
 struct TimeLimitDay {
@@ -86,8 +109,14 @@ class TimeLimit {
   void Start();
   // Reads the settings again (the guardian changed them).
   void Reload();
-  // Writes today's total if it changed (finishes before shutdown).
+  // Writes today's totals that changed (finishes before shutdown).
   void Flush();
+
+  // The students or who is using Khoj changed (khoj_students.h).
+  void OnStudentsChanged();
+  // A student was removed: forgets their day and deletes `file`.
+  void ForgetStudent(const std::string& student_id,
+                     const base::FilePath& file);
 
   // Called by the learning tracker on every tick that it measures, for the
   // tab on screen. `learning` is true if the classifier found the page to
@@ -97,12 +126,13 @@ class TimeLimit {
               bool learning,
               base::TimeDelta tick);
 
-  // True if a limit applies today and its time is used up. False until the
-  // settings are read.
+  // True if a limit applies today and its time is used up (for any student,
+  // while nobody has picked their name). False until the settings are read.
   bool IsTimeUp();
 
-  // True if the guardian may add time today with the PIN: the limit is the
-  // guardian's (not the school's) and today's extra time is not at its
+  // True if the guardian may add time today with the PIN: one learner is
+  // using Khoj (no students, or a student picked their name), the limit is
+  // the guardian's (not the school's) and today's extra time is not at its
   // maximum.
   bool CanAddTime();
 
@@ -114,24 +144,43 @@ class TimeLimit {
   // khoj://blocked: "source" ("none", "guardian", "school", "schoolOff"),
   // "active" (a limit applies today), "weekend", "limitMinutes" (with extra
   // time), "extraMinutes", "usedMinutes", "remainingMinutes", "timeUp",
-  // "weekdayMinutes", "weekendMinutes", "canAddTime".
+  // "weekdayMinutes", "weekendMinutes", "canAddTime", and "paused" (the
+  // guardian is using Khoj) and "nobody" (nobody picked their name; the
+  // values are the strictest student's).
   base::DictValue GetStatus();
 
  private:
+  struct Bucket {
+    TimeLimitDay day;
+    bool loaded = false;
+    bool dirty = false;
+  };
+  // Someone whose time counts now: the device (no students) or a student.
+  struct Learner {
+    base::FilePath file;
+    raw_ptr<const Student> student = nullptr;
+  };
+
   void OnConfigRead(TimeLimitConfig config);
-  void OnDayRead(TimeLimitDay day);
-  // Starts a new day at midnight.
-  void RollOver();
-  // Today's limit in minutes with extra time, or 0 for no limit.
-  int TodayLimitMinutes() const;
-  int RemainingSeconds() const;
+  void OnDayRead(base::FilePath file, TimeLimitDay day);
+  // Who counts now (khoj_students.h). Empty while the guardian uses Khoj.
+  std::vector<Learner> ActiveLearners() const;
+  // The learner whose state is shown: the one with the least time left.
+  std::optional<Learner> ShownLearner();
+  // The day of `learner`, read from its file on first use, started afresh
+  // at midnight.
+  Bucket& BucketFor(const Learner& learner);
+  void RollOver(Bucket& bucket);
+  TimeLimitSource SourceFor(const Learner& learner) const;
+  // Today's limit in minutes without and with extra time, or 0 for none.
+  int BaseMinutes(const Learner& learner) const;
+  int TodayLimitMinutes(const Learner& learner, const Bucket& bucket) const;
+  int RemainingSeconds(const Learner& learner, const Bucket& bucket) const;
   void ShowHeadsUp(content::WebContents* contents);
 
   bool config_loaded_ = false;
-  bool day_loaded_ = false;
   TimeLimitConfig config_;
-  TimeLimitDay today_;
-  bool dirty_ = false;
+  std::map<base::FilePath, Bucket> buckets_;
   scoped_refptr<base::SequencedTaskRunner> file_runner_;
   base::RepeatingTimer save_timer_;
   base::WeakPtrFactory<TimeLimit> weak_factory_{this};

@@ -4,14 +4,18 @@
 
 #include "chrome/browser/khoj/khoj_services.h"
 
+#include <map>
 #include <memory>
+#include <string>
 
+#include "base/functional/callback_helpers.h"
 #include "base/no_destructor.h"
 #include "chrome/browser/khoj/khoj_dashboard.h"
 #include "chrome/browser/khoj/khoj_learning.h"
 #include "chrome/browser/khoj/khoj_prefs.h"
 #include "chrome/browser/khoj/khoj_safety_prefs.h"
 #include "chrome/browser/khoj/khoj_site_rules.h"
+#include "chrome/browser/khoj/khoj_students.h"
 #include "chrome/browser/khoj/khoj_time_limit.h"
 #include "chrome/browser/khoj/khoj_update.h"
 
@@ -23,6 +27,9 @@ struct Services {
   std::unique_ptr<LearningTracker> learning;
   std::unique_ptr<TimeLimit> time_limit;
   std::unique_ptr<DashboardClient> dashboard;
+  // Students' own links, by student id. Kept until shutdown, also after a
+  // student is removed, so a last unlink request can finish.
+  std::map<std::string, std::unique_ptr<DashboardClient>> student_dashboards;
   std::unique_ptr<UpdateChecker> update;
   std::unique_ptr<SafetyPrefsGuard> safety_prefs;
 };
@@ -50,6 +57,9 @@ void StartServices() {
   g_services->learning->Start();
   GetSiteRules();
   g_services->dashboard->Start();
+  // Reads the students; their dashboard links start once it has.
+  GetStudents();
+  SyncStudentDashboards();
   g_services->update->Start();
 }
 
@@ -62,6 +72,7 @@ void StopServices() {
   g_services->time_limit->Flush();
   g_services->update.reset();
   g_services->safety_prefs.reset();
+  g_services->student_dashboards.clear();
   g_services->dashboard.reset();
   g_services->learning.reset();
   g_services->time_limit.reset();
@@ -92,6 +103,63 @@ SiteRules* GetSiteRules() {
     rules->Start();
   }
   return rules.get();
+}
+
+Students* GetStudents() {
+  // As SiteRules: created on first use, never destroyed.
+  static base::NoDestructor<Students> students;
+  static bool started = false;
+  if (!started) {
+    started = true;
+    students->Start();
+  }
+  return students.get();
+}
+
+DashboardClient* GetStudentDashboardClient(const std::string& student_id) {
+  if (!g_services || student_id.empty()) {
+    return nullptr;
+  }
+  auto it = g_services->student_dashboards.find(student_id);
+  return it == g_services->student_dashboards.end() ? nullptr
+                                                    : it->second.get();
+}
+
+DashboardClient* GetRequestDashboardClient() {
+  if (!g_services) {
+    return nullptr;
+  }
+  if (const Student* student = GetStudents()->active_student()) {
+    DashboardClient* own = GetStudentDashboardClient(student->id);
+    if (own && own->linked()) {
+      return own;
+    }
+  }
+  return g_services->dashboard.get();
+}
+
+void SyncStudentDashboards() {
+  if (!g_services || !GetStudents()->loaded()) {
+    return;
+  }
+  for (const Student& student : GetStudents()->list()) {
+    std::unique_ptr<DashboardClient>& client =
+        g_services->student_dashboards[student.id];
+    if (!client) {
+      client = std::make_unique<DashboardClient>(g_services->learning.get(),
+                                                 student.id);
+      client->Start();
+    }
+  }
+}
+
+void ForgetStudentDashboard(const std::string& student_id) {
+  if (DashboardClient* client = GetStudentDashboardClient(student_id)) {
+    // Tells the dashboard (best effort) and deletes the saved link.
+    client->Unlink(base::DoNothing());
+    return;
+  }
+  DeleteDashboardState(student_id);
 }
 
 UpdateChecker* GetUpdateChecker() {

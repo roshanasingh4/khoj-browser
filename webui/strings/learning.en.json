@@ -190,5 +190,25 @@
   "timeTodayUp": {
     "text": "Other sites today: your $1 is used up. It starts again at midnight, and learning sites still open.",
     "desc": "Shown when today's time for other sites is used up. $1 is today's limit."
+  },
+  "switchStudent": {
+    "text": "Switch student",
+    "desc": "Link to the student picker."
+  },
+  "studentShowing": {
+    "text": "$1's learning. Other students on this computer have their own.",
+    "desc": "$1 is the name of the student using Khoj."
+  },
+  "studentShowingAndroid": {
+    "text": "$1's learning. Other students on this device have their own.",
+    "desc": "Android variant of the string above."
+  },
+  "studentNobody": {
+    "text": "Nobody has picked a name, so no learning is being recorded. Pick your name to see yours.",
+    "desc": "When no student picked their name."
+  },
+  "studentGuardian": {
+    "text": "A guardian is using Khoj, so no learning is being recorded.",
+    "desc": "When the guardian picked themselves."
   }
 }

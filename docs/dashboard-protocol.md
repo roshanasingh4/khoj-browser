@@ -26,6 +26,14 @@ family) and a nickname for the student. Codes are 8 characters from
 `ABCDEFGHJKMNPQRSTVWXYZ23456789`, shown as `ABCD-EFGH`, valid for 24 hours,
 and work once. The server stores only a hash of each code.
 
+On a shared device (ADR 0024) a guardian can also link each student on
+their own, with a pairing code of their own. Each such link is a separate
+enrolment with its own token, so the server sees each student as one more
+device and needs no change; the link reports only that student's totals,
+and website requests from that student go through it. A link made for the
+whole device keeps reporting the totals of all students together. Give each
+student their own code (and nickname) on the dashboard.
+
 `POST /api/v1/enroll`
 
 ```json

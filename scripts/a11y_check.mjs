@@ -89,6 +89,7 @@ const STATES = {
     {name: 'school managed', query: 'org=1'},
     {name: 'time limit', query: 'limit=guardian'},
     {name: 'time up', query: 'limit=school&up=1'},
+    {name: 'shared device', query: 'students=2&active=0'},
     {name: 'no photos (Android)', query: 'platform=android'},
     {name: 'NCERT books open', act: p => p.click('#ncert-toggle')},
     {name: 'customise open', act: p => p.click('#customise-button')},
@@ -116,6 +117,7 @@ const STATES = {
     {name: 'no PIN, no dashboard', query: 'nopin=1&dash=none'},
     {name: 'old dashboard', query: 'dash=old'},
     {name: 'no back', query: 'noback=1'},
+    {name: 'time up, nobody picked', query: 'reason=timelimit&nobody=1'},
     {name: 'ask panel', act: p => p.click('#ask')},
     {name: 'ask panel, no PIN', query: 'nopin=1', act: p => p.click('#ask')},
     {name: 'wrong PIN', announce: '#pin-error', setup: p => p.click('#ask'), act: async p => {
@@ -152,6 +154,7 @@ const STATES = {
       await p.waitForSelector('#unlock-error:not([hidden])');
     }},
     {name: 'unlocked', session: withPin(), act: unlock},
+    {name: 'unlocked, shared device', query: 'students=3&active=0', session: withPin(), act: unlock},
     {name: 'saved', session: withPin(), announce: '#saved', setup: unlock, act: async p => {
       await p.click('#allow-incognito');
       await p.waitForSelector('#saved:not([hidden])');
@@ -191,6 +194,8 @@ const STATES = {
     }},
     {name: 'empty', query: 'empty=1'},
     {name: 'shared with school', query: 'linked=1'},
+    {name: 'shared device', query: 'students=2&active=1'},
+    {name: 'shared device, nobody picked', query: 'students=2'},
     {name: 'subject changed', announce: '#saved', act: async p => {
       await p.selectOption('#sites tr:first-child select', 'not_learning');
       await p.waitForSelector('#saved:not([hidden])');
@@ -207,6 +212,29 @@ const STATES = {
     {name: 'copied', announce: '#status', setup: p => p.fill('#summary', 'Pages load slowly'),
      act: async p => {
       await p.click('#copy'); await p.waitForTimeout(300);
+    }},
+  ],
+  students: [
+    {name: 'picker', session: withPin()},
+    {name: 'no students', query: 'students=0'},
+    {name: 'student PIN', session: withPin(), act: p => p.click('#people li:first-child button')},
+    {name: 'wrong student PIN', session: withPin(), announce: '#pin-error',
+     setup: p => p.click('#people li:first-child button'), act: async p => {
+      await p.fill('#pin-input', '9999'); await p.press('#pin-input', 'Enter');
+      await p.waitForSelector('#pin-error:not([hidden])');
+    }},
+    {name: 'picked', session: withPin(), act: async p => {
+      await p.click('#people li:nth-child(2) button'); await p.waitForSelector('#ready:not([hidden])');
+    }},
+    {name: 'manage, no PIN', query: 'manage'},
+    {name: 'manage, locked', query: 'manage', session: withPin()},
+    {name: 'manage', query: 'manage&unlocked=1', session: withPin()},
+    {name: 'edit student', query: 'manage&unlocked=1', session: withPin(), act: async p => {
+      await p.click('#student-list li:first-child button.secondary'); await p.waitForTimeout(300);
+    }},
+    {name: 'add student error', query: 'manage&unlocked=1', session: withPin(), announce: '#edit-error',
+     setup: p => p.click('#add-student'), act: async p => {
+      await p.click('#edit-save'); await p.waitForSelector('#edit-error:not([hidden])');
     }},
   ],
   update: [
@@ -360,6 +388,9 @@ window.__a11y = {
     const s = getComputedStyle(el);
     if (s.visibility === 'hidden' || s.display === 'none') return false;
     const r = el.getBoundingClientRect();
+    // An open modal dialog makes the rest of the page inert.
+    const modal = document.querySelector('dialog:modal');
+    if (modal && !modal.contains(el)) return false;
     return r.width > 0 && r.height > 0 && !el.closest('[hidden],[inert]');
   },
   describe(el) {

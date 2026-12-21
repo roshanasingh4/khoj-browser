@@ -37,6 +37,8 @@ interface TimeLimit {
   remainingMinutes?: number;
   timeUp?: boolean;
   canAddTime?: boolean;
+  // On a shared device, before any student picked their name.
+  nobody?: boolean;
 }
 
 interface State {
@@ -287,7 +289,8 @@ function renderTimeLimit(s: State) {
   show('time-notes', timeUp);
   show('add-time', canAdd);
   const noAdd = $('time-no-add');
-  const noAddKey = !timeUp || canAdd ? '' :
+  show('time-nobody', timeUp && !!limit.nobody);
+  const noAddKey = !timeUp || canAdd || limit.nobody ? '' :
       limit.source === 'school' ? 'noAddSchool' :
       limit.source === 'guardian' ? 'noAddMax' : '';
   noAdd.textContent = noAddKey ? text(noAddKey) : '';

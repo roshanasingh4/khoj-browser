@@ -22,11 +22,13 @@
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/browser/khoj/khoj_safety_throttle.h"
 #include "chrome/browser/khoj/khoj_services.h"
+#include "chrome/browser/khoj/khoj_students.h"
 #include "chrome/browser/khoj/khoj_update.h"
 #include "chrome/browser/ui/webui/khoj/khoj_blocked_handler.h"
 #include "chrome/browser/ui/webui/khoj/khoj_guardian_handler.h"
 #include "chrome/browser/ui/webui/khoj/khoj_learning_handler.h"
 #include "chrome/browser/ui/webui/khoj/khoj_report_handler.h"
+#include "chrome/browser/ui/webui/khoj/khoj_students_handler.h"
 #include "chrome/browser/ui/webui/khoj/khoj_update_handler.h"
 #include "chrome/browser/ui/webui/khoj/khoj_welcome_handler.h"
 #include "chrome/browser/search_engines/template_url_service_factory.h"
@@ -258,6 +260,9 @@ KhojUI::KhojUI(content::WebUI* web_ui,
         profile->GetPath(), LearningHandler::Page::kNewTab));
     web_ui->AddMessageHandler(
         std::make_unique<GuardianHandler>(GuardianHandler::Page::kNewTab));
+    // The student using Khoj, for the "Switch student" chip. Read only.
+    web_ui->AddMessageHandler(
+        std::make_unique<StudentsHandler>(StudentsHandler::Page::kReadOnly));
   } else if (host == kWelcomeHost) {
     SetUpSource(profile, host, kWelcomeResources, kWelcomeStrings, {});
     web_ui->AddMessageHandler(std::make_unique<WelcomeHandler>());
@@ -265,6 +270,12 @@ KhojUI::KhojUI(content::WebUI* web_ui,
     SetUpSource(profile, host, kLearningResources, kLearningStrings, {});
     web_ui->AddMessageHandler(std::make_unique<LearningHandler>(
         profile->GetPath(), LearningHandler::Page::kLearning));
+    web_ui->AddMessageHandler(
+        std::make_unique<StudentsHandler>(StudentsHandler::Page::kReadOnly));
+  } else if (host == kStudentsHost) {
+    SetUpSource(profile, host, kStudentsResources, kStudentsStrings, {});
+    web_ui->AddMessageHandler(
+        std::make_unique<StudentsHandler>(StudentsHandler::Page::kStudents));
   } else if (host == kUpdateHost) {
     SetUpSource(profile, host, kUpdateResources, kUpdateStrings,
                 {{"currentVersion", std::string(kKhojVersion)},
@@ -276,6 +287,8 @@ KhojUI::KhojUI(content::WebUI* web_ui,
                   AutoInstallSupportedOnPlatform() ? "true" : "false"}});
     web_ui->AddMessageHandler(
         std::make_unique<GuardianHandler>(GuardianHandler::Page::kGuardian));
+    web_ui->AddMessageHandler(
+        std::make_unique<StudentsHandler>(StudentsHandler::Page::kReadOnly));
   } else if (host == kReportHost) {
     SetUpSource(profile, host, kReportResources, kReportStrings, {});
     web_ui->AddMessageHandler(std::make_unique<ReportHandler>(profile));
@@ -380,6 +393,22 @@ std::unique_ptr<content::WebUIController>
 KhojReportUIConfig::CreateWebUIController(content::WebUI* web_ui,
                                           const GURL& url) {
   return std::make_unique<KhojUI>(web_ui, kReportHost);
+}
+
+KhojStudentsUIConfig::KhojStudentsUIConfig()
+    : WebUIConfig(content::kChromeUIScheme, kStudentsHost) {}
+
+bool KhojStudentsUIConfig::IsWebUIEnabled(
+    content::BrowserContext* browser_context) {
+  // Picking a student is for the browser itself, not for Incognito or
+  // Guest windows.
+  return !Profile::FromBrowserContext(browser_context)->IsOffTheRecord();
+}
+
+std::unique_ptr<content::WebUIController>
+KhojStudentsUIConfig::CreateWebUIController(content::WebUI* web_ui,
+                                            const GURL& url) {
+  return std::make_unique<KhojUI>(web_ui, kStudentsHost);
 }
 
 }  // namespace khoj
