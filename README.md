@@ -4,17 +4,17 @@
 
 Khoj is an open-source, privacy-first, education-focused web browser built on Chromium, for students, parents, teachers and schools, starting in India.
 
-> **Status: early development.** The first build (Windows x64 and macOS Apple Silicon) is being built and tested on GitHub Actions. There is no release yet. See [ROADMAP.md](ROADMAP.md).
+> **Status: early releases.** Khoj 0.1 is out for Windows x64, macOS Apple Silicon and Linux x64 on the [releases page](https://github.com/roshanasingh4/khoj-browser/releases). The installers are not code-signed yet, so Windows and macOS warn on first launch. Android is built and tested on an emulator, and joins the releases after testing on real phones. See [ROADMAP.md](ROADMAP.md).
 
 ## Why Khoj
 
 Students learn across Wikipedia, YouTube, Khan Academy, NCERT and countless other sites. Khoj aims to make that browsing:
 
-- **Safe**: website filtering, SafeSearch, YouTube Restricted Mode and distraction-free YouTube, with parent and school controls.
+- **Safe**: website filtering, SafeSearch and YouTube Restricted Mode, with guardian and school controls, website approval requests and daily time limits.
 - **Private**: no third-party telemetry, no advertising identifiers, no sale of data, and no full browsing history sent to anyone by default.
 - **Local-first**: safety and learning features run on the device and keep working offline. No cloud AI is required.
 - **Meaningful**: Khoj recognises on the device which NCERT subject and topic a student is studying and shows them their own learning time at `khoj://learning`, which they can see and correct. Quizzes and mastery tracking come later.
-- **Made for students**: on Windows and macOS, Khoj opens with a welcome page in Hindi or English, a new tab page with today's learning time and NCERT books by class, and a Khoj button in the toolbar for "My learning", guardian settings and privacy.
+- **Made for students**: on computers, Khoj opens with a welcome page in Hindi or English, a new tab page with today's learning time and NCERT books by class, and a Khoj button in the toolbar for "My learning", guardian settings and privacy.
 - **Light**: designed to run on inexpensive 4 GB RAM school computers.
 
 ## Principles
@@ -30,10 +30,10 @@ Students learn across Wikipedia, YouTube, Khan Academy, NCERT and countless othe
 
 | Platform | Status |
 |---|---|
-| Windows x64 | Planned (first build) |
-| macOS Apple Silicon | Planned (first build) |
-| Android (64-bit phones and tablets, and 32-bit budget phones) | Being built and tested |
-| Linux x64 (Ubuntu and Debian, `.deb`) | Being built and tested |
+| Windows x64 | Released (0.1) |
+| macOS Apple Silicon | Released (0.1) |
+| Android (64-bit phones and tablets, and 32-bit budget phones) | Built; waiting for a real-phone test |
+| Linux x64 (Ubuntu and Debian, `.deb`) | Released (0.1) |
 | macOS Intel | Later |
 | Windows ARM64, Linux ARM64 | Later |
 

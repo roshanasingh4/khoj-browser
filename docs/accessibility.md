@@ -147,6 +147,18 @@ After the redesign the audit is clean: 81 page states, no findings. Text
 on the new tab photos meets WCAG AA on every bundled photo, with at least
 1.4 times the contrast needed at 1280 pixels and 1.1 times at 360 pixels.
 
+### The Settings look (0.1.1)
+
+In 0.1.1 every page except the new tab moved to a frame like Chromium's
+Settings ([design.md](design.md)): a toolbar, a side menu, and cards with
+rows. Below 900 pixels the side menu becomes a drawer opened from the
+toolbar's menu button. The drawer is a modal `<dialog>` named after the
+page, the button has `aria-expanded`, focus moves to the current page's
+link when it opens, and closing it (Escape, a click beside it or widening
+the window) returns focus to the button. The current page's link has
+`aria-current="page"`. The audit after this change found no issues in 68
+page states.
+
 ## Manual checks on real builds
 
 The preview server is not the browser. Before a release, run these on real
@@ -172,7 +184,10 @@ builds with a screen reader, in English and in Hindi.
    falls back to the start of the page.
 7. On `khoj://report`, copy the report twice. "Copied" is announced both
    times.
-8. Turn on the operating system's reduce motion setting: the new tab compass
+8. Make the window narrower than 900 pixels and open the menu with the
+   toolbar button. Focus moves into the menu, Tab moves through its links, and
+   Escape closes it and puts focus back on the button.
+9. Turn on the operating system's reduce motion setting: the new tab compass
    needle and the update spinner stay still. Zoom to 200%: nothing is cut
    off.
 

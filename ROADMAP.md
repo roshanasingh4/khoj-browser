@@ -4,9 +4,10 @@ This is the public plan for Khoj. It replaces the earlier private build plan.
 Dates are not promised; milestones are done when they are done and tested.
 The reasons behind the larger choices are in [docs/adr/](docs/adr/).
 
-## Build 1: a safe, private browser (in progress)
+## Build 1: a safe, private browser (released as 0.1.0)
 
-The first installable Khoj for Windows x64 and macOS Apple Silicon.
+The first installable Khoj. 0.1.0 was released on 20 December 2026 for
+Windows x64, macOS Apple Silicon and Linux x64.
 
 | Milestone | What | Status |
 |---|---|---|
@@ -15,28 +16,33 @@ The first installable Khoj for Windows x64 and macOS Apple Silicon.
 | M3 | `khoj://` addresses, native new tab and `khoj://privacy` pages, English and Hindi, light and dark | Done |
 | M4 | Safety defaults: family DNS, built-in blocklist, SafeSearch, YouTube Restricted Mode, block page | Done |
 | M5 | Guardian PIN, locked settings as policies, school policy kit, smoke tests | Done |
-| M6 | Installers (Windows setup.exe, macOS DMG), checksums, GitHub Release workflow | Written, untested on a full build |
-| M7 | Extension controls: all, approved only, or none | Written, not compiled yet |
-| M8 | First full build passes smoke tests on both platforms; release 0.1.0 | Next |
+| M6 | Installers (Windows setup.exe, macOS DMG), checksums, GitHub Release workflow | Done |
+| M7 | Extension controls: all, approved only, or none | Done |
+| M8 | First full build passes smoke tests; release 0.1.0 | Done |
 
 Build 1 is **unsigned** (no paid code-signing certificates yet). Windows
-SmartScreen and macOS Gatekeeper will warn on first launch; the release notes
+SmartScreen and macOS Gatekeeper warn on first launch; the release notes
 explain how to open it.
 
-## Build 2: learning and managed browsing (written, needs a full build)
+## Build 2: learning and managed browsing (in 0.1.0 and 0.1.1)
 
 | Feature | What | Status |
 |---|---|---|
-| Learning time | On-device tracking of active time on learning sites, mapped to NCERT subjects and topics | Written |
-| My learning | `khoj://learning`: the student sees their own time, and can correct subjects or delete history | Written |
-| Dashboard link | A guardian links the browser to a dashboard with a one-time code; daily totals only | Written |
-| Dashboard server | Self-hosted Go server with SQLite, English and Hindi, for a school or family | Written |
-| Update check | Daily check of a signed manifest; the user downloads and installs | Written |
-| Website requests | Friendlier block page; the guardian's own blocked list; a student asks and the guardian allows with the PIN or from the dashboard ([ADR 0021](docs/adr/0021-website-approval-requests.md)) | Written |
-| Daily time limits | A guardian (PIN) or a school (Windows registry) limits daily time on sites that are not learning sites; learning sites never count; kind "time's up" page where the guardian adds time ([ADR 0022](docs/adr/0022-daily-time-limits.md)) | Written |
-| Weekly summary | Printable dashboard page per group: last 7 days per student, by subject, with the change from the week before | Written |
-| Android | arm64 phone and tablet app with the same protections, pages and learning time ([ADR 0014](docs/adr/0014-android-app.md)) | Building; release needs an Android signing key |
-| Linux | x64 `.deb` for Ubuntu and Debian, with its own profile and policy folders and no Google apt repository ([ADR 0017](docs/adr/0017-linux-build.md)) | Building |
+| Learning time | On-device tracking of active time on learning sites, mapped to NCERT subjects and topics | Done |
+| My learning | `khoj://learning`: the student sees their own time, and can correct subjects or delete history | Done |
+| Dashboard link | A guardian links the browser to a dashboard with a one-time code; daily totals only | Done |
+| Dashboard server | Self-hosted Go server with SQLite, English and Hindi, for a school or family | Done |
+| Update check | Daily check of a signed manifest published with each GitHub release; also on the About page | Done |
+| Website requests | Friendlier block page; the guardian's own blocked list; a student asks and the guardian allows with the PIN or from the dashboard ([ADR 0021](docs/adr/0021-website-approval-requests.md)) | Done |
+| Daily time limits | A guardian (PIN) or a school (Windows registry) limits daily time on sites that are not learning sites; learning sites never count; kind "time's up" page where the guardian adds time ([ADR 0022](docs/adr/0022-daily-time-limits.md)) | Done |
+| Weekly summary | Printable dashboard page per group: last 7 days per student, by subject, with the change from the week before | Done |
+| Android | arm64 phone and tablet app, and a 32-bit build for budget phones, with the same protections, pages and learning time ([ADR 0014](docs/adr/0014-android-app.md)) | Built and tested on an emulator; joins releases after a real-phone test |
+| Linux | x64 `.deb` for Ubuntu and Debian, with its own profile and policy folders and no Google apt repository ([ADR 0017](docs/adr/0017-linux-build.md)) | Done |
+| Report a problem | `khoj://report` builds a report the user can read and copy; nothing is sent ([ADR 0019](docs/adr/0019-report-a-problem.md)) | Done |
+| Low-memory defaults | Settings that keep Khoj usable on 4 GB computers ([ADR 0018](docs/adr/0018-low-memory-defaults.md)) | Done |
+| Automatic install for schools | On Windows, a school or guardian can let Khoj install signed updates by itself ([ADR 0020](docs/adr/0020-automatic-install-for-schools.md)) | Done |
+| Native look | Khoj pages use the look of Chromium's Settings, with a side menu, cards and Chromium controls (0.1.1) | Done |
+| Fast test builds | Test builds start from a kept full build and take 1.5 to 3 hours ([ADR 0023](docs/adr/0023-fast-test-builds.md)) | Done |
 
 ## Later
 
