@@ -788,7 +788,7 @@ void ExamMode::OpenExamTabs(base::WeakPtr<content::WebContents> keep) {
   }
   if (exam_window) {
     exam_window->OpenGURL(config_->start_url,
-                          ui::mojom::WindowOpenDisposition::NEW_FOREGROUND_TAB);
+                          ui::mojom::WindowOpenDisposition::kNewForegroundTab);
   } else {
     LoadInTab(keep.get(), config_->start_url);
   }
