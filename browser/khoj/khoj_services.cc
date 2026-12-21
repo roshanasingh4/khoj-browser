@@ -13,6 +13,7 @@
 #include "build/build_config.h"
 #include "chrome/browser/khoj/khoj_classroom.h"
 #include "chrome/browser/khoj/khoj_dashboard.h"
+#include "chrome/browser/khoj/khoj_data_saver.h"
 #include "chrome/browser/khoj/khoj_exam.h"
 #include "chrome/browser/khoj/khoj_eye_care.h"
 #include "chrome/browser/khoj/khoj_learning.h"
@@ -46,6 +47,7 @@ struct Services {
 #if !BUILDFLAG(IS_ANDROID)
   std::unique_ptr<TabMemoryGuard> tab_memory;
 #endif
+  std::unique_ptr<DataSaver> data_saver;
 };
 
 // Owned here between StartServices() and StopServices(). A plain pointer
@@ -61,6 +63,9 @@ void StartServices() {
   // The language chosen on khoj://welcome, for pages and learning labels.
   LoadPageLanguage();
   g_services = new Services();
+  // First, so pages that open now already save data on mobile data.
+  g_services->data_saver = std::make_unique<DataSaver>();
+  g_services->data_saver->Start();
   g_services->safety_prefs = std::make_unique<SafetyPrefsGuard>();
   g_services->learning = std::make_unique<LearningTracker>();
   g_services->time_limit = std::make_unique<TimeLimit>();
@@ -100,6 +105,7 @@ void StopServices() {
   g_services->time_limit->Flush();
   g_services->eye_care->Flush();
   GetTrackerBlocker()->Flush();
+  g_services->data_saver->Flush();
   GetExamMode()->Shutdown();
 #if !BUILDFLAG(IS_ANDROID)
   g_services->tab_memory.reset();
@@ -112,6 +118,7 @@ void StopServices() {
   g_services->learning.reset();
   g_services->time_limit.reset();
   g_services->eye_care.reset();
+  g_services->data_saver.reset();
   delete g_services;
   g_services = nullptr;
 }
@@ -220,6 +227,10 @@ ClassroomClient* GetClassroom() {
 
 EyeCare* GetEyeCare() {
   return g_services ? g_services->eye_care.get() : nullptr;
+}
+
+DataSaver* GetDataSaver() {
+  return g_services ? g_services->data_saver.get() : nullptr;
 }
 
 }  // namespace khoj

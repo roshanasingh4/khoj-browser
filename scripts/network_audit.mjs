@@ -51,7 +51,7 @@ const PORT = 9334;
 // calls them inside; users see khoj://).
 const KHOJ_PAGES = [
   'welcome', 'privacy', 'guardian', 'learning', 'students', 'exam', 'update',
-  'report', 'newtab',
+  'report', 'reading', 'data', 'newtab',
 ];
 // One plain web page, so the audit also covers what browsing a site adds.
 const WEB_PAGE = 'https://example.com/';

@@ -1,0 +1,442 @@
+{
+  "title": {
+    "text": "Data saver",
+    "desc": "Title of khoj://data, in the browser tab."
+  },
+  "heading": {
+    "text": "Data saver",
+    "desc": "Main heading of khoj://data."
+  },
+  "lede": {
+    "text": "See how much data Khoj uses and save mobile data. Everything on this page stays on this computer.",
+    "desc": "Introduction under the heading on computers."
+  },
+  "ledeAndroid": {
+    "text": "See how much data Khoj uses and save mobile data. Everything on this page stays on this device.",
+    "desc": "Introduction under the heading on Android."
+  },
+  "statusOnMobile": {
+    "text": "Data saver is on because you are using mobile data",
+    "desc": "Status line: data saver is active because the device is on mobile data (or a metered network)."
+  },
+  "statusOnAlways": {
+    "text": "Data saver is on",
+    "desc": "Status line: data saver is set to Always."
+  },
+  "statusWaiting": {
+    "text": "Data saver is off now. It turns on by itself when you use mobile data.",
+    "desc": "Status line: data saver is set to \"When on mobile data\" but the device is on Wi-Fi."
+  },
+  "statusOff": {
+    "text": "Data saver is off",
+    "desc": "Status line: data saver is set to Off."
+  },
+  "connectionMobile": {
+    "text": "Connected to mobile data",
+    "desc": "Second status line: the connection type."
+  },
+  "connectionMetered": {
+    "text": "Connected to a metered network, such as a phone hotspot. Khoj counts it as mobile data.",
+    "desc": "Second status line: a Wi-Fi network the system marks as metered."
+  },
+  "connectionWifi": {
+    "text": "Connected to Wi-Fi",
+    "desc": "Second status line."
+  },
+  "connectionEthernet": {
+    "text": "Connected by cable",
+    "desc": "Second status line: wired network."
+  },
+  "connectionOffline": {
+    "text": "Not connected to the internet",
+    "desc": "Second status line."
+  },
+  "connectionOther": {
+    "text": "Connected to the internet",
+    "desc": "Second status line: another or unknown connection type."
+  },
+  "examNote": {
+    "text": "An exam is running. Pictures show on every site until it ends, so no question is missed. Data saver stays on.",
+    "desc": "Shown while exam mode runs and \"Fewer images\" is on."
+  },
+  "todayTitle": {
+    "text": "Today",
+    "desc": "Section heading: data used today."
+  },
+  "todayMobile": {
+    "text": "Mobile data",
+    "desc": "Label of today's mobile data total."
+  },
+  "todayOther": {
+    "text": "Wi-Fi and other",
+    "desc": "Label of today's total on Wi-Fi, cable and other networks."
+  },
+  "todayBudget": {
+    "text": "Budget left",
+    "desc": "Label of the data budget left today or in this plan period."
+  },
+  "budgetDayLine": {
+    "text": "$1 of $2 today",
+    "desc": "Budget meter text. $1 is the data used, $2 the daily budget, such as \"1.2 GB of 1.5 GB today\"."
+  },
+  "budgetCycleLine": {
+    "text": "$1 of $2 from $3 to $4",
+    "desc": "Budget meter text for a monthly plan. $1 used, $2 budget, $3 and $4 the first and last day of the plan period, such as \"21 Dec\"."
+  },
+  "budgetLeftValue": {
+    "text": "$1 left",
+    "desc": "Data left in the budget, such as \"300 MB left\"."
+  },
+  "budgetOverValue": {
+    "text": "$1 over",
+    "desc": "Data used beyond the budget, such as \"120 MB over\"."
+  },
+  "budgetNoneValue": {
+    "text": "No budget",
+    "desc": "Shown in place of the data left when no budget is set."
+  },
+  "meterLabel": {
+    "text": "$1 percent of the data budget used",
+    "desc": "Accessible name of the budget progress bar. $1 is a number."
+  },
+  "noticeDay80": {
+    "text": "You have used $1% of today's data budget. Data saver can help you save the rest.",
+    "desc": "Notice at 80% of the daily budget. $1 is a number such as 84."
+  },
+  "noticeDay100": {
+    "text": "You have used all of today's data budget. Sites still open. Videos and downloads can wait for Wi-Fi.",
+    "desc": "Notice at 100% of the daily budget. Calm, not alarming."
+  },
+  "noticeCycle80": {
+    "text": "You have used $1% of this plan's data budget. Data saver can help you save the rest.",
+    "desc": "Notice at 80% of a monthly budget. $1 is a number."
+  },
+  "noticeCycle100": {
+    "text": "You have used all of this plan's data budget. Sites still open. Videos and downloads can wait for Wi-Fi.",
+    "desc": "Notice at 100% of a monthly budget."
+  },
+  "saverTitle": {
+    "text": "Data saver",
+    "desc": "Section heading of the data saver settings."
+  },
+  "modeLegend": {
+    "text": "Turn on data saver",
+    "desc": "Label of the group of three choices."
+  },
+  "modeOff": {
+    "text": "Off",
+    "desc": "Data saver choice."
+  },
+  "modeOffSub": {
+    "text": "Pages load as usual.",
+    "desc": "Explanation under \"Off\"."
+  },
+  "modeMobile": {
+    "text": "When using mobile data",
+    "desc": "Data saver choice: active only on mobile data."
+  },
+  "modeMobileSub": {
+    "text": "Wi-Fi marked as metered, such as a phone hotspot, counts as mobile data.",
+    "desc": "Explanation under \"When using mobile data\" on Android and Windows."
+  },
+  "modeMobileSubLimited": {
+    "text": "This computer may not know when it uses a phone hotspot. If you use one, choose Always.",
+    "desc": "Explanation under \"When using mobile data\" on macOS and Linux, which do not report metered networks."
+  },
+  "modeAlways": {
+    "text": "Always",
+    "desc": "Data saver choice."
+  },
+  "modeAlwaysSub": {
+    "text": "Also on Wi-Fi. Useful on a slow connection or a small data pack.",
+    "desc": "Explanation under \"Always\"."
+  },
+  "whatTitle": {
+    "text": "While data saver is on",
+    "desc": "Heading of the list of what data saver does."
+  },
+  "whatSaveData": {
+    "text": "Websites are asked for lighter pages. Many news, video and shopping sites then send smaller pictures and videos.",
+    "desc": "What data saver does: the Save-Data signal."
+  },
+  "whatAutoplay": {
+    "text": "Videos and sound wait for you to press play.",
+    "desc": "What data saver does: media autoplay needs a tap on the player."
+  },
+  "whatPreload": {
+    "text": "Khoj does not load pages before you open them.",
+    "desc": "What data saver does: no preloading of pages."
+  },
+  "fewerImages": {
+    "text": "Fewer images",
+    "desc": "Toggle: hold images on websites while data saver is on."
+  },
+  "fewerImagesSub": {
+    "text": "Pictures on websites load only on sites you choose. Khoj's own pages always show pictures.",
+    "desc": "Explanation under the \"Fewer images\" toggle."
+  },
+  "imageSitesTitle": {
+    "text": "Sites that show images",
+    "desc": "Heading of the list of sites that show images with \"Fewer images\"."
+  },
+  "imageSitesEmpty": {
+    "text": "No sites yet. Add one here, or use \"Show images\" in the list of sites below.",
+    "desc": "Shown when the list is empty."
+  },
+  "imageSiteLabel": {
+    "text": "Add a site",
+    "desc": "Label of the field for a site address."
+  },
+  "imageSiteAdd": {
+    "text": "Add",
+    "desc": "Button that adds the site."
+  },
+  "imageSiteRemove": {
+    "text": "Remove",
+    "desc": "Button that removes a site from the list."
+  },
+  "imageSiteRemoveLabel": {
+    "text": "Remove $1",
+    "desc": "Accessible name of the Remove button: it must start with the button text. $1 is a site such as example.com."
+  },
+  "imageSiteError": {
+    "text": "Type a website address, such as example.com.",
+    "desc": "Error for an address that is not a site."
+  },
+  "budgetTitle": {
+    "text": "Data budget",
+    "desc": "Section heading."
+  },
+  "budgetExplain": {
+    "text": "Choose how much mobile data you want to use. Khoj shows a small notice at 80% and at 100%. It never blocks sites.",
+    "desc": "Explanation of the data budget on computers."
+  },
+  "budgetExplainAndroid": {
+    "text": "Choose how much mobile data you want to use. This page shows when you reach 80% and 100%. Khoj never blocks sites.",
+    "desc": "Explanation of the data budget on Android, which shows no pop-up."
+  },
+  "budgetLegend": {
+    "text": "Budget",
+    "desc": "Label of the group of budget choices."
+  },
+  "budgetNone": {
+    "text": "No budget",
+    "desc": "Budget choice."
+  },
+  "budgetDaily": {
+    "text": "Every day",
+    "desc": "Budget choice: an allowance per day."
+  },
+  "budgetDailySub": {
+    "text": "For plans with a daily limit, such as 1.5 GB a day. Starts again at midnight.",
+    "desc": "Explanation under \"Every day\"."
+  },
+  "budgetMonthly": {
+    "text": "Every month",
+    "desc": "Budget choice: an allowance per month."
+  },
+  "budgetMonthlySub": {
+    "text": "For monthly plans and data packs. Starts again on the day the plan renews.",
+    "desc": "Explanation under \"Every month\"."
+  },
+  "budgetAmount": {
+    "text": "Amount",
+    "desc": "Label of the budget amount field."
+  },
+  "budgetUnit": {
+    "text": "Unit",
+    "desc": "Accessible name of the MB or GB choice."
+  },
+  "unitMB": {
+    "text": "MB",
+    "desc": "Megabytes, in the unit choice."
+  },
+  "unitGB": {
+    "text": "GB",
+    "desc": "Gigabytes, in the unit choice."
+  },
+  "renewDay": {
+    "text": "The plan renews on day",
+    "desc": "Label of the day of the month choice (1 to 31)."
+  },
+  "renewDayHint": {
+    "text": "On shorter months, the last day of the month.",
+    "desc": "Hint under the day choice."
+  },
+  "countAll": {
+    "text": "Count Wi-Fi and other data too",
+    "desc": "Checkbox."
+  },
+  "countAllSub": {
+    "text": "For a computer on a phone hotspot that it does not see as mobile data.",
+    "desc": "Explanation of the checkbox."
+  },
+  "budgetSave": {
+    "text": "Save",
+    "desc": "Button that saves the budget."
+  },
+  "budgetError": {
+    "text": "Type an amount from 1 MB to 10,000 GB.",
+    "desc": "Error for an amount out of range."
+  },
+  "saved": {
+    "text": "Saved",
+    "desc": "Toast after a setting is saved."
+  },
+  "saveFailed": {
+    "text": "Could not save. Try again.",
+    "desc": "Toast after saving failed."
+  },
+  "noPinNote": {
+    "text": "Anyone using Khoj can change these settings. They are about the cost of the data plan, not about safety, so they need no guardian PIN.",
+    "desc": "Note at the end of the settings."
+  },
+  "historyTitle": {
+    "text": "Last 30 days",
+    "desc": "Section heading of the daily chart."
+  },
+  "historyTotal": {
+    "text": "Total $1, of which $2 mobile data",
+    "desc": "Line above the chart. $1 and $2 are amounts such as 3.4 GB."
+  },
+  "legendMobile": {
+    "text": "Mobile data",
+    "desc": "Chart legend."
+  },
+  "legendOther": {
+    "text": "Wi-Fi and other",
+    "desc": "Chart legend."
+  },
+  "chartDay": {
+    "text": "$1: $2 mobile data, $3 Wi-Fi and other",
+    "desc": "Accessible description of one day in the chart. $1 is a date, $2 and $3 amounts."
+  },
+  "sitesTitle": {
+    "text": "Sites that used the most data",
+    "desc": "Section heading."
+  },
+  "sitesExplain": {
+    "text": "Last 30 days. Pictures and videos from other sites count for the page they appear on.",
+    "desc": "Explanation under the heading."
+  },
+  "siteColumn": {
+    "text": "Site",
+    "desc": "Table column."
+  },
+  "mobileColumn": {
+    "text": "Mobile data",
+    "desc": "Table column."
+  },
+  "otherColumn": {
+    "text": "Wi-Fi and other",
+    "desc": "Table column."
+  },
+  "imagesColumn": {
+    "text": "Images",
+    "desc": "Table column with the \"Show images\" button."
+  },
+  "siteNoPage": {
+    "text": "Not linked to a page",
+    "desc": "Row for data that belongs to no page."
+  },
+  "siteNoPageSub": {
+    "text": "Downloads, updates, safety lists and other sites",
+    "desc": "Second line of that row."
+  },
+  "sitePrivate": {
+    "text": "Private windows",
+    "desc": "Row for private (Incognito) windows."
+  },
+  "sitePrivateSub": {
+    "text": "Counted, but the sites are not kept",
+    "desc": "Second line of that row."
+  },
+  "sitesEmpty": {
+    "text": "Nothing counted yet. Open a few pages and come back.",
+    "desc": "Shown when no data was counted."
+  },
+  "showImages": {
+    "text": "Show images",
+    "desc": "Toggle button in a site row, pressed when the site shows images."
+  },
+  "showImagesLabel": {
+    "text": "Show images on $1",
+    "desc": "Accessible name of the toggle. $1 is a site."
+  },
+  "tipsTitle": {
+    "text": "Ways to save data",
+    "desc": "Section heading."
+  },
+  "tipVideo": {
+    "text": "Watch videos at 360p or 480p. An hour of 1080p video can use 1.5 GB or more; 360p uses about 300 MB.",
+    "desc": "Tip."
+  },
+  "tipDownloads": {
+    "text": "Download big files, apps and updates on Wi-Fi.",
+    "desc": "Tip."
+  },
+  "tipBooks": {
+    "text": "Download NCERT books and notes once, then read them without the internet.",
+    "desc": "Tip."
+  },
+  "tipAutoplay": {
+    "text": "Turn off autoplay in YouTube and other video sites.",
+    "desc": "Tip."
+  },
+  "tipTabs": {
+    "text": "Close tabs you are not using. Some keep loading new things.",
+    "desc": "Tip."
+  },
+  "aboutTitle": {
+    "text": "About the data meter",
+    "desc": "Section heading."
+  },
+  "aboutStored": {
+    "text": "Khoj counts this on this computer. It is never sent anywhere and never goes to a dashboard.",
+    "desc": "About the meter, computers."
+  },
+  "aboutStoredAndroid": {
+    "text": "Khoj counts this on this device. It is never sent anywhere and never goes to a dashboard.",
+    "desc": "About the meter, Android."
+  },
+  "aboutWhat": {
+    "text": "Only data that Khoj uses is counted. Other programs are not, so the computer may use more.",
+    "desc": "About the meter, computers."
+  },
+  "aboutWhatAndroid": {
+    "text": "Only data that Khoj uses is counted. Other apps are not, so the device's own data usage screen can show more.",
+    "desc": "About the meter, Android."
+  },
+  "aboutKept": {
+    "text": "Days are kept for 31 days. On a shared device the totals are for everyone who uses it.",
+    "desc": "About the meter."
+  },
+  "aboutPrivate": {
+    "text": "Private windows count in the totals, but which sites they used is not kept.",
+    "desc": "About the meter."
+  },
+  "clearUsage": {
+    "text": "Clear the data meter",
+    "desc": "Button that deletes the counted data (settings stay)."
+  },
+  "clearConfirm": {
+    "text": "Clear the data meter on this device? Your settings and budget stay. This cannot be undone.",
+    "desc": "Confirmation before clearing."
+  },
+  "cleared": {
+    "text": "The data meter was cleared",
+    "desc": "Toast after clearing."
+  },
+  "bytesKB": {
+    "text": "$1 KB",
+    "desc": "An amount in kilobytes, such as \"820 KB\"."
+  },
+  "bytesMB": {
+    "text": "$1 MB",
+    "desc": "An amount in megabytes, such as \"412 MB\"."
+  },
+  "bytesGB": {
+    "text": "$1 GB",
+    "desc": "An amount in gigabytes, such as \"1.2 GB\"."
+  }
+}

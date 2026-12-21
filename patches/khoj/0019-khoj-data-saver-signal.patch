@@ -1,0 +1,73 @@
+Subject: Let Khoj's data saver turn on Chromium's data saver signal
+Purpose: Khoj's data saver (khoj://data, docs/adr/0027-data-saver.md)
+  uses Chromium's own Save-Data plumbing instead of adding headers itself.
+  data_saver::IsDataSaverEnabled() is what Chromium asks before it sends
+  the "Save-Data: on" request header (navigations and subresources), sets
+  navigator.connection.saveData, and skips preloading pages; on stock
+  Chromium it follows Android's Data Saver only.
+  - data_saver.h / .cc: data_saver::SetEnabledByKhoj(bool), an atomic flag
+    that makes IsDataSaverEnabled() return true on every platform while
+    Khoj's data saver is active. Android's own Data Saver still works as
+    before when Khoj's is off.
+  //chrome/browser/khoj:services depends on //chrome/browser/data_saver,
+  which depends only on //base (and JNI headers on Android), so there is
+  no dependency cycle.
+Origin: khoj
+License: BSD-3-Clause
+
+diff --git a/chrome/browser/data_saver/data_saver.cc b/chrome/browser/data_saver/data_saver.cc
+index 03e4fa9..fa59227 100644
+--- a/chrome/browser/data_saver/data_saver.cc
++++ b/chrome/browser/data_saver/data_saver.cc
+@@ -4,6 +4,7 @@
+ 
+ #include "data_saver.h"
+ 
++#include <atomic>
+ #include <optional>
+ 
+ #include "base/feature_list.h"
+@@ -17,6 +18,8 @@
+ 
+ namespace {
+ std::optional<bool> g_override_data_saver_for_testing;
++// Khoj: set while Khoj's data saver is active.
++std::atomic<bool> g_enabled_by_khoj{false};
+ #if BUILDFLAG(IS_ANDROID)
+ // Whether the Data Saver Android setting was set last time we checked it.
+ // This can be a global variable because this is an OS setting that does not
+@@ -54,10 +57,18 @@ void FetchDataSaverOSSettingAsynchronously() {
+ #endif
+ }
+ 
++void SetEnabledByKhoj(bool enabled) {
++  g_enabled_by_khoj.store(enabled, std::memory_order_relaxed);
++}
++
+ bool IsDataSaverEnabled() {
+   if (g_override_data_saver_for_testing.has_value()) {
+     return g_override_data_saver_for_testing.value();
+   }
++  // Khoj: on while Khoj's data saver is active, on every platform.
++  if (g_enabled_by_khoj.load(std::memory_order_relaxed)) {
++    return true;
++  }
+ #if BUILDFLAG(IS_ANDROID)
+   if (!g_cached_data_saver_setting) {
+     // No cached value, so block until we find the result. Note that
+diff --git a/chrome/browser/data_saver/data_saver.h b/chrome/browser/data_saver/data_saver.h
+index 5532fd2..51d404b 100644
+--- a/chrome/browser/data_saver/data_saver.h
++++ b/chrome/browser/data_saver/data_saver.h
+@@ -27,6 +27,11 @@ void FetchDataSaverOSSettingAsynchronously();
+ // state of the DataSaverSettingBlockWhenUninitialized Finch feature.
+ bool IsDataSaverEnabled();
+ 
++// Khoj: turned on while Khoj's own data saver is active
++// (chrome/browser/khoj/khoj_data_saver.h). IsDataSaverEnabled() then returns
++// true on every platform, as it does for Android's Data Saver. Any thread.
++void SetEnabledByKhoj(bool enabled);
++
+ }  // namespace data_saver
+ 
+ #endif  // CHROME_BROWSER_DATA_SAVER_DATA_SAVER_H_

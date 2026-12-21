@@ -19,6 +19,8 @@ khoj/0015-khoj-keychain-name.patch
 khoj/0016-khoj-about-page-updater.patch
 khoj/0017-khoj-about-page-version.patch
 khoj/0018-khoj-google-leftovers.patch
+khoj/0019-khoj-data-saver-signal.patch
+khoj/0020-khoj-data-saver-hooks.patch
 khoj/0023-khoj-eye-care-message.patch
 khoj/0025-khoj-tracker-blocking.patch
 khoj/0029-khoj-no-google-account-check.patch

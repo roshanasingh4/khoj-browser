@@ -1,0 +1,248 @@
+<!doctype html>
+<!-- Copyright (c) 2026 The Khoj Authors. Use of this source code is governed by a BSD-style license. -->
+<html dir="$i18n{textdirection}" lang="$i18n{language}" data-platform="$i18n{platform}">
+<head>
+  <meta charset="utf-8">
+  <meta name="color-scheme" content="light dark">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>$i18n{title}</title>
+  <link rel="stylesheet" href="khoj_settings.css">
+  <link rel="stylesheet" href="data.css">
+</head>
+<body>
+  <header class="cr-toolbar">
+    <button class="cr-icon-button cr-menu-button" type="button" id="khoj-menu-button"
+            aria-label="$i18n{shellMenuButton}" aria-haspopup="dialog" aria-expanded="false">
+      <span class="cr-icon i-menu" aria-hidden="true"></span>
+    </button>
+    <img class="cr-toolbar-logo" src="khoj-logo.svg" alt="" width="32" height="32">
+    <span class="cr-toolbar-title">$i18n{shellTitle}</span>
+  </header>
+  <div class="cr-container">
+    <nav class="cr-menu" id="khoj-menu" aria-label="$i18n{shellTitle}">
+      <a class="cr-nav-item" href="chrome://privacy"><span class="cr-icon i-privacy" aria-hidden="true"></span>$i18n{shellPrivacy}</a>
+      <a class="cr-nav-item" href="chrome://guardian"><span class="cr-icon i-guardian" aria-hidden="true"></span>$i18n{shellGuardian}</a>
+      <a class="cr-nav-item" href="chrome://learning"><span class="cr-icon i-learning" aria-hidden="true"></span>$i18n{shellLearning}</a>
+      <a class="cr-nav-item" href="chrome://reading"><span class="cr-icon i-reading" aria-hidden="true"></span>$i18n{shellReading}</a>
+      <a class="cr-nav-item" href="chrome://data" aria-current="page"><span class="cr-icon i-data" aria-hidden="true"></span>$i18n{shellData}</a>
+      <hr class="cr-menu-separator">
+      <a class="cr-nav-item" href="chrome://update"><span class="cr-icon i-update" aria-hidden="true"></span>$i18n{shellUpdate}</a>
+      <a class="cr-nav-item" href="chrome://report"><span class="cr-icon i-report" aria-hidden="true"></span>$i18n{shellReport}</a>
+      <a class="cr-nav-item" href="chrome://exam"><span class="cr-icon i-exam" aria-hidden="true"></span>$i18n{shellExam}</a>
+      <hr class="cr-menu-separator">
+      <a class="cr-nav-item" href="chrome://settings"><span class="cr-icon i-settings" aria-hidden="true"></span>$i18n{shellBrowserSettings}</a>
+    </nav>
+
+    <main class="main">
+      <h1 class="cr-page-title">$i18n{heading}</h1>
+      <p class="cr-page-lede">$i18n{lede}</p>
+
+      <!-- Whether data saver is on now, and the connection. -->
+      <div class="cr-card status" id="status" data-state="off">
+        <div class="cr-row two-line">
+          <span class="status-icon" aria-hidden="true"></span>
+          <span class="cr-row-text">
+            <strong class="cr-row-label" id="status-title"></strong>
+            <span class="cr-row-sub" id="status-connection"></span>
+          </span>
+        </div>
+        <p class="cr-row inline-notice" id="exam-note" hidden>$i18n{examNote}</p>
+      </div>
+
+      <section class="cr-section" aria-labelledby="today-title">
+        <h2 class="cr-section-title" id="today-title">$i18n{todayTitle}</h2>
+        <div class="cr-card">
+          <div class="stats">
+            <div class="stat">
+              <span class="stat-label">$i18n{todayMobile}</span>
+              <span class="stat-value" id="today-mobile"></span>
+            </div>
+            <div class="stat">
+              <span class="stat-label">$i18n{todayOther}</span>
+              <span class="stat-value" id="today-other"></span>
+            </div>
+            <div class="stat">
+              <span class="stat-label">$i18n{todayBudget}</span>
+              <span class="stat-value" id="today-left"></span>
+            </div>
+          </div>
+          <div class="cr-block meter" id="meter" hidden>
+            <p class="meter-text" id="meter-text"></p>
+            <div class="meter-track" id="meter-track" role="progressbar" aria-valuemin="0" aria-valuemax="100">
+              <span class="meter-fill" id="meter-fill"></span>
+            </div>
+          </div>
+          <p class="cr-row inline-notice budget-notice" id="budget-notice" hidden></p>
+        </div>
+      </section>
+
+      <section class="cr-section" aria-labelledby="saver-title">
+        <h2 class="cr-section-title" id="saver-title">$i18n{saverTitle}</h2>
+        <div class="cr-card">
+          <fieldset class="choices" id="mode">
+            <legend><strong class="cr-row-label">$i18n{modeLegend}</strong></legend>
+            <label class="cr-radio-row choice">
+              <input class="cr-radio" type="radio" name="mode" value="off" id="mode-off">
+              <span class="cr-row-text"><span class="cr-row-label">$i18n{modeOff}</span><span class="cr-row-sub">$i18n{modeOffSub}</span></span>
+            </label>
+            <label class="cr-radio-row choice">
+              <input class="cr-radio" type="radio" name="mode" value="mobile" id="mode-mobile">
+              <span class="cr-row-text"><span class="cr-row-label">$i18n{modeMobile}</span><span class="cr-row-sub" id="mode-mobile-sub">$i18n{modeMobileSub}</span></span>
+            </label>
+            <label class="cr-radio-row choice">
+              <input class="cr-radio" type="radio" name="mode" value="always" id="mode-always">
+              <span class="cr-row-text"><span class="cr-row-label">$i18n{modeAlways}</span><span class="cr-row-sub">$i18n{modeAlwaysSub}</span></span>
+            </label>
+          </fieldset>
+          <label class="cr-row two-line switch">
+            <span class="cr-row-text"><span class="cr-row-label">$i18n{fewerImages}</span><span class="cr-row-sub">$i18n{fewerImagesSub}</span></span>
+            <input class="cr-toggle" type="checkbox" role="switch" id="fewer-images">
+          </label>
+          <div class="cr-block image-sites" id="image-sites" hidden>
+            <h3 class="sub-title" id="image-sites-title">$i18n{imageSitesTitle}</h3>
+            <ul class="site-list" id="image-site-list" aria-labelledby="image-sites-title"></ul>
+            <p class="cr-row-sub" id="image-sites-empty">$i18n{imageSitesEmpty}</p>
+            <form class="field-form" id="image-site-form" novalidate>
+              <label class="cr-field-label" for="image-site-input">$i18n{imageSiteLabel}</label>
+              <div class="field-row">
+                <input id="image-site-input" type="text" inputmode="url" autocomplete="off" spellcheck="false"
+                       placeholder="example.com" aria-describedby="image-site-error">
+                <button class="secondary" type="submit">$i18n{imageSiteAdd}</button>
+              </div>
+              <p class="error" id="image-site-error" role="alert" hidden>$i18n{imageSiteError}</p>
+            </form>
+          </div>
+          <div class="cr-block what">
+            <h3 class="sub-title">$i18n{whatTitle}</h3>
+            <ul class="cr-list what-list">
+              <li>$i18n{whatSaveData}</li>
+              <li>$i18n{whatAutoplay}</li>
+              <li>$i18n{whatPreload}</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section class="cr-section" aria-labelledby="budget-title" id="budget">
+        <h2 class="cr-section-title" id="budget-title">$i18n{budgetTitle}</h2>
+        <form class="cr-card" id="budget-form" novalidate>
+          <p class="cr-row cr-row-sub">$i18n{budgetExplain}</p>
+          <fieldset class="choices" id="budget-period">
+            <legend class="visually-hidden">$i18n{budgetLegend}</legend>
+            <label class="cr-radio-row choice">
+              <input class="cr-radio" type="radio" name="budget" value="none">
+              <span class="cr-row-text"><span class="cr-row-label">$i18n{budgetNone}</span></span>
+            </label>
+            <label class="cr-radio-row choice">
+              <input class="cr-radio" type="radio" name="budget" value="daily">
+              <span class="cr-row-text"><span class="cr-row-label">$i18n{budgetDaily}</span><span class="cr-row-sub">$i18n{budgetDailySub}</span></span>
+            </label>
+            <label class="cr-radio-row choice">
+              <input class="cr-radio" type="radio" name="budget" value="monthly">
+              <span class="cr-row-text"><span class="cr-row-label">$i18n{budgetMonthly}</span><span class="cr-row-sub">$i18n{budgetMonthlySub}</span></span>
+            </label>
+          </fieldset>
+          <div class="cr-block budget-fields" id="budget-fields" hidden>
+            <div class="field-line">
+              <label class="cr-field">
+                <span>$i18n{budgetAmount}</span>
+                <input id="budget-amount" type="number" inputmode="decimal" min="0.001" step="any" aria-describedby="budget-error">
+              </label>
+              <label class="cr-field">
+                <span>$i18n{budgetUnit}</span>
+                <select id="budget-unit">
+                  <option value="mb">$i18n{unitMB}</option>
+                  <option value="gb">$i18n{unitGB}</option>
+                </select>
+              </label>
+              <label class="cr-field" id="renew-field" hidden>
+                <span>$i18n{renewDay}</span>
+                <select id="renew-day" aria-describedby="renew-hint"></select>
+              </label>
+            </div>
+            <p class="hint" id="renew-hint" hidden>$i18n{renewDayHint}</p>
+            <label class="check cr-checkbox-row">
+              <input class="cr-checkbox" type="checkbox" id="count-all">
+              <span class="cr-row-text"><span>$i18n{countAll}</span><span class="cr-row-sub">$i18n{countAllSub}</span></span>
+            </label>
+            <p class="error" id="budget-error" role="alert" hidden>$i18n{budgetError}</p>
+          </div>
+          <div class="cr-row budget-actions">
+            <p class="cr-row-sub no-pin">$i18n{noPinNote}</p>
+            <button class="primary" type="submit" id="budget-save">$i18n{budgetSave}</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="cr-section" aria-labelledby="history-title">
+        <h2 class="cr-section-title" id="history-title">$i18n{historyTitle}</h2>
+        <div class="cr-card">
+          <div class="cr-block">
+            <div class="history-head">
+              <p class="history-total" id="history-total"></p>
+              <ul class="legend" aria-hidden="true">
+                <li class="legend-mobile">$i18n{legendMobile}</li>
+                <li class="legend-other">$i18n{legendOther}</li>
+              </ul>
+            </div>
+            <div class="chart" id="chart" role="img"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="cr-section" aria-labelledby="sites-title">
+        <h2 class="cr-section-title" id="sites-title">$i18n{sitesTitle}</h2>
+        <div class="cr-card">
+          <p class="cr-row cr-row-sub">$i18n{sitesExplain}</p>
+          <p class="cr-row cr-row-sub" id="sites-empty" hidden>$i18n{sitesEmpty}</p>
+          <div class="cr-block sites-block" id="sites-block">
+            <table class="sites" aria-labelledby="sites-title">
+              <thead>
+                <tr>
+                  <th scope="col">$i18n{siteColumn}</th>
+                  <th scope="col" class="num">$i18n{mobileColumn}</th>
+                  <th scope="col" class="num">$i18n{otherColumn}</th>
+                  <th scope="col" class="images-col" id="images-col">$i18n{imagesColumn}</th>
+                </tr>
+              </thead>
+              <tbody id="sites"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section class="cr-section" aria-labelledby="tips-title">
+        <h2 class="cr-section-title" id="tips-title">$i18n{tipsTitle}</h2>
+        <ul class="cr-card cr-list tips">
+          <li>$i18n{tipVideo}</li>
+          <li>$i18n{tipDownloads}</li>
+          <li>$i18n{tipBooks}</li>
+          <li>$i18n{tipAutoplay}</li>
+          <li>$i18n{tipTabs}</li>
+        </ul>
+      </section>
+
+      <section class="cr-section" aria-labelledby="about-title">
+        <h2 class="cr-section-title" id="about-title">$i18n{aboutTitle}</h2>
+        <div class="cr-card">
+          <ul class="cr-list notes">
+            <li>$i18n{aboutStored}</li>
+            <li>$i18n{aboutWhat}</li>
+            <li>$i18n{aboutKept}</li>
+            <li>$i18n{aboutPrivate}</li>
+          </ul>
+          <div class="cr-row clear-row">
+            <button class="secondary danger" type="button" id="clear">$i18n{clearUsage}</button>
+          </div>
+        </div>
+      </section>
+      <div role="status">
+        <p class="status-toast cr-toast popover" id="toast" hidden></p>
+      </div>
+    </main>
+  </div>
+  <script type="module" src="strings.m.js"></script>
+  <script type="module" src="khoj_settings.js"></script>
+  <script type="module" src="data.js"></script>
+</body>
+</html>

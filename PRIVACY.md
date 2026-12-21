@@ -29,6 +29,7 @@ Khoj is built for students. Privacy is a core design rule, not a setting.
 | Website requests (to the linked dashboard) | **Only when a student taps "Ask my guardian" on a blocked page and sends the request.** Sends that site's name (for example `www.example.com`, never the full address) and an optional note of up to 140 characters. See below. | Yes: don't send one, or unlink the dashboard |
 | Class sessions and school time (to the linked school dashboard) | **Only while linked to a dashboard that has class sessions.** Asks for the class's current lesson and weekly school time: every minute during school time or a lesson, every 10 minutes otherwise. Sends only the device's link token, nothing about pages or the student. The dashboard learns that this linked device asked and when, and does not store it beyond normal web server logs. See below. | Yes, the guardian can unlink the dashboard |
 | Exam key (to the exam's own sites), only during an exam | **Only while an exam started at `khoj://exam` runs.** Page requests to the `https` sites listed in the exam file carry an `X-Khoj-Exam-Key` header: a hash of the page address and the exam file, so the test site can check that the test is open in Khoj's exam mode with that file. It names no person and no device, and other sites never get it. See below. | Yes: it stops when the exam ends |
+| Save-Data hint (to websites), only while data saver is on | **Only while data saver is on at `khoj://data`** (on Android it is on by default when you use mobile data). Requests carry the standard `Save-Data: on` header, so websites can send lighter pages. Websites can tell that data saver is on; nothing else is added. It is not sent from private windows. See below. | Yes, at `khoj://data` |
 
 Every release publishes a **network audit** that lists every host a fresh copy of Khoj contacted and why; see [Check it yourself](#check-it-yourself-the-network-audit) below.
 
@@ -90,6 +91,15 @@ After a long stretch on screen (45 minutes by default), Khoj suggests a break an
 - **"Check your eyes"**: if pages are often zoomed above 125% on several sites, on 3 of the last 14 days, `khoj://learning` suggests an eye test. Khoj keeps only which days that happened and, for today only, up to three short codes (hashes) made from site names, to count different sites. This is a health inference: **only the student sees it**, on their own page. It is never sent anywhere and never shown to a guardian, a school or a dashboard. The student can hide it.
 - Khoj never uses the camera for this.
 - Reminders are not shown during an exam, a class session or school time. Nothing about eye care is sent to a dashboard.
+
+## Data meter and data saver (kept on this device)
+
+`khoj://data` shows how much data Khoj uses and can make it use less ([ADR 0027](docs/adr/0027-data-saver.md)).
+
+- Khoj counts the bytes of its own network requests: per day, as mobile data or other data, and per site of the page they belong to. Private windows count only in the totals; their sites are not kept. It is kept for 31 days in `Khoj Guardian/data-usage.json` in the browser's data folder, with your data saver and budget settings.
+- It is never sent anywhere. It is not part of the dashboard's daily totals and not in problem reports. "Clear the data meter" deletes it.
+- The data budget only shows notices at 80% and 100%. It never blocks a site.
+- While data saver is on, websites receive the `Save-Data: on` hint (see the table above). Videos wait for a tap and Khoj does not preload pages. "Fewer images", if you turn it on, holds back pictures on sites you did not choose; Khoj's own pages always show them.
 
 ## Exam mode (kept on this device)
 

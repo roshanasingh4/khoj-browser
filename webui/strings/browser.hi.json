@@ -21,5 +21,10 @@
   "eyeBreakSnooze": "10 मिनट बाद याद दिलाएँ",
   "eyeBreakOk": "ठीक है",
   "eyeTwentyTitle": "आँखों को आराम दें",
-  "eyeTwentyText": "20 सेकंड तक किसी दूर की चीज़ को देखें।"
+  "eyeTwentyText": "20 सेकंड तक किसी दूर की चीज़ को देखें।",
+  "dataNoticeDayTitle": "आज के डेटा बजट का 80% इस्तेमाल हो गया",
+  "dataNoticeDayFullTitle": "आज का डेटा बजट पूरा इस्तेमाल हो गया",
+  "dataNoticeCycleTitle": "इस प्लान के डेटा बजट का 80% इस्तेमाल हो गया",
+  "dataNoticeCycleFullTitle": "इस प्लान का डेटा बजट पूरा इस्तेमाल हो गया",
+  "dataNoticeText": "$2 में से $1 इस्तेमाल हुआ। साइटें चलती रहेंगी। khoj://data पर डेटा सेवर मदद कर सकता है।"
 }

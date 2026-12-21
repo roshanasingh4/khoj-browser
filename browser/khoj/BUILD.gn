@@ -115,14 +115,15 @@ source_set("performance") {
 # learning time and its NCERT classifier, the daily time limit, the
 # guardian's website rules and requests, the students sharing the device,
 # the dashboard links, class sessions, the update check, exam mode, the
-# reading settings, tracker blocking (patches/khoj/0025) and the guard that
-# keeps SafeSearch on.
+# reading settings, tracker blocking (patches/khoj/0025), the data meter and
+# data saver, and the guard that keeps SafeSearch on.
 source_set("services") {
   public = [
     "khoj_blocked_page.h",
     "khoj_classifier.h",
     "khoj_classroom.h",
     "khoj_dashboard.h",
+    "khoj_data_saver.h",
     "khoj_exam.h",
     "khoj_eye_care.h",
     "khoj_learning.h",
@@ -140,6 +141,7 @@ source_set("services") {
     "khoj_classifier.cc",
     "khoj_classroom.cc",
     "khoj_dashboard.cc",
+    "khoj_data_saver.cc",
     "khoj_exam.cc",
     "khoj_eye_care.cc",
     "khoj_learning.cc",
@@ -182,6 +184,11 @@ source_set("services") {
     # Reading settings: the isolated world for the page script
     # (khoj_reading.cc).
     "//chrome/common",
+    # Data saver (khoj_data_saver.cc): Chromium's data saver signal, the
+    # images pref and web preferences.
+    "//chrome/browser/data_saver",
+    "//chrome/common:constants",
+    "//third_party/blink/public/common",
     "//third_party/boringssl",
     # Page transitions for opening the block page.
     "//ui/base",
@@ -189,10 +196,7 @@ source_set("services") {
   ]
   if (is_win) {
     # Automatic install: the per-user install check and the installer.
-    deps += [
-      "//chrome/common:constants",
-      "//chrome/install_static:install_static_util",
-    ]
+    deps += [ "//chrome/install_static:install_static_util" ]
   }
   if (is_android) {
     # Learning time finds the tab on screen through the Android tab models.

@@ -16,6 +16,7 @@
 #include "base/strings/string_util.h"
 #include "build/build_config.h"
 #include "chrome/browser/browser_process.h"
+#include "chrome/browser/khoj/khoj_data_saver.h"
 #include "chrome/browser/khoj/khoj_exam.h"
 #include "chrome/browser/khoj/khoj_prefs.h"
 #include "chrome/browser/khoj/khoj_reading.h"
@@ -27,6 +28,7 @@
 #include "chrome/browser/khoj/khoj_students.h"
 #include "chrome/browser/khoj/khoj_update.h"
 #include "chrome/browser/ui/webui/khoj/khoj_blocked_handler.h"
+#include "chrome/browser/ui/webui/khoj/khoj_data_handler.h"
 #include "chrome/browser/ui/webui/khoj/khoj_exam_handler.h"
 #include "chrome/browser/ui/webui/khoj/khoj_guardian_handler.h"
 #include "chrome/browser/ui/webui/khoj/khoj_learning_handler.h"
@@ -270,6 +272,9 @@ KhojUI::KhojUI(content::WebUI* web_ui,
     // The student using Khoj, for the "Switch student" chip. Read only.
     web_ui->AddMessageHandler(
         std::make_unique<StudentsHandler>(StudentsHandler::Page::kReadOnly));
+    // "Data saver on" and the data budget notice. Read only.
+    web_ui->AddMessageHandler(
+        std::make_unique<DataHandler>(DataHandler::Page::kNewTab));
   } else if (host == kWelcomeHost) {
     SetUpSource(profile, host, kWelcomeResources, kWelcomeStrings, {});
     web_ui->AddMessageHandler(std::make_unique<WelcomeHandler>());
@@ -305,6 +310,10 @@ KhojUI::KhojUI(content::WebUI* web_ui,
   } else if (host == kExamHost) {
     SetUpSource(profile, host, kExamResources, kExamStrings, {});
     web_ui->AddMessageHandler(std::make_unique<ExamHandler>());
+  } else if (host == kDataHost) {
+    SetUpSource(profile, host, kDataResources, kDataStrings, {});
+    web_ui->AddMessageHandler(
+        std::make_unique<DataHandler>(DataHandler::Page::kData));
   } else {
     SetUpSource(profile, host, kPrivacyResources, kPrivacyStrings,
                 ProtectionStates(profile));
@@ -454,6 +463,22 @@ std::unique_ptr<content::WebUIController>
 KhojReadingUIConfig::CreateWebUIController(content::WebUI* web_ui,
                                            const GURL& url) {
   return std::make_unique<KhojUI>(web_ui, kReadingHost);
+}
+
+KhojDataUIConfig::KhojDataUIConfig()
+    : WebUIConfig(content::kChromeUIScheme, kDataHost) {}
+
+bool KhojDataUIConfig::IsWebUIEnabled(
+    content::BrowserContext* browser_context) {
+  // The data meter is the device's; Incognito and Guest windows do not show
+  // which sites used data.
+  return !Profile::FromBrowserContext(browser_context)->IsOffTheRecord();
+}
+
+std::unique_ptr<content::WebUIController>
+KhojDataUIConfig::CreateWebUIController(content::WebUI* web_ui,
+                                        const GURL& url) {
+  return std::make_unique<KhojUI>(web_ui, kDataHost);
 }
 
 }  // namespace khoj

@@ -65,5 +65,9 @@
   "studentChipGuardian": "अभिभावक",
   "studentChipSwitch": "(छात्र बदलें)",
   "classNow": "कक्षा: $1, $2 तक",
-  "schoolTimeNow": "स्कूल का समय $1 तक"
+  "schoolTimeNow": "स्कूल का समय $1 तक",
+  "dataSaverOnMobile": "डेटा सेवर चालू: मोबाइल डेटा",
+  "dataSaverOnAlways": "डेटा सेवर चालू",
+  "dataBudget80": "आपके डेटा बजट का $1% इस्तेमाल हो गया",
+  "dataBudget100": "डेटा बजट पूरा इस्तेमाल हो गया। साइटें फिर भी खुलेंगी"
 }

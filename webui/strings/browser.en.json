@@ -90,5 +90,25 @@
   "eyeTwentyText": {
     "text": "Look at something far away for 20 seconds.",
     "desc": "Text of the 20-20-20 reminder. Framed as comfort."
+  },
+  "dataNoticeDayTitle": {
+    "text": "80% of today's data budget used",
+    "desc": "Title of the small pop-up at 80% of a daily data budget (khoj://data)."
+  },
+  "dataNoticeDayFullTitle": {
+    "text": "Today's data budget is used up",
+    "desc": "Title of the small pop-up at 100% of a daily data budget."
+  },
+  "dataNoticeCycleTitle": {
+    "text": "80% of this plan's data budget used",
+    "desc": "Title of the small pop-up at 80% of a monthly data budget."
+  },
+  "dataNoticeCycleFullTitle": {
+    "text": "This plan's data budget is used up",
+    "desc": "Title of the small pop-up at 100% of a monthly data budget."
+  },
+  "dataNoticeText": {
+    "text": "$1 of $2 used. Sites keep working. Data saver can help on khoj://data.",
+    "desc": "Text of the data budget pop-ups. $1 is the data used and $2 the budget, such as \"1.2 GB\" and \"1.5 GB\". Calm, not alarming."
   }
 }

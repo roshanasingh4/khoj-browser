@@ -180,6 +180,19 @@ change the default length and keep reminders on at `khoj://guardian`;
 students choose their own length on `khoj://learning`. Nothing about it is
 sent to the dashboard.
 
+## Data saver on mobile data
+
+Students on phones, or on laptops sharing a phone's hotspot, can see their
+data use and set a data budget at `khoj://data` ([ADR 0027](adr/0027-data-saver.md)).
+There is nothing for a school or guardian to set, and no PIN: the budget
+only shows notices and never blocks a site. Data saver is on by default on
+Android when the phone uses mobile data, and off by default on computers.
+Windows sees a phone hotspot as a metered network and turns it on there when
+a student chooses "When using mobile data"; macOS and Linux cannot tell a
+hotspot from Wi-Fi, so students there choose "Always". Data saver keeps
+working during exam mode and class sessions, but pictures always show while
+an exam runs.
+
 ## Automatic updates (Windows)
 
 By default Khoj tells students when an update is ready and they install it.

@@ -92,6 +92,8 @@ const STATES = {
     {name: 'shared device', query: 'students=2&active=0'},
     {name: 'class session', query: 'class=session&update=0.2.0'},
     {name: 'school time', query: 'class=school'},
+    {name: 'data saver on', query: 'mode=always'},
+    {name: 'data budget notice', query: 'budget=daily&dataUsed=1300'},
     {name: 'no photos (Android)', query: 'platform=android'},
     {name: 'NCERT books open', act: p => p.click('#ncert-toggle')},
     {name: 'customise open', act: p => p.click('#customise-button')},
@@ -202,6 +204,47 @@ const STATES = {
     {name: 'dashboard linked', session: {...withPin(), [DASHBOARD_KEY]: DASHBOARD}, act: unlock},
     {name: 'dashboard with classes', query: 'class=none',
      session: {...withPin(), [DASHBOARD_KEY]: DASHBOARD}, act: unlock},
+  ],
+  data: [
+    {name: 'default'},
+    {name: 'on mobile data (Android)', query: 'platform=android'},
+    {name: 'daily budget at 86%', query: 'budget=daily&dataUsed=1300'},
+    {name: 'daily budget used up', query: 'budget=daily&dataUsed=1700&mode=always'},
+    {name: 'monthly budget', query: 'budget=monthly'},
+    {name: 'fewer images', query: 'fewer=1'},
+    {name: 'exam running', query: 'fewer=1&examRunning=1'},
+    {name: 'on Wi-Fi, metered unknown', query: 'wifi=1&unmetered=1&mode=mobile'},
+    {name: 'empty', query: 'empty=1'},
+    {name: 'mode changed', announce: '#toast', act: async p => {
+      await p.click('#mode-always');
+      await p.waitForSelector('#toast:not([hidden])');
+    }},
+    {name: 'budget error', act: async p => {
+      await p.click('input[name="budget"][value="daily"]');
+      await p.fill('#budget-amount', '0');
+      await p.click('#budget-save');
+      await p.waitForSelector('#budget-error:not([hidden])');
+    }},
+    {name: 'budget saved', announce: '#toast', act: async p => {
+      await p.click('input[name="budget"][value="monthly"]');
+      await p.fill('#budget-amount', '2');
+      await p.click('#budget-save');
+      await p.waitForSelector('#toast:not([hidden])');
+    }},
+    {name: 'site shows images', query: 'fewer=1', announce: '#toast', act: async p => {
+      await p.click('#sites tr:first-child .show-images');
+      await p.waitForSelector('#toast:not([hidden])');
+    }},
+    {name: 'site name error', query: 'fewer=1', act: async p => {
+      await p.fill('#image-site-input', 'not a site');
+      await p.click('#image-site-form button[type="submit"]');
+      await p.waitForSelector('#image-site-error:not([hidden])');
+    }},
+    {name: 'meter cleared', announce: '#toast', act: async p => {
+      p.once('dialog', d => d.accept());
+      await p.click('#clear');
+      await p.waitForSelector('#toast:not([hidden])');
+    }},
   ],
   learning: [
     {name: 'default'},

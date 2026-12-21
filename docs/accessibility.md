@@ -228,10 +228,17 @@ builds with a screen reader, in English and in Hindi.
     announced each time and focus stays on the list. On `khoj://privacy`,
     the Trackers card reads its state ("On" or "Off") and today's count as
     plain text.
-15. Turn on the operating system's reduce motion setting: the new tab compass
+15. On `khoj://data`, choose each data saver option, turn "Fewer images" on
+    and press "Show images" on a site, then save a budget of 0 and then of
+    2 GB. "Saved" is announced each time, the error is announced and focus
+    moves to the amount, "Show images" is read as a pressed or not pressed
+    toggle button with the site's name, and the budget meter is read as a
+    progress bar with the percent used. The 30-day chart is read as one
+    image with the total.
+16. Turn on the operating system's reduce motion setting: the new tab compass
     needle and the update spinner stay still. Zoom to 200%: nothing is cut
     off.
-16. On `khoj://privacy`, the "Other Chromium checks" and "Check it
+17. On `khoj://privacy`, the "Other Chromium checks" and "Check it
     yourself" rows read as a term and its description, and "How to check"
     is read as a link and opens the network audit instructions.
 

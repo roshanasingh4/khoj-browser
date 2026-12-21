@@ -30,6 +30,7 @@ Each record explains one significant choice: the situation, the decision and wha
 | [0024](0024-students-on-shared-devices.md) | Students on a shared family device |
 | [0025](0025-exam-mode.md) | Exam mode for online tests |
 | [0026](0026-classroom-sessions.md) | Class sessions and school time from a school dashboard |
+| [0027](0027-data-saver.md) | Data meter, data budget and data saver |
 | [0028](0028-reading-and-accessibility.md) | Reading and accessibility settings for each student |
 | [0029](0029-eye-care.md) | Eye care breaks, kept on the device |
 | [0030](0030-tracker-blocking.md) | Block trackers, ad networks and third-party cookies for students |

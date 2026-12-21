@@ -22,6 +22,7 @@
 #include "chrome/browser/browser_process.h"
 #include "chrome/browser/browsing_data/chrome_browsing_data_remover_constants.h"
 #include "chrome/browser/khoj/khoj_dashboard.h"
+#include "chrome/browser/khoj/khoj_data_saver.h"
 #include "chrome/browser/khoj/khoj_eye_care.h"
 #include "chrome/browser/khoj/khoj_guardian.h"
 #include "chrome/browser/khoj/khoj_learning.h"
@@ -260,6 +261,11 @@ void ClearBrowsingData(content::WebContents* picker_tab) {
   profile = profile->GetOriginalProfile();
   profile->GetBrowsingDataRemover()->Remove(
       base::Time(), base::Time::Max(), kSwitchDataTypes, kSwitchOriginTypes);
+  // The data meter is the device's, but which sites used data is history
+  // too: the totals stay, the sites go (khoj_data_saver.h).
+  if (DataSaver* data_saver = GetDataSaver()) {
+    data_saver->ForgetSites();
+  }
 }
 
 }  // namespace

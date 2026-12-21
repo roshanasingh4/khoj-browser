@@ -23,6 +23,10 @@
     "text": "Reading and accessibility",
     "desc": "Side menu item that opens khoj://reading."
   },
+  "shellData": {
+    "text": "Data saver",
+    "desc": "Side menu item that opens khoj://data: the data meter, data budget and data saver."
+  },
   "shellUpdate": {
     "text": "Updates",
     "desc": "Side menu item that opens khoj://update."

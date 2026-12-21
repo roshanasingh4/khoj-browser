@@ -266,5 +266,21 @@
   "schoolTimeNow": {
     "text": "School time until $1",
     "desc": "Pill on the new tab page during the school's weekly school time. $1 is the time it ends, such as 14:00."
+  },
+  "dataSaverOnMobile": {
+    "text": "Data saver on: mobile data",
+    "desc": "Pill on the new tab page while data saver is on because the computer uses mobile data or a metered network. Opens khoj://data."
+  },
+  "dataSaverOnAlways": {
+    "text": "Data saver on",
+    "desc": "Pill on the new tab page while data saver is set to Always."
+  },
+  "dataBudget80": {
+    "text": "$1% of your data budget used",
+    "desc": "Pill on the new tab page at 80% of the data budget. $1 is a number such as 84."
+  },
+  "dataBudget100": {
+    "text": "Data budget used up. Sites still open",
+    "desc": "Pill on the new tab page at 100% of the data budget."
   }
 }

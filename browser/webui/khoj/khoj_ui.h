@@ -151,6 +151,17 @@ class KhojReadingUIConfig : public content::WebUIConfig {
       const GURL& url) override;
 };
 
+// chrome://data, shown as khoj://data: the data meter, data budget and data
+// saver (chrome/browser/khoj/khoj_data_saver.h).
+class KhojDataUIConfig : public content::WebUIConfig {
+ public:
+  KhojDataUIConfig();
+  bool IsWebUIEnabled(content::BrowserContext* browser_context) override;
+  std::unique_ptr<content::WebUIController> CreateWebUIController(
+      content::WebUI* web_ui,
+      const GURL& url) override;
+};
+
 }  // namespace khoj
 
 #endif  // CHROME_BROWSER_UI_WEBUI_KHOJ_KHOJ_UI_H_

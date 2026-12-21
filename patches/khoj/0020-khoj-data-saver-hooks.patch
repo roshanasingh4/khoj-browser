@@ -1,0 +1,63 @@
+Subject: Hook Khoj's data meter and data saver into the content client
+Purpose: The data meter, data budget and data saver on khoj://data
+  (docs/adr/0027-data-saver.md).
+  - OnNetworkServiceDataUseUpdate: also passes the bytes of each finished
+    network request, and the frame it belongs to, to khoj::OnNetworkDataUse
+    (chrome/browser/khoj/khoj_data_saver.h), which adds them up per day
+    and site on the device. Khoj turns on the network service's data use
+    updates; the task manager keeps its own use of them.
+  - OverrideWebPreferences and OverrideWebPreferencesAfterNavigation: call
+    khoj::UpdateWebPreferencesForDataSaver, which, while data saver is
+    active, asks for a tap on each player before media plays
+    (AutoplayPolicy::kUserGestureRequired) and, with "Fewer images", holds
+    images on http and https pages of sites the user did not choose
+    (loads_images_automatically). Khoj's own pages always show images.
+  //chrome/browser:core already depends on //chrome/browser/khoj:services
+  (patches/khoj/0005).
+Origin: khoj
+License: BSD-3-Clause
+
+diff --git a/chrome/browser/chrome_content_browser_client.cc b/chrome/browser/chrome_content_browser_client.cc
+index 1289ace..054893c 100644
+--- a/chrome/browser/chrome_content_browser_client.cc
++++ b/chrome/browser/chrome_content_browser_client.cc
+@@ -115,6 +115,7 @@
+ #include "chrome/browser/hid/chrome_hid_delegate.h"
+ #include "chrome/browser/history/history_service_factory.h"
+ #include "chrome/browser/interstitials/enterprise_util.h"
++#include "chrome/browser/khoj/khoj_data_saver.h"
+ #include "chrome/browser/language_detection/language_detection_model_service_factory.h"
+ #include "chrome/browser/lifetime/browser_shutdown.h"
+ #include "chrome/browser/loader/keep_alive_request_tracker.h"
+@@ -5093,6 +5094,9 @@ void ChromeContentBrowserClient::OverrideWebPreferences(
+     parts->OverrideWebPreferences(web_contents, main_frame_site, web_prefs);
+   }
+ 
++  // Khoj: data saver's autoplay and "Fewer images" settings.
++  khoj::UpdateWebPreferencesForDataSaver(web_contents, web_prefs);
++
+   web_prefs->prefers_default_scrollbar_styles =
+       prefs->GetBoolean(prefs::kPrefersDefaultScrollbarStyles);
+ 
+@@ -5178,6 +5182,11 @@ bool ChromeContentBrowserClient::OverrideWebPreferencesAfterNavigation(
+         web_contents, main_frame_site, web_prefs);
+   }
+ 
++  // Khoj: data saver's autoplay and "Fewer images" settings, which can
++  // differ by site.
++  prefs_changed |=
++      khoj::UpdateWebPreferencesForDataSaver(web_contents, web_prefs);
++
+   const auto old_in_forced_colors = web_prefs->in_forced_colors;
+   const auto old_is_forced_colors_disabled =
+       web_prefs->is_forced_colors_disabled;
+@@ -8066,6 +8075,9 @@ void ChromeContentBrowserClient::OnNetworkServiceDataUseUpdate(
+     base::ByteSize sent_bytes) {
+   task_manager::TaskManagerInterface::UpdateAccumulatedStatsNetworkForRoute(
+       render_frame_host_id, recv_bytes, sent_bytes);
++  // Khoj: the data meter on khoj://data.
++  khoj::OnNetworkDataUse(render_frame_host_id, recv_bytes.InBytes(),
++                         sent_bytes.InBytes());
+ }
+ 
+ base::FilePath

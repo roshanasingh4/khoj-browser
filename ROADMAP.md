@@ -61,6 +61,7 @@ explain how to open it.
 | Learning tabs kept in memory | On computers, Memory Saver keeps tabs Khoj sees as learning and lets other tabs go first ([ADR 0031](docs/adr/0031-network-audit-and-tab-memory.md)) | Written, needs a build |
 | Reading and accessibility | `khoj://reading`: each student's own text spacing (Hindi-aware), text size, colour tint, contrast, reading ruler and focus outline on every website, also in exams and classes; links to NCERT books in Indian Sign Language and Sugamya Pustakalaya ([ADR 0028](docs/adr/0028-reading-and-accessibility.md)) | Written, needs a build |
 | Tracker blocking | Trackers, ad networks and third-party cookies are blocked by default for every student; a guardian can allow a site or turn it off with the PIN, a school can turn it on or off; today's count is shown on `khoj://privacy` and never sent ([ADR 0030](docs/adr/0030-tracker-blocking.md)) | Written, needs a build |
+| Data meter, budget and data saver | `khoj://data`: an on-device meter of mobile and other data per day and per site, a daily or monthly budget with notices at 80% and 100% (never blocks), and data saver (Off, on mobile data, Always) with the `Save-Data` hint, no autoplay and optional "Fewer images" ([ADR 0027](docs/adr/0027-data-saver.md)) | Written, needs a build |
 
 ## Later
 
@@ -77,6 +78,9 @@ Roughly in this order. Each item gets a decision record before it starts.
 - **Quizzes and mastery**: short offline quizzes on topics a student has
   studied, spaced revision, and mastery estimates the student can see and
   correct. No cloud AI.
+- **Data saver follow-ups** (after ADR 0027): a warning before downloads
+  over 20 MB on mobile data, the budget notice in Android's Messages UI, and
+  an optional guardian or school lock for the budget.
 - **Postgres** support in the dashboard server for larger schools.
 - **Windows ARM64, Linux ARM64**, and RPM packages for Linux.
 - **More Indian languages** after English and Hindi.
