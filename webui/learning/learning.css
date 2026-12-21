@@ -36,6 +36,9 @@
 .sharing:empty { display: none; }
 
 .time-today { margin-bottom: 16px; }
+.class-now { margin-bottom: 16px; border-inline-start: 4px solid var(--cr-primary); }
+.class-now-title { margin: 0; font-weight: 500; color: var(--cr-primary-text-color); }
+.class-now-text { margin: 4px 0 0; color: var(--cr-secondary-text-color); }
 .time-today-text { color: var(--cr-primary-text-color); }
 .time-track { margin-top: 10px; height: 6px; border-radius: 3px; }
 .time-fill { display: block; height: 100%; border-radius: 3px; background: var(--cr-primary); }
@@ -109,7 +112,8 @@
 }
 html[data-platform="android"] .heading-row .range { margin-inline: 16px; }
 html[data-platform="android"] .sharing,
-html[data-platform="android"] .time-today { margin-inline: 16px; }
+html[data-platform="android"] .time-today,
+html[data-platform="android"] .class-now { margin-inline: 16px; }
 html[data-platform="android"] .stat,
 html[data-platform="android"] .bars li,
 html[data-platform="android"] .topics li { padding-inline: 16px; }

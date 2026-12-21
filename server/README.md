@@ -17,6 +17,8 @@ It **never** sends website addresses, page titles, searches, browsing history, s
 
 The one exception is a **website request**. If a guardian blocked a site in `khoj://guardian` and the student needs it, the student can tap *Ask my guardian* on the block page and send a request. The dashboard then receives that site's name (for example `www.example.com`, never the full address), the time, and an optional note of up to 140 characters. Nothing is sent unless the student sends it.
 
+If teachers use **class sessions** (below), linked browsers also ask the dashboard for their group's current lesson and school time, every minute during school time and every 10 minutes otherwise. They send only their device token. The server answers and keeps no record of the request: these requests are logged only at debug level, and the request log never names a browser.
+
 The server also keeps as little as possible about children:
 
 - A student is known only by a **nickname** the admin chooses (for example "Ravi" or "Roll 14"). Full names, emails and dates of birth are not needed and are not asked for.
@@ -24,6 +26,7 @@ The server also keeps as little as possible about children:
 - Client IP addresses are held **in memory only**, for a few minutes, to rate-limit sign-in and linking attempts. They are not logged or stored.
 - Daily totals older than the retention period (400 days by default) are deleted automatically every day.
 - Website requests are deleted 30 days after they were made, whatever the retention period.
+- Ended class sessions are deleted after 30 days.
 - Removing a browser, or unlinking it from `khoj://guardian`, deletes it and all of its data.
 
 Accounts (admins, teachers and guardians) are stored with an email and an argon2id password hash.
@@ -78,7 +81,8 @@ The image is built on a distroless base, runs as a non-root user, keeps its data
 4. **Look at the data.** Each group shows learning time by subject and by day for the last 7 or 30 days, and each linked browser has its own page. Charts have a table view for screen readers. *Export CSV* downloads `date, device_nickname, subject, minutes, blocked_count`.
 
 5. **Answer website requests.** Pending requests appear on the group page and on the student's page. Choose *Allow today*, *Always allow* or *Say no*; the browser picks up the answer within a few minutes. Anyone who can see the group (admins, and the teachers and guardians added to it) can answer. The guardian can review and remove allowed sites at `khoj://guardian` on the student's computer.
-6. **Weekly summary.** *Weekly summary* on a group page shows, for each student, the last 7 days: total learning time, time by subject, the change from the week before, and recent website requests. It prints cleanly (*Print*) for a parent meeting or a notice board. It uses only the daily totals the dashboard already has.
+6. **Class sessions and school time.** *Class sessions* on a group page starts a lesson now: a title, the sites the lesson needs (`example.com` or `*.example.com`, one per line), whether Khoj's learning sites stay open, and how long (10 to 240 minutes) or until when. Linked browsers in the group then open only those sites until the lesson ends or you choose *End now*. On the same page, *School time* sets up to two time ranges per weekday and the group's own sites; during school time browsers open only learning sites and those sites. Times are in the time zone shown (from `TZ`, or `Asia/Kolkata`). Browsers that can reach the dashboard follow a new lesson within about a minute during school time and within 10 minutes otherwise; they keep the last answer, so school time works offline. Teachers never see students' screens or tabs ([ADR 0026](../docs/adr/0026-classroom-sessions.md)).
+7. **Weekly summary.** *Weekly summary* on a group page shows, for each student, the last 7 days: total learning time, time by subject, the change from the week before, and recent website requests. It prints cleanly (*Print*) for a parent meeting or a notice board. It uses only the daily totals the dashboard already has.
 
 The dashboard works in English and Hindi, follows the browser's language by default, and works without JavaScript.
 
@@ -97,7 +101,7 @@ Every setting can be given as a flag or an environment variable. Flags win.
 | `--tls-cert`, `--tls-key` | `KHOJ_TLS_CERT`, `KHOJ_TLS_KEY` | (none) | Serve HTTPS directly with this certificate and key. |
 | `--secure-cookies` | `KHOJ_SECURE_COOKIES` | `auto` | `auto` marks cookies Secure when the request came over HTTPS (directly or through a trusted proxy). `true` or `false` forces it. |
 | `--log-level` | `KHOJ_LOG_LEVEL` | `info` | `debug`, `info`, `warn` or `error`. |
-| | `TZ` | system | Time zone used for "last 7 days" and times shown on the dashboard, for example `Asia/Kolkata`. |
+| | `TZ` | system | Time zone used for "last 7 days" and times shown on the dashboard, for example `Asia/Kolkata`. New school times use it too (`Asia/Kolkata` if it is not set). |
 
 In the dashboard, admins can change under *Settings*:
 

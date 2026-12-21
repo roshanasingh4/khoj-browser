@@ -42,10 +42,13 @@ enum class BlockReason {
   // Today's time for sites that are not learning sites is used up
   // (khoj_time_limit.h). The guardian can add time.
   kTimeLimit,
+  // A class session or school time from the school's dashboard allows only
+  // some sites now (khoj_classroom.h). Nobody can lift it on the device.
+  kClass,
 };
 
-// "adult", "filter", "guardian" or "timelimit", as used in khoj://blocked
-// addresses.
+// "adult", "filter", "guardian", "timelimit" or "class", as used in
+// khoj://blocked addresses.
 std::string_view BlockReasonName(BlockReason reason);
 std::optional<BlockReason> BlockReasonFromName(std::string_view name);
 
@@ -65,6 +68,16 @@ std::string NormalizeSiteHost(std::string_view input);
 
 // True if `host` is `rule` or a subdomain of it.
 bool HostMatches(std::string_view host, std::string_view rule);
+
+// Site patterns, as exam files (khoj_exam.h) and class sessions
+// (khoj_classroom.h) list them: "example.com" is that host only,
+// "*.example.com" is example.com and every subdomain. True if `pattern` is
+// written exactly so, with a normalized host (NormalizeSiteHost).
+bool IsValidSitePattern(std::string_view pattern);
+// True if `host` (a normalized host; a trailing dot is ignored) matches one
+// of `patterns`.
+bool MatchesSitePatterns(std::string_view host,
+                         const std::vector<std::string>& patterns);
 
 enum class ApprovalScope {
   kToday,   // Until the end of the day on this device.

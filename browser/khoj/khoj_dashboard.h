@@ -66,6 +66,9 @@ struct DashboardState {
   std::string last_reported_date;    // YYYY-MM-DD of the last report.
   // The dashboard accepts website requests (feature "site_requests").
   bool site_requests = false;
+  // The dashboard has class sessions and school time (feature "classroom",
+  // khoj_classroom.h).
+  bool classroom = false;
 };
 
 // Errors for SendSiteRequest: "not_linked", "unsupported", "network",
@@ -105,6 +108,20 @@ class DashboardClient {
   // True once the link is read and linked.
   bool linked() const { return state_ && state_->linked; }
   const std::string& student_id() const { return student_id_; }
+  // The link, or null until it is read.
+  const DashboardState* state() const {
+    return state_ ? &*state_ : nullptr;
+  }
+
+  // Answers to PostToLink: the HTTP status (0 for no answer) and the body.
+  using ResponseCallback =
+      base::OnceCallback<void(int status, std::optional<std::string> body)>;
+  // For other services that ask the linked dashboard (khoj_classroom.h):
+  // posts `body` to `path` under the server's address with this link's
+  // device token. Runs `callback` with status 0 if not linked.
+  void PostToLink(std::string_view path,
+                  const std::string& body,
+                  ResponseCallback callback);
 
   void Link(const std::string& server_url,
             const std::string& pairing_code,
@@ -128,9 +145,6 @@ class DashboardClient {
   void CheckSiteRequests(base::OnceClosure done);
 
  private:
-  using ResponseCallback =
-      base::OnceCallback<void(int status, std::optional<std::string> body)>;
-
   void OnLoaded(DashboardState state);
   void ScheduleReport(base::TimeDelta delay);
   void Post(const GURL& url,

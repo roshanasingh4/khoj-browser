@@ -199,7 +199,14 @@ builds with a screen reader, in English and in Hindi.
     student card is one button with the name and class, the PIN dialog takes
     focus and a wrong PIN is announced, and Escape closes the dialog and puts
     focus back on the card.
-11. Turn on the operating system's reduce motion setting: the new tab compass
+11. With the browser linked to a test dashboard, start a class session for
+    its group and open a site that is not on the lesson's list. The block
+    page reads the lesson, its end time and the school's name in order, and
+    has no "Ask my guardian" button. End the lesson on the dashboard: within
+    a minute the page offers "Open the site", and the screen reader reads
+    the new heading when you reach it. The class line on `khoj://learning`
+    is read once, as plain text.
+12. Turn on the operating system's reduce motion setting: the new tab compass
     needle and the update spinner stay still. Zoom to 200%: nothing is cut
     off.
 

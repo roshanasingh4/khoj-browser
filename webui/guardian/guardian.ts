@@ -48,6 +48,8 @@ interface Dashboard {
   deviceName: string;
   suggestedDeviceName: string;
   lastReport: string;  // Localized date, or empty if never.
+  // The dashboard has class sessions and school time (read only here).
+  classroom?: boolean;
 }
 
 interface LinkResult {
@@ -536,6 +538,7 @@ async function renderDashboard() {
     $('dashboard-device').textContent = state.deviceName;
     $('dashboard-last').textContent = state.lastReport ||
         loadTimeData.getString('dashboardNeverReported');
+    $('dashboard-classroom').hidden = !state.classroom;
   } else {
     const device = $<HTMLInputElement>('dashboard-device-input');
     if (!device.value) {

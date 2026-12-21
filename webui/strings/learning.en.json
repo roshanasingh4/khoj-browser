@@ -210,5 +210,25 @@
   "studentGuardian": {
     "text": "A guardian is using Khoj, so no learning is being recorded.",
     "desc": "When the guardian picked themselves."
+  },
+  "classNow": {
+    "text": "Class: $1 until $2",
+    "desc": "Shown on khoj://learning while a class session from the school's dashboard runs. $1 is the lesson title, $2 the time it ends, such as 11:40."
+  },
+  "schoolTimeNow": {
+    "text": "School time until $1",
+    "desc": "Shown on khoj://learning during the school's weekly school time. $1 is the time it ends, such as 14:00."
+  },
+  "classExplain": {
+    "text": "Only the sites your teacher chose open now. Learning time counts as usual.",
+    "desc": "Under the class line on khoj://learning while a class session runs."
+  },
+  "classExplainLearning": {
+    "text": "Only learning sites and the sites your teacher chose open now. Learning time counts as usual.",
+    "desc": "Under the class line on khoj://learning while a class session that allows learning sites runs."
+  },
+  "schoolTimeExplain": {
+    "text": "Only learning sites and the sites your school chose open now. Learning time counts as usual.",
+    "desc": "Under the school time line on khoj://learning."
   }
 }

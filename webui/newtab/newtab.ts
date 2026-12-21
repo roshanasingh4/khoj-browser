@@ -380,6 +380,30 @@ async function renderTimeLimit() {
   });
 }
 
+// "Class: Fractions until 11:40" or "School time until 14:00", from the
+// school's dashboard (ClassroomClient::GetStatus()).
+interface Classroom {
+  active?: boolean;
+  kind?: 'session'|'schoolTime';
+  title?: string;
+  endsAtText?: string;
+}
+
+async function renderClassroom() {
+  let room: Classroom = {};
+  try {
+    room = await sendWithPromise('getClassroom') as Classroom;
+  } catch {
+    return;
+  }
+  const notice = $<HTMLAnchorElement>('class-notice');
+  notice.hidden = !room.active;
+  notice.textContent = !room.active ? '' :
+      room.kind === 'session' ?
+      text('classNow', room.title || '', room.endsAtText || '') :
+      text('schoolTimeNow', room.endsAtText || '');
+}
+
 // "Protected by your guardian" (or school); "Protected by Khoj" otherwise.
 async function renderProtection() {
   let management: Management = {guardian: false, organisation: false};
@@ -766,5 +790,8 @@ setUpBackground();
 setUpPopovers();
 renderLearning();
 renderTimeLimit();
+renderClassroom();
+// A class may start or end while the page is open.
+setInterval(renderClassroom, 60000);
 renderProtection();
 renderStudent();

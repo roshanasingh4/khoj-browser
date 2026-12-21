@@ -95,52 +95,6 @@ constexpr size_t kMaxSaltBytes = 64;
 constexpr char kHeadsUpId[] = "khoj.exam.heads_up";
 #endif
 
-// "YYYY-MM-DDTHH:MM:SSZ".
-std::optional<base::Time> ParseUtcTime(std::string_view text) {
-  if (text.size() != 20 || text[4] != '-' || text[7] != '-' ||
-      text[10] != 'T' || text[13] != ':' || text[16] != ':' ||
-      text[19] != 'Z') {
-    return std::nullopt;
-  }
-  auto number = [&](size_t pos, size_t len) -> std::optional<int> {
-    int value = 0;
-    for (size_t i = pos; i < pos + len; ++i) {
-      if (!base::IsAsciiDigit(text[i])) {
-        return std::nullopt;
-      }
-      value = value * 10 + (text[i] - '0');
-    }
-    return value;
-  };
-  std::optional<int> year = number(0, 4), month = number(5, 2),
-                     day = number(8, 2), hour = number(11, 2),
-                     minute = number(14, 2), second = number(17, 2);
-  if (!year || !month || !day || !hour || !minute || !second) {
-    return std::nullopt;
-  }
-  base::Time::Exploded exploded = {};
-  exploded.year = *year;
-  exploded.month = *month;
-  exploded.day_of_month = *day;
-  exploded.hour = *hour;
-  exploded.minute = *minute;
-  exploded.second = *second;
-  base::Time time;
-  if (!base::Time::FromUTCExploded(exploded, &time)) {
-    return std::nullopt;
-  }
-  return time;
-}
-
-// A site entry exactly as Khoj writes it: a normalized host, or "*." and a
-// normalized host.
-bool IsValidSite(std::string_view site) {
-  std::string_view host = site;
-  if (host.starts_with("*.")) {
-    host.remove_prefix(2);
-  }
-  return !host.empty() && NormalizeSiteHost(host) == host;
-}
 
 std::optional<ExamQuitCode> ParseQuitCode(const base::DictValue& dict) {
   for (const auto [key, value] : dict) {
@@ -363,6 +317,42 @@ void DeleteExamFiles() {
 
 }  // namespace
 
+std::optional<base::Time> ParseUtcTime(std::string_view text) {
+  if (text.size() != 20 || text[4] != '-' || text[7] != '-' ||
+      text[10] != 'T' || text[13] != ':' || text[16] != ':' ||
+      text[19] != 'Z') {
+    return std::nullopt;
+  }
+  auto number = [&](size_t pos, size_t len) -> std::optional<int> {
+    int value = 0;
+    for (size_t i = pos; i < pos + len; ++i) {
+      if (!base::IsAsciiDigit(text[i])) {
+        return std::nullopt;
+      }
+      value = value * 10 + (text[i] - '0');
+    }
+    return value;
+  };
+  std::optional<int> year = number(0, 4), month = number(5, 2),
+                     day = number(8, 2), hour = number(11, 2),
+                     minute = number(14, 2), second = number(17, 2);
+  if (!year || !month || !day || !hour || !minute || !second) {
+    return std::nullopt;
+  }
+  base::Time::Exploded exploded = {};
+  exploded.year = *year;
+  exploded.month = *month;
+  exploded.day_of_month = *day;
+  exploded.hour = *hour;
+  exploded.minute = *minute;
+  exploded.second = *second;
+  base::Time time;
+  if (!base::Time::FromUTCExploded(exploded, &time)) {
+    return std::nullopt;
+  }
+  return time;
+}
+
 const char* ExamFileErrorName(ExamFileError error) {
   switch (error) {
     case ExamFileError::kTooLarge:
@@ -470,7 +460,7 @@ base::expected<ExamConfig, ExamFileError> ParseExamFile(std::string_view text,
       return base::unexpected(ExamFileError::kSites);
     }
     for (const base::Value& site : sites->GetList()) {
-      if (!site.is_string() || !IsValidSite(site.GetString())) {
+      if (!site.is_string() || !IsValidSitePattern(site.GetString())) {
         return base::unexpected(ExamFileError::kSites);
       }
       config.sites.push_back(site.GetString());
@@ -532,17 +522,7 @@ bool ExamAllowsHost(const ExamConfig& config, std::string_view host) {
   if (host == RuleHost(config.start_url)) {
     return true;
   }
-  for (const std::string& site : config.sites) {
-    std::string_view rule = site;
-    if (rule.starts_with("*.")) {
-      if (HostMatches(host, rule.substr(2))) {
-        return true;
-      }
-    } else if (host == rule) {
-      return true;
-    }
-  }
-  return false;
+  return MatchesSitePatterns(host, config.sites);
 }
 
 base::Time ExamEndTime(const ExamConfig& config, base::Time start) {

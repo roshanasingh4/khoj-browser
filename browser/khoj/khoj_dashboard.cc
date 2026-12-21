@@ -48,6 +48,7 @@ constexpr base::TimeDelta kRetryDelay = base::Minutes(30);
 constexpr base::TimeDelta kRequestTimeout = base::Seconds(30);
 constexpr char kCodeAlphabet[] = "ABCDEFGHJKMNPQRSTVWXYZ23456789";
 constexpr char kFeatureSiteRequests[] = "site_requests";
+constexpr char kFeatureClassroom[] = "classroom";
 // How often the browser asks for decisions while a request waits.
 constexpr base::TimeDelta kRequestCheckDelay = base::Minutes(3);
 // At most this many request ids per status check (the protocol's limit).
@@ -64,10 +65,14 @@ constexpr net::NetworkTrafficAnnotationTag kTrafficAnnotation =
           "pairing code. Never sends addresses, titles, searches or history. "
           "When the student asks for a blocked site from the block page, "
           "sends that site's host name and the student's note, then asks "
-          "for the guardian's decision."
+          "for the guardian's decision. If the dashboard has class "
+          "sessions, asks for the class's current session and school time "
+          "(sending only the device token)."
         trigger:
-          "Linking in khoj://guardian, every few hours while linked, and "
-          "when the student taps Send on khoj://blocked."
+          "Linking in khoj://guardian, every few hours while linked, "
+          "when the student taps Send on khoj://blocked, and for class "
+          "sessions every minute in school time or every 10 minutes "
+          "otherwise."
         data:
           "A device token; per day: minutes per subject and the number of "
           "blocked pages; for a website request: the host name of the "
@@ -118,6 +123,7 @@ DashboardState ReadState(base::FilePath file) {
   state.report_interval_hours =
       std::clamp(dict->FindInt("report_interval_hours").value_or(6), 1, 24);
   state.site_requests = dict->FindBool("site_requests").value_or(false);
+  state.classroom = dict->FindBool("classroom").value_or(false);
   if (const base::Value* time = dict->Find("last_report")) {
     state.last_report = base::ValueToTime(*time).value_or(base::Time());
   }
@@ -144,6 +150,7 @@ bool WriteState(base::FilePath file, DashboardState state) {
   dict.Set("report_interval_hours", state.report_interval_hours);
   dict.Set("last_reported_date", state.last_reported_date);
   dict.Set("site_requests", state.site_requests);
+  dict.Set("classroom", state.classroom);
   if (!state.last_report.is_null()) {
     dict.Set("last_report", base::TimeToValue(state.last_report));
   }
@@ -469,12 +476,16 @@ void DashboardClient::OnReported(std::string last_date,
 void DashboardClient::ReadFeatures(const base::DictValue& reply) {
   const base::ListValue* features = reply.FindList("features");
   state_->site_requests = false;
+  state_->classroom = false;
   if (!features) {
     return;
   }
   for (const base::Value& feature : *features) {
     if (feature.is_string() && feature.GetString() == kFeatureSiteRequests) {
       state_->site_requests = true;
+    }
+    if (feature.is_string() && feature.GetString() == kFeatureClassroom) {
+      state_->classroom = true;
     }
   }
 }
@@ -629,6 +640,17 @@ void DashboardClient::ScheduleRequestCheck() {
       FROM_HERE, kRequestCheckDelay,
       base::BindOnce(&DashboardClient::CheckSiteRequests,
                      weak_factory_.GetWeakPtr(), base::DoNothing()));
+}
+
+void DashboardClient::PostToLink(std::string_view path,
+                                 const std::string& body,
+                                 ResponseCallback callback) {
+  if (!state_ || !state_->linked) {
+    std::move(callback).Run(0, std::nullopt);
+    return;
+  }
+  Post(GURL(state_->server_url).Resolve(path), body, state_->device_token,
+       std::move(callback));
 }
 
 void DashboardClient::Post(const GURL& url,

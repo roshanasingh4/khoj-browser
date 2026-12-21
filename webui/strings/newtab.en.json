@@ -254,5 +254,13 @@
   "studentChipSwitch": {
     "text": "(switch student)",
     "desc": "Read by screen readers after the name on the student chip, which opens the student picker."
+  },
+  "classNow": {
+    "text": "Class: $1 until $2",
+    "desc": "Pill on the new tab page while a class session from the school's dashboard runs. $1 is the lesson title, $2 the time it ends, such as 11:40."
+  },
+  "schoolTimeNow": {
+    "text": "School time until $1",
+    "desc": "Pill on the new tab page during the school's weekly school time. $1 is the time it ends, such as 14:00."
   }
 }

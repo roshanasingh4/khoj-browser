@@ -7,6 +7,7 @@
 #include <utility>
 
 #include "base/functional/bind.h"
+#include "chrome/browser/khoj/khoj_classroom.h"
 #include "chrome/browser/khoj/khoj_dashboard.h"
 #include "chrome/browser/khoj/khoj_learning.h"
 #include "chrome/browser/khoj/khoj_services.h"
@@ -27,6 +28,10 @@ void LearningHandler::RegisterMessages() {
   // Read only: today's time on other sites and the daily limit.
   web_ui()->RegisterMessageCallback(
       "getTimeLimit", base::BindRepeating(&LearningHandler::HandleGetTimeLimit,
+                                          base::Unretained(this)));
+  // Read only: a class session or school time from the school.
+  web_ui()->RegisterMessageCallback(
+      "getClassroom", base::BindRepeating(&LearningHandler::HandleGetClassroom,
                                           base::Unretained(this)));
   if (page_ == Page::kNewTab) {
     return;
@@ -77,6 +82,12 @@ void LearningHandler::HandleGetLearning(const base::ListValue& args) {
             }
           },
           weak_factory_.GetWeakPtr(), callback_id));
+}
+
+void LearningHandler::HandleGetClassroom(const base::ListValue& args) {
+  ClassroomClient* classroom = GetClassroom();
+  Reply(args[0].GetString(),
+        base::Value(classroom ? classroom->GetStatus() : base::DictValue()));
 }
 
 void LearningHandler::HandleGetTimeLimit(const base::ListValue& args) {

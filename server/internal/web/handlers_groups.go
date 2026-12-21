@@ -173,6 +173,7 @@ type groupData struct {
 	Members    []store.User
 	Candidates []store.User
 	BaseURL    string
+	Class      *store.ClassSession // running now, if any
 }
 
 // buildSummary loads totals for a scope and draws its charts.
@@ -281,6 +282,9 @@ func (w *Web) renderGroup(rw http.ResponseWriter, r *http.Request, st *reqState,
 	if d.Requests, err = w.st.ListSiteRequests(ctx, store.Scope{GroupID: g.ID}, w.requestsSince(), true, maxListedRequests); err != nil {
 		w.internal(rw, r, "requests", err)
 		return
+	}
+	if cs, err := w.st.CurrentClassSession(ctx, g.ID, w.Now()); err == nil {
+		d.Class = &cs
 	}
 	if st.user.Role == store.RoleAdmin {
 		if d.Members, err = w.st.ListMembers(ctx, g.ID); err != nil {

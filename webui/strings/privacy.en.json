@@ -306,5 +306,25 @@
   "studentsControl": {
     "text": "Students",
     "desc": "Link to the list of students."
+  },
+  "classroomName": {
+    "text": "Class sessions and school time",
+    "desc": "Row title: the browser asks a school's dashboard for its class session and school time."
+  },
+  "classroomWhat": {
+    "text": "Only while linked to a school dashboard that has them: Khoj asks it for the current class session and the weekly school time, every minute during school time or a lesson and every 10 minutes otherwise. Khoj sends only the device's link token, nothing about the pages you open. The dashboard learns that this device asked, and does not keep a record of it.",
+    "desc": "What the class session check sends, and when."
+  },
+  "classroomKeepsName": {
+    "text": "Class sessions and school time",
+    "desc": "Row title: the class session and school time kept on the device."
+  },
+  "classroomKeepsWhat": {
+    "text": "The last answer from the school's dashboard: the lesson, its sites and end time, and the weekly school time, so school time works without a network. Nothing about the pages you open is kept for it. It goes when the dashboard is unlinked.",
+    "desc": "What is kept on the device for class sessions and school time."
+  },
+  "classroomControl": {
+    "text": "Dashboard link in Guardian controls",
+    "desc": "Link to khoj://guardian, where the guardian can unlink the school dashboard."
   }
 }

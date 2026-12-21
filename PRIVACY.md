@@ -25,6 +25,7 @@ Khoj is built for students. Privacy is a core design rule, not a setting.
 | Problem reports (`github.com`), only if you choose | Khoj has no crash reporting. At `khoj://report` you can describe a problem. Khoj shows you the exact report: your text, the Khoj, Chromium and operating system versions, and which Khoj features are on. Nothing is sent unless you choose "Open a GitHub issue", which opens GitHub with the report in the page address; it is posted publicly only when you press Submit there. You can copy or save it instead. | Nothing is sent unless you choose |
 | School or family dashboard | **Only if a guardian links one** at `khoj://guardian`. Sends daily totals only; see below. | Yes, the guardian can unlink it |
 | Website requests (to the linked dashboard) | **Only when a student taps "Ask my guardian" on a blocked page and sends the request.** Sends that site's name (for example `www.example.com`, never the full address) and an optional note of up to 140 characters. See below. | Yes: don't send one, or unlink the dashboard |
+| Class sessions and school time (to the linked school dashboard) | **Only while linked to a dashboard that has class sessions.** Asks for the class's current lesson and weekly school time: every minute during school time or a lesson, every 10 minutes otherwise. Sends only the device's link token, nothing about pages or the student. The dashboard learns that this linked device asked and when, and does not store it beyond normal web server logs. See below. | Yes, the guardian can unlink the dashboard |
 | Exam key (to the exam's own sites), only during an exam | **Only while an exam started at `khoj://exam` runs.** Page requests to the `https` sites listed in the exam file carry an `X-Khoj-Exam-Key` header: a hash of the page address and the exam file, so the test site can check that the test is open in Khoj's exam mode with that file. It names no person and no device, and other sites never get it. See below. | Yes: it stops when the exam ends |
 
 Khoj removes or disables Google sign-in, sync, usage statistics (UMA/UKM) reporting, crash uploads, and remote search suggestions by default. Google Translate offers, Google Lens, Google's AI Mode in the address bar (with its check at every start), the @gemini and @aimode shortcuts and the "AI innovations" settings are also off. Suggestions and Translate can be turned back on in Settings; they then send what you type, or the page you translate, to the search engine or Google. You can still visit and sign in to Google websites such as Search, YouTube and Classroom like any other site.
@@ -70,6 +71,15 @@ A teacher can make an exam file at `khoj://exam` and start it there to keep the 
 - When the exam ends, Khoj clears cookies, site storage and cache of the exam's sites (unless the exam file says not to), so the next student does not stay signed in.
 - Learning time and the daily time limit do not count during an exam.
 
+## Class sessions and school time (from a school dashboard)
+
+A school that runs a Khoj dashboard can start a **class session** for a group ("Fractions, until 11:40: only these sites") and set the group's weekly **school time**. See [ADR 0026](docs/adr/0026-classroom-sessions.md).
+
+- Only browsers linked to that dashboard (by the guardian's link, or the own link of the student using Khoj) are affected. The browser asks the dashboard what applies, sending only the link's device token. The dashboard learns that a linked device asked and when; it keeps no record of it (these requests are logged only at debug level, and the request log never names a device). Unlinked browsers never ask.
+- The teacher **cannot see the student's screen, tabs or browsing**, and nothing about pages is sent because of this. During a lesson or school time, blocked pages are not counted in the daily totals either.
+- The last answer (the lesson's title, sites and end time, the school time and the school's name) is kept in `Khoj Guardian/classroom.json` so school time works offline. It is deleted when the dashboard is unlinked or removes the device.
+- Learning time counts as usual; the daily time limit is separate.
+
 ## Guardian PIN and school policies
 
 A guardian can set a PIN at `khoj://guardian` to lock the protections. The PIN is stored on the device only as a salted hash (PBKDF2-HMAC-SHA256), and nothing is sent anywhere. The PIN lets a guardian change settings; it does **not** let them see browsing history, searches or what a student types.
@@ -103,7 +113,7 @@ A guardian can link Khoj to a dashboard server that a school or family runs itse
 
 On a shared device, the guardian's link sends the totals of all students together, and a student's own link (made at `khoj://students`) sends only that student's totals, with the name the guardian typed for it.
 
-It **never** sends website addresses, page titles, search queries, page contents, screenshots, keystrokes, passwords, messages or the time of day of any visit. The one exception is a website request the student chooses to send (above): the site's name, the time and their note. The exact format is public in [docs/dashboard-protocol.md](docs/dashboard-protocol.md). Students can see at `khoj://privacy` and on "My learning" whether a dashboard is linked and its name.
+It **never** sends website addresses, page titles, search queries, page contents, screenshots, keystrokes, passwords, messages or the time of day of any visit. The one exception is a website request the student chooses to send (above): the site's name, the time and their note. If the dashboard has class sessions, the browser also asks it for the current lesson and school time (above), sending only its device token. The exact format is public in [docs/dashboard-protocol.md](docs/dashboard-protocol.md). Students can see at `khoj://privacy` and on "My learning" whether a dashboard is linked and its name.
 
 ## Welcome page and new tab page
 

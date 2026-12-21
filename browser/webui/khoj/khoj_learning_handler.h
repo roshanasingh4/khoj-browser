@@ -40,6 +40,7 @@ class LearningHandler : public content::WebUIMessageHandler {
   void HandleGetLearning(const base::ListValue& args);
   // [callbackId]: the daily time limit (khoj_time_limit.h), read only.
   void HandleGetTimeLimit(const base::ListValue& args);
+  void HandleGetClassroom(const base::ListValue& args);
   // [callbackId, domain, subject id | "not_learning" | ""]
   void HandleSetSiteSubject(const base::ListValue& args);
   // [callbackId]

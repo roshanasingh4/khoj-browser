@@ -12,6 +12,7 @@
 #include "base/strings/string_util.h"
 #include "base/task/sequenced_task_runner.h"
 #include "chrome/browser/khoj/khoj_classifier.h"
+#include "chrome/browser/khoj/khoj_classroom.h"
 #include "chrome/browser/khoj/khoj_exam.h"
 #include "chrome/browser/khoj/khoj_learning.h"
 #include "chrome/browser/khoj/khoj_services.h"
@@ -151,6 +152,12 @@ std::optional<BlockReason> SafetyThrottle::CheckRules() {
   if (rules && rules->IsBlockedByGuardian(NormalizeSiteHost(url.host()))) {
     return BlockReason::kGuardian;
   }
+  // A class session or school time from the school's dashboard: only its
+  // sites (and learning sites) open, whatever the time limit says.
+  ClassroomClient* classroom = GetClassroom();
+  if (classroom && !classroom->AllowsNavigation(url)) {
+    return BlockReason::kClass;
+  }
   // Today's time for other sites is used up. Learning and mixed sites still
   // open; on a mixed site, the time limit checks each page as it is used.
   TimeLimit* limit = GetTimeLimit();
@@ -251,8 +258,9 @@ content::NavigationThrottle::ThrottleCheckResult SafetyThrottle::Block(
   }
   const GURL& url = navigation_handle()->GetURL();
   // The daily count of blocked pages (sent to a linked dashboard) is about
-  // safety; pages stopped by the time limit are not part of it (ADR 0022).
-  if (reason != BlockReason::kTimeLimit) {
+  // safety; pages stopped by the time limit (ADR 0022) or by a class
+  // (ADR 0026) are not part of it.
+  if (reason != BlockReason::kTimeLimit && reason != BlockReason::kClass) {
     RecordBlocked();
   }
   content::WebContents* web_contents = navigation_handle()->GetWebContents();

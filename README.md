@@ -12,6 +12,7 @@ Students learn across Wikipedia, YouTube, Khan Academy, NCERT and countless othe
 
 - **Safe**: website filtering, SafeSearch and YouTube Restricted Mode, with guardian and school controls, website approval requests and daily time limits.
 - **Ready for tests**: exam mode at `khoj://exam` keeps the browser on an online test until the time is up or the teacher types a quit code. Teachers make the exam file in the page; nothing is uploaded, and test sites can check an exam key header ([docs/exam-file.md](docs/exam-file.md)).
+- **Ready for class**: on a school's dashboard a teacher starts a lesson for a group ("Fractions, until 11:40") or sets weekly school time, and linked browsers open only the lesson's sites, or learning sites and the school's sites, offline too. Teachers never see students' screens or tabs ([ADR 0026](docs/adr/0026-classroom-sessions.md)).
 - **Private**: no third-party telemetry, no advertising identifiers, no sale of data, and no full browsing history sent to anyone by default.
 - **Local-first**: safety and learning features run on the device and keep working offline. No cloud AI is required.
 - **Meaningful**: Khoj recognises on the device which NCERT subject and topic a student is studying and shows them their own learning time at `khoj://learning`, which they can see and correct. Quizzes and mastery tracking come later.

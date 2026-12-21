@@ -132,10 +132,12 @@ func (app *App) logRequest(r *http.Request, status int, start time.Time) {
 	if route == "" {
 		route = "unmatched"
 	}
+	// Browsers ask /api/v1/classroom about once a minute in school time;
+	// like health checks, those requests are logged at debug level only.
 	lvl := slog.LevelDebug
 	if status >= 500 {
 		lvl = slog.LevelError
-	} else if r.URL.Path != "/healthz" && !strings.HasPrefix(r.URL.Path, "/static/") {
+	} else if r.URL.Path != "/healthz" && r.URL.Path != "/api/v1/classroom" && !strings.HasPrefix(r.URL.Path, "/static/") {
 		lvl = slog.LevelInfo
 	}
 	app.Log.Log(r.Context(), lvl, "request", "method", r.Method, "route", route, "status", status,
@@ -154,7 +156,7 @@ func Retention(ctx context.Context, st store.Store, log *slog.Logger, now time.T
 	}
 	log.Info("retention job finished", "retention_days", s.RetentionDays, "days_deleted", ps.Days,
 		"sessions_deleted", ps.Sessions, "codes_deleted", ps.Codes, "invites_deleted", ps.Invites, "audit_deleted", ps.Audit,
-		"requests_deleted", ps.Requests)
+		"requests_deleted", ps.Requests, "class_sessions_deleted", ps.Classes)
 	return nil
 }
 

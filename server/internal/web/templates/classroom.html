@@ -1,0 +1,154 @@
+{{define "title"}}{{.T "class.title"}} · {{.Data.Group.Name}}{{end}}
+{{define "content"}}
+{{$d := .Data}}{{$g := $d.Group}}
+<nav class="crumbs" aria-label="{{.T "nav.crumbs"}}"><a href="/groups">{{.T "nav.groups"}}</a> <span aria-hidden="true">/</span> <a href="/groups/{{$g.ID}}">{{$g.Name}}</a> <span aria-hidden="true">/</span> <span aria-current="page">{{.T "class.title"}}</span></nav>
+<div class="pagehead">
+  <div>
+    <h1>{{.T "class.h" $g.Name}}</h1>
+    <p class="muted">{{.T "class.intro"}}</p>
+  </div>
+</div>
+
+{{with $d.Current}}
+<section class="card card-attention" id="now" aria-labelledby="now-h">
+  <h2 id="now-h">{{$.T "class.now" .Title}}</h2>
+  <dl class="meta">
+    <div><dt>{{$.T "class.until"}}</dt><dd>{{$d.Clock .EndsAt}}</dd></div>
+    <div><dt>{{$.T "class.started"}}</dt><dd>{{$d.Clock .StartsAt}}</dd></div>
+    <div><dt>{{$.T "class.by"}}</dt><dd>{{.CreatedBy}}</dd></div>
+  </dl>
+  <h3>{{$.T "class.opens"}}</h3>
+  <ul class="sitelist" role="list">
+    {{range .Sites}}<li class="mono">{{.}}</li>{{end}}
+    {{if .LearningSites}}<li>{{$.T "class.learning.on"}}</li>{{end}}
+  </ul>
+  <form method="post" action="/groups/{{$g.ID}}/classroom/end" class="form-inline" data-confirm="{{$.T "class.end.confirm"}}">
+    <input type="hidden" name="csrf" value="{{$.CSRF}}">
+    <input type="hidden" name="session" value="{{.ID}}">
+    <button type="submit" class="btn btn-secondary">{{$.T "class.end"}}</button>
+  </form>
+  <p class="hint">{{$.T "class.reach"}}</p>
+</section>
+{{else}}
+<section class="card" id="start" aria-labelledby="start-h">
+  <h2 id="start-h">{{.T "class.start.h"}}</h2>
+  <p class="muted">{{.T "class.start.intro"}}</p>
+  <form method="post" action="/groups/{{$g.ID}}/classroom/start" class="form">
+    <input type="hidden" name="csrf" value="{{.CSRF}}">
+    <div class="field">
+      <label for="title">{{.T "class.field.title"}}</label>
+      <input id="title" name="title" required maxlength="80" value="{{$d.Form.Title}}" aria-describedby="title-hint">
+      <p class="hint" id="title-hint">{{.T "class.field.title.hint"}}</p>
+    </div>
+    <div class="field">
+      <label for="sites">{{.T "class.field.sites"}}</label>
+      <textarea id="sites" name="sites" rows="4" spellcheck="false" autocapitalize="off" aria-describedby="sites-hint">{{$d.Form.Sites}}</textarea>
+      <p class="hint" id="sites-hint">{{.T "class.field.sites.hint"}}</p>
+    </div>
+    <div class="check check-flat">
+      <input type="checkbox" id="learning" name="learning" value="yes"{{if $d.Form.Learning}} checked{{end}} aria-describedby="learning-hint">
+      <label for="learning">{{.T "class.field.learning"}}</label>
+    </div>
+    <p class="hint" id="learning-hint">{{.T "class.field.learning.hint"}}</p>
+    <div class="form-inline">
+      <div class="field">
+        <label for="minutes">{{.T "class.field.minutes"}}</label>
+        <select id="minutes" name="minutes">
+          {{range $d.Lengths}}<option value="{{.}}"{{if eq . $d.Form.Minutes}} selected{{end}}>{{$.Minutes .}}</option>{{end}}
+        </select>
+      </div>
+      <div class="field">
+        <label for="until">{{.T "class.field.until"}} <span class="muted">({{.T "field.optional"}})</span></label>
+        <input id="until" name="until" type="time" value="{{$d.Form.Until}}" aria-describedby="until-hint">
+        <p class="hint" id="until-hint">{{.T "class.field.until.hint" $d.Zone}}</p>
+      </div>
+    </div>
+    <div><button type="submit" class="btn btn-primary">{{.T "class.start"}}</button></div>
+  </form>
+  <p class="hint">{{.T "class.reach"}}</p>
+</section>
+{{end}}
+
+<section class="card" id="school" aria-labelledby="school-h">
+  <h2 id="school-h">{{.T "school.h"}}</h2>
+  <p class="muted">{{.T "school.intro"}}</p>
+  {{if $d.HasSched}}
+  <p class="status-line">{{if $d.InSchool}}{{.T "school.now" ($d.Clock $d.SchoolTo)}}{{else}}{{.T "school.notnow"}}{{end}}</p>
+  {{end}}
+  <form method="post" action="/groups/{{$g.ID}}/schooltime" class="form">
+    <input type="hidden" name="csrf" value="{{.CSRF}}">
+    <div class="tablewrap">
+    <table class="table schedule">
+      <caption class="sr-only">{{.T "school.table"}}</caption>
+      <thead><tr>
+        <th scope="col">{{.T "school.col.day"}}</th>
+        <th scope="col">{{.T "school.col.range1"}}</th>
+        <th scope="col">{{.T "school.col.range2"}}</th>
+      </tr></thead>
+      <tbody>
+      {{range $d.Rows}}{{$day := .Day}}{{$name := $.T (printf "day.%d" .Day)}}
+      <tr>
+        <th scope="row">{{$name}}</th>
+        {{range $i, $r := .Ranges}}
+        <td><span class="range">
+          <input type="time" name="d{{$day}}s{{$i}}" value="{{index $r 0}}" aria-label="{{$.T "school.from" $name (add1 $i)}}">
+          <span aria-hidden="true">–</span>
+          <input type="time" name="d{{$day}}e{{$i}}" value="{{index $r 1}}" aria-label="{{$.T "school.to" $name (add1 $i)}}">
+        </span></td>
+        {{end}}
+      </tr>
+      {{end}}
+      </tbody>
+    </table>
+    </div>
+    <p class="hint">{{.T "school.table.hint"}}</p>
+    <div class="field">
+      <label for="school-sites">{{.T "school.field.sites"}}</label>
+      <textarea id="school-sites" name="sites" rows="4" spellcheck="false" autocapitalize="off" aria-describedby="school-sites-hint">{{$d.Sites}}</textarea>
+      <p class="hint" id="school-sites-hint">{{.T "school.field.sites.hint"}}</p>
+    </div>
+    <div class="field">
+      <label for="zone">{{.T "school.field.zone"}}</label>
+      <input id="zone" name="zone" required maxlength="64" value="{{$d.Zone}}" spellcheck="false" autocapitalize="off" aria-describedby="zone-hint">
+      <p class="hint" id="zone-hint">{{.T "school.field.zone.hint"}}</p>
+    </div>
+    <div><button type="submit" class="btn btn-primary">{{.T "school.save"}}</button></div>
+  </form>
+  {{if $d.HasSched}}
+  <form method="post" action="/groups/{{$g.ID}}/schooltime" class="form-inline clear-form" data-confirm="{{.T "school.clear.confirm"}}">
+    <input type="hidden" name="csrf" value="{{.CSRF}}">
+    <input type="hidden" name="clear" value="yes">
+    <button type="submit" class="btn btn-danger-ghost">{{.T "school.clear"}}</button>
+  </form>
+  {{end}}
+</section>
+
+<section class="card" aria-labelledby="recent-h">
+  <h2 id="recent-h">{{.T "class.recent.h"}}</h2>
+  {{if $d.Recent}}
+  <div class="tablewrap">
+  <table class="table">
+    <thead><tr>
+      <th scope="col">{{.T "class.col.lesson"}}</th>
+      <th scope="col">{{.T "class.col.when"}}</th>
+      <th scope="col">{{.T "class.col.sites"}}</th>
+      <th scope="col">{{.T "class.by"}}</th>
+    </tr></thead>
+    <tbody>
+    {{range $d.Recent}}
+    <tr>
+      <th scope="row">{{.Title}}</th>
+      <td class="nowrap">{{$d.When $.Lang .StartsAt}} – {{$d.Clock .EndsAt}}</td>
+      <td><span class="mono">{{$d.SiteList .Sites}}</span>{{if .LearningSites}}<span class="sub">{{$.T "class.learning.on"}}</span>{{end}}</td>
+      <td>{{.CreatedBy}}{{if .EndedBy}}<span class="sub">{{$.T "class.endedby" .EndedBy}}</span>{{end}}</td>
+    </tr>
+    {{end}}
+    </tbody>
+  </table>
+  </div>
+  {{else}}
+  <p class="empty">{{.T "class.recent.none"}}</p>
+  {{end}}
+</section>
+<p class="hint">{{.T "class.privacy"}}</p>
+{{end}}

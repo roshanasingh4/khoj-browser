@@ -133,6 +133,10 @@ struct ExamConfig {
 base::expected<ExamConfig, ExamFileError> ParseExamFile(std::string_view text,
                                                         base::Time now);
 
+// Reads a time written exactly as "YYYY-MM-DDTHH:MM:SSZ" (UTC), as exam
+// files and the dashboard's classroom answer (khoj_classroom.h) write it.
+std::optional<base::Time> ParseUtcTime(std::string_view text);
+
 // Lower-case hex SHA-256 of `text`: the config key.
 std::string ExamConfigKey(std::string_view text);
 

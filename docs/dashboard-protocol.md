@@ -10,6 +10,10 @@ is a [website request](#website-requests): when a student taps "Ask my
 guardian" on a blocked page and sends the request, the browser sends that
 site's host name and an optional short note.
 
+A browser linked to a dashboard with [class sessions](#class-sessions-and-school-time)
+also asks for its class's current lesson and school time. That request
+carries only the device token.
+
 ## Transport
 
 - The server URL is entered by a guardian in `khoj://guardian`.
@@ -169,6 +173,86 @@ The server deletes requests 30 days after they were made. A guardian or
 admin decides on the dashboard; the browser applies the decision to its own
 allow list, which the guardian can review and change at `khoj://guardian`.
 
+## Class sessions and school time
+
+Optional feature `classroom` ([ADR 0026](adr/0026-classroom-sessions.md)). A
+teacher on the dashboard can start a class session for a group (a lesson
+title, the sites the lesson needs, whether Khoj's own learning sites stay
+open, and an end time 10 to 240 minutes away), end it early, and set the
+group's weekly school time. The browser asks what applies to it now:
+
+`POST /api/v1/classroom` with `Authorization: Bearer <device_token>` and an
+empty body or `{}`. Nothing in the body is used; the device token is all the
+browser sends.
+
+`200 OK`:
+
+```json
+{
+  "server_time": "2026-12-21T05:40:12Z",
+  "school_name": "Sunrise Public School",
+  "session": {
+    "id": "8c1f3e0a5b7d4f2e",
+    "title": "Fractions",
+    "sites": ["ncert.nic.in", "*.khanacademy.org"],
+    "learning_sites": true,
+    "starts_at": "2026-12-21T05:30:00Z",
+    "ends_at": "2026-12-21T06:10:00Z"
+  },
+  "school_time": {
+    "zone": "Asia/Kolkata",
+    "utc_offset_minutes": 330,
+    "sites": ["school.example.in"],
+    "periods": [
+      {"day": 1, "start": "09:00", "end": "13:00"},
+      {"day": 1, "start": "13:30", "end": "15:30"}
+    ]
+  }
+}
+```
+
+- `server_time`: the server's clock, `YYYY-MM-DDTHH:MM:SSZ`. The browser
+  keeps the difference to its own clock, so lessons end on time even if the
+  device's clock is a little off.
+- `school_name`: the dashboard's name, shown on the block page.
+- `session`: the group's running session, or `null`. `sites` are site
+  patterns: `example.com` is that host only, `*.example.com` is
+  `example.com` and every subdomain (as in [exam files](exam-file.md)), at
+  most 100, lowercase, punycode for other scripts. `learning_sites`: Khoj's
+  built-in learning and mixed sites stay open too. Times are UTC in the same
+  format as `server_time`. A session lasts at most 240 minutes; the browser
+  cuts a longer one short.
+- `school_time`: the group's weekly school time, or `null` if it has none.
+  `periods` are wall clock times in `zone` (an IANA name): `day` is 1
+  (Monday) to 7 (Sunday), `start` is `00:00` to `23:59`, `end` is after
+  `start` and at most `24:00`. At most 35 periods; they do not overlap.
+  Periods that follow on at once (`13:00` to `14:00` and `14:00` to `15:00`,
+  or a day ending at `24:00` and the next starting at `00:00`) are one
+  stretch of school time. `utc_offset_minutes` is the zone's offset from
+  UTC at `server_time`; the browser uses it to read the periods (a zone with
+  daylight saving time is off by an hour until the next answer after the
+  change). `sites` are the group's own sites, in the same form as a
+  session's.
+
+While a session runs, the browser opens only the session's sites, and
+learning and mixed sites if `learning_sites` is true. Otherwise, during
+school time, it opens only learning and mixed sites and the school time's
+`sites`. Pages on mixed sites such as YouTube are checked one by one, as for
+the daily time limit: a page about a topic is learning. Exam mode, Khoj's
+adult list and Safe Browsing come first.
+
+The browser asks once a minute while a session or school time applies (or
+school time starts within 15 minutes), and every 10 minutes otherwise; on
+network or server errors it waits twice as long each time, up to 30
+minutes. It keeps the last answer, so school time and a running session
+apply without a network. A session started on the dashboard reaches a
+browser only when it next asks.
+
+The server does not store when a device asked; it logs these requests only
+at debug level. Errors: `401 unauthorized`, `429 rate_limited` (more than
+120 requests per hour per device). On `401` or `404` the browser forgets the
+answer it kept.
+
 ## Versioning
 
 This is protocol v1. New optional parts are added without changing the
@@ -185,6 +269,7 @@ version:
 | Feature | Since | Adds |
 |---|---|---|
 | `site_requests` | Khoj 0.2.0 (browser and server) | [Website requests](#website-requests) |
+| `classroom` | Build 3 (browser and server), after 0.1.1 | [Class sessions and school time](#class-sessions-and-school-time) |
 
 ## Unlinking
 
