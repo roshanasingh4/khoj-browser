@@ -19,6 +19,7 @@
 #include "base/time/time.h"
 #include "build/build_config.h"
 #include "chrome/browser/khoj/khoj_classifier.h"
+#include "chrome/browser/khoj/khoj_classroom.h"
 #include "chrome/browser/khoj/khoj_exam.h"
 #include "chrome/browser/khoj/khoj_services.h"
 #include "chrome/browser/khoj/khoj_students.h"
@@ -432,6 +433,12 @@ void LearningTracker::Tick() {
       GetStudents()->ActiveLearningFile(profile->GetPath());
   if (result && file) {
     Add(*file, result->domain, result->subject, result->topic);
+  }
+  // A class session or school time may not allow the page on screen; it
+  // then makes way for the block page (khoj_classroom.h).
+  ClassroomClient* classroom = GetClassroom();
+  if (classroom && classroom->OnTick(contents, result.has_value())) {
+    return;
   }
   // The same time, on pages that are not learning, counts toward the daily
   // time limit, if one is set (khoj_time_limit.h).

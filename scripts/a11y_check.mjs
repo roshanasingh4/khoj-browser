@@ -90,6 +90,8 @@ const STATES = {
     {name: 'time limit', query: 'limit=guardian'},
     {name: 'time up', query: 'limit=school&up=1'},
     {name: 'shared device', query: 'students=2&active=0'},
+    {name: 'class session', query: 'class=session&update=0.2.0'},
+    {name: 'school time', query: 'class=school'},
     {name: 'no photos (Android)', query: 'platform=android'},
     {name: 'NCERT books open', act: p => p.click('#ncert-toggle')},
     {name: 'customise open', act: p => p.click('#customise-button')},
@@ -118,6 +120,8 @@ const STATES = {
     {name: 'old dashboard', query: 'dash=old'},
     {name: 'no back', query: 'noback=1'},
     {name: 'time up, nobody picked', query: 'reason=timelimit&nobody=1'},
+    ...['session', 'learning', 'school', 'none'].map(c =>
+        ({name: `class ${c}`, query: `reason=class&class=${c}`})),
     {name: 'ask panel', act: p => p.click('#ask')},
     {name: 'ask panel, no PIN', query: 'nopin=1', act: p => p.click('#ask')},
     {name: 'wrong PIN', announce: '#pin-error', setup: p => p.click('#ask'), act: async p => {
@@ -186,6 +190,8 @@ const STATES = {
       await p.waitForSelector('#dashboard-error:not([hidden])');
     }},
     {name: 'dashboard linked', session: {...withPin(), [DASHBOARD_KEY]: DASHBOARD}, act: unlock},
+    {name: 'dashboard with classes', query: 'class=none',
+     session: {...withPin(), [DASHBOARD_KEY]: DASHBOARD}, act: unlock},
   ],
   learning: [
     {name: 'default'},
@@ -194,6 +200,8 @@ const STATES = {
     }},
     {name: 'empty', query: 'empty=1'},
     {name: 'shared with school', query: 'linked=1'},
+    {name: 'class session', query: 'class=session'},
+    {name: 'school time', query: 'class=school'},
     {name: 'shared device', query: 'students=2&active=1'},
     {name: 'shared device, nobody picked', query: 'students=2'},
     {name: 'subject changed', announce: '#saved', act: async p => {

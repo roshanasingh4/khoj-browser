@@ -50,6 +50,7 @@ explain how to open it.
 |---|---|---|
 | Students on a shared device | Up to six students on one phone or computer, each with their own learning record, time limit, NCERT class and dashboard link; "Who is using Khoj?" at start ([ADR 0024](docs/adr/0024-students-on-shared-devices.md)) | Written, needs a build |
 | Exam mode | `khoj://exam`: a teacher makes an exam file with the test's sites, time and a quit code; starting it keeps the whole browser on the test, fullscreen on computers, counts leaving, and test sites can check an exam key header ([ADR 0025](docs/adr/0025-exam-mode.md), [docs/exam-file.md](docs/exam-file.md)) | Written, needs a build |
+| Class sessions and school time | On the dashboard a teacher starts a lesson for a group (title, sites, until when) or sets weekly school time; linked browsers then open only the lesson's sites, or learning sites and the school's sites, offline too, and show "Class: Fractions until 11:40" ([ADR 0026](docs/adr/0026-classroom-sessions.md)) | Written, needs a build |
 
 ## Later
 
@@ -57,8 +58,8 @@ Roughly in this order. Each item gets a decision record before it starts.
 
 - **Code signing** for Windows and macOS, so installs do not warn.
 - **macOS Intel** builds.
-- **Classroom sessions**: a teacher limits sites to a lesson's list for a
-  period.
+- **Send a link to the class** from the dashboard (after class sessions,
+  ADR 0026).
 - **Distraction-free YouTube**: hide recommendations and comments, keep the
   video.
 - **Better classification**: more topics and classes, Hindi-medium content,

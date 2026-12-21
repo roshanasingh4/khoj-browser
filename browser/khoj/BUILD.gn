@@ -114,12 +114,13 @@ source_set("performance") {
 # Background services, started at browser start (patches/khoj/0005):
 # learning time and its NCERT classifier, the daily time limit, the
 # guardian's website rules and requests, the students sharing the device,
-# the dashboard links, the update check, exam mode and the guard that keeps
-# SafeSearch on.
+# the dashboard links, class sessions, the update check, exam mode and the
+# guard that keeps SafeSearch on.
 source_set("services") {
   public = [
     "khoj_blocked_page.h",
     "khoj_classifier.h",
+    "khoj_classroom.h",
     "khoj_dashboard.h",
     "khoj_exam.h",
     "khoj_learning.h",
@@ -133,6 +134,7 @@ source_set("services") {
   sources = [
     "khoj_blocked_page.cc",
     "khoj_classifier.cc",
+    "khoj_classroom.cc",
     "khoj_dashboard.cc",
     "khoj_exam.cc",
     "khoj_learning.cc",

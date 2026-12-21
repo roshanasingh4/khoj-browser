@@ -10,6 +10,7 @@
 
 #include "base/functional/callback_helpers.h"
 #include "base/no_destructor.h"
+#include "chrome/browser/khoj/khoj_classroom.h"
 #include "chrome/browser/khoj/khoj_dashboard.h"
 #include "chrome/browser/khoj/khoj_exam.h"
 #include "chrome/browser/khoj/khoj_learning.h"
@@ -33,6 +34,7 @@ struct Services {
   std::map<std::string, std::unique_ptr<DashboardClient>> student_dashboards;
   std::unique_ptr<UpdateChecker> update;
   std::unique_ptr<SafetyPrefsGuard> safety_prefs;
+  std::unique_ptr<ClassroomClient> classroom;
 };
 
 // Owned here between StartServices() and StopServices(). A plain pointer
@@ -62,6 +64,9 @@ void StartServices() {
   // Reads the students; their dashboard links start once it has.
   GetStudents();
   SyncStudentDashboards();
+  // Classes from the link in use; reads classroom.json.
+  g_services->classroom = std::make_unique<ClassroomClient>();
+  g_services->classroom->Start();
   g_services->update->Start();
 }
 
@@ -73,6 +78,7 @@ void StopServices() {
   g_services->learning->Flush();
   g_services->time_limit->Flush();
   GetExamMode()->Shutdown();
+  g_services->classroom.reset();
   g_services->update.reset();
   g_services->safety_prefs.reset();
   g_services->student_dashboards.clear();
@@ -179,6 +185,10 @@ void ForgetStudentDashboard(const std::string& student_id) {
 
 UpdateChecker* GetUpdateChecker() {
   return g_services ? g_services->update.get() : nullptr;
+}
+
+ClassroomClient* GetClassroom() {
+  return g_services ? g_services->classroom.get() : nullptr;
 }
 
 }  // namespace khoj

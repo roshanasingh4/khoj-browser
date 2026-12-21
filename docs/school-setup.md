@@ -122,6 +122,31 @@ access or a standard account with no other apps, and on Android, screen
 pinning (Settings, Security, App pinning). Use standard accounts so students
 cannot change the clock or Khoj's files.
 
+## Class sessions and school time
+
+If the school runs a Khoj dashboard ([server/README.md](../server/README.md))
+and its browsers are linked to it, teachers can limit sites for a lesson or
+for the school day ([ADR 0026](adr/0026-classroom-sessions.md)).
+
+1. On the dashboard, open a group and choose *Class sessions*.
+2. **A lesson now**: type a title, the sites the lesson needs (one per line,
+   `example.com` for one site or `*.example.com` for a site and its
+   subdomains), whether Khoj's learning sites stay open, and how long or
+   until when. Choose *Start*. Linked browsers in the group open only those
+   sites, and show "Class: Fractions until 11:40" on the new tab page and
+   `khoj://learning`. *End now* ends it early.
+3. **School time**: tick the days and times of the school day and list the
+   school's own sites. During school time, browsers open only Khoj's
+   learning sites and those sites; a lesson narrows it further.
+4. A blocked page shows the lesson or school time, until when, and the
+   school's name. No PIN lifts it; a guardian who disagrees can unlink the
+   dashboard at `khoj://guardian`. Exam mode wins over a class.
+
+Browsers ask the dashboard once a minute during school time and every 10
+minutes otherwise, and keep the last answer, so school time works offline
+and a lesson ends on time. A lesson started while a browser is offline does
+not reach it. Use standard accounts so students cannot change the clock.
+
 ## Automatic updates (Windows)
 
 By default Khoj tells students when an update is ready and they install it.

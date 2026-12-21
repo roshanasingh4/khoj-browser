@@ -34,6 +34,7 @@ constexpr char kAdult[] = "adult";
 constexpr char kFilter[] = "filter";
 constexpr char kGuardianName[] = "guardian";
 constexpr char kTimeLimitName[] = "timelimit";
+constexpr char kClassName[] = "class";
 
 const char* StatusName(SiteRequest::Status status) {
   switch (status) {
@@ -188,6 +189,8 @@ std::string_view BlockReasonName(BlockReason reason) {
       return kGuardianName;
     case BlockReason::kTimeLimit:
       return kTimeLimitName;
+    case BlockReason::kClass:
+      return kClassName;
   }
   return kAdult;
 }
@@ -204,6 +207,9 @@ std::optional<BlockReason> BlockReasonFromName(std::string_view name) {
   }
   if (name == kTimeLimitName) {
     return BlockReason::kTimeLimit;
+  }
+  if (name == kClassName) {
+    return BlockReason::kClass;
   }
   return std::nullopt;
 }
@@ -243,6 +249,35 @@ bool HostMatches(std::string_view host, std::string_view rule) {
     return host == rule;
   }
   return host.ends_with(rule) && host[host.size() - rule.size() - 1] == '.';
+}
+
+bool IsValidSitePattern(std::string_view pattern) {
+  std::string_view host = pattern;
+  if (host.starts_with("*.")) {
+    host.remove_prefix(2);
+  }
+  return !host.empty() && NormalizeSiteHost(host) == host;
+}
+
+bool MatchesSitePatterns(std::string_view host,
+                         const std::vector<std::string>& patterns) {
+  if (host.ends_with('.')) {
+    host.remove_suffix(1);
+  }
+  if (host.empty()) {
+    return false;
+  }
+  for (const std::string& pattern : patterns) {
+    std::string_view rule = pattern;
+    if (rule.starts_with("*.")) {
+      if (HostMatches(host, rule.substr(2))) {
+        return true;
+      }
+    } else if (host == rule) {
+      return true;
+    }
+  }
+  return false;
 }
 
 SiteRequest::SiteRequest() = default;

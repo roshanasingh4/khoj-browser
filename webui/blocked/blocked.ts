@@ -13,10 +13,12 @@ import {loadTimeData} from 'chrome://resources/js/load_time_data.js';
 // guardian: the guardian's own list. allowed: a guardian list block that
 // has since been lifted. timelimit: today's time for sites that are not
 // learning sites is used up (browser/khoj/khoj_time_limit.h).
-// timeAvailable: there is time again (added, or a new day). unknown:
-// anything else.
+// timeAvailable: there is time again (added, or a new day). class: a class
+// session or school time from the school's dashboard allows only some
+// sites now (browser/khoj/khoj_classroom.h). classOver: it has ended.
+// unknown: anything else.
 type Reason = 'adult'|'filter'|'guardian'|'allowed'|'timelimit'|
-    'timeAvailable'|'unknown';
+    'timeAvailable'|'class'|'classOver'|'unknown';
 type Status = 'pending'|'approved'|'denied'|'expired';
 
 interface SiteRequest {
@@ -41,6 +43,16 @@ interface TimeLimit {
   nobody?: boolean;
 }
 
+// A class session or school time (ClassroomClient::GetStatus()).
+interface Classroom {
+  active?: boolean;
+  kind?: 'session'|'schoolTime';
+  title?: string;
+  endsAtText?: string;
+  learningSites?: boolean;
+  schoolName?: string;
+}
+
 interface State {
   host: string;
   reason: Reason;
@@ -51,6 +63,7 @@ interface State {
   dashboard: {linked: boolean, acceptsRequests: boolean, serverName: string};
   request?: SiteRequest;
   timeLimit?: TimeLimit;
+  classroom?: Classroom;
 }
 
 interface Result {
@@ -120,6 +133,8 @@ const REASON_KEYS: Record<Reason, string> = {
   allowed: 'reasonAllowed',
   timelimit: 'reasonTimeUp',
   timeAvailable: 'reasonTimeAvailable',
+  class: 'reasonSchoolTime',
+  classOver: 'reasonClassOver',
   unknown: 'reasonUnknown',
 };
 
@@ -144,6 +159,8 @@ const NO_ASK_KEYS: Record<Reason, string> = {
   allowed: '',
   timelimit: '',
   timeAvailable: '',
+  class: 'noAskClass',
+  classOver: '',
   unknown: 'noAskUnknown',
 };
 
@@ -152,12 +169,19 @@ function renderStatus(s: State) {
     show('status', false);
     return;
   }
-  if (s.reason === 'timeAvailable') {
-    // Time was added, or a new day began: straight back to the site.
+  if (s.reason === 'class') {
+    show('status', false);
+    return;
+  }
+  if (s.reason === 'timeAvailable' || s.reason === 'classOver') {
+    // Time was added, a new day began, or the class ended: straight back
+    // to the site.
     const left = s.timeLimit?.remainingMinutes || 0;
     $('status').dataset['status'] = 'approved';
-    $('status-title').textContent = left > 0 ?
-        text('timeAvailableTitle', duration(left)) : text('approvedTitle');
+    $('status-title').textContent = s.reason === 'classOver' ?
+        text('classOverTitle') :
+        left > 0 ? text('timeAvailableTitle', duration(left)) :
+                   text('approvedTitle');
     $('status-text').textContent = text('timeAvailableText');
     show('status-note', false);
     show('open-site', true);
@@ -221,21 +245,44 @@ function render(s: State) {
   $('main').removeAttribute('aria-busy');
   $('host').textContent = s.host;
   show('host-line', !!s.host);
-  const allowed = s.reason === 'allowed' || s.reason === 'timeAvailable';
+  const allowed = s.reason === 'allowed' || s.reason === 'timeAvailable' ||
+      s.reason === 'classOver';
   const timeUp = s.reason === 'timelimit';
+  const inClass = s.reason === 'class';
+  const room = s.classroom || {};
+  const session = inClass && room.kind === 'session';
   const limit = s.timeLimit || {};
   $('heading').textContent = text(
       timeUp ? 'headingTimeUp' :
+      session ? 'headingClass' :
+      inClass ? 'headingSchoolTime' :
+      s.reason === 'classOver' ? 'headingClassOver' :
       s.reason === 'timeAvailable' ? 'headingTimeAvailable' :
       allowed ? 'headingAllowed' : 'heading');
   document.title = text(
       timeUp ? 'titleTimeUp' :
+      inClass ? 'titleClass' :
+      s.reason === 'classOver' ? 'titleClassOver' :
       s.reason === 'timeAvailable' ? 'titleTimeAvailable' :
       allowed ? 'titleAllowed' : 'title');
+  const by = $('class-by');
+  by.hidden = !inClass || !room.schoolName;
+  by.textContent = by.hidden ? '' : text('classBy', room.schoolName || '');
   if (timeUp) {
     // For a school's limit, the line under the notes says who set it.
     const key = limit.extraMinutes ? 'reasonTimeUpExtra' : 'reasonTimeUp';
     $('reason').textContent = text(key, duration(limit.limitMinutes || 0));
+  } else if (session) {
+    $('reason').textContent = text(
+        room.learningSites ? 'reasonClassSessionLearning' :
+                             'reasonClassSession',
+        room.title || '', room.endsAtText || '');
+  } else if (inClass && room.active) {
+    $('reason').textContent =
+        text('reasonSchoolTime', room.endsAtText || '');
+  } else if (inClass) {
+    // Ended between the block and this page; refresh() shows classOver.
+    $('reason').textContent = text('reasonUnknown');
   } else {
     $('reason').textContent = text(REASON_KEYS[s.reason] || 'reasonUnknown');
   }
@@ -276,7 +323,9 @@ function render(s: State) {
   }
 
   window.clearTimeout(pollTimer);
-  if (pending) {
+  // While a request waits, and while a class runs (to offer the site once
+  // it ends).
+  if (pending || s.reason === 'class') {
     pollTimer = window.setTimeout(refresh, POLL_MS);
   }
 }

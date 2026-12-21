@@ -11,11 +11,13 @@
 // (khoj_learning.h), the daily time limit (khoj_time_limit.h), the
 // guardian's website rules (khoj_site_rules.h), the students sharing the
 // device (khoj_students.h), the dashboard links (khoj_dashboard.h), the
-// update check (khoj_update.h) and exam mode (khoj_exam.h).
+// update check (khoj_update.h), exam mode (khoj_exam.h) and class sessions
+// (khoj_classroom.h).
 // Started by ChromeBrowserMainParts::PostBrowserStart and stopped in
 // PostMainMessageLoopRun (patches/khoj/0005). UI thread only.
 namespace khoj {
 
+class ClassroomClient;
 class DashboardClient;
 class ExamMode;
 class LearningTracker;
@@ -32,6 +34,7 @@ LearningTracker* GetLearningTracker();
 TimeLimit* GetTimeLimit();
 DashboardClient* GetDashboardClient();
 UpdateChecker* GetUpdateChecker();
+ClassroomClient* GetClassroom();
 
 // Never null: created and loading on first use, even before
 // StartServices().

@@ -296,6 +296,32 @@ async function renderTimeLimit() {
       `${total > 0 ? Math.round(used / total * 100) : 0}%`;
 }
 
+// A class session or school time from the school's dashboard
+// (ClassroomClient::GetStatus()), read only.
+interface Classroom {
+  active?: boolean;
+  kind?: 'session'|'schoolTime';
+  title?: string;
+  endsAtText?: string;
+  learningSites?: boolean;
+}
+
+async function renderClassroom() {
+  const room = await sendWithPromise('getClassroom') as Classroom;
+  const box = $('class-now');
+  box.hidden = !room.active;
+  if (!room.active) {
+    return;
+  }
+  const session = room.kind === 'session';
+  $('class-now-title').textContent = session ?
+      text('classNow', room.title || '', room.endsAtText || '') :
+      text('schoolTimeNow', room.endsAtText || '');
+  $('class-now-text').textContent = text(
+      !session ? 'schoolTimeExplain' :
+      room.learningSites ? 'classExplainLearning' : 'classExplain');
+}
+
 // On a shared device: whose learning this is (StudentsHandler, read only).
 interface Students {
   students: unknown[];
@@ -332,4 +358,5 @@ async function renderStudent() {
 renderStudent();
 renderSharing();
 renderTimeLimit();
+renderClassroom();
 render();

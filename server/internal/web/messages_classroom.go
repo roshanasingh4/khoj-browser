@@ -23,7 +23,7 @@ var classroomMessages = map[string]map[string]string{
 		"class.learning.on": "Khoj's learning sites",
 		"class.end":         "End the lesson now",
 		"class.end.confirm": "End this lesson for the whole group now?",
-		"class.reach":       "Browsers that can reach this dashboard follow a new lesson within about a minute, and end it on time even if they go offline. A browser that is offline when the lesson starts does not get it.",
+		"class.reach":       "Browsers that can reach this dashboard follow a new lesson within about a minute during school time, and within 10 minutes at other times. They end it on time even if they go offline. A browser that is offline when the lesson starts does not get it.",
 
 		"class.start.h":             "Start a lesson",
 		"class.start.intro":         "While the lesson runs, the group's browsers open only the sites below. Other sites show \"This site is not part of the lesson\". The family filter, Safe Browsing and Khoj's adult list still apply.",
@@ -98,7 +98,7 @@ var classroomMessages = map[string]map[string]string{
 		"class.learning.on": "खोज की पढ़ाई वाली साइटें",
 		"class.end":         "पाठ अभी खत्म करें",
 		"class.end.confirm": "क्या पूरे समूह के लिए यह पाठ अभी खत्म करें?",
-		"class.reach":       "जो ब्राउज़र इस डैशबोर्ड तक पहुंच सकते हैं, वे लगभग एक मिनट में नया पाठ मान लेते हैं, और ऑफ़लाइन होने पर भी उसे समय पर खत्म करते हैं। पाठ शुरू होते समय जो ब्राउज़र ऑफ़लाइन है, उसे यह पाठ नहीं मिलता।",
+		"class.reach":       "जो ब्राउज़र इस डैशबोर्ड तक पहुंच सकते हैं, वे स्कूल के समय में लगभग एक मिनट में, और बाकी समय 10 मिनट के अंदर नया पाठ मान लेते हैं। ऑफ़लाइन होने पर भी वे उसे समय पर खत्म करते हैं। पाठ शुरू होते समय जो ब्राउज़र ऑफ़लाइन है, उसे यह पाठ नहीं मिलता।",
 
 		"class.start.h":             "पाठ शुरू करें",
 		"class.start.intro":         "पाठ चलने तक समूह के ब्राउज़र केवल नीचे दी गई साइटें खोलते हैं। बाकी साइटों पर \"यह साइट पाठ का हिस्सा नहीं है\" दिखता है। फ़ैमिली फ़िल्टर, सेफ़ ब्राउज़िंग और खोज की वयस्क सूची लागू रहती हैं।",

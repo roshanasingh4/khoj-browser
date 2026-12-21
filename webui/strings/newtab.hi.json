@@ -62,5 +62,7 @@
   "searchPlaceholderShort": "क्या सीखना है?",
   "studentChipNobody": "खोज कौन चला रहा है?",
   "studentChipGuardian": "अभिभावक",
-  "studentChipSwitch": "(छात्र बदलें)"
+  "studentChipSwitch": "(छात्र बदलें)",
+  "classNow": "कक्षा: $1, $2 तक",
+  "schoolTimeNow": "स्कूल का समय $1 तक"
 }

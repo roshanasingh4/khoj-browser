@@ -48,7 +48,7 @@ const handlers = {
   // Dashboard: any https URL works; code "BADC-ODE1" fails, "SLOW" times out.
   getDashboard() {
     const d = JSON.parse(sessionStorage.getItem(DASH_KEY) || 'null');
-    return d ? {linked: true, revoked: false, ...d}
+    return d ? {linked: true, revoked: false, classroom: classroomParam() !== 'off', ...d}
              : {linked: false, revoked: false, serverName: '', serverUrl: '',
                 deviceName: '', lastReport: '', suggestedDeviceName: 'Student laptop'};
   },
@@ -67,6 +67,7 @@ const handlers = {
     sessionStorage.removeItem(DASH_KEY); return {ok: true};
   },
   getTimeLimit() { return timeLimitStatus(); },
+  getClassroom() { return classroomStatus(); },
   ...learningMock(),
   ...welcomeMock(),
   ...updateMock(),
@@ -252,8 +253,33 @@ function reportMock() {
   };
 }
 
+// Class sessions and school time (ClassroomClient::GetStatus()), on
+// khoj://learning, the new tab page and khoj://blocked?reason=class:
+// ?class=session|learning|school|none|off (session: a lesson with only its
+// own sites; learning: a lesson that also allows learning sites; school:
+// school time; none: linked, nothing now; off: no school dashboard).
+// Defaults to session on khoj://blocked?reason=class, otherwise off.
+function classroomParam() {
+  const params = new URLSearchParams(location.search);
+  return params.get('class') || (params.get('reason') === 'class' ? 'session' : 'off');
+}
+function classroomStatus() {
+  const c = classroomParam();
+  const hi = new URLSearchParams(location.search).get('lang') === 'hi';
+  const school = hi ? 'सनराइज़ पब्लिक स्कूल' : 'Sunrise Public School';
+  if (c === 'off') return {linked: false, active: false, schoolName: ''};
+  if (c === 'none') return {linked: true, active: false, schoolName: school};
+  const session = c !== 'school';
+  const ends = new Date(Date.now() + (session ? 35 : 150) * 60000);
+  return {linked: true, active: true, kind: session ? 'session' : 'schoolTime',
+          title: session ? (hi ? 'भिन्न: जोड़ और घटाव' : 'Fractions: adding and subtracting') : '',
+          endsAt: ends.getTime(),
+          endsAtText: ends.toLocaleTimeString(hi ? 'hi-IN' : 'en-IN', {hour: 'numeric', minute: '2-digit'}),
+          learningSites: c !== 'session', schoolName: school};
+}
+
 // khoj://blocked (BlockedHandler): ?reason=adult|filter|guardian|allowed|timelimit
-// |unknown (default guardian; for timelimit see timeLimitStatus above), ?dash=linked|old|none (default linked),
+// |class|classOver|unknown (default guardian; for timelimit see timeLimitStatus above), ?dash=linked|old|none (default linked),
 // ?request=pending|unsent|approved|denied|expired, ?nopin=1, ?noback=1.
 // The guardian PIN is 1234; a note containing "offline" fails to send.
 function blockedMock() {
@@ -278,9 +304,11 @@ function blockedMock() {
   const state = () => {
     const request = reason === 'timelimit' ? null : load();
     const timeLimit = timeLimitStatus();
-    const shown = reason === 'timelimit' && !timeLimit.timeUp ? 'timeAvailable' : reason;
+    const classroom = classroomStatus();
+    const shown = reason === 'timelimit' && !timeLimit.timeUp ? 'timeAvailable' :
+        reason === 'class' && !classroom.active ? 'classOver' : reason;
     return {host: reason === 'timelimit' ? 'games.example.com' : 'videos.example-site.com',
-            reason: shown, canAsk: reason === 'guardian', timeLimit,
+            reason: shown, canAsk: reason === 'guardian', timeLimit, classroom,
             hasPin: !params.has('nopin'), canGoBack: !params.has('noback'),
             retryAfterSeconds: 0,
             dashboard: {linked: dash !== 'none', acceptsRequests: dash === 'linked',
@@ -321,7 +349,7 @@ function blockedMock() {
       return {ok: true};
     },
     openSite() {
-      if (reason === 'timelimit') { location.reload(); return {ok: true}; }
+      if (reason === 'timelimit' || reason === 'class') { location.reload(); return {ok: true}; }
       location.search = params.toString().replace(/reason=\w+/, '') + '&reason=allowed'; return {ok: true}; },
     goBack() { return {ok: true}; },
     newTab() { location.href = '/newtab/' + location.search; return {ok: true}; },

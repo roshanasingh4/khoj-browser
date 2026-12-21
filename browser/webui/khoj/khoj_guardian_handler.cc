@@ -321,6 +321,9 @@ void GuardianHandler::OnDashboardState(const std::string& callback_id,
   reply.Set("linked", state.linked);
   reply.Set("revoked", state.revoked);
   reply.Set("serverName", state.server_name);
+  // The school sets class sessions and school time on the dashboard
+  // (khoj_classroom.h); shown read only.
+  reply.Set("classroom", state.linked && state.classroom);
   reply.Set("serverUrl", state.server_url);
   reply.Set("deviceName", state.device_name);
   reply.Set("lastReport",

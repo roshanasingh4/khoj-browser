@@ -13,6 +13,7 @@
 #include "base/task/thread_pool.h"
 #include "base/time/time.h"
 #include "build/build_config.h"
+#include "chrome/browser/khoj/khoj_classroom.h"
 #include "chrome/browser/khoj/khoj_dashboard.h"
 #include "chrome/browser/khoj/khoj_guardian.h"
 #include "chrome/browser/khoj/khoj_learning.h"
@@ -112,6 +113,17 @@ std::string BlockedHandler::CurrentReason() const {
   if (GetSiteRules()->IsBlockedByGuardian(host_)) {
     return "guardian";
   }
+  // A class session or school time (khoj_classroom.h). Nobody can lift it
+  // here; once it ends, the student can open the site again.
+  if (asked_reason_ == BlockReasonName(BlockReason::kClass)) {
+    ClassroomClient* classroom = GetClassroom();
+    std::optional<ClassRestriction> restriction =
+        classroom ? classroom->Current() : std::nullopt;
+    return restriction &&
+                   !ClassAllowsSite(*restriction, GURL("https://" + host_ + "/"))
+               ? "class"
+               : "classOver";
+  }
   // Today's time for other sites. Once time is added, or a new day starts,
   // the student can open the site again.
   if (asked_reason_ == BlockReasonName(BlockReason::kTimeLimit)) {
@@ -174,6 +186,10 @@ void BlockedHandler::OnDashboardState(const std::string& callback_id,
   // whether the guardian can add time here (not for a school's limit).
   TimeLimit* limit = GetTimeLimit();
   reply.Set("timeLimit", limit ? limit->GetStatus() : base::DictValue());
+  // The class or school time, for "class" blocks: the lesson, until when.
+  ClassroomClient* classroom = GetClassroom();
+  reply.Set("classroom",
+            classroom ? classroom->GetStatus() : base::DictValue());
   if (std::optional<SiteRequest> request =
           host_.empty() ? std::nullopt : GetSiteRules()->RequestFor(host_)) {
     base::DictValue entry;

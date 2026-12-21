@@ -354,5 +354,53 @@
   "timeNobodyLink": {
     "text": "Pick your name",
     "desc": "Link to the student picker."
+  },
+  "titleClass": {
+    "text": "Not part of class",
+    "desc": "Tab title when a class session or school time from the school's dashboard blocks a site."
+  },
+  "headingClass": {
+    "text": "This site is not part of the lesson",
+    "desc": "Main heading when a class session from the school's dashboard allows only some sites."
+  },
+  "headingSchoolTime": {
+    "text": "This site is closed during school time",
+    "desc": "Main heading when the school's weekly school time allows only learning sites and the school's sites."
+  },
+  "reasonClassSession": {
+    "text": "Your class is on: $1, until $2. Only the sites your teacher chose for this lesson open now.",
+    "desc": "Why the site is blocked: a class session runs. $1 is the lesson title, $2 the time it ends, such as 11:40."
+  },
+  "reasonClassSessionLearning": {
+    "text": "Your class is on: $1, until $2. Only learning sites and the sites your teacher chose for this lesson open now.",
+    "desc": "Why the site is blocked: a class session runs that also allows Khoj's learning sites. $1 is the lesson title, $2 the time it ends."
+  },
+  "reasonSchoolTime": {
+    "text": "School time is on until $1. Only learning sites and the sites your school chose open now.",
+    "desc": "Why the site is blocked: it is school time. $1 is the time school time ends, such as 14:00."
+  },
+  "classBy": {
+    "text": "$1 set this for your class.",
+    "desc": "Who set the class session or school time. $1 is the school's name from its dashboard."
+  },
+  "noAskClass": {
+    "text": "Your school sets this, so it cannot be changed on this page. If you need this site for the lesson, ask your teacher.",
+    "desc": "Why there is no 'Ask my guardian' button for class blocks."
+  },
+  "titleClassOver": {
+    "text": "Class is over",
+    "desc": "Tab title once the class session or school time that blocked a site has ended."
+  },
+  "headingClassOver": {
+    "text": "The class has ended",
+    "desc": "Main heading once the class session or school time that blocked the site has ended."
+  },
+  "reasonClassOver": {
+    "text": "The class or school time that blocked this site is over.",
+    "desc": "Shown once the class session or school time has ended."
+  },
+  "classOverTitle": {
+    "text": "This site is open again",
+    "desc": "Status card heading once the class has ended."
   }
 }

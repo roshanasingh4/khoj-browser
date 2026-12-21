@@ -203,6 +203,9 @@ body.plain .bg-scrim {
   box-shadow: 0 0 0 3px rgb(20 70 160 / 0.2);
 }
 .update-notice:hover { background: var(--glass-bg-hover); }
+/* Both notices can show; each on its own line. */
+.update-notice:not([hidden]) + .class-notice { margin-top: -16px; }
+.class-notice::before { background: #2e9d5b; box-shadow: 0 0 0 3px rgb(46 157 91 / 0.25); }
 
 .hero {
   position: relative;

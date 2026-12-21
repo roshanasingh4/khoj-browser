@@ -189,6 +189,21 @@ Pages call C++ with `cr.sendWithPromise(...)`. For local design work,
   is in front (on Android, the app in the background) and keeps the window
   fullscreen on computers. At the end it closes the exam's tabs, clears the
   exam sites' data by registrable domain and removes both files.
+- **Class sessions and school time**
+  ([ADR 0026](docs/adr/0026-classroom-sessions.md)): `ClassroomClient`
+  (`khoj_classroom.*`) asks the linked school dashboard (the active
+  student's own link if it has the `classroom` feature, otherwise the
+  device's link) for the group's running lesson and weekly school time,
+  every minute while one applies and every 10 minutes otherwise, through
+  `DashboardClient::PostToLink`. The last answer per link is kept in
+  `<user data dir>/Khoj Guardian/classroom.json`, with the server's clock
+  offset, so it applies offline. The throttle, after the adult list and the
+  guardian's list and before the time limit, opens
+  `khoj://blocked?reason=class` for sites the lesson or school time does not
+  allow; the learning tick does the same for the page on screen and for
+  pages on mixed sites that are not about a topic. No PIN lifts it. Exam
+  mode wins over it. Site patterns are matched by the helpers exam mode
+  uses (`MatchesSitePatterns` in `khoj_site_rules.h`).
 - **SafeSearch and YouTube Restricted Mode**: Chromium's own SafeSearch code,
   extended to Bing and DuckDuckGo.
 - **Safe Browsing stays on** ([ADR 0004](docs/adr/0004-keep-safe-browsing.md)).
@@ -257,7 +272,8 @@ it (flushing data first) at shutdown. It owns these services:
   ([ADR 0010](docs/adr/0010-daily-totals-only.md),
   [docs/dashboard-protocol.md](docs/dashboard-protocol.md)), and a website
   request only when the student sends one, then checks for the answer every
-  few minutes while it is pending.
+  few minutes while it is pending. `ClassroomClient` uses its connection
+  and device token for class sessions.
 - **`UpdateChecker`** (`khoj_update.*`): once a day, downloads and verifies
   the signed update manifest; the user chooses to download and install
   ([ADR 0011](docs/adr/0011-signed-check-and-prompt-updates.md),
@@ -314,7 +330,8 @@ Android uses the same code with a few platform branches
 `server/` is a single Go binary with SQLite, run by a school or family on
 their own machine ([ADR 0009](docs/adr/0009-self-hosted-go-dashboard.md)). It
 enrolls devices with one-time pairing codes, stores the daily totals, and
-shows them to signed-in guardians and teachers. See
+shows them to signed-in guardians and teachers. Teachers also start class
+sessions and set school time for their groups there. See
 [server/README.md](server/README.md).
 
 ## Data flow at a glance
@@ -340,6 +357,11 @@ shows them to signed-in guardians and teachers. See
        |   today's total only: time-limit.json (this device only, never sent)
        v
  khoj://blocked?reason=timelimit (guardian adds time with the PIN)
+
+ ClassroomClient <-- lesson and school time from the linked school dashboard
+       |   asks with the device token only; classroom.json (last answer)
+       v
+ khoj://blocked?reason=class (no PIN; ends with the lesson)
 
  ExamMode <-- exam file chosen on khoj://exam
        |   exam.json + managed/zz-exam.json (this device only, deleted at the end)

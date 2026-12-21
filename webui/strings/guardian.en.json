@@ -590,5 +590,9 @@
   "requestByStudent": {
     "text": "asked by $1",
     "desc": "In a website request. $1 is the student who asked."
+  },
+  "dashboardClassroom": {
+    "text": "This dashboard can also set school time and class sessions for this device. During them, only the sites the school chose open, and learning sites if the school allows them. The school changes them on its dashboard; they cannot be changed here.",
+    "desc": "Read-only note on khoj://guardian when the linked dashboard has class sessions and school time."
   }
 }
