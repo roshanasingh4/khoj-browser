@@ -36,7 +36,7 @@ explain how to open it.
 | Website requests | Friendlier block page; the guardian's own blocked list; a student asks and the guardian allows with the PIN or from the dashboard ([ADR 0021](docs/adr/0021-website-approval-requests.md)) | Done |
 | Daily time limits | A guardian (PIN) or a school (Windows registry) limits daily time on sites that are not learning sites; learning sites never count; kind "time's up" page where the guardian adds time ([ADR 0022](docs/adr/0022-daily-time-limits.md)) | Done |
 | Weekly summary | Printable dashboard page per group: last 7 days per student, by subject, with the change from the week before | Done |
-| Android | arm64 phone and tablet app, and a 32-bit build for budget phones, with the same protections, pages and learning time ([ADR 0014](docs/adr/0014-android-app.md)) | Built and tested on an emulator; joins releases after a real-phone test |
+| Android | arm64 phone and tablet app, and a 32-bit build for budget phones, with the same protections, pages and learning time ([ADR 0014](docs/adr/0014-android-app.md)) | Built; not yet shown to work on a phone (web pages crash on our Intel emulators, which translate ARM code); joins releases after a real-phone test |
 | Linux | x64 `.deb` for Ubuntu and Debian, with its own profile and policy folders and no Google apt repository ([ADR 0017](docs/adr/0017-linux-build.md)) | Done |
 | Report a problem | `khoj://report` builds a report the user can read and copy; nothing is sent ([ADR 0019](docs/adr/0019-report-a-problem.md)) | Done |
 | Low-memory defaults | Settings that keep Khoj usable on 4 GB computers ([ADR 0018](docs/adr/0018-low-memory-defaults.md)) | Done |
