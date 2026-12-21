@@ -37,7 +37,8 @@ export class Page {
     return new Promise((resolve, reject) => this.pending.set(id, {resolve, reject}));
   }
   async eval(expression) {
-    const result = await this.send('Runtime.evaluate', {expression, returnByValue: true});
+    const result = await this.send('Runtime.evaluate',
+                                   {expression, returnByValue: true, awaitPromise: true});
     return result.result.value;
   }
   // Navigates and waits until the document has loaded (also error pages).
