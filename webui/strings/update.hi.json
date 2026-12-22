@@ -2,7 +2,7 @@
   "title": "अपडेट",
   "productName": "खोज",
   "heading": "अपडेट",
-  "versionLine": "खोज $1, Chromium $2 पर आधारित",
+  "versionLine": "खोज $1 अल्फ़ा, Chromium $2 पर आधारित",
   "lastChecked": "पिछली जांच: $1।",
   "notConfiguredTitle": "इस बिल्ड में अपडेट की जांच सेट नहीं है",
   "notConfiguredDetail": "नए वर्ज़न GitHub पर खोज के रिलीज़ पेज से डाउनलोड करें।",

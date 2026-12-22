@@ -34,8 +34,8 @@ bool BrowserUsesHindi();
 std::map<std::string, std::string> LocalizedStrings(
     base::span<const LocalizedText> texts);
 
-// The version line on About Khoj, such as "Khoj 0.1.1 (based on Chromium
-// 159.0.8154.113)", in the UI language.
+// The version line on About Khoj, such as "Khoj 0.3.0 Alpha (based on
+// Chromium 159.0.8154.113)", in the UI language.
 std::u16string AboutVersionString();
 
 // Replaces $i18n{key} placeholders in `html` with HTML-escaped strings.

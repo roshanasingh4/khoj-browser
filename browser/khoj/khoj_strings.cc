@@ -72,7 +72,7 @@ std::string ExpandHtml(std::string_view html,
 std::u16string AboutVersionString() {
   const auto strings = LocalizedStrings(kBrowserStrings);
   const auto it = strings.find("aboutVersion");
-  std::string text = it == strings.end() ? std::string("Khoj $1") : it->second;
+  std::string text = it == strings.end() ? std::string("Khoj $1 Alpha") : it->second;
   base::ReplaceSubstringsAfterOffset(&text, 0, "$1", kKhojVersion);
   base::ReplaceSubstringsAfterOffset(&text, 0, "$2", kChromiumVersion);
   return base::UTF8ToUTF16(text);

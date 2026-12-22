@@ -12,7 +12,7 @@
     "desc": "Main heading."
   },
   "versionLine": {
-    "text": "Khoj $1, based on Chromium $2",
+    "text": "Khoj $1 Alpha, based on Chromium $2",
     "desc": "Version line. $1 Khoj version, $2 Chromium version."
   },
   "lastChecked": {

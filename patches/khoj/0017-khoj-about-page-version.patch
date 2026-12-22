@@ -1,7 +1,7 @@
 Subject: About Khoj shows Khoj's version and Khoj's update help
 Purpose: About Khoj showed Chromium's version number and "(Official
   Build)", and its "Learn more" link after a failed update check went to
-  Google's Chrome help. This patch shows "Khoj X.Y.Z (based on Chromium
+  Google's Chrome help. This patch shows "Khoj X.Y.Z Alpha (based on Chromium
   A.B.C.D)" (khoj::AboutVersionString(), from khoj_version.txt and
   chromium_version.txt) and links "Learn more" to khoj://update.
   - about_page.html.ts: the update error "Learn more" link
@@ -40,7 +40,7 @@ index f7eca2d..fdbf204 100644
  #endif
  
 -  std::u16string browser_version = VersionUI::GetAnnotatedVersionStringForUi();
-+  // Khoj: "Khoj 0.1.1 (based on Chromium 159.0.8154.113)".
++  // Khoj: "Khoj 0.3.0 Alpha (based on Chromium 159.0.8154.113)".
 +  std::u16string browser_version = khoj::AboutVersionString();
  
    html_source->AddString("aboutBrowserVersion", browser_version);

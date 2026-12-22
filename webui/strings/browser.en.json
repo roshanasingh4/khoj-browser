@@ -64,7 +64,7 @@
     "desc": "About Khoj page, when the automatic install on Windows failed."
   },
   "aboutVersion": {
-    "text": "Khoj $1 (based on Chromium $2)",
+    "text": "Khoj $1 Alpha (based on Chromium $2)",
     "desc": "Version line on the About Khoj settings page. $1 is Khoj's version, such as 0.1.1; $2 is the Chromium version, such as 159.0.8154.113."
   },
   "eyeBreakTitle": {
