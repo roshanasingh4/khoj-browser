@@ -1,0 +1,89 @@
+name: sign-android
+
+# Signs the Android apps of a finished build with Khoj's release key, for
+# adding them to a release that was published without them. It only keeps the
+# signed files as an artifact; it never publishes anything. Releases that
+# include Android from the start are signed by release.yml.
+
+on:
+  workflow_dispatch:
+    inputs:
+      build_run_id:
+        description: Run ID of a finished build.yml run on the default branch
+        required: true
+  push:
+    branches: [main-sslujh]
+    paths: [.github/workflows/sign-android.yml]
+
+permissions:
+  actions: read
+  contents: read
+
+concurrency:
+  group: sign-android
+  cancel-in-progress: false
+
+jobs:
+  sign:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Check the build run and download its Android apps
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN_ID: ${{ inputs.build_run_id || '50884406017' }}
+        run: |
+          set -euo pipefail
+          fail() { echo "::error::$1"; exit 1; }
+          [[ "$RUN_ID" =~ ^[0-9]+$ ]] || fail "the run ID must be a number"
+          run_json=$(gh api "repos/$REPO/actions/runs/$RUN_ID")
+          field() { jq -r "$1" <<<"$run_json"; }
+          [ "$(field .path)" = ".github/workflows/build.yml" ] || fail "not a build.yml run"
+          [ "$(field .conclusion)" = success ] || fail "the build run did not succeed"
+          [ "$(field .head_repository.full_name)" = "$REPO" ] || fail "the run did not build this repository"
+          commit=$(field .head_sha)
+          branch=$(gh api "repos/$REPO" --jq .default_branch)
+          status=$(gh api "repos/$REPO/compare/$branch...$commit" --jq .status)
+          [[ "$status" =~ ^(identical|behind)$ ]] || fail "$commit is not on $branch"
+          for platform in android android-arm; do
+            dir="$RUNNER_TEMP/builds/$platform"
+            gh run download "$RUN_ID" --repo "$REPO" --name "khoj-$platform-$RUN_ID" --dir "$dir"
+            jq -e --arg c "$commit" '.git_commit == $c and .safe_browsing == true' "$dir/build-info.json" \
+              || fail "$platform: wrong commit, or Safe Browsing does not work in this build"
+          done
+
+      - name: Sign with Khoj's key
+        env:
+          KHOJ_ANDROID_KEYSTORE: ${{ secrets.KHOJ_ANDROID_KEYSTORE }}
+          KHOJ_ANDROID_KEYSTORE_PASSWORD: ${{ secrets.KHOJ_ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          set -euo pipefail
+          for platform in android android-arm; do
+            python3 scripts/release/android_signing.py "$RUNNER_TEMP/builds/$platform"
+          done
+
+      - name: Collect the files
+        run: |
+          set -euo pipefail
+          mkdir "$RUNNER_TEMP/signed"
+          for platform in android android-arm; do
+            dir="$RUNNER_TEMP/builds/$platform"
+            apk=$(jq -r .artifact.name "$dir/build-info.json")
+            cp "$dir/$apk" "$RUNNER_TEMP/signed/"
+            cp "$dir/build-info.json" "$RUNNER_TEMP/signed/${apk%.apk}-build-info.json"
+          done
+          cd "$RUNNER_TEMP/signed"
+          sha256sum -- *.apk | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: khoj-android-signed-${{ github.run_id }}
+          path: ${{ runner.temp }}/signed/
+          retention-days: 7
+          compression-level: 0
+          if-no-files-found: error
