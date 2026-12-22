@@ -51,7 +51,8 @@
     </a>
     <nav class="nav" aria-label="Sections" data-i18n-attr="aria-label:navLabel">
       <ul>
-        <li><a href="#why" data-i18n="navWhy">The name</a></li>
+        <li><a href="install.html" data-i18n="navInstall">Install</a></li>
+        <li><a href="guide.html" data-i18n="navGuide">How to use</a></li>
         <li><a href="#evening" data-i18n="navEvening">A school night</a></li>
         <li><a href="#parents" data-i18n="navParents">Parents</a></li>
         <li><a href="#privacy" data-i18n="navPrivacy">Privacy</a></li>
@@ -78,7 +79,7 @@
 <section class="hero sheet" id="top" aria-labelledby="hero-title">
 
   <div class="hero-copy">
-      <p class="pill"><span class="dot" aria-hidden="true"></span><span data-i18n="heroStatus">It isn't out yet. We're testing the first builds right now.</span></p>
+      <p class="pill"><span class="dot dot-live" aria-hidden="true"></span><span data-i18n="heroStatus">Khoj 0.2.0 is out for Windows, Mac and Linux. Early release.</span></p>
       <h1 id="hero-title" class="display" data-i18n="heroTitle">For the student who keeps asking <span class="accent">&#8220;but why?&#8221;</span></h1>
       <p class="lead" data-i18n="heroLead">Khoj is a free web browser for Classes 6 to 12. It keeps the nasty parts of the internet out, shows you where your study time really went, and keeps all of that on your own computer or phone. Not on ours. We don't have one.</p>
       <div class="hero-actions">
@@ -230,6 +231,7 @@
           <li data-i18n="pinCan2">keep SafeSearch and YouTube Restricted Mode on</li>
           <li data-i18n="pinCan3">close private and guest windows</li>
           <li data-i18n="pinCan4">choose which extensions are allowed</li>
+          <li data-i18n="pinCan5">block a site, and set a daily limit on sites that aren't for learning</li>
         </ul>
       </div>
       <div class="pin-col pin-cant">
@@ -242,6 +244,7 @@
       </div>
     </div>
   </div>
+  <p class="sec-more"><a class="arrow-link" href="guide.html#guardians"><span data-i18n="paGuide">Set it up in five minutes</span><svg viewBox="0 0 24 24" aria-hidden="true" width="18" height="18"><path d="M5 12h14m-6-6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a></p>
 </section>
 
 <!-- ============ PAGE 05: PRIVACY ============ -->
@@ -267,9 +270,11 @@
     </li>
     <li class="leaf reveal">
       <h3 data-i18n="lv4t">A dashboard, only if a guardian links one</h3>
-      <p data-i18n="lv4">Minutes per subject per day, and how many pages got blocked. Never websites, never searches, never anything you type.</p>
+      <p data-i18n="lv4">Minutes per subject per day, and how many pages got blocked. Never searches, never what you type. A website's name goes only when a student asks a guardian to open it.</p>
     </li>
   </ul>
+
+  <p class="aside" data-i18n="pvFix"><b>One we're removing.</b> At startup, Chromium's code asks Google which Google accounts are signed in on the web. Khoj has no use for that answer, and version 0.3.0 stops asking. Khoj 0.2.0 leaves it out of <code>khoj://privacy</code>, so we're telling you here.</p>
 
   <details class="full-list">
     <summary data-i18n="fullSummary">See every connection, in full</summary>
@@ -284,10 +289,11 @@
         <tr><th scope="row" data-i18n="lg2a">Websites you visit</th><td data-i18n="lg2b">The usual. You're visiting them.</td><td class="mark-na" data-i18n="lg2c">Not really a setting</td></tr>
         <tr><th scope="row" data-i18n="lg3a">Cloudflare for Families (family filter)</th><td data-i18n="lg3b">The names of sites you open, like wikipedia.org. Not the pages, not what you type.</td><td class="mark-yes" data-i18n="lg3c">Yes, unless a guardian locked it</td></tr>
         <tr><th scope="row" data-i18n="lg4a">Your search engine</th><td data-i18n="lg4b">Your searches. That's its job.</td><td class="mark-yes" data-i18n="lg4c">Pick a different one</td></tr>
-        <tr><th scope="row" data-i18n="lg5a">Chromium component updates</th><td data-i18n="lg5b">Security bits such as lists of revoked certificates.</td><td class="mark-maybe" data-i18n="lg5c">We're still looking at this</td></tr>
+        <tr><th scope="row" data-i18n="lg5a">Chromium updates, spelling and time (Google)</th><td data-i18n="lg5b">Security bits such as lists of revoked certificates, a spelling dictionary, and the correct time for checking certificates.</td><td class="mark-maybe" data-i18n="lg5c">We're still looking at this</td></tr>
+        <tr><th scope="row" data-i18n="lg9a">Google account check</th><td data-i18n="lg9b">When Khoj starts, it asks Google which accounts are signed in on the web. If someone is signed in to a Google site, their Google cookies go with it. Khoj has no use for this.</td><td class="mark-maybe" data-i18n="lg9c">Not yet. Khoj 0.3.0 removes it.</td></tr>
         <tr><th scope="row" data-i18n="lg6a">Khoj update check (GitHub)</th><td data-i18n="lg6b">Once a day, a small signed file naming the newest version. Nothing about you is sent.</td><td class="mark-no" data-i18n="lg6c">No. Security updates matter.</td></tr>
         <tr><th scope="row" data-i18n="lg7a">Problem reports (GitHub)</th><td data-i18n="lg7b">Only if you choose. At <code>khoj://report</code> you see the exact report first, and it goes nowhere unless you open a GitHub issue yourself.</td><td class="mark-yes" data-i18n="lg7c">Nothing goes unless you send it</td></tr>
-        <tr><th scope="row" data-i18n="lg8a">School or family dashboard</th><td data-i18n="lg8b">Only if a guardian links one. Minutes per subject per day, and the number of blocked pages.</td><td class="mark-yes" data-i18n="lg8c">The guardian can unlink it</td></tr>
+        <tr><th scope="row" data-i18n="lg8a">School or family dashboard</th><td data-i18n="lg8b">Only if a guardian links one. Minutes per subject per day and the number of blocked pages, plus the site's name, the time and a note when a student asks for a blocked site. Khoj also asks it for class sessions and school time.</td><td class="mark-yes" data-i18n="lg8c">The guardian can unlink it</td></tr>
       </tbody>
     </table>
     </div>
@@ -299,8 +305,8 @@
 <section class="download sheet" id="download" aria-labelledby="download-title">
   <header class="sec-head">
     <p class="eyebrow" data-i18n="dlEyebrow">Download</p>
-    <h2 id="download-title" class="display-2" data-i18n="dlTitle">Nearly ready.</h2>
-    <p class="lead" data-i18n="dlLead">Khoj isn't out yet. We're testing the first builds right now, and when they're ready they'll appear behind these buttons. Until then, the buttons open our releases page on GitHub.</p>
+    <h2 id="download-title" class="display-2" data-i18n="dlTitle">Get Khoj</h2>
+    <p class="lead" data-i18n="dlLead">Khoj 0.2.0 is free, and there's nothing to sign up for. It's an early release, so expect a few rough edges.</p>
   </header>
 
   <ul class="cards">
@@ -308,48 +314,35 @@
       <p class="lcard-os">Windows</p>
       <p class="lcard-req" data-i18n="dWinReq">64-bit PCs</p>
       <p class="lcard-file"><code>.exe</code></p>
-      <!-- TODO: real download URL -->
-      <a class="btn btn-block" data-platform="windows" href="https://github.com/roshanasingh4/khoj-browser/releases/latest" target="_blank" rel="noopener noreferrer" aria-describedby="new-tab-note"><span data-i18n="dGet">Download</span></a>
+      <a class="btn btn-block" data-platform="windows" href="https://github.com/roshanasingh4/khoj-browser/releases/download/v0.2.0/khoj-0.2.0-windows-x64-setup.exe"><span data-i18n="dGet">Download</span></a>
+      <a class="lcard-how" href="install.html#windows" data-i18n="dHowW">How to install on Windows</a>
       <span class="yours" hidden data-i18n="dYours">Looks like your device</span>
     </li>
     <li class="lcard reveal" data-platform="macos">
       <p class="lcard-os">Mac</p>
       <p class="lcard-req" data-i18n="dMacReq">Apple silicon (M1 and newer)</p>
       <p class="lcard-file"><code>.dmg</code></p>
-      <!-- TODO: real download URL -->
-      <a class="btn btn-block" data-platform="macos" href="https://github.com/roshanasingh4/khoj-browser/releases/latest" target="_blank" rel="noopener noreferrer" aria-describedby="new-tab-note"><span data-i18n="dGet">Download</span></a>
+      <a class="btn btn-block" data-platform="macos" href="https://github.com/roshanasingh4/khoj-browser/releases/download/v0.2.0/khoj-0.2.0-macos-arm64.dmg"><span data-i18n="dGet">Download</span></a>
+      <a class="lcard-how" href="install.html#mac" data-i18n="dHowM">How to install on a Mac</a>
       <span class="yours" hidden data-i18n="dYours">Looks like your device</span>
     </li>
     <li class="lcard reveal" data-platform="linux">
       <p class="lcard-os">Linux</p>
       <p class="lcard-req" data-i18n="dLinuxReq">Ubuntu and Debian, 64-bit</p>
       <p class="lcard-file"><code>.deb</code></p>
-      <!-- TODO: real download URL -->
-      <a class="btn btn-block" data-platform="linux" href="https://github.com/roshanasingh4/khoj-browser/releases/latest" target="_blank" rel="noopener noreferrer" aria-describedby="new-tab-note"><span data-i18n="dGet">Download</span></a>
+      <a class="btn btn-block" data-platform="linux" href="https://github.com/roshanasingh4/khoj-browser/releases/download/v0.2.0/khoj-0.2.0-linux-x64.deb"><span data-i18n="dGet">Download</span></a>
+      <a class="lcard-how" href="install.html#linux" data-i18n="dHowL">How to install on Linux</a>
       <span class="yours" hidden data-i18n="dYours">Looks like your device</span>
     </li>
     <li class="lcard lcard-android reveal" data-platform="android">
       <div class="lcard-info">
         <p class="lcard-os">Android</p>
         <p class="lcard-req" data-i18n="dAndroidReq">Phones and tablets</p>
-        <p class="lcard-file"><code>.apk</code></p>
       </div>
-      <div class="apk-pair">
-        <div>
-          <!-- TODO: real download URL -->
-          <a class="btn btn-block" data-platform="android-arm64" href="https://github.com/roshanasingh4/khoj-browser/releases/latest" target="_blank" rel="noopener noreferrer" aria-describedby="new-tab-note"><span data-i18n="dGetApk64">64-bit</span></a>
-          <p class="lcard-sub" data-i18n="dApk64Note">Most phones from the last few years.</p>
-        </div>
-        <div>
-          <!-- TODO: real download URL -->
-          <a class="btn btn-block btn-ghost" data-platform="android-arm" href="https://github.com/roshanasingh4/khoj-browser/releases/latest" target="_blank" rel="noopener noreferrer" aria-describedby="new-tab-note"><span data-i18n="dGetApk32">32-bit</span></a>
-          <p class="lcard-sub" data-i18n="dApk32Note">Budget phones, often Android Go with 1 to 2 GB of memory.</p>
-        </div>
-      </div>
-      <span class="yours" hidden data-i18n="dYours">Looks like your device</span>
+      <p class="lcard-soon" data-i18n="dAndroidSoon"><b>Not ready yet.</b> We've built it, but we haven't shown that it works on real phones. It will appear here once we have.</p>
     </li>
   </ul>
-  <p class="aside" data-i18n="dlNote">A heads-up: the first builds aren't code-signed yet (the certificates cost money), so Windows and macOS will look a bit scary the first time you open Khoj. The release notes will walk you through it. If you like checking things, every release comes with a <code>SHA256SUMS.txt</code>.</p>
+  <p class="aside" data-i18n="dlNote"><b>Windows and Mac will warn you the first time.</b> We haven't bought a signing certificate yet, so they don't recognise us. <a href="install.html">See why, what to click, and when you should stop.</a></p>
 </section>
 
 <!-- ============ PAGE 07: FAQ ============ -->
@@ -366,7 +359,7 @@
     <details><summary><span class="q">Q4.</span> <span data-i18n="q4">Will it run on our old laptop?</span></summary><p data-i18n="a4">That's who we made it for: 4 GB school laptops. Memory Saver is on from the start, and Energy Saver kicks in on battery.</p></details>
     <details><summary><span class="q">Q5.</span> <span data-i18n="q5">Can they still use YouTube and Google Classroom?</span></summary><p data-i18n="a5">Yes. They sign in like on any website. YouTube just runs in Restricted Mode.</p></details>
     <details><summary><span class="q">Q6.</span> <span data-i18n="q6">Is it safe if it isn't from Google?</span></summary><p data-i18n="a6">Khoj is built on Chromium, the open-source engine inside Chrome, with a small set of changes on top. All of Chromium's security stays switched on. We're independent and not part of Google.</p></details>
-    <details><summary><span class="q">Q7.</span> <span data-i18n="q7">When can we get it?</span></summary><p data-i18n="a7">Soon. Keep an eye on our <a href="https://github.com/roshanasingh4/khoj-browser/releases" target="_blank" rel="noopener noreferrer" aria-describedby="new-tab-note">releases page</a>, or <a href="https://github.com/roshanasingh4/khoj-browser/issues" target="_blank" rel="noopener noreferrer" aria-describedby="new-tab-note">tell us what you need</a> in the meantime.</p></details>
+    <details><summary><span class="q">Q7.</span> <span data-i18n="q7">Why does my computer say it's not safe?</span></summary><p data-i18n="a7">It says it doesn't know who made Khoj, because our apps aren't signed yet. Only carry on if you downloaded the file from this site or our GitHub releases page. <a href="install.html">The install guide</a> shows each step.</a>, or <a href="https://github.com/roshanasingh4/khoj-browser/issues" target="_blank" rel="noopener noreferrer" aria-describedby="new-tab-note">tell us what you need</a> in the meantime.</p></details>
   </div>
   </div>
 </section>
@@ -413,6 +406,7 @@
     <div class="bc-brand">
       <p class="bc-word" lang="hi" aria-hidden="true">खोज</p>
       <p class="bc-tag" data-i18n="bcTag">Keep asking why.</p>
+      <p class="bc-guides"><a href="install.html" data-i18n="bcInstall">Install Khoj</a><a href="guide.html" data-i18n="bcGuide">How to use Khoj</a></p>
       <p class="bc-trackers"><svg aria-hidden="true" width="34" height="40"><use href="#i-shield"/></svg><span data-i18n="bcTrackers">This site has no trackers. No cookies, no analytics, and nothing loaded from anyone else's servers, not even fonts.</span></p>
     </div>
     <nav class="bc-links" aria-label="Khoj on GitHub" data-i18n-attr="aria-label:bcNav">

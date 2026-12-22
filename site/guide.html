@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>How to use Khoj: guardians, students and teachers</title>
+  <meta name="description" content="Set a guardian PIN, choose protections and time limits, see your learning time, and run an exam. A short guide to Khoj in English and Hindi.">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#F8F6F1" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0E1526" media="(prefers-color-scheme: dark)">
+  <link rel="canonical" href="https://khojbrowser.tech/guide.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Khoj Browser">
+  <meta property="og:title" content="How to use Khoj: guardians, students and teachers">
+  <meta property="og:description" content="Set a guardian PIN, choose protections and time limits, see your learning time, and run an exam. A short guide to Khoj in English and Hindi.">
+  <meta property="og:url" content="https://khojbrowser.tech/guide.html">
+  <meta property="og:image" content="https://khojbrowser.tech/img/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="The word खोज in large blue letters, with the line: For the student who keeps asking but why?">
+  <meta property="og:locale" content="en_IN">
+  <meta property="og:locale:alternate" content="hi_IN">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="img/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+  <link rel="preload" href="fonts/fraunces-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+  <script>document.documentElement.classList.add('js');try{var l=new URLSearchParams(location.search).get('lang')||localStorage.getItem('khoj-lang');if(l==='hi'){document.documentElement.lang='hi';}}catch(e){}</script>
+  <script src="hi.js" defer></script>
+  <script src="hi-guide.js" defer></script>
+  <script src="main.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main" data-i18n="skip">Skip to content</a>
+
+<svg class="sprite" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="i-shield" viewBox="0 0 60 70">
+    <path class="fill-c" d="M32 7 54 15C55 37 47 54 32 64 18 54 9 38 10 16Z"/>
+    <path d="M30 4 52 12C53 34 45 51 30 61 15 51 7 35 8 13Z"/>
+    <path d="M19 33 27 41 42 24"/>
+  </symbol>
+</svg>
+
+
+<header class="topbar">
+  <div class="topbar-in">
+    <a class="brand" href="index.html#top">
+      <img src="img/logo.svg" alt="" width="34" height="34">
+      <span class="brand-name"><span lang="en">Khoj</span> <span class="brand-deva" lang="hi">खोज</span></span>
+    </a>
+    <nav class="nav" aria-label="Sections" data-i18n-attr="aria-label:navLabel">
+      <ul>
+        <li><a href="install.html" data-i18n="navInstall">Install</a></li>
+        <li><a href="guide.html" aria-current="page" data-i18n="navGuide">How to use</a></li>
+        <li><a href="index.html#evening" data-i18n="navEvening">A school night</a></li>
+        <li><a href="index.html#parents" data-i18n="navParents">Parents</a></li>
+        <li><a href="index.html#privacy" data-i18n="navPrivacy">Privacy</a></li>
+        <li><a href="index.html#faq" data-i18n="navFaq">Questions</a></li>
+      </ul>
+    </nav>
+    <div class="topbar-end">
+      <button class="lang" type="button" id="lang-toggle" aria-label="EN हिन्दी: हिन्दी में पढ़ें (Read in Hindi)">
+        <span class="lang-opt" data-l="en" aria-hidden="true">EN</span>
+        <span class="lang-opt" data-l="hi" aria-hidden="true">हिन्दी</span>
+      </button>
+      <a class="gh" href="https://github.com/roshanasingh4/khoj-browser" target="_blank" rel="noopener noreferrer" aria-describedby="new-tab-note">
+        <svg viewBox="0 0 16 16" aria-hidden="true" width="18" height="18"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+        <span data-i18n="ghShort">Code</span>
+      </a>
+      <a class="btn btn-small" href="index.html#download" data-i18n="navDownload">Get Khoj</a>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+
+<section class="page-head sheet" id="top" aria-labelledby="page-title">
+  <p class="eyebrow" data-i18n="guEyebrow">How to use Khoj</p>
+  <h1 id="page-title" class="display-2" data-i18n="guTitle">Find your way around</h1>
+  <p class="lead" data-i18n="guLead">Khoj works safely as soon as you install it. This page shows guardians, students and teachers what else it can do. It matches Khoj 0.2.0. No browser yet? <a href="install.html">Install Khoj first</a>.</p>
+  <nav class="jump" aria-label="Who are you?" data-i18n-attr="aria-label:guJump">
+    <a href="#guardians" data-i18n="jG">Guardians</a><a href="#students" data-i18n="jS">Students</a><a href="#teachers" data-i18n="jT">Teachers</a><a href="#updates" data-i18n="jU">Updates</a>
+  </nav>
+  <div class="note">
+    <h2 data-i18n="addrT">Where the controls are</h2>
+    <p data-i18n="addr">Choose the Khoj button at the top right of the browser. It opens learning time, guardian settings and privacy. You can also type an address such as <code>khoj://guardian</code> where you'd type a website.</p>
+  </div>
+</section>
+
+<section class="os sheet" id="guardians" aria-labelledby="g-title">
+  <header class="sec-head">
+    <p class="eyebrow" data-i18n="gEyebrow">For guardians</p>
+    <h2 id="g-title" class="display-2" data-i18n="gTitle">Set up in five minutes</h2>
+    <p class="lead" data-i18n="gLead">Only the first step matters. The rest is up to you and your child.</p>
+  </header>
+  <ol class="steps">
+    <li class="step">
+      <h3 data-i18n="g1t">Set a guardian PIN</h3>
+      <p data-i18n="g1">Open the Khoj button, then <b>Guardian settings</b>. Type a PIN of 4 to 12 digits that your child doesn't know, type it again and choose <b>Set PIN</b>. Write it down somewhere safe: nobody can look it up for you, including us.</p>
+      <div class="shot"><img class="only-en" src="img/guide/pin-en.webp" width="1200" height="690" loading="lazy" alt="Guardian controls page with two PIN fields and a Set PIN button"><img class="only-hi" src="img/guide/pin-hi.webp" width="1200" height="690" loading="lazy" alt="अभिभावक नियंत्रण पेज, PIN के दो खाने और PIN सेट करें बटन"></div>
+    </li>
+    <li class="step">
+      <h3 data-i18n="g2t">Look over the protections</h3>
+      <p data-i18n="g2">With a PIN set, the family filter, SafeSearch and YouTube Restricted Mode stay on, and Incognito and Guest windows are off. Under <b>Extensions</b>, choose any, only the ones you approve, or none. For a younger child, start with none.</p>
+      <div class="shot"><img class="only-en" src="img/guide/controls-en.webp" width="1200" height="853" loading="lazy" alt="Unlocked guardian controls: family filter switched on, Incognito switched off, and the extension choices"><img class="only-hi" src="img/guide/controls-hi.webp" width="1200" height="853" loading="lazy" alt="खुले हुए अभिभावक नियंत्रण: फ़ैमिली फ़िल्टर चालू, इनकॉग्निटो बंद, और एक्सटेंशन के विकल्प"></div>
+    </li>
+    <li class="step">
+      <h3 data-i18n="g3t">Set a daily time limit, if you want one</h3>
+      <p data-i18n="g3">Turn on <b>Limit time on other sites</b> and pick the minutes. Learning sites never count and never close. When time runs out, other sites show a kind message until midnight, and you can add 15 or 30 minutes there with your PIN.</p>
+    </li>
+    <li class="step">
+      <h3 data-i18n="g4t">Block a site, or allow one</h3>
+      <p data-i18n="g4">Under <b>Websites</b>, type a name such as <code>example.com</code> and choose <b>Block</b>. If your child needs a site you blocked, they choose <b>Ask my guardian</b> on the blocked page. Type your PIN there and allow it for today or always.</p>
+      <div class="shot"><img class="only-en" src="img/guide/blocked-en.webp" width="1200" height="853" loading="lazy" alt="A blocked page that says the student has not done anything wrong, with an Ask my guardian button"><img class="only-hi" src="img/guide/blocked-hi.webp" width="1200" height="853" loading="lazy" alt="ब्लॉक पेज, जो बताता है कि छात्र ने कुछ गलत नहीं किया, और अभिभावक से पूछें बटन"></div>
+    </li>
+    <li class="step">
+      <h3 data-i18n="g5t">Add brothers and sisters</h3>
+      <p data-i18n="g5">Sharing one computer? Open <b>Students on this computer</b> and add up to six names. Each gets their own learning record and time limit. History, bookmarks and website sign-ins are still shared, unless you choose to clear them at each switch.</p>
+      <div class="shot"><img class="only-en" src="img/guide/students-en.webp" width="1200" height="753" loading="lazy" alt="Who is using Khoj? page with three students and a guardian to pick from"><img class="only-hi" src="img/guide/students-hi.webp" width="1200" height="753" loading="lazy" alt="खोज कौन चला रहा है? पेज, तीन छात्र और एक अभिभावक"></div>
+    </li>
+  </ol>
+  <div class="note-grid">
+    <div class="note">
+      <h3 data-i18n="fgT">Forgot the PIN?</h3>
+      <p data-i18n="fg">There's no reset, because the PIN never leaves your computer. If you're stuck, <a href="https://github.com/roshanasingh4/khoj-browser/issues" target="_blank" rel="noopener noreferrer" aria-describedby="new-tab-note">ask us on GitHub</a> and we'll walk you through it. Never post the PIN itself.</p>
+    </div>
+    <div class="note">
+      <h3 data-i18n="liT">What the PIN can't stop</h3>
+      <p data-i18n="li">It locks Khoj, not the computer. Someone with an administrator account can remove it or use another browser, so give your child a standard account.</p>
+    </div>
+  </div>
+</section>
+
+<section class="os sheet band" id="students" aria-labelledby="s-title">
+  <header class="sec-head">
+    <p class="eyebrow" data-i18n="sEyebrow">For students</p>
+    <h2 id="s-title" class="display-2" data-i18n="sTitle">Your browser, your record</h2>
+  </header>
+  <div class="split">
+    <div class="facts">
+      <div><h3 data-i18n="s1t">See where your time went</h3>      <p data-i18n="s1">Open the Khoj button, then <b>Learning time</b>. You'll see your days, subjects and topics. It stays on this computer. If a guardian links a dashboard, that gets only your minutes per subject each day.</p></div>
+      <div><h3 data-i18n="s2t">Fix it or delete it</h3>      <p data-i18n="s2">Counted under the wrong subject? Change it under <b>Counts as</b>. Want it gone? Choose <b>Delete my learning history</b>. Your guardian's PIN isn't needed.</p></div>
+      <div><h3 data-i18n="s3t">A site is blocked</h3>      <p data-i18n="s3">You haven't done anything wrong. If your guardian blocked it and you need it for school, choose <b>Ask my guardian</b>. Sites stopped by the family filter can't be opened from that page, so talk to your guardian or teacher.</p></div>
+      <div><h3 data-i18n="s4t">Sharing the computer</h3>      <p data-i18n="s4">Pick your name when Khoj asks who's using it. To change later, open the Khoj button and choose <b>Switch student</b>.</p></div>
+    </div>
+      <div class="shot"><img class="only-en" src="img/guide/learning-en.webp" width="1200" height="853" loading="lazy" alt="My learning page with total time, a bar for each day, subjects and topics"><img class="only-hi" src="img/guide/learning-hi.webp" width="1200" height="853" loading="lazy" alt="मेरी पढ़ाई पेज: कुल समय, हर दिन का चार्ट, विषय और टॉपिक"></div>
+  </div>
+</section>
+
+<section class="os sheet" id="teachers" aria-labelledby="t-title">
+  <header class="sec-head">
+    <p class="eyebrow" data-i18n="tEyebrow">For teachers</p>
+    <h2 id="t-title" class="display-2" data-i18n="tTitle">Run a test, or a lesson</h2>
+  </header>
+  <ol class="steps">
+    <li class="step">
+      <h3 data-i18n="t1t">Make an exam file</h3>
+      <p data-i18n="t1">Open <code>khoj://exam</code>. Fill in the test's web address, any other sites it needs, how long it lasts and a quit code only you know. Choose <b>Save the exam file</b> and give the file to your students.</p>
+      <div class="shot"><img class="only-en" src="img/guide/exam-en.webp" width="1200" height="853" loading="lazy" alt="Exam mode page with a place to choose an exam file and a form to make one"><img class="only-hi" src="img/guide/exam-hi.webp" width="1200" height="853" loading="lazy" alt="परीक्षा मोड पेज: परीक्षा फ़ाइल चुनने की जगह और नई फ़ाइल बनाने का फ़ॉर्म"></div>
+    </li>
+    <li class="step">
+      <h3 data-i18n="t2t">Students open it</h3>
+      <p data-i18n="t2">Each student opens <code>khoj://exam</code>, chooses the file and starts. Only the test's sites open, full screen, until time is up or you type the quit code. At the end, Khoj shows how many times the student left the window.</p>
+    </li>
+    <li class="step">
+      <h3 data-i18n="t3t">Keep watching the room</h3>
+      <p data-i18n="t3">Khoj locks the browser, not the computer. It counts when a student switches to another app but can't stop it. Try the file yourself before the real test.</p>
+    </li>
+    <li class="step">
+      <h3 data-i18n="t4t">Start a class session</h3>
+      <p data-i18n="t4">If your school runs the Khoj dashboard, open your group and choose <b>Class sessions</b>. Give the lesson a title, its sites and a time. Linked browsers then open only those sites until it ends, and you never see students' screens.</p>
+      <p class="step-links"><a href="https://github.com/roshanasingh4/khoj-browser/blob/main/docs/school-setup.md" target="_blank" rel="noopener noreferrer" aria-describedby="new-tab-note" data-i18n="scLink">School setup guide</a><a href="https://github.com/roshanasingh4/khoj-browser/blob/main/server/README.md" target="_blank" rel="noopener noreferrer" aria-describedby="new-tab-note" data-i18n="fServer">Dashboard server</a></p>
+    </li>
+  </ol>
+</section>
+
+<section class="os sheet band" id="updates" aria-labelledby="u-title">
+  <header class="sec-head">
+    <p class="eyebrow" data-i18n="uEyebrow">Updates</p>
+    <h2 id="u-title" class="display-2" data-i18n="uTitle">Please keep Khoj up to date</h2>
+    <p class="lead" data-i18n="uLead">Updates fix security holes, so they matter more than any setting on this page.</p>
+  </header>
+  <div class="facts facts-3">
+    <div><h3 data-i18n="u1t">Khoj checks once a day</h3>      <p data-i18n="u1">Open <code>khoj://update</code> to check now, see what's new and download it.</p></div>
+    <div><h3 data-i18n="u2t">You may see the warning again</h3>      <p data-i18n="u2">Until our apps are signed, a new version can bring back the same message. The <a href="install.html">same steps</a> get you past it.</p></div>
+    <div><h3 data-i18n="u3t">Hands-free on Windows</h3>      <p data-i18n="u3">In Guardian settings, turn on <b>Install Khoj updates automatically</b>. Your child just restarts Khoj to finish.</p></div>
+  </div>
+</section>
+
+</main>
+
+<footer class="backcover">
+  <div class="backcover-in">
+    <div class="bc-brand">
+      <p class="bc-word" lang="hi" aria-hidden="true">खोज</p>
+      <p class="bc-tag" data-i18n="bcTag">Keep asking why.</p>
+      <p class="bc-guides"><a href="install.html" data-i18n="bcInstall">Install Khoj</a><a href="guide.html" data-i18n="bcGuide">How to use Khoj</a></p>
+      <p class="bc-trackers"><svg aria-hidden="true" width="34" height="40"><use href="#i-shield"/></svg><span data-i18n="bcTrackers">This site has no trackers. No cookies, no analytics, and nothing loaded from anyone else's servers, not even fonts.</span></p>
+    </div>
+    <nav class="bc-links" aria-label="Khoj on GitHub" data-i18n-attr="aria-label:bcNav">
+      <h2 class="bc-h" data-i18n="bcGh">On GitHub</h2>
+      <ul>
+        <li><a href="https://github.com/roshanasingh4/khoj-browser" data-i18n="fCode" target="_blank" rel="noopener noreferrer" aria-describedby="new-tab-note">Source code</a></li>
+        <li><a href="https://github.com/roshanasingh4/khoj-browser/releases" data-i18n="fReleases" target="_blank" rel="noopener noreferrer" aria-describedby="new-tab-note">Releases</a></li>
+        <li><a href="https://github.com/roshanasingh4/khoj-browser/issues" data-i18n="fIssues" target="_blank" rel="noopener noreferrer" aria-describedby="new-tab-note">Issues and ideas</a></li>
+        <li><a href="https://github.com/roshanasingh4/khoj-browser/blob/main/ROADMAP.md" data-i18n="fRoadmap" target="_blank" rel="noopener noreferrer" aria-describedby="new-tab-note">Roadmap</a></li>
+      </ul>
+      <ul>
+        <li><a href="https://github.com/roshanasingh4/khoj-browser/blob/main/PRIVACY.md" data-i18n="fPrivacy" target="_blank" rel="noopener noreferrer" aria-describedby="new-tab-note">Privacy</a></li>
+        <li><a href="https://github.com/roshanasingh4/khoj-browser/blob/main/SECURITY.md" data-i18n="fSecurity" target="_blank" rel="noopener noreferrer" aria-describedby="new-tab-note">Security</a></li>
+        <li><a href="https://github.com/roshanasingh4/khoj-browser/blob/main/docs/school-setup.md" data-i18n="fSchool" target="_blank" rel="noopener noreferrer" aria-describedby="new-tab-note">School setup</a></li>
+        <li><a href="https://github.com/roshanasingh4/khoj-browser/blob/main/server/README.md" data-i18n="fServer" target="_blank" rel="noopener noreferrer" aria-describedby="new-tab-note">Dashboard server</a></li>
+      </ul>
+    </nav>
+    <div class="bc-legal">
+      <p data-i18n="fLicense">Khoj's code is under the <a href="https://github.com/roshanasingh4/khoj-browser/blob/main/LICENSE" target="_blank" rel="noopener noreferrer" aria-describedby="new-tab-note">BSD 3-Clause License</a>. Chromium and other parts keep their own licences. Khoj is an independent project and isn't affiliated with Google or the Chromium project.</p>
+    </div>
+  </div>
+  <span id="new-tab-note" class="visually-hidden" data-i18n="newTabNote">Opens in a new tab</span>
+</footer>
+</body>
+</html>

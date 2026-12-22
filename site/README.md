@@ -8,11 +8,15 @@ scripts are all served from this folder.
 
 | File | What it is |
 | --- | --- |
-| `index.html` | The page, with English text in the markup |
-| `hi.js` | Hindi text, keyed by the `data-i18n` attributes in `index.html` |
+| `index.html` | The landing page, with English text in the markup |
+| `install.html` | How to install on Windows, Mac and Linux, why the warnings appear, and how to check the file |
+| `guide.html` | How to use Khoj, for guardians, students and teachers |
+| `hi.js` | Hindi text for `index.html` and the shared header and footer, keyed by the `data-i18n` attributes |
+| `hi-install.js`, `hi-guide.js` | Hindi text for the other two pages, loaded after `hi.js` |
 | `main.js` | Language switch, date-dependent text, the "looks like your device" badge and scroll reveals |
 | `styles.css` | All styles, light and dark |
 | `fonts/` | Self-hosted fonts and their licences |
+| `img/guide/` | Pictures of Khoj's pages for the guide, in English and Hindi |
 | `img/` | Logo, favicons, the social preview image (`og.png`) and the photo in the new tab drawing (`newtab-himalaya.webp`) |
 | `CNAME` | The custom domain for GitHub Pages |
 
@@ -36,31 +40,32 @@ python3 -m http.server --directory site 8420
 Then open `http://localhost:8420/`. Add `?lang=hi` for Hindi. The page
 follows the system's light or dark setting.
 
-## Changing the download links
+## For each release
 
-The builds are not out yet, so every download button points to
-`https://github.com/roshanasingh4/khoj-browser/releases/latest` and has a
-`<!-- TODO: real download URL -->` comment next to it. Each button carries a
-`data-platform` attribute:
+The download links, file names and commands name the version, and the guide
+describes that version. After a release is **published** (not before, or the
+links do not work):
 
-| `data-platform` | File |
-| --- | --- |
-| `windows` | `khoj-X.Y.Z-windows-x64-setup.exe` |
-| `macos` | `khoj-X.Y.Z-macos-arm64.dmg` |
-| `linux` | `khoj-X.Y.Z-linux-x64.deb` |
-| `android-arm64` | Android 64-bit `.apk` |
-| `android-arm` | `khoj-X.Y.Z-android-arm.apk` (32-bit, for budget phones) |
+1. Replace the old version number in `index.html`, `install.html`,
+   `guide.html`, `hi.js`, `hi-install.js` and `hi-guide.js`
+   (`grep -rn '0\.2\.0' site`). Read each match: some lines are about one
+   version on purpose, such as the note on the Google account request.
+2. Describe what changed in `guide.html`, and only what is in the release.
+3. Take new pictures for `img/guide/` if those pages changed. They come from
+   the preview server (`webui/dev/server.mjs`), 900 pixels wide at 2x, saved
+   as WebP 1200 pixels wide.
+4. When 0.3.0 is out, remove `pvFix` and the "Google account check" row
+   (`lg9a` to `lg9c`), because patch 0029 removed that request.
+5. When Android joins a release, replace the "Not ready yet" text.
 
-When a release exists, replace each `href` with the release asset URL, for
-example `https://github.com/roshanasingh4/khoj-browser/releases/latest/download/<file>`
-if the file names stop carrying the version, or the versioned URL otherwise.
-Then remove the TODO comments and update the "Nearly ready." text in both
-`index.html` and `hi.js`.
+The header and footer are the same in all three pages. Change them together.
 
 ## Text and translations
 
-Every string has a `data-i18n` key. The English is in `index.html`; the Hindi
-is in `hi.js` under the same key. Attribute text uses
+Every string has a `data-i18n` key. The English is in the page; the
+Hindi is in `hi.js`, `hi-install.js` or `hi-guide.js` under the same key.
+Run `node --check site/hi.js` after a change: one unescaped quote turns off
+all the Hindi. Attribute text uses
 `data-i18n-attr="attribute:key"`. When you add or change a string, add the
 Hindi too. Follow the project's writing rules: plain words, no em dashes,
 अभिभावक for parent or guardian, and खोज for Khoj in Hindi text.
