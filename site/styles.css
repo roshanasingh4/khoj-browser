@@ -604,7 +604,7 @@ html:lang(hi) .only-en, html:not(:lang(hi)) .only-hi { display: none; }
   .faq-wrap .sec-head { position: static; }
   .dict { max-width: 520px; }
   .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .lcard-android { grid-template-columns: 1fr; }
+  .lcard-android { grid-column: auto; grid-template-columns: 1fr; align-content: start; }
   .backcover-in { grid-template-columns: 1fr; }
 }
 @media (max-width: 720px) {
