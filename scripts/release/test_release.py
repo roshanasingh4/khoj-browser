@@ -419,6 +419,22 @@ class AndroidSigningTest(unittest.TestCase):
             self.assertIn('not one of', self.run_signing(Path(tmp), platform='linux-x64').stderr)
 
     @unittest.skipUnless(os.name == 'posix', 'fake apksigner is a script')
+    def test_reads_every_signer_line_format(self):
+        import android_signing
+        line = '{} certificate SHA-256 digest: {}'
+        old = [line.format('Signer #1', self.PIN)]
+        new = [line.format(f'V{v} Signer:', self.PIN) for v in (2, 3)]
+        other = new + [line.format('V3.1 Signer:', 'cd' * 32)]
+        with tempfile.TemporaryDirectory() as tmp:
+            tool = Path(tmp) / 'apksigner'
+            for lines, want in ((old, [self.PIN]), (new, [self.PIN]), ([], []),
+                                (other, [self.PIN, 'cd' * 32])):
+                text = '\n'.join(lines)
+                tool.write_text(f'#!/usr/bin/env python3\nprint({text!r})\n')
+                tool.chmod(0o755)
+                self.assertEqual(android_signing.signer_fingerprints(str(tool), 'x.apk'), want)
+
+    @unittest.skipUnless(os.name == 'posix', 'fake apksigner is a script')
     def test_refuses_wrong_signer_missing_key_or_pin(self):
         with tempfile.TemporaryDirectory() as tmp:
             self.assertIn('expected only the pinned', self.run_signing(Path(tmp), signer='cd' * 32).stderr)

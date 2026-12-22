@@ -18,7 +18,7 @@ on:
         required: true
   push:
     branches: [main-sslujh]
-    paths: [.github/workflows/sign-android.yml]
+    paths: [.github/workflows/sign-android.yml, scripts/release/android_signing.py]
 
 permissions: {}
 

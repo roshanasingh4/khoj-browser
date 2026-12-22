@@ -80,9 +80,18 @@ def find_apksigner():
 
 
 def signer_fingerprints(apksigner, apk):
+    """Every certificate that signed the APK, each listed once.
+
+    Older apksigner versions print "Signer #1 certificate SHA-256 digest";
+    newer ones name the signature scheme instead and repeat the line for each
+    scheme. Any line with a certificate digest counts, so an unexpected signer
+    is never missed.
+    """
     out = subprocess.run([apksigner, 'verify', '--verbose', '--print-certs', str(apk)],
                          check=True, capture_output=True, text=True).stdout
-    return re.findall(r'^Signer #\d+ certificate SHA-256 digest: ([0-9a-f]{64})$', out, re.M)
+    print(out)
+    found = re.findall(r'certificate SHA-256 digest: *([0-9a-fA-F]{64})', out)
+    return sorted({digest.lower() for digest in found})
 
 
 def main():
