@@ -313,20 +313,22 @@ jobs:
           sha256sum --check --strict SHA256SUMS.txt
           optional=()
           if [ -f "khoj-$VERSION-android-arm64.apk" ]; then
-            optional+=("khoj-$VERSION-android-arm64.apk" "khoj-$VERSION-android-arm64-build-info.json")
+            optional+=("khoj-$VERSION-android-arm64.apk" "khoj-android-arm64.apk" "khoj-$VERSION-android-arm64-build-info.json")
           fi
           if [ -f "khoj-$VERSION-android-arm.apk" ]; then
-            optional+=("khoj-$VERSION-android-arm.apk" "khoj-$VERSION-android-arm-build-info.json")
+            optional+=("khoj-$VERSION-android-arm.apk" "khoj-android-arm.apk" "khoj-$VERSION-android-arm-build-info.json")
           fi
           if [ -f "khoj-$VERSION-linux-x64.deb" ]; then
-            optional+=("khoj-$VERSION-linux-x64.deb" "khoj-$VERSION-linux-x64-build-info.json")
+            optional+=("khoj-$VERSION-linux-x64.deb" "khoj-linux-x64.deb" "khoj-$VERSION-linux-x64-build-info.json")
           fi
           if [ -f "khoj-$VERSION-network-audit.md" ]; then
             optional+=("khoj-$VERSION-network-audit.md")
           fi
           files=(
             "khoj-$VERSION-windows-x64-setup.exe"
+            "khoj-windows-x64-setup.exe"
             "khoj-$VERSION-macos-arm64.dmg"
+            "khoj-macos-arm64.dmg"
             "khoj-$VERSION-windows-x64-build-info.json"
             "khoj-$VERSION-macos-arm64-build-info.json"
             SHA256SUMS.txt

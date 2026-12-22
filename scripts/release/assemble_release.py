@@ -13,6 +13,9 @@ The output directory receives:
   khoj-<v>-windows-x64-setup.exe, khoj-<v>-macos-arm64.dmg and, when built,
   khoj-<v>-android-arm64.apk and khoj-<v>-android-arm.apk (signed by
   android_signing.py first) and khoj-<v>-linux-x64.deb
+  a second copy of each installer without the version in its name, such as
+  khoj-windows-x64-setup.exe, so releases/latest/download/<name> always gives
+  the newest version (the website links to these)
   khoj-<v>-<platform>-build-info.json
   khoj-<v>-network-audit.md  (when given: the Linux build's network audit,
                      scripts/network_audit.mjs; required when Linux is in
@@ -96,6 +99,14 @@ PLATFORM_LABELS = {
     'android-arm64': 'Android (64-bit)',
     'android-arm': 'Android (32-bit, older budget phones)',
 }
+
+
+def stable_name(name, version):
+    """The installer's file name without the version; the same in every release."""
+    stable = name.replace(f'-{version}-', '-', 1)
+    if stable == name:
+        fail(f'{name} does not contain the version {version}')
+    return stable
 
 
 def downloads_table(installers):
@@ -190,7 +201,9 @@ def main():
         shutil.copy2(installer, args.output / installer.name)
         info_name = f'khoj-{args.version}-{platform}-build-info.json'
         shutil.copy2(installer.parent / 'build-info.json', args.output / info_name)
-        names += [installer.name, info_name]
+        stable = stable_name(installer.name, args.version)
+        shutil.copy2(installer, args.output / stable)
+        names += [installer.name, stable, info_name]
     audit_name = f'khoj-{args.version}-network-audit.md'
     if audit_text is not None:
         (args.output / audit_name).write_text(audit_text, encoding='utf-8', newline='\n')

@@ -12,6 +12,7 @@ Release assets for version `X.Y.Z` (tag `vX.Y.Z`):
 | `khoj-X.Y.Z-windows-x64-setup.exe` | Windows installer (Chromium's `mini_installer`, branded Khoj) |
 | `khoj-X.Y.Z-macos-arm64.dmg` | macOS disk image with `Khoj.app` and an `Applications` link |
 | `khoj-X.Y.Z-linux-x64.deb` | Linux package for Ubuntu and Debian (optional, see below) |
+| `khoj-windows-x64-setup.exe`, `khoj-macos-arm64.dmg`, `khoj-linux-x64.deb`, ... | The same installers under names that never change (from 0.3.0), so `releases/latest/download/<name>` always gives the newest version. The website links to these |
 | `khoj-X.Y.Z-<platform>-build-info.json` | Khoj and Chromium versions, git commit, installer size and SHA-256 |
 | `SHA256SUMS.txt` | SHA-256 of the installers and build-info files |
 | `update.json` | Update manifest read by Khoj's update checker |

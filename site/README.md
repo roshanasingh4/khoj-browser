@@ -60,9 +60,15 @@ links do not work):
 3. Take new pictures for `img/guide/` if those pages changed. They come from
    the preview server (`webui/dev/server.mjs`), 900 pixels wide at 2x, saved
    as WebP 1200 pixels wide.
-4. When 0.3.0 is out, remove `pvFix` and the "Google account check" row
+4. Once, when 0.3.0 is published: point the download links at
+   `https://github.com/roshanasingh4/khoj-browser/releases/latest/download/khoj-windows-x64-setup.exe`
+   (and `khoj-macos-arm64.dmg`, `khoj-linux-x64.deb`), use the same names in
+   the commands, and take the version number out of the download text. 0.3.0
+   is the first release with these names, and they always give the newest
+   version, so the links never need changing again.
+5. When 0.3.0 is out, remove `pvFix` and the "Google account check" row
    (`lg9a` to `lg9c`), because patch 0029 removed that request.
-5. When Android joins a release, replace the "Not ready yet" text.
+6. When Android joins a release, replace the "Not ready yet" text.
 
 The header and footer are the same in all three pages. Change them together.
 

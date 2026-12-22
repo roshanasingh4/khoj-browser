@@ -283,6 +283,16 @@ class AssembleTest(unittest.TestCase):
             mum.parse_manifest_bytes((out / 'update.json').read_bytes())
             sums = mum.read_sums(out / 'SHA256SUMS.txt')
             self.assertIn('khoj-0.2.0-macos-arm64-build-info.json', sums)
+            # Every installer also has a name that never changes, for the
+            # website's releases/latest/download links.
+            for name in ('khoj-windows-x64-setup.exe', 'khoj-macos-arm64.dmg', 'khoj-linux-x64.deb',
+                         'khoj-android-arm64.apk', 'khoj-android-arm.apk'):
+                versioned = name.replace('khoj-', f'khoj-{VERSION}-', 1)
+                self.assertEqual((out / name).read_bytes(), (out / versioned).read_bytes())
+                self.assertEqual(sums[name], sums[versioned])
+            workflow = (HERE.parents[1] / '.github/workflows/release.yml').read_text()
+            for name in sums:
+                self.assertIn('"' + name.replace(VERSION, '$VERSION') + '"', workflow)
             notes = (out / 'release-notes.md').read_text()
             self.assertIn(CHROMIUM, notes)
             self.assertNotIn('{{', notes)
