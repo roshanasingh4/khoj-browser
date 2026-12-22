@@ -113,9 +113,7 @@ so no extra resource files need to be registered with Chromium.
 The new tab's photos (`webui/newtab/photos/`, listed in `photos.json`) are
 also embedded in that header as bytes and served by a small
 `content::URLDataSource` at `khoj://khoj-photos/<file>.webp` (WebUI data
-sources would serve WebP as HTML). Android builds pass `--no-photos`, so
-they carry no photos and the page falls back to a plain colour. The look
-of the pages is described in [docs/design.md](docs/design.md).
+sources would serve WebP as HTML). The look of the pages is described in [docs/design.md](docs/design.md).
 
 `GuardianHandler` and `LearningHandler` take the page they serve and register
 only the messages it uses: the new tab page and `khoj://privacy` get read-only
@@ -374,9 +372,11 @@ and Chromium discards other tabs first under memory pressure
 Android uses the same code with a few platform branches
 ([ADR 0014](docs/adr/0014-android-app.md)):
 
-- The app is Chromium's phone build (`chrome_public_apk`, arm64), with
-  Android's own new tab page. The `khoj://` pages are registered on every
-  platform by patch 0002.
+- The app is Chromium's phone build (`chrome_public_apk`, arm64). New
+  tabs open Khoj's own page, as on computers (patches 0002 and 0033,
+  [ADR 0033](docs/adr/0033-android-new-tab.md)); incognito tabs keep
+  Android's page. The `khoj://` pages are registered on every platform by
+  patch 0002.
 - Page strings named `<key>Android` replace `<key>` on Android (set up in
   `khoj_ui.cc`; preview with `?platform=android`). Pages read the
   `platform` string to leave out what Android lacks, such as extensions.

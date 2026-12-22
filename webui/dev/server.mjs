@@ -81,10 +81,8 @@ async function strings(page, lang, params = new URLSearchParams()) {
   }
   if (page === 'newtab') {
     out.ncertClasses = JSON.stringify(await ncertClasses());
-    // As kNewTabPhotosJson; Android builds carry no photos (gen_webui.py
-    // --no-photos). Preview that with ?platform=android or ?nophotos=1.
-    const noPhotos = out.platform === 'android' || params.has('nophotos');
-    out.photos = noPhotos ? '[]' : JSON.stringify(JSON.parse(
+    // As kNewTabPhotosJson. Preview the page without photos with ?nophotos=1.
+    out.photos = params.has('nophotos') ? '[]' : JSON.stringify(JSON.parse(
         await readFile(join(ROOT, 'newtab', 'photos', 'photos.json'), 'utf8')));
     out.photoBase = '/newtab/photos/';
   }

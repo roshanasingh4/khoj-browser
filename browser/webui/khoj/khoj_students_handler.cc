@@ -11,7 +11,6 @@
 #include "base/i18n/time_formatting.h"
 #include "base/strings/utf_string_conversions.h"
 #include "base/task/thread_pool.h"
-#include "build/build_config.h"
 #include "chrome/browser/khoj/khoj_dashboard.h"
 #include "chrome/browser/khoj/khoj_guardian.h"
 #include "chrome/browser/khoj/khoj_services.h"
@@ -430,15 +429,8 @@ void StudentsHandler::HandleUnlinkDashboard(const base::ListValue& args) {
 
 void StudentsHandler::HandleOpenNewTab(const base::ListValue& args) {
   ReplyOk(args[0].GetString(), true);
-  // The new tab page of this platform: Khoj's on computers, Android's own
-  // native page on Android.
-#if BUILDFLAG(IS_ANDROID)
-  content::NavigationController::LoadURLParams params{
-      GURL(chrome::kChromeUINativeNewTabURL)};
-#else
   content::NavigationController::LoadURLParams params{
       GURL(chrome::kChromeUINewTabURL)};
-#endif
   params.transition_type = ui::PAGE_TRANSITION_AUTO_TOPLEVEL;
   web_ui()->GetWebContents()->GetController().LoadURLWithParams(params);
 }

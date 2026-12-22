@@ -641,7 +641,7 @@ function loadBackground(list: Photo[]): Background {
   } catch {
     // Corrupt storage: use the default.
   }
-  // Without photos (Android builds have none) the page is Khoj blue.
+  // Without photos the page is Khoj blue.
   return list.length ? {mode: 'daily'} : {mode: 'colour', id: COLOURS[0].id};
 }
 
@@ -807,6 +807,11 @@ async function renderStudent() {
   }
 }
 
+// On phones and tablets a focused box would bring up the keyboard over the
+// page, so the student taps it first.
+if (loadTimeData.getString('platform') === 'android') {
+  $<HTMLInputElement>('query').blur();
+}
 renderClock();
 setInterval(renderClock, 15000);
 renderUpdateNotice();

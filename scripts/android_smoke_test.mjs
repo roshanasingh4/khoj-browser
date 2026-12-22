@@ -108,14 +108,61 @@ async function screenNodes() {
     Object.fromEntries([...attrs.matchAll(/([\w-]+)="([^"]*)"/g)].map(([, k, v]) => [k, v])));
 }
 
+// Taps the first node on screen that matches, or holds it for holdMs.
+async function tapNode(matches, what, holdMs = 0) {
+  for (let i = 0; i < 5; i++) {
+    const node = (await screenNodes()).find(matches);
+    const box = (node?.bounds || '').match(/\d+/g)?.map(Number);
+    if (box?.length === 4) {
+      const x = Math.round((box[0] + box[2]) / 2);
+      const y = Math.round((box[1] + box[3]) / 2);
+      await shell(holdMs ? `input swipe ${x} ${y} ${x} ${y} ${holdMs}` : `input tap ${x} ${y}`);
+      await sleep(1500);
+      return;
+    }
+    await sleep(1000);
+  }
+  throw new Error(`${what} was not found on screen`);
+}
+
 async function devtools(path, method = 'GET') {
   return (await fetch(`http://127.0.0.1:${PORT}${path}`, {method})).json();
 }
 
-// Same checks as smoke_test.mjs where Android has the feature. Android keeps
-// its own new tab page and has no extensions, so those desktop tests are
-// replaced by an Android one. `soft` tests warn instead of failing.
+// Same checks as smoke_test.mjs where Android has the feature. Android has
+// no extensions, so those desktop tests are replaced by Android ones. `soft` tests warn instead of failing.
 const tests = [
+  {
+    name: 'New tabs open the Khoj page (ADR 0033)',
+    url: 'chrome://newtab/',
+    async run(page) {
+      await sleep(3000);
+      const state = await page.eval(`({
+        url: location.href,
+        greeting: document.getElementById('greeting')?.textContent,
+        tiles: [...document.querySelectorAll('.tile-name')].map(e => e.textContent),
+        photo: document.getElementById('bg-photo')?.naturalWidth || 0,
+        wide: document.documentElement.scrollWidth > innerWidth,
+      })`);
+      console.log(`  new tab: ${JSON.stringify(state)}`);
+      if (state.url !== 'chrome://khoj-new-tab/') throw new Error(`opened ${state.url}`);
+      if (!state.greeting || !state.tiles.includes('NCERT')) {
+        throw new Error('the greeting or the shortcuts are missing');
+      }
+      if (!state.photo) throw new Error('the photo did not load');
+      if (state.wide) throw new Error('the page scrolls sideways');
+    },
+  },
+  {
+    name: 'The address bar is empty on the new tab',
+    url: 'chrome://newtab/',
+    async run() {
+      await sleep(2000);
+      const bar = (await screenNodes()).find((n) => /:id\/url_bar$/.test(n['resource-id'] || ''));
+      if (!bar) throw new Error('address bar not found on screen');
+      if (/newtab|new-tab|:\/\//.test(bar.text)) throw new Error(`address bar: ${bar.text}`);
+    },
+  },
   {
     name: 'khoj://privacy shows the protections as on',
     url: 'chrome://privacy/',
@@ -239,6 +286,37 @@ const tests = [
     async run(page) {
       const href = await page.eval('location.href');
       if (!href.includes('adlt=strict')) throw new Error(`got ${href}`);
+    },
+  },
+  // The next two use the app's own buttons. If a button is not found they
+  // warn; if Khoj crashes, the whole run fails.
+  {
+    name: 'New tab in the menu opens the Khoj page',
+    url: 'https://example.com/',
+    soft: true,
+    async run() {
+      await tapNode((n) => /:id\/menu_button$/.test(n['resource-id'] || ''), 'the menu button');
+      await tapNode((n) => n.text === 'New tab', 'New tab in the menu');
+      await sleep(4000);
+      const targets = await devtools('/json/list');
+      if (!targets.some((t) => /new-?tab/.test(t.url))) {
+        throw new Error(`open tabs: ${targets.map((t) => t.url).join(' ')}`);
+      }
+    },
+  },
+  {
+    name: 'A shortcut opens in a background tab',
+    url: 'chrome://newtab/',
+    soft: true,
+    async run() {
+      await sleep(3000);
+      const before = (await devtools('/json/list')).length;
+      await tapNode((n) => n.text === 'Wikipedia' || n['content-desc'] === 'Wikipedia',
+                    'the Wikipedia shortcut', 1500);
+      await tapNode((n) => /^Open in new tab/.test(n.text), 'Open in new tab');
+      await sleep(5000);
+      const after = (await devtools('/json/list')).length;
+      if (after <= before) throw new Error(`${before} tabs before, ${after} after`);
     },
   },
 ];

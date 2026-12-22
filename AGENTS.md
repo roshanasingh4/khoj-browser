@@ -23,7 +23,7 @@ Read [ARCHITECTURE.md](ARCHITECTURE.md) first, then the decision records in
   committed under `branding/`. Only macOS's `Assets.car` is compiled during
   the macOS build, because it needs Xcode.
 - Code that differs on Android uses `BUILDFLAG(IS_ANDROID)`. Android has no
-  extensions, no desktop browser windows and its own new tab page.
+  extensions and no desktop browser windows.
 - Web pages can be previewed locally without a build:
   `node webui/dev/server.mjs`, then open `http://localhost:8411/<page>/`.
   Add `?lang=hi` for Hindi, `?platform=android` for the Android version, and

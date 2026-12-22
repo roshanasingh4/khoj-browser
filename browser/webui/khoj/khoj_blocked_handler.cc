@@ -12,7 +12,6 @@
 #include "base/strings/utf_string_conversions.h"
 #include "base/task/thread_pool.h"
 #include "base/time/time.h"
-#include "build/build_config.h"
 #include "chrome/browser/khoj/khoj_classroom.h"
 #include "chrome/browser/khoj/khoj_dashboard.h"
 #include "chrome/browser/khoj/khoj_guardian.h"
@@ -411,13 +410,7 @@ void BlockedHandler::HandleNewTab(const base::ListValue& args) {
   base::DictValue reply;
   reply.Set("ok", true);
   Reply(args[0].GetString(), std::move(reply));
-  // The new tab page of this platform: Khoj's on computers, Android's own
-  // native page on Android (shown when the tab commits its address).
-#if BUILDFLAG(IS_ANDROID)
-  Navigate(GURL(chrome::kChromeUINativeNewTabURL));
-#else
   Navigate(GURL(chrome::kChromeUINewTabURL));
-#endif
 }
 
 }  // namespace khoj

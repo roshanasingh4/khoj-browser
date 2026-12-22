@@ -1,0 +1,143 @@
+Subject: Khoj new tab page on Android phones and tablets
+Purpose: Open Khoj's own new tab page (chrome://khoj-new-tab, a web page) on
+  Android instead of Chromium's native one with the search engine's logo
+  and suggested sites. See ADR 0033. Uses the switch Chromium already has
+  for its web new tab page on desktop Android, and turns it on everywhere.
+  - UrlOverrideUtils / UrlConstantResolver: every "new tab" in the app
+    opens chrome://newtab, which search.cc (patch 0002) maps to Khoj's page.
+  - NativePageFactory / new_tab_page_url_handler.cc: the native page's
+    address (chrome-native://newtab, in tabs saved by older versions)
+    opens Khoj's page as well. Incognito keeps its native page.
+  - UrlUtilities: the app knows chrome://khoj-new-tab is a new tab page.
+  - NewTabAnimationLayout: opening a link in a background tab assumed that
+    a phone's new tab page is always native, and would crash.
+Origin: khoj
+License: BSD-3-Clause
+
+diff --git a/chrome/android/java/src/org/chromium/chrome/browser/compositor/layouts/phone/NewTabAnimationLayout.java b/chrome/android/java/src/org/chromium/chrome/browser/compositor/layouts/phone/NewTabAnimationLayout.java
+index 7cba5ee2..fcacab4f 100644
+--- a/chrome/android/java/src/org/chromium/chrome/browser/compositor/layouts/phone/NewTabAnimationLayout.java
++++ b/chrome/android/java/src/org/chromium/chrome/browser/compositor/layouts/phone/NewTabAnimationLayout.java
+@@ -359,6 +359,8 @@ public class NewTabAnimationLayout extends Layout {
+             boolean isRegularNtp =
+                     (oldTab.getUrl() != null)
+                             && UrlUtilities.isNtpUrl(oldTab.getUrl())
++                            // Khoj: its new tab is a web page, not a NewTabPage.
++                            && oldTab.getNativePage() instanceof NewTabPage
+                             && !oldTab.isIncognitoBranded();
+ 
+             @Nullable TabContextMenuData data = TabContextMenuData.getForTab(oldTab);
+diff --git a/chrome/android/java/src/org/chromium/chrome/browser/native_page/NativePageFactory.java b/chrome/android/java/src/org/chromium/chrome/browser/native_page/NativePageFactory.java
+index 98d113ce..2c3e964d 100644
+--- a/chrome/android/java/src/org/chromium/chrome/browser/native_page/NativePageFactory.java
++++ b/chrome/android/java/src/org/chromium/chrome/browser/native_page/NativePageFactory.java
+@@ -579,11 +579,18 @@ public class NativePageFactory {
+      * @param isIncognito Whether the page is to be displayed in incognito mode.
+      */
+     private static boolean isChromePageUrlOverridden(GURL url, boolean isIncognito) {
++        String host = url.getHost();
++        // Khoj: the native new tab address opens Khoj's web page as well (see
++        // new_tab_page_url_handler.cc). Incognito keeps its native page.
++        if (UrlConstants.CHROME_NATIVE_SCHEME.equals(url.getScheme())
++                && UrlConstants.NTP_HOST.equals(host)) {
++            return !isIncognito;
++        }
++
+         if (!UrlConstants.CHROME_SCHEME.equals(url.getScheme())) {
+             return false;
+         }
+ 
+-        String host = url.getHost();
+         return switch (host) {
+             case UrlConstants.NTP_HOST ->
+                     isIncognito
+diff --git a/chrome/browser/android/ntp/new_tab_page_url_handler.cc b/chrome/browser/android/ntp/new_tab_page_url_handler.cc
+index 398777ef..a5b2115a 100644
+--- a/chrome/browser/android/ntp/new_tab_page_url_handler.cc
++++ b/chrome/browser/android/ntp/new_tab_page_url_handler.cc
+@@ -44,7 +44,11 @@ bool HandleAndroidNativePageURL(GURL* url,
+   }
+ #endif
+ 
+-  if (search::IsNewTabOrigin(*url)) {
++  // Khoj: chrome-native://newtab too, so that tabs and links saved with the
++  // native page's address open Khoj's page.
++  if (search::IsNewTabOrigin(*url) ||
++      (url->SchemeIs(chrome::kChromeNativeScheme) &&
++       url->GetHost() == kChromeUINewTabHost)) {
+     // The url handler rewrites the url from chrome://newtab to the WebUI
+     // NTP if the WebUI NTP is enabled. Depending on the default search
+     // engine, it either returns the 1P WebUI NTP, the DSE's remote 3P NTP,
+diff --git a/chrome/browser/url_constants/android/java/src/org/chromium/chrome/browser/url_constants/UrlConstantResolver.java b/chrome/browser/url_constants/android/java/src/org/chromium/chrome/browser/url_constants/UrlConstantResolver.java
+index d75ebb08..402bcae9 100644
+--- a/chrome/browser/url_constants/android/java/src/org/chromium/chrome/browser/url_constants/UrlConstantResolver.java
++++ b/chrome/browser/url_constants/android/java/src/org/chromium/chrome/browser/url_constants/UrlConstantResolver.java
+@@ -6,7 +6,6 @@ package org.chromium.chrome.browser.url_constants;
+ 
+ import org.chromium.build.annotations.NullMarked;
+ import org.chromium.build.annotations.Nullable;
+-import org.chromium.chrome.browser.flags.ChromeFeatureList;
+ import org.chromium.components.embedder_support.util.UrlConstants;
+ import org.chromium.url.GURL;
+ 
+@@ -180,8 +179,7 @@ public class UrlConstantResolver {
+     }
+ 
+     private String getUrlOverrideIfPresent(String url) {
+-        if (!ChromeFeatureList.sChromeNativeUrlOverriding.isEnabled()) return url;
+-
++        // Khoj: overrides always apply (Chromium's flag is only on for desktop Android).
+         UrlConstantOverride override = mUrlConstantOverrides.get(url);
+         if (override == null) return url;
+ 
+diff --git a/chrome/browser/url_constants/android/java/src/org/chromium/chrome/browser/url_constants/UrlOverrideUtils.java b/chrome/browser/url_constants/android/java/src/org/chromium/chrome/browser/url_constants/UrlOverrideUtils.java
+index 9eb93c86..44ad8783 100644
+--- a/chrome/browser/url_constants/android/java/src/org/chromium/chrome/browser/url_constants/UrlOverrideUtils.java
++++ b/chrome/browser/url_constants/android/java/src/org/chromium/chrome/browser/url_constants/UrlOverrideUtils.java
+@@ -4,11 +4,7 @@
+ 
+ package org.chromium.chrome.browser.url_constants;
+ 
+-import org.chromium.base.DeviceInfo;
+ import org.chromium.build.annotations.NullMarked;
+-import org.chromium.chrome.browser.flags.ChromeFeatureList;
+-import org.chromium.chrome.browser.preferences.ChromePreferenceKeys;
+-import org.chromium.chrome.browser.preferences.ChromeSharedPreferences;
+ 
+ /**
+  * Contains various predicates for whether a given URL is overridden. Hides various registries
+@@ -31,17 +27,8 @@ public class UrlOverrideUtils {
+      * NTP override only applies to desktop Android platforms.
+      */
+     public static boolean isWebUiNtpOverrideEnabled() {
+-        if (!DeviceInfo.isDesktop()) {
+-            return false;
+-        }
+-        if (!ChromeFeatureList.sUseWebUiNtpAndroid.isEnabled()) {
+-            return false;
+-        }
+-        if (ChromeSharedPreferences.getInstance()
+-                .readBoolean(ChromePreferenceKeys.IS_DSE_GOOGLE, true)) {
+-            return true;
+-        }
+-        return ChromeFeatureList.sUseWebUiNtp3PDSE.isEnabled();
++        // Khoj: phones and tablets open Khoj's web new tab page, whatever the search engine.
++        return true;
+     }
+ 
+     /** Returns true if the bookmarks page is overridden. */
+diff --git a/components/embedder_support/android/java/src/org/chromium/components/embedder_support/util/UrlUtilities.java b/components/embedder_support/android/java/src/org/chromium/components/embedder_support/util/UrlUtilities.java
+index 92eb1523..71a4fbdc 100644
+--- a/components/embedder_support/android/java/src/org/chromium/components/embedder_support/util/UrlUtilities.java
++++ b/components/embedder_support/android/java/src/org/chromium/components/embedder_support/util/UrlUtilities.java
+@@ -328,7 +328,9 @@ public class UrlUtilities {
+         return UrlConstants.NTP_HOST.equals(gurl.getHost())
+                 || UrlConstants.NEW_TAB_PAGE_HOST.equals(gurl.getHost())
+                 || UrlConstants.NEW_TAB_PAGE_THIRD_PARTY_HOST.equals(gurl.getHost())
+-                || UrlConstants.NEW_TAB_PAGE_URL_LEGACY.equals(gurl.getValidSpecOrEmpty());
++                || UrlConstants.NEW_TAB_PAGE_URL_LEGACY.equals(gurl.getValidSpecOrEmpty())
++                // Khoj's new tab page (chrome://khoj-new-tab).
++                || "khoj-new-tab".equals(gurl.getHost());
+     }
+ 
+     /**

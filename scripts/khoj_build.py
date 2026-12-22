@@ -420,12 +420,10 @@ def add_webui(src):
     typescript = src / 'third_party' / 'node' / 'node_modules' / 'typescript'
     if not typescript.is_dir():
         sys.exit(f'TypeScript not found at {typescript}')
-    # Android has its own new tab page, so it carries no new tab photos.
-    no_photos = ['--no-photos'] if is_android() else []
     run([sys.executable, REPO / 'scripts' / 'gen_webui.py',
          '--webui', REPO / 'webui',
          '--out', dest / 'khoj_webui_resources.h',
-         '--node', *node, '--typescript', typescript, *no_photos])
+         '--node', *node, '--typescript', typescript])
 
 
 def gn_binary(src):
@@ -525,6 +523,8 @@ DESKTOP_ONLY_SOURCES = {
 ANDROID_ONLY_SOURCES = {
     # 32-bit app on a translated device (patch 0032).
     'base/android/jni_android.cc',
+    # New tab page (patch 0033).
+    'chrome/browser/android/ntp/new_tab_page_url_handler.cc',
 }
 
 

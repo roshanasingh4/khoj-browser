@@ -2,12 +2,13 @@ Subject: Khoj new tab page and built-in pages
 Purpose: Register Khoj's built-in pages (new tab, khoj://privacy,
   khoj://guardian, khoj://learning, khoj://update, khoj://welcome,
   khoj://report, khoj://exam, khoj://students, khoj://reading,
-  khoj://data) on every platform, and open the Khoj page for every new tab
-  on desktop, whatever the default search engine.
-  - search.cc: desktop NewTabURLDetails::ForProfile returns
-    chrome://khoj-new-tab/ (shown with an empty address bar, like the
-    stock NTP, because IsInstantNTPURL matches it). Incognito and Guest
-    keep Chromium's own page. Android keeps its own new tab page.
+  khoj://data) on every platform, and open the Khoj page for every new tab,
+  whatever the default search engine.
+  - search.cc: NewTabURLDetails::ForProfile returns chrome://khoj-new-tab/
+    (shown with an empty address bar, like the stock NTP, because
+    IsInstantNTPURL matches it). Incognito and Guest keep Chromium's own
+    page. Android phones and tablets use the web page too, through the
+    switch Chromium has for desktop Android (see also patch 0033).
   - chrome_web_ui_configs.cc / BUILD.gn: register the pages in
     //chrome/browser/ui/webui/khoj (copied from browser/webui/khoj by
     scripts/khoj_build.py, which also generates their resources). They
@@ -16,7 +17,7 @@ Origin: khoj
 License: BSD-3-Clause
 
 diff --git a/chrome/browser/search/search.cc b/chrome/browser/search/search.cc
-index 92f67ab..bb2ba66 100644
+index 92f67ab4..b1187f4f 100644
 --- a/chrome/browser/search/search.cc
 +++ b/chrome/browser/search/search.cc
 @@ -100,7 +100,8 @@ enum NewTabURLState {
@@ -24,7 +25,7 @@ index 92f67ab..bb2ba66 100644
  };
  
 -const TemplateURL* GetDefaultSearchProviderTemplateURL(Profile* profile) {
-+// Khoj: only used on Android, where the stock new tab logic remains.
++// Khoj: unused, because every new tab opens Khoj's own page.
 +[[maybe_unused]] const TemplateURL* GetDefaultSearchProviderTemplateURL(Profile* profile) {
    if (profile) {
      TemplateURLService* template_url_service =
@@ -34,49 +35,82 @@ index 92f67ab..bb2ba66 100644
  }
  
 -bool IsURLAllowedForSupervisedUser(const GURL& url, Profile& profile) {
-+// Khoj: only used on Android, where the stock new tab logic remains.
++// Khoj: unused, because every new tab opens Khoj's own page.
 +[[maybe_unused]] bool IsURLAllowedForSupervisedUser(const GURL& url, Profile& profile) {
    if (!profile.IsChild()) {
      return true;
    }
-@@ -174,9 +176,8 @@ struct NewTabURLDetails {
+@@ -174,56 +176,9 @@ struct NewTabURLDetails {
        return NewTabURLDetails(GURL(), NEW_TAB_URL_INCOGNITO);
      }
  
 -    const bool default_is_google = DefaultSearchProviderIsGoogle(profile);
 -
- #if BUILDFLAG(IS_ANDROID)
-+    const bool default_is_google = DefaultSearchProviderIsGoogle(profile);
-     const bool is_desktop_android = IsWebUiNtpEnabledForDesktopAndroid();
-     GURL local_url(
-         is_desktop_android ? chrome::ChromeUINewTabPageURLAsGURL() : GURL());
-@@ -194,14 +195,12 @@ struct NewTabURLDetails {
-       }
-     }
- #else
+-#if BUILDFLAG(IS_ANDROID)
+-    const bool is_desktop_android = IsWebUiNtpEnabledForDesktopAndroid();
+-    GURL local_url(
+-        is_desktop_android ? chrome::ChromeUINewTabPageURLAsGURL() : GURL());
+-    if (is_desktop_android) {
+-      if (default_is_google) {
+-        return NewTabURLDetails(local_url, NEW_TAB_URL_VALID);
+-      } else {
+-        // If the WebUI NTP 3PDSE flag is not enabled, then fallback to using
+-        // the native Java NTP.
+-        if (!base::FeatureList::IsEnabled(chrome::android::kUseWebUiNtp3PDSE)) {
+-          return NewTabURLDetails(GURL(chrome::kChromeUINativeNewTabURL),
+-                                  NEW_TAB_URL_VALID);
+-        }
+-        local_url = GURL(chrome::kChromeUINewTabPageThirdPartyURL);
+-      }
+-    }
+-#else
 -    const GURL local_url(default_is_google
 -                             ? chrome::ChromeUINewTabPageURLAsGURL()
 -                             : GURL(chrome::kChromeUINewTabPageThirdPartyURL));
 -    if (default_is_google) {
 -      return NewTabURLDetails(local_url, NEW_TAB_URL_VALID);
 -    }
+-#endif
+-
+-    const TemplateURL* template_url =
+-        GetDefaultSearchProviderTemplateURL(profile);
+-    if (!profile || !template_url) {
+-      return NewTabURLDetails(local_url, NEW_TAB_URL_BAD);
+-    }
+-
+-    GURL search_provider_url(template_url->new_tab_url_ref().ReplaceSearchTerms(
+-        TemplateURLRef::SearchTermsArgs(std::u16string()),
+-        UIThreadSearchTermsData()));
+-
+-    if (!search_provider_url.is_valid()) {
+-      return NewTabURLDetails(local_url, NEW_TAB_URL_NOT_SET);
+-    }
+-    if (!search_provider_url.SchemeIsCryptographic()) {
+-      return NewTabURLDetails(local_url, NEW_TAB_URL_INSECURE);
+-    }
+-    if (!IsURLAllowedForSupervisedUser(search_provider_url,
+-                                       CHECK_DEREF(profile))) {
+-      return NewTabURLDetails(local_url, NEW_TAB_URL_BLOCKED);
+-    }
+-
+-    return NewTabURLDetails(search_provider_url, NEW_TAB_URL_VALID);
 +    // Khoj: every new tab opens Khoj's own page (chrome://khoj-new-tab),
 +    // whatever the search engine. The page searches with the default engine.
 +    return NewTabURLDetails(GURL("chrome://khoj-new-tab/"), NEW_TAB_URL_VALID);
- #endif
- 
-+#if BUILDFLAG(IS_ANDROID)
-     const TemplateURL* template_url =
-         GetDefaultSearchProviderTemplateURL(profile);
-     if (!profile || !template_url) {
-@@ -224,6 +223,7 @@ struct NewTabURLDetails {
-     }
- 
-     return NewTabURLDetails(search_provider_url, NEW_TAB_URL_VALID);
-+#endif  // BUILDFLAG(IS_ANDROID)
    }
  
    const GURL url;
+@@ -383,8 +338,8 @@ bool IsInstantNTPURL(const GURL& url, Profile* profile) {
+ 
+ bool IsWebUiNtpEnabledForDesktopAndroid() {
+ #if BUILDFLAG(IS_ANDROID)
+-  return base::android::device_info::is_desktop() &&
+-         base::FeatureList::IsEnabled(chrome::android::kUseWebUiNtpAndroid);
++  // Khoj: phones and tablets open Khoj's web new tab page too.
++  return true;
+ #else
+   return false;
+ #endif
 diff --git a/chrome/browser/ui/webui/BUILD.gn b/chrome/browser/ui/webui/BUILD.gn
 index c56b156..320411b 100644
 --- a/chrome/browser/ui/webui/BUILD.gn

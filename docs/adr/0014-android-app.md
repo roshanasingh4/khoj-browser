@@ -1,6 +1,7 @@
 # 0014. Khoj for Android phones and tablets
 
-Status: Accepted, 2026-12
+Status: Accepted, 2026-12. The new tab page changed in
+[ADR 0033](0033-android-new-tab.md).
 
 ## Context
 
