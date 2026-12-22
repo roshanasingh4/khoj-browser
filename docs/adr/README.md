@@ -35,3 +35,4 @@ Each record explains one significant choice: the situation, the decision and wha
 | [0029](0029-eye-care.md) | Eye care breaks, kept on the device |
 | [0030](0030-tracker-blocking.md) | Block trackers, ad networks and third-party cookies for students |
 | [0031](0031-network-audit-and-tab-memory.md) | A public network audit of every release, and learning tabs kept in memory |
+| [0032](0032-android-experimental.md) | Android apps as an experimental addition to 0.2.0 |

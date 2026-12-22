@@ -48,4 +48,5 @@ others match Google's coverage of new phishing pages.
   leaves the device compared with ADR 0004.
 - Every Khoj install shares one key and its request quota. As Khoj grows,
   the quota must be watched in Google Cloud and raised on request.
-- Android needs a separate solution before it can be released.
+- Android needs a separate solution before it can be released normally. The
+  0.2.0 apps are an experimental exception ([ADR 0032](0032-android-experimental.md)).

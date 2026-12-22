@@ -40,7 +40,7 @@ Students learn across Wikipedia, YouTube, Khan Academy, NCERT and countless othe
 |---|---|
 | Windows x64 | Released (0.1) |
 | macOS Apple Silicon | Released (0.1) |
-| Android (64-bit phones and tablets, and 32-bit budget phones) | Built; waiting for a real-phone test |
+| Android (64-bit phones and tablets, and 32-bit budget phones) | Experimental in 0.2.0: no phishing warnings yet, and not tried on real phones |
 | Linux x64 (Ubuntu and Debian, `.deb`) | Released (0.1) |
 | macOS Intel | Later |
 | Windows ARM64, Linux ARM64 | Later |
