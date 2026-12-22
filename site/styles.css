@@ -532,17 +532,86 @@ html:lang(hi) .bc-h { text-transform: none; letter-spacing: 0; font-size: 15px; 
 .bc-legal { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 64px; padding-top: 28px; border-top: 1px solid var(--hair); font-size: 13.5px; color: var(--faint); line-height: 1.6; }
 .bc-legal a { color: inherit; }
 
+/* ---------- Guides (install.html, guide.html) ---------- */
+.dot-live, .pill .dot-live { background: #2F9E62; box-shadow: 0 0 0 4px rgb(47 158 98 / .2); }
+.nav a[aria-current] { color: var(--text); background: var(--hair); }
+.sec-more { margin-top: 28px; }
+.sec-more .arrow-link { color: var(--brand-text); }
+.lcard-how { margin-top: 14px; font-size: 15px; font-weight: 600; text-align: center; }
+.lcard-soon { color: var(--muted); font-size: 16px; align-self: center; }
+.lcard-soon b { color: var(--text); }
+.bc-guides { display: flex; flex-wrap: wrap; gap: 6px 20px; margin-top: 16px; font-size: 15.5px; font-weight: 600; }
+.page-head { padding-block: clamp(48px, 6vw, 80px); }
+.page-head .lead { margin-top: 20px; }
+.jump { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 32px; }
+.jump a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border: 1px solid var(--hair-strong); border-radius: 12px; background: var(--card); color: var(--text); font-weight: 700; font-size: 16px; text-decoration: none; }
+.jump a:hover { border-color: var(--brand); color: var(--brand-text); }
+.note-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; margin-top: 40px; }
+.note { padding: 28px; border: 1px solid var(--hair); border-radius: var(--radius); background: var(--card); box-shadow: var(--shadow-sm); color: var(--muted); font-size: 16px; }
+.jump + .note { margin-top: 40px; max-width: 780px; }
+.note :is(h2, h3) { font-size: 19px; font-weight: 700; letter-spacing: -.015em; line-height: 1.3; color: var(--text); margin-bottom: 10px; }
+.note ul { padding-left: 1.2em; display: grid; gap: 8px; }
+.note-stop { border-color: color-mix(in srgb, var(--bad) 45%, transparent); }
+.note-stop h2 { color: var(--bad); }
+.os { padding-block: clamp(56px, 7vw, 96px); }
+.os-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 20px; margin-bottom: 40px; }
+.os-req { margin-top: 8px; color: var(--muted); }
+.steps { list-style: none; padding: 0; counter-reset: st; display: grid; grid-template-columns: minmax(0, 1fr); gap: 44px; }
+.step { position: relative; counter-increment: st; padding-left: 60px; }
+.step::before { content: counter(st); position: absolute; left: 0; top: -4px; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--brand-soft); color: var(--brand-text); font-weight: 700; font-variant-numeric: tabular-nums; }
+.step-q::before { content: "?"; background: var(--surface); color: var(--muted); }
+.step h3, .facts h3 { font-size: 21px; font-weight: 700; letter-spacing: -.015em; line-height: 1.35; margin-bottom: 8px; }
+.step > p, .facts p { color: var(--muted); max-width: 42em; }
+.step > p b, .facts p b { color: var(--text); }
+.step-links { display: flex; flex-wrap: wrap; gap: 6px 24px; margin-top: 10px; font-weight: 600; }
+.shot { margin-top: 24px; max-width: 760px; border: 1px solid var(--hair-strong); border-radius: 14px; overflow: hidden; background: #fff; box-shadow: var(--shadow); }
+.shot img { width: 100%; height: auto; }
+html:lang(hi) .only-en, html:not(:lang(hi)) .only-hi { display: none; }
+.split { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(32px, 5vw, 64px); align-items: start; }
+.split .shot { margin-top: 0; }
+.facts { display: grid; gap: 32px; }
+.facts-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.cmd { margin: 20px 0 0; padding: 16px 20px; max-width: 760px; overflow-x: auto; border-radius: 12px; background: #131826; color: #ECEEF3; font-size: 15px; line-height: 1.7; }
+.cmd code { background: none; padding: 0; color: inherit; font-size: inherit; }
+.checks { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; }
+.checks dt { font-weight: 700; }
+.checks dd { margin: 0; }
+.checks .cmd { margin-top: 8px; }
+.next-actions { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 28px; }
+.next .lead { margin-top: 16px; }
+
+/* Simplified drawings of the system messages. The ring marks what to click. */
+.dlg { margin-top: 24px; padding: 24px; max-width: 440px; font: 400 14.5px/1.5 var(--sans); border-radius: 12px; box-shadow: var(--shadow); }
+.dlg p + p { margin-top: 12px; }
+.dlg-title { font-size: 18px; font-weight: 700; }
+.dlg-btns { display: flex; justify-content: flex-end; gap: 12px; margin-top: 20px !important; }
+.dlg-btn { display: inline-block; padding: 6px 16px; border-radius: 6px; font-weight: 600; white-space: nowrap; }
+.dlg-win { background: #0B5CAD; color: #fff; border-radius: 4px; }
+.dlg-win .dlg-link { text-decoration: underline; }
+.dlg-win .dlg-btn { border: 1px solid #fff; border-radius: 2px; }
+.dlg-mac, .dlg-set { background: #F4F4F6; color: #1D1D1F; border: 1px solid rgb(0 0 0 / .12); }
+.dlg-mac { max-width: 340px; text-align: center; }
+.dlg-mac .dlg-btns { flex-direction: column; }
+.dlg-mac .dlg-btn, .dlg-set .dlg-btn { background: #fff; border: 1px solid rgb(0 0 0 / .14); }
+.dlg-set { max-width: 560px; }
+.dlg-crumb { font-weight: 600; color: #55555C; }
+.dlg-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-top: 14px; padding: 14px; background: #fff; border-radius: 10px; }
+.hit { outline: 3px solid #E5A11A; outline-offset: 4px; border-radius: 4px; }
+
 /* ---------- Responsive ---------- */
 @media (max-width: 960px) {
   .why-grid, .parents-grid, .extra-grid, .faq-wrap { grid-template-columns: 1fr; }
   .faq-wrap .sec-head { position: static; }
   .dict { max-width: 520px; }
   .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .lcard-android { grid-template-columns: 1fr; }
+  .lcard-android { grid-column: auto; grid-template-columns: 1fr; align-content: start; }
   .backcover-in { grid-template-columns: 1fr; }
 }
 @media (max-width: 720px) {
-  .timeline, .leaves { grid-template-columns: 1fr; }
+  .timeline, .leaves, .note-grid, .split, .facts-3 { grid-template-columns: 1fr; }
+  .step { padding-left: 48px; }
+  .step .shot, .step .dlg, .step .cmd { margin-left: -48px; }
+  .lcard-android { grid-template-columns: 1fr; }
   .moment, .leaf, .pin-col, .lcard { padding: 24px; }
   .full-list summary { padding: 18px 22px; }
   .ledger th:first-child { padding-left: 22px; }

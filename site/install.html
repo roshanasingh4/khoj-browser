@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Install Khoj on Windows, Mac or Linux</title>
+  <meta name="description" content="How to install Khoj, why Windows and macOS show a warning, what to click, and how to check that the file is really ours.">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#F8F6F1" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0E1526" media="(prefers-color-scheme: dark)">
+  <link rel="canonical" href="https://khojbrowser.tech/install.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Khoj Browser">
+  <meta property="og:title" content="Install Khoj on Windows, Mac or Linux">
+  <meta property="og:description" content="How to install Khoj, why Windows and macOS show a warning, what to click, and how to check that the file is really ours.">
+  <meta property="og:url" content="https://khojbrowser.tech/install.html">
+  <meta property="og:image" content="https://khojbrowser.tech/img/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="The word खोज in large blue letters, with the line: For the student who keeps asking but why?">
+  <meta property="og:locale" content="en_IN">
+  <meta property="og:locale:alternate" content="hi_IN">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="img/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+  <link rel="preload" href="fonts/fraunces-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+  <script>document.documentElement.classList.add('js');try{var l=new URLSearchParams(location.search).get('lang')||localStorage.getItem('khoj-lang');if(l==='hi'){document.documentElement.lang='hi';}}catch(e){}</script>
+  <script src="hi.js" defer></script>
+  <script src="hi-install.js" defer></script>
+  <script src="main.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main" data-i18n="skip">Skip to content</a>
+
+<svg class="sprite" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="i-shield" viewBox="0 0 60 70">
+    <path class="fill-c" d="M32 7 54 15C55 37 47 54 32 64 18 54 9 38 10 16Z"/>
+    <path d="M30 4 52 12C53 34 45 51 30 61 15 51 7 35 8 13Z"/>
+    <path d="M19 33 27 41 42 24"/>
+  </symbol>
+</svg>
+
+
+<header class="topbar">
+  <div class="topbar-in">
+    <a class="brand" href="index.html#top">
+      <img src="img/logo.svg" alt="" width="34" height="34">
+      <span class="brand-name"><span lang="en">Khoj</span> <span class="brand-deva" lang="hi">खोज</span></span>
+    </a>
+    <nav class="nav" aria-label="Sections" data-i18n-attr="aria-label:navLabel">
+      <ul>
+        <li><a href="install.html" aria-current="page" data-i18n="navInstall">Install</a></li>
+        <li><a href="guide.html" data-i18n="navGuide">How to use</a></li>
+        <li><a href="index.html#evening" data-i18n="navEvening">A school night</a></li>
+        <li><a href="index.html#parents" data-i18n="navParents">Parents</a></li>
+        <li><a href="index.html#privacy" data-i18n="navPrivacy">Privacy</a></li>
+        <li><a href="index.html#faq" data-i18n="navFaq">Questions</a></li>
+      </ul>
+    </nav>
+    <div class="topbar-end">
+      <button class="lang" type="button" id="lang-toggle" aria-label="EN हिन्दी: हिन्दी में पढ़ें (Read in Hindi)">
+        <span class="lang-opt" data-l="en" aria-hidden="true">EN</span>
+        <span class="lang-opt" data-l="hi" aria-hidden="true">हिन्दी</span>
+      </button>
+      <a class="gh" href="https://github.com/roshanasingh4/khoj-browser" target="_blank" rel="noopener noreferrer" aria-describedby="new-tab-note">
+        <svg viewBox="0 0 16 16" aria-hidden="true" width="18" height="18"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+        <span data-i18n="ghShort">Code</span>
+      </a>
+      <a class="btn btn-small" href="index.html#download" data-i18n="navDownload">Get Khoj</a>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+
+<section class="page-head sheet" id="top" aria-labelledby="page-title">
+  <p class="eyebrow" data-i18n="inEyebrow">Getting Khoj onto your computer</p>
+  <h1 id="page-title" class="display-2" data-i18n="inTitle">Let's get Khoj installed</h1>
+  <p class="lead" data-i18n="inLead">It takes a few minutes. Somewhere along the way your computer will probably show a worried message about Khoj. Don't panic, we'll tell you what it means and where to click.</p>
+  <nav class="jump" aria-label="Choose your computer" data-i18n-attr="aria-label:inJump">
+    <a href="#windows">Windows</a><a href="#mac">Mac</a><a href="#linux">Linux</a><a href="#check" data-i18n="inCheckNav">Make sure it's ours</a>
+  </nav>
+  <div class="note-grid">
+    <div class="note">
+      <h2 data-i18n="whyWarnT">Why is my computer worried?</h2>
+      <p data-i18n="whyWarn1">Because it hasn't met us before. App makers can pay for a certificate that tells Windows and Mac who they are. We're a small free project and we haven't bought one yet. So your computer is saying “I don't know these people”. It isn't saying it found something bad.</p>
+    </div>
+    <div class="note note-stop">
+      <h2 data-i18n="stopT">But please do stop if…</h2>
+      <ul>
+        <li data-i18n="stop1">someone sent you the file, even a friend on WhatsApp. Delete it and get a fresh copy from this site.</li>
+        <li data-i18n="stop2">your antivirus gives you the name of an actual virus. Delete the file and <a href="https://github.com/roshanasingh4/khoj-browser/issues" target="_blank" rel="noopener noreferrer" aria-describedby="new-tab-note">let us know</a>.</li>
+        <li data-i18n="stop3">it's a school or office computer. Check with the person who looks after it first.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="os sheet" id="windows" aria-labelledby="windows-title">
+  <header class="os-head">
+    <div>
+      <h2 id="windows-title" class="display-2">Windows</h2>
+      <p class="os-req" data-i18n="inWReq">For Windows 10 and 11. Most PCs will do (64-bit).</p>
+    </div>
+    <a class="btn" href="https://github.com/roshanasingh4/khoj-browser/releases/download/v0.2.0/khoj-0.2.0-windows-x64-setup.exe"><span data-i18n="inGet">Download</span></a>
+  </header>
+  <ol class="steps">
+    <li class="step">
+      <h3 data-i18n="w1t">Download Khoj and open the file</h3>
+      <p data-i18n="w1">Your browser might mumble that this file “isn't commonly downloaded”. True, we're new here! Choose <b lang="en">Keep</b>, then open the file from your Downloads folder.</p>
+    </li>
+<li class="step">
+      <h3 data-i18n="w2t">See the blue box? Click <b lang="en">More info</b></h3>
+      <p data-i18n="w2">It looks as if the only choice is “Don't run”. The other button is tucked away behind this little link.</p>
+      <figure class="dlg dlg-win" lang="en" role="img" aria-label="Drawing of the Windows message: Windows protected your PC, with the More info link highlighted">
+        <p class="dlg-title">Windows protected your PC</p>
+        <p>Microsoft Defender SmartScreen prevented an unrecognised app from starting. Running this app might put your PC at risk.</p>
+        <p><span class="hit dlg-link">More info</span></p>
+        <p class="dlg-btns"><span class="dlg-btn">Don't run</span></p>
+      </figure>
+    </li>
+<li class="step">
+      <h3 data-i18n="w3t">Now click <b lang="en">Run anyway</b></h3>
+      <p data-i18n="w3">Take a quick look at the file name first. It should start with <code>khoj-</code>. That's it! You'll find Khoj in your Start menu.</p>
+      <figure class="dlg dlg-win" lang="en" role="img" aria-label="Drawing of the same Windows message after More info, with the Run anyway button highlighted">
+        <p class="dlg-title">Windows protected your PC</p>
+        <p>App: khoj-0.2.0-windows-x64-setup.exe<br>Publisher: Unknown publisher</p>
+        <p class="dlg-btns"><span class="dlg-btn hit">Run anyway</span><span class="dlg-btn">Don't run</span></p>
+      </figure>
+    </li>
+<li class="step step-q">
+      <h3 data-i18n="w4t">Can't see <b lang="en">Run anyway</b>?</h3>
+      <p data-i18n="w4">Then your PC is set up to allow only certified apps. That's common on school and office PCs, on Windows in S mode, and when Smart App Control is on. It's good protection, so please don't switch it off just for us. Ask whoever looks after the PC, or come back when we have our certificate.</p>
+    </li>
+  </ol>
+</section>
+
+<section class="os sheet" id="mac" aria-labelledby="mac-title">
+  <header class="os-head">
+    <div>
+      <h2 id="mac-title" class="display-2">Mac</h2>
+      <p class="os-req" data-i18n="inMReq">For Macs with an M1 chip or newer</p>
+    </div>
+    <a class="btn" href="https://github.com/roshanasingh4/khoj-browser/releases/download/v0.2.0/khoj-0.2.0-macos-arm64.dmg"><span data-i18n="inGet">Download</span></a>
+  </header>
+  <ol class="steps">
+    <li class="step">
+      <h3 data-i18n="m1t">Drag Khoj into your Applications folder</h3>
+      <p data-i18n="m1">Open the file you downloaded and drag the Khoj icon across. Not sure which chip you have? Click the Apple menu, then <b lang="en">About This Mac</b>. If it says Intel, Khoj can't run on it yet, sorry.</p>
+    </li>
+<li class="step">
+      <h3 data-i18n="m2t">Open Khoj. Your Mac will say no.</h3>
+      <p data-i18n="m2">We know, it's a bit rude. Click <b lang="en">Done</b>, and leave <b lang="en">Move to Trash</b> alone.</p>
+      <figure class="dlg dlg-mac" lang="en" role="img" aria-label="Drawing of the Mac message: Khoj Not Opened, with the Done button highlighted">
+        <p class="dlg-title">&#8220;Khoj&#8221; Not Opened</p>
+        <p>Apple could not verify &#8220;Khoj&#8221; is free of malware that may harm your Mac or compromise your privacy.</p>
+        <p class="dlg-btns"><span class="dlg-btn hit">Done</span><span class="dlg-btn">Move to Trash</span></p>
+      </figure>
+    </li>
+<li class="step">
+      <h3 data-i18n="m3t">Tell your Mac it's okay</h3>
+      <p data-i18n="m3">Open <b lang="en">System Settings</b>, then <b lang="en">Privacy &amp; Security</b>. Scroll down until you see Khoj's name and click <b lang="en">Open Anyway</b>. Nothing there? Try opening Khoj once more, then look again.</p>
+      <figure class="dlg dlg-set" lang="en" role="img" aria-label="Drawing of System Settings, Privacy and Security, with the Open Anyway button highlighted">
+        <p class="dlg-crumb">System Settings &rsaquo; Privacy &amp; Security</p>
+        <div class="dlg-row"><p>&#8220;Khoj&#8221; was blocked to protect your Mac.</p><span class="dlg-btn hit">Open Anyway</span></div>
+      </figure>
+    </li>
+<li class="step">
+      <h3 data-i18n="m4t">Click it once more, and you're in</h3>
+      <p data-i18n="m4">Your Mac double-checks. Click <b lang="en">Open Anyway</b> again and type your Mac password. It won't ask again for this copy of Khoj.</p>
+    </li>
+  </ol>
+</section>
+
+<section class="os sheet" id="linux" aria-labelledby="linux-title">
+  <header class="os-head">
+    <div>
+      <h2 id="linux-title" class="display-2">Linux</h2>
+      <p class="os-req" data-i18n="inLReq">For Ubuntu, Debian and their cousins, 64-bit</p>
+    </div>
+    <a class="btn" href="https://github.com/roshanasingh4/khoj-browser/releases/download/v0.2.0/khoj-0.2.0-linux-x64.deb"><span data-i18n="inGet">Download</span></a>
+  </header>
+  <ol class="steps">
+    <li class="step">
+      <h3 data-i18n="l1t">Download Khoj, then open a terminal</h3>
+      <p data-i18n="l1">Prefer clicking? Try double-clicking the file first. On some computers that's all it takes.</p>
+    </li>
+<li class="step">
+      <h3 data-i18n="l2t">Copy these two lines</h3>
+      <p data-i18n="l2">It'll ask for your computer password. Nothing appears while you type it, and that's normal.</p>
+      <pre class="cmd" tabindex="0"><code>cd ~/Downloads
+sudo apt install ./khoj-0.2.0-linux-x64.deb</code></pre>
+    </li>
+<li class="step">
+      <h3 data-i18n="l3t">Find Khoj among your apps</h3>
+      <p data-i18n="l3">All done. No scary messages on Linux.</p>
+    </li>
+  </ol>
+</section>
+
+<section class="os sheet band" id="check" aria-labelledby="check-title">
+  <header class="sec-head">
+    <p class="eyebrow" data-i18n="ckEyebrow">If you like to be sure</p>
+    <h2 id="check-title" class="display-2" data-i18n="ckTitle">Is this file really from us?</h2>
+    <p class="lead" data-i18n="ckLead">You can skip this one, but it's a nice habit. Every file has its own fingerprint, a long string of letters and numbers. Run the line for your computer from the folder where you saved the file, then compare what you see with <a href="https://github.com/roshanasingh4/khoj-browser/releases/download/v0.2.0/SHA256SUMS.txt">our list</a>. All the same? It's ours. Even one letter different? Delete it.</p>
+  </header>
+  <dl class="checks">
+    <div><dt>Windows</dt><dd><pre class="cmd" tabindex="0"><code>certutil -hashfile khoj-0.2.0-windows-x64-setup.exe SHA256</code></pre></dd></div>
+    <div><dt>Mac</dt><dd><pre class="cmd" tabindex="0"><code>shasum -a 256 khoj-0.2.0-macos-arm64.dmg</code></pre></dd></div>
+    <div><dt>Linux</dt><dd><pre class="cmd" tabindex="0"><code>sha256sum khoj-0.2.0-linux-x64.deb</code></pre></dd></div>
+  </dl>
+</section>
+
+<section class="next sheet" aria-labelledby="next-title">
+  <h2 id="next-title" class="display-2" data-i18n="nxTitle">Khoj is open. Nice!</h2>
+  <p class="lead" data-i18n="nxLead">Setting it up for a child? The next thing to do is choose a PIN, so the safety settings stay the way you leave them. It takes about five minutes.</p>
+  <div class="next-actions">
+    <a class="btn" href="guide.html" data-i18n="nxGuide">Show me what's next</a>
+    <a class="btn btn-ghost" href="guide.html#updates" data-i18n="nxUpdate">What about updates?</a>
+  </div>
+</section>
+
+</main>
+
+<footer class="backcover">
+  <div class="backcover-in">
+    <div class="bc-brand">
+      <p class="bc-word" lang="hi" aria-hidden="true">खोज</p>
+      <p class="bc-tag" data-i18n="bcTag">Keep asking why.</p>
+      <p class="bc-guides"><a href="install.html" data-i18n="bcInstall">Get Khoj installed</a><a href="guide.html" data-i18n="bcGuide">How it all works</a></p>
+      <p class="bc-trackers"><svg aria-hidden="true" width="34" height="40"><use href="#i-shield"/></svg><span data-i18n="bcTrackers">This site has no trackers. No cookies, no analytics, and nothing loaded from anyone else's servers, not even fonts.</span></p>
+    </div>
+    <nav class="bc-links" aria-label="Khoj on GitHub" data-i18n-attr="aria-label:bcNav">
+      <h2 class="bc-h" data-i18n="bcGh">On GitHub</h2>
+      <ul>
+        <li><a href="https://github.com/roshanasingh4/khoj-browser" data-i18n="fCode" target="_blank" rel="noopener noreferrer" aria-describedby="new-tab-note">Source code</a></li>
+        <li><a href="https://github.com/roshanasingh4/khoj-browser/releases" data-i18n="fReleases" target="_blank" rel="noopener noreferrer" aria-describedby="new-tab-note">Releases</a></li>
+        <li><a href="https://github.com/roshanasingh4/khoj-browser/issues" data-i18n="fIssues" target="_blank" rel="noopener noreferrer" aria-describedby="new-tab-note">Issues and ideas</a></li>
+        <li><a href="https://github.com/roshanasingh4/khoj-browser/blob/main/ROADMAP.md" data-i18n="fRoadmap" target="_blank" rel="noopener noreferrer" aria-describedby="new-tab-note">Roadmap</a></li>
+      </ul>
+      <ul>
+        <li><a href="https://github.com/roshanasingh4/khoj-browser/blob/main/PRIVACY.md" data-i18n="fPrivacy" target="_blank" rel="noopener noreferrer" aria-describedby="new-tab-note">Privacy</a></li>
+        <li><a href="https://github.com/roshanasingh4/khoj-browser/blob/main/SECURITY.md" data-i18n="fSecurity" target="_blank" rel="noopener noreferrer" aria-describedby="new-tab-note">Security</a></li>
+        <li><a href="https://github.com/roshanasingh4/khoj-browser/blob/main/docs/school-setup.md" data-i18n="fSchool" target="_blank" rel="noopener noreferrer" aria-describedby="new-tab-note">School setup</a></li>
+        <li><a href="https://github.com/roshanasingh4/khoj-browser/blob/main/server/README.md" data-i18n="fServer" target="_blank" rel="noopener noreferrer" aria-describedby="new-tab-note">Dashboard server</a></li>
+      </ul>
+    </nav>
+    <div class="bc-legal">
+      <p data-i18n="fLicense">Khoj's code is under the <a href="https://github.com/roshanasingh4/khoj-browser/blob/main/LICENSE" target="_blank" rel="noopener noreferrer" aria-describedby="new-tab-note">BSD 3-Clause License</a>. Chromium and other parts keep their own licences. Khoj is an independent project and isn't affiliated with Google or the Chromium project.</p>
+    </div>
+  </div>
+  <span id="new-tab-note" class="visually-hidden" data-i18n="newTabNote">Opens in a new tab</span>
+</footer>
+</body>
+</html>
