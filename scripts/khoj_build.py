@@ -521,6 +521,12 @@ DESKTOP_ONLY_SOURCES = {
     'chrome/browser/khoj/khoj_tab_memory.cc',
 }
 
+# Files Khoj patches that only exist in Android builds.
+ANDROID_ONLY_SOURCES = {
+    # 32-bit app on a translated device (patch 0032).
+    'base/android/jni_android.cc',
+}
+
 
 def khoj_sources():
     """Chromium-relative paths of every C++ file Khoj adds or patches."""
@@ -535,6 +541,8 @@ def khoj_sources():
                                 patch.read_text(encoding='utf-8'), flags=re.M))
     if is_android():
         files -= DESKTOP_ONLY_SOURCES
+    else:
+        files -= ANDROID_ONLY_SOURCES
     if TARGET != 'macos':
         # Objective-C++ files (patch 0015's Keychain name) build on macOS
         # only, which the compile check does not cover.
