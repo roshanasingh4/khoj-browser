@@ -26,10 +26,10 @@
   <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
   <link rel="preload" href="fonts/fraunces-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="styles.css?v=8b96629caa">
+  <link rel="stylesheet" href="styles.css?v=086269b715">
   <script>document.documentElement.classList.add('js');try{var l=new URLSearchParams(location.search).get('lang')||localStorage.getItem('khoj-lang');if(l==='hi'){document.documentElement.lang='hi';}}catch(e){}</script>
-  <script src="hi.js?v=dcc0f26971" defer></script>
-  <script src="hi-install.js?v=bd26f4a602" defer></script>
+  <script src="hi.js?v=0c81c3d571" defer></script>
+  <script src="hi-install.js?v=d80e80417c" defer></script>
   <script src="main.js?v=75f95d29f9" defer></script>
 </head>
 <body>
@@ -81,7 +81,7 @@
   <h1 id="page-title" class="display-2" data-i18n="inTitle">Let's get Khoj installed</h1>
   <p class="lead" data-i18n="inLead">It takes a few minutes. Somewhere along the way your computer will probably show a worried message about Khoj. Don't panic, we'll tell you what it means and where to click.</p>
   <nav class="jump" aria-label="Choose your computer" data-i18n-attr="aria-label:inJump">
-    <a href="#windows">Windows</a><a href="#mac">Mac</a><a href="#linux">Linux</a><a href="#check" data-i18n="inCheckNav">Make sure it's ours</a>
+    <a href="#windows">Windows</a><a href="#mac">Mac</a><a href="#linux">Linux</a><a href="#android">Android</a><a href="#check" data-i18n="inCheckNav">Make sure it's ours</a>
   </nav>
   <div class="note-grid">
     <div class="note">
@@ -197,6 +197,38 @@ sudo apt install ./khoj-0.2.0-linux-x64.deb</code></pre>
 <li class="step">
       <h3 data-i18n="l3t">Find Khoj among your apps</h3>
       <p data-i18n="l3">All done. No scary messages on Linux.</p>
+    </li>
+  </ol>
+</section>
+
+<section class="os sheet" id="android" aria-labelledby="android-title">
+  <header class="os-head">
+    <div>
+      <h2 id="android-title" class="display-2">Android</h2>
+      <p class="os-req" data-i18n="inAReq">For phones and tablets with Android 10 or newer</p>
+    </div>
+    <a class="btn" href="https://github.com/roshanasingh4/khoj-browser/releases/download/v0.2.0/khoj-0.2.0-android-arm64.apk"><span data-i18n="inGet">Download</span></a>
+  </header>
+  <div class="note note-early">
+    <h3 data-i18n="aEarlyT">This one is an early try-out</h3>
+    <p data-i18n="aEarly">Khoj on Android can't warn you about scam and virus sites yet, the way it does on a computer. And so far we've only tried it on a pretend phone on our computer, not a real one. Happy to try it yourself? Please do, and <a href="https://github.com/roshanasingh4/khoj-browser/issues" target="_blank" rel="noopener noreferrer" aria-describedby="new-tab-note">tell us how it goes</a>. For a child's phone, we'd wait a little.</p>
+  </div>
+  <ol class="steps">
+    <li class="step">
+      <h3 data-i18n="and1t">Download Khoj on your phone and open the file</h3>
+      <p data-i18n="and1">Your phone may say this kind of file can be harmful. It says that about every app from outside the Play Store. If you got it from this page, carry on.</p>
+    </li>
+<li class="step">
+      <h3 data-i18n="and2t">Let your browser install it</h3>
+      <p data-i18n="and2">The first time, Android sends you to a settings page. Turn on <b lang="en">Allow from this source</b>, go back, and tap <b lang="en">Install</b>. You can turn it off again afterwards, and we'd suggest you do.</p>
+    </li>
+<li class="step">
+      <h3 data-i18n="and3t">It says “App not installed”?</h3>
+      <p data-i18n="and3">You probably have an older budget phone. Try <a href="https://github.com/roshanasingh4/khoj-browser/releases/download/v0.2.0/khoj-0.2.0-android-arm.apk">the version for older phones (32-bit)</a> instead. We haven't been able to test that one yet, so tell us if it works!</p>
+    </li>
+<li class="step">
+      <h3 data-i18n="and4t">Come back for new versions</h3>
+      <p data-i18n="and4">This first app won't tell you about updates. Have a look here now and then, and install the new one on top.</p>
     </li>
   </ol>
 </section>

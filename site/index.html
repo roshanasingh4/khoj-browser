@@ -26,9 +26,9 @@
   <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
   <link rel="preload" href="fonts/fraunces-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="styles.css?v=8b96629caa">
+  <link rel="stylesheet" href="styles.css?v=086269b715">
   <script>document.documentElement.classList.add('js');try{var l=new URLSearchParams(location.search).get('lang')||localStorage.getItem('khoj-lang');if(l==='hi'){document.documentElement.lang='hi';}}catch(e){}</script>
-  <script src="hi.js?v=dcc0f26971" defer></script>
+  <script src="hi.js?v=0c81c3d571" defer></script>
   <script src="main.js?v=75f95d29f9" defer></script>
 </head>
 <body>
@@ -337,9 +337,15 @@
     <li class="lcard lcard-android reveal" data-platform="android">
       <div class="lcard-info">
         <p class="lcard-os">Android</p>
-        <p class="lcard-req" data-i18n="dAndroidReq">Phones and tablets</p>
+        <p class="lcard-req" data-i18n="dAndroidReq">Phones and tablets, Android 10 and newer</p>
+        <p class="lcard-file"><code>.apk</code></p>
       </div>
-      <p class="lcard-soon" data-i18n="dAndroidSoon"><b>Soon, we hope.</b> The app is built, but we want to see it work well on real phones before we hand it to your child.</p>
+      <p class="lcard-soon" data-i18n="dAndroidTry"><b>An early try-out.</b> It can't warn you about scam and virus sites yet, and so far we've only tried it on a pretend phone, not a real one. For a child's phone, we'd wait a little.</p>
+      <div class="lcard-get">
+        <a class="btn btn-block" data-platform="android" href="https://github.com/roshanasingh4/khoj-browser/releases/download/v0.2.0/khoj-0.2.0-android-arm64.apk"><span data-i18n="dGet">Download</span></a>
+        <a class="lcard-how" href="install.html#android" data-i18n="dHowA">Show me how<span class="visually-hidden">: Android</span></a>
+      </div>
+      <span class="yours" hidden data-i18n="dYours">Looks like your device</span>
     </li>
   </ul>
   <p class="aside" data-i18n="dlNote"><b>Your computer may look worried the first time.</b> It hasn't met us before, that's all. <a href="install.html">Here's what the message means and where to click.</a></p>

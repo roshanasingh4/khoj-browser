@@ -68,7 +68,8 @@ links do not work):
    version, so the links never need changing again.
 5. When 0.3.0 is out, remove `pvFix` and the "Google account check" row
    (`lg9a` to `lg9c`), because patch 0029 removed that request.
-6. When Android joins a release, replace the "Not ready yet" text.
+6. Android is a try-out (ADR 0032): its links and the "early try-out" text
+   name 0.2.0. Drop that text once Android has phishing warnings.
 
 The header and footer are the same in all three pages. Change them together.
 
