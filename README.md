@@ -4,7 +4,7 @@
 
 Khoj is an open-source, privacy-first, education-focused web browser built on Chromium, for students, parents, teachers and schools, starting in India.
 
-> **Status: early releases.** Khoj 0.1 is out for Windows x64, macOS Apple Silicon and Linux x64 on the [releases page](https://github.com/roshanasingh4/khoj-browser/releases). The installers are not code-signed yet, so Windows and macOS warn on first launch. Android is built but not yet tested on real phones, and joins the releases after that. See [ROADMAP.md](ROADMAP.md).
+> **Status: alpha.** Khoj is still being tested, so expect bugs and changes between versions. Khoj 0.1 is out for Windows x64, macOS Apple Silicon and Linux x64 on the [releases page](https://github.com/roshanasingh4/khoj-browser/releases). The installers are not code-signed yet, so Windows and macOS warn on first launch. Android is built but not yet tested on real phones, and joins the releases after that. See [ROADMAP.md](ROADMAP.md).
 
 ## Why Khoj
 

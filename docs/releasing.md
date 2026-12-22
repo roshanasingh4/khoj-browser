@@ -145,7 +145,8 @@ run `python3 -m unittest scripts/test_tracker_list.py` and commit
    publish it. Leave **Set as a pre-release** unchecked and **Set as the
    latest release** checked: browsers fetch
    `releases/latest/download/update.json`, and `latest` never points at a
-   prerelease or a draft. The tag `vX.Y.Z` is created at the build's commit
+   prerelease or a draft. Khoj is in alpha, and says so in the release title
+   and notes instead of with that flag. The tag `vX.Y.Z` is created at the build's commit
    when the draft is published.
 
 What the release workflow checks before publishing anything:

@@ -1,8 +1,8 @@
-Khoj Browser {{VERSION}} (based on Chromium {{CHROMIUM}})
+Khoj Browser {{VERSION}} Alpha (based on Chromium {{CHROMIUM}})
 
 Khoj is an open-source, privacy-first browser for students, built on Chromium. It ships with safe defaults for learning (SafeSearch, family-safe DNS and a guardian PIN) and has no third-party telemetry.
 
-> **Early preview.** Khoj is new and still changing quickly. Expect rough edges, and please report problems in [Issues](https://github.com/roshanasingh4/khoj-browser/issues).
+> **This is an alpha.** Khoj is still being tested and changes quickly. Expect bugs, and please report problems in [Issues](https://github.com/roshanasingh4/khoj-browser/issues).
 
 ## Downloads
 
