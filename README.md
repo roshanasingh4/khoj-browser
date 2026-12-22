@@ -50,6 +50,7 @@ Students learn across Wikipedia, YouTube, Khan Academy, NCERT and countless othe
 - The browser: Chromium settings, patches and Khoj's own code. See [ARCHITECTURE.md](ARCHITECTURE.md).
 - A self-hosted dashboard for schools and families: [server/](server/README.md).
 - Plans and decisions: [ROADMAP.md](ROADMAP.md) and [docs/adr/](docs/adr/).
+- Testing with families: [docs/family-test.md](docs/family-test.md).
 - For schools: [docs/school-setup.md](docs/school-setup.md). Privacy: [PRIVACY.md](PRIVACY.md).
 - Protocols: [dashboard](docs/dashboard-protocol.md) and [updates](docs/update-protocol.md). Releases: [docs/releasing.md](docs/releasing.md).
 
