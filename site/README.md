@@ -40,6 +40,12 @@ python3 -m http.server --directory site 8420
 Then open `http://localhost:8420/`. Add `?lang=hi` for Hindi. The page
 follows the system's light or dark setting.
 
+## After changing a stylesheet or script
+
+Run `python3 scripts/stamp_site.py`. It puts a fingerprint of each `.css` and
+`.js` file in the pages' links (`styles.css?v=...`), so no browser or hosting
+cache shows a new page with an old stylesheet. `lint.yml` checks it.
+
 ## For each release
 
 The download links, file names and commands name the version, and the guide
