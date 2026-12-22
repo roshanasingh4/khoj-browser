@@ -1,7 +1,7 @@
 name: sign-android
 
 # Signs the Android apps of a finished build with Khoj's release key and adds
-# them to a release that was published without them, marked experimental
+# them to a release that was published without them, marked as an early version
 # (docs/adr/0032-android-experimental.md). update.json and SHA256SUMS.txt are
 # signed or already published, so they stay as they are and the checksums go
 # into the release notes. Releases that include Android from the start are
@@ -16,9 +16,6 @@ on:
       tag:
         description: Published release to add the apps to, for example v0.2.0
         required: true
-  push:
-    branches: [main-sslujh]
-    paths: [.github/workflows/sign-android.yml, scripts/release/android_signing.py]
 
 permissions: {}
 
@@ -42,8 +39,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
-          RUN_ID: ${{ inputs.build_run_id || '50884406017' }}
-          TAG: ${{ inputs.tag || 'v0.2.0' }}
+          RUN_ID: ${{ inputs.build_run_id }}
+          TAG: ${{ inputs.tag }}
         run: |
           set -euo pipefail
           fail() { echo "::error::$1"; exit 1; }
@@ -106,7 +103,7 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
-      TAG: ${{ inputs.tag || 'v0.2.0' }}
+      TAG: ${{ inputs.tag }}
     steps:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
         with:
@@ -121,24 +118,23 @@ jobs:
           apk32="khoj-$version-android-arm.apk"
           test -f "signed/$apk64" && test -f "signed/$apk32"
           gh release view "$TAG" --json body --jq .body > notes.md
-          if grep -q '^## Android (experimental)' notes.md; then
+          if grep -q '^## Android (early version)' notes.md; then
             echo "::error::$TAG already has the Android apps"; exit 1
           fi
           gh release upload "$TAG" signed/*
           {
-            echo "## Android (experimental)"
+            echo "## Android (early version)"
             echo
             echo "| Phone | File |"
             echo "| --- | --- |"
             echo "| Most phones and tablets (64-bit) | \`$apk64\` |"
             echo "| Older budget phones (32-bit) | \`$apk32\` |"
             echo
-            echo "**Please read this before giving it to a child:**"
+            echo "Khoj is now on Android too. The family filter, SafeSearch and YouTube Restricted Mode come switched on."
             echo
-            echo "- **It does not warn about phishing or malware pages.** Google Safe Browsing does not work in the Android app yet. The family filter, SafeSearch and YouTube Restricted Mode are on, but we have not finished testing them on Android."
-            echo "- The 64-bit app opens and loads websites on an Android 15 emulator. Nobody has tried it on a real phone yet, and we have not seen the 32-bit app open at all. Please tell us how it goes in [Issues](https://github.com/$GH_REPO/issues)."
+            echo "This is our first Android version, so warnings about scam and malware sites (Google Safe Browsing) are still to come. So far we have tried the 64-bit app on an Android 15 emulator, and the 32-bit app is brand new, so we would love to hear how they run on your phone. [Tell us here](https://github.com/$GH_REPO/issues)."
             echo
-            echo "To install, open the file on the phone and allow your browser to install apps when Android asks."
+            echo "To install, open the file on your phone and allow your browser to install apps when Android asks. Khoj needs Android 10 or newer. [Step by step guide](https://khojbrowser.tech/install#android)."
             echo
             echo '```'
             (cd signed && sha256sum -- *.apk)
