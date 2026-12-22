@@ -191,6 +191,7 @@ html:not(:lang(hi)) .lang-opt[data-l="en"], html:lang(hi) .lang-opt[data-l="hi"]
   .brand-deva { display: none; }
 }
 @media (max-width: 360px) { .lang-opt { padding: 0 7px; } .topbar .btn-small { padding: 0 12px; } }
+@media (max-width: 340px) { .topbar-in { gap: 6px; } .topbar-end { gap: 4px; } .topbar .btn-small { padding: 0 9px; } }
 
 /* ---------- Hero ---------- */
 .hero { padding-top: clamp(56px, 8vw, 104px); padding-bottom: clamp(48px, 6vw, 80px); overflow-x: clip; overflow-clip-margin: 0; }
@@ -611,6 +612,7 @@ html:lang(hi) .only-en, html:not(:lang(hi)) .only-hi { display: none; }
   .timeline, .leaves, .note-grid, .split, .facts-3 { grid-template-columns: 1fr; }
   .step { padding-left: 48px; }
   .step .shot, .step .dlg, .step .cmd { margin-left: -48px; }
+  .cmd, .cmd code { white-space: pre-wrap; overflow-wrap: anywhere; }
   .lcard-android { grid-template-columns: 1fr; }
   .moment, .leaf, .pin-col, .lcard { padding: 24px; }
   .full-list summary { padding: 18px 22px; }

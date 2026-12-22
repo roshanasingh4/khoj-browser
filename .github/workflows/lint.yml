@@ -34,6 +34,7 @@ jobs:
       - name: Tracker list
         run: |
           python3 scripts/update_tracker_list.py --check
+          python3 scripts/stamp_site.py --check
           python3 -m unittest scripts/test_tracker_list.py
       - name: Shell scripts
         run: shellcheck scripts/ci/*.sh
