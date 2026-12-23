@@ -28,7 +28,7 @@
   <link rel="preload" href="fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="styles.css?v=086269b715">
   <script>document.documentElement.classList.add('js');try{var l=new URLSearchParams(location.search).get('lang')||localStorage.getItem('khoj-lang');if(l==='hi'){document.documentElement.lang='hi';}}catch(e){}</script>
-  <script src="hi.js?v=1bf26f0965" defer></script>
+  <script src="hi.js?v=9e581e1748" defer></script>
   <script src="main.js?v=75f95d29f9" defer></script>
 </head>
 <body>
@@ -79,7 +79,7 @@
 <section class="hero sheet" id="top" aria-labelledby="hero-title">
 
   <div class="hero-copy">
-      <p class="pill"><span class="dot dot-live" aria-hidden="true"></span><span data-i18n="heroStatus">We're in alpha! Try Khoj 0.2.0 on Windows, Mac or Linux.</span></p>
+      <p class="pill"><span class="dot dot-live" aria-hidden="true"></span><span data-i18n="heroStatus">We're in alpha! Try Khoj on Windows, Mac or Linux.</span></p>
       <h1 id="hero-title" class="display" data-i18n="heroTitle">For the student who keeps asking <span class="accent">&#8220;but why?&#8221;</span></h1>
       <p class="lead" data-i18n="heroLead">Khoj is a free web browser for Classes 6 to 12. It keeps the nasty parts of the internet out, shows you where your study time really went, and keeps all of that on your own computer or phone. Not on ours. We don't have one.</p>
       <div class="hero-actions">
@@ -274,8 +274,6 @@
     </li>
   </ul>
 
-  <p class="aside" data-i18n="pvFix"><b>And one we're not happy about.</b> When Khoj starts, a leftover bit of Chromium asks Google which Google accounts you're signed in to on the web. We don't need to know, so we've taken it out for version 0.3.0. Khoj 0.2.0 doesn't mention it at <code>khoj://privacy</code>, so we're telling you here.</p>
-
   <details class="full-list">
     <summary data-i18n="fullSummary">See every connection, in full</summary>
     <div class="ledger-wrap" tabindex="0" role="region" aria-label="Every connection Khoj makes, why, and whether you can turn it off" data-i18n-attr="aria-label:ledgerCap">
@@ -290,7 +288,7 @@
         <tr><th scope="row" data-i18n="lg3a">Cloudflare for Families (family filter)</th><td data-i18n="lg3b">The names of sites you open, like wikipedia.org. Not the pages, not what you type.</td><td class="mark-yes" data-i18n="lg3c">Yes, unless a guardian locked it</td></tr>
         <tr><th scope="row" data-i18n="lg4a">Your search engine</th><td data-i18n="lg4b">Your searches. That's its job.</td><td class="mark-yes" data-i18n="lg4c">Pick a different one</td></tr>
         <tr><th scope="row" data-i18n="lg5a">Chromium updates, spelling and time (Google)</th><td data-i18n="lg5b">Security bits such as lists of revoked certificates, a spelling dictionary, and the correct time for checking certificates.</td><td class="mark-maybe" data-i18n="lg5c">We're still looking at this</td></tr>
-        <tr><th scope="row" data-i18n="lg9a">Google account check</th><td data-i18n="lg9b">When Khoj starts, it asks Google which accounts are signed in on the web. If you're signed in to a Google site, your Google cookies go along. We have no use for this.</td><td class="mark-maybe" data-i18n="lg9c">Not yet. It's gone in 0.3.0.</td></tr>
+        <tr><th scope="row" data-i18n="lg9a">Google account check (Android 0.2.0 only)</th><td data-i18n="lg9b">When the Android app starts, it can ask Google which accounts are signed in on the web. If you're signed in to a Google site, your Google cookies go along. We have no use for this.</td><td class="mark-maybe" data-i18n="lg9c">Not yet. It's already gone on computers, and the next Android version drops it too.</td></tr>
         <tr><th scope="row" data-i18n="lg6a">Khoj update check (GitHub)</th><td data-i18n="lg6b">Once a day, a small signed file naming the newest version. Nothing about you is sent.</td><td class="mark-no" data-i18n="lg6c">No. Security updates matter.</td></tr>
         <tr><th scope="row" data-i18n="lg7a">Problem reports (GitHub)</th><td data-i18n="lg7b">Only if you choose. At <code>khoj://report</code> you see the exact report first, and it goes nowhere unless you open a GitHub issue yourself.</td><td class="mark-yes" data-i18n="lg7c">Nothing goes unless you send it</td></tr>
         <tr><th scope="row" data-i18n="lg8a">School or family dashboard</th><td data-i18n="lg8b">Only if a guardian links one. Minutes per subject per day and the number of blocked pages, plus the site's name, the time and a note when a student asks for a blocked site. Khoj also asks it for class sessions and school time.</td><td class="mark-yes" data-i18n="lg8c">The guardian can unlink it</td></tr>
@@ -306,7 +304,7 @@
   <header class="sec-head">
     <p class="eyebrow" data-i18n="dlEyebrow">Download</p>
     <h2 id="download-title" class="display-2" data-i18n="dlTitle">Ready when you are</h2>
-    <p class="lead" data-i18n="dlLead">Khoj 0.2.0 is free, and we won't ask for your email. It's an alpha, which means we're still testing and some things will break. When they do, please tell us.</p>
+    <p class="lead" data-i18n="dlLead">Khoj is free, and we won't ask for your email. It's an alpha, which means we're still testing and some things will break. When they do, please tell us.</p>
   </header>
 
   <ul class="cards">
@@ -314,7 +312,7 @@
       <p class="lcard-os">Windows</p>
       <p class="lcard-req" data-i18n="dWinReq">64-bit PCs</p>
       <p class="lcard-file"><code>.exe</code></p>
-      <a class="btn btn-block" data-platform="windows" href="https://github.com/roshanasingh4/khoj-browser/releases/download/v0.2.0/khoj-0.2.0-windows-x64-setup.exe"><span data-i18n="dGet">Download</span></a>
+      <a class="btn btn-block" data-platform="windows" href="https://github.com/roshanasingh4/khoj-browser/releases/latest/download/khoj-windows-x64-setup.exe"><span data-i18n="dGet">Download</span></a>
       <a class="lcard-how" href="install.html#windows" data-i18n="dHowW">Show me how<span class="visually-hidden">: Windows</span></a>
       <span class="yours" hidden data-i18n="dYours">Looks like your device</span>
     </li>
@@ -322,7 +320,7 @@
       <p class="lcard-os">Mac</p>
       <p class="lcard-req" data-i18n="dMacReq">Apple silicon (M1 and newer)</p>
       <p class="lcard-file"><code>.dmg</code></p>
-      <a class="btn btn-block" data-platform="macos" href="https://github.com/roshanasingh4/khoj-browser/releases/download/v0.2.0/khoj-0.2.0-macos-arm64.dmg"><span data-i18n="dGet">Download</span></a>
+      <a class="btn btn-block" data-platform="macos" href="https://github.com/roshanasingh4/khoj-browser/releases/latest/download/khoj-macos-arm64.dmg"><span data-i18n="dGet">Download</span></a>
       <a class="lcard-how" href="install.html#mac" data-i18n="dHowM">Show me how<span class="visually-hidden">: Mac</span></a>
       <span class="yours" hidden data-i18n="dYours">Looks like your device</span>
     </li>
@@ -330,7 +328,7 @@
       <p class="lcard-os">Linux</p>
       <p class="lcard-req" data-i18n="dLinuxReq">Ubuntu and Debian, 64-bit</p>
       <p class="lcard-file"><code>.deb</code></p>
-      <a class="btn btn-block" data-platform="linux" href="https://github.com/roshanasingh4/khoj-browser/releases/download/v0.2.0/khoj-0.2.0-linux-x64.deb"><span data-i18n="dGet">Download</span></a>
+      <a class="btn btn-block" data-platform="linux" href="https://github.com/roshanasingh4/khoj-browser/releases/latest/download/khoj-linux-x64.deb"><span data-i18n="dGet">Download</span></a>
       <a class="lcard-how" href="install.html#linux" data-i18n="dHowL">Show me how<span class="visually-hidden">: Linux</span></a>
       <span class="yours" hidden data-i18n="dYours">Looks like your device</span>
     </li>

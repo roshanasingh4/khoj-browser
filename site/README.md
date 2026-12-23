@@ -48,27 +48,21 @@ cache shows a new page with an old stylesheet. `lint.yml` checks it.
 
 ## For each release
 
-The download links, file names and commands name the version, and the guide
-describes that version. After a release is **published** (not before, or the
-links do not work):
+The Windows, Mac and Linux links and the fingerprint list use
+`https://github.com/roshanasingh4/khoj-browser/releases/latest/download/`
+with file names that never change (`khoj-windows-x64-setup.exe`,
+`khoj-macos-arm64.dmg`, `khoj-linux-x64.deb`, `SHA256SUMS.txt`). They always
+give the newest published release, so they need no change. After a release is
+**published**:
 
-1. Replace the old version number in `index.html`, `install.html`,
-   `guide.html`, `hi.js`, `hi-install.js` and `hi-guide.js`
-   (`grep -rn '0\.2\.0' site`). Read each match: some lines are about one
-   version on purpose, such as the note on the Google account request.
-2. Describe what changed in `guide.html`, and only what is in the release.
-3. Take new pictures for `img/guide/` if those pages changed. They come from
+1. Describe what changed in `guide.html`, and only what is in the release.
+2. Take new pictures for `img/guide/` if those pages changed. They come from
    the preview server (`webui/dev/server.mjs`), 900 pixels wide at 2x, saved
    as WebP 1200 pixels wide.
-4. Once, when 0.3.0 is published: point the download links at
-   `https://github.com/roshanasingh4/khoj-browser/releases/latest/download/khoj-windows-x64-setup.exe`
-   (and `khoj-macos-arm64.dmg`, `khoj-linux-x64.deb`), use the same names in
-   the commands, and take the version number out of the download text. 0.3.0
-   is the first release with these names, and they always give the newest
-   version, so the links never need changing again.
-5. When 0.3.0 is out, remove `pvFix` and the "Google account check" row
-   (`lg9a` to `lg9c`), because patch 0029 removed that request.
-6. Android is a try-out (ADR 0032): its links name
+3. When Android moves past 0.2.0, remove the "Google account check" row
+   (`lg9a` to `lg9c`). Patch 0029 removed that request, and only the 0.2.0
+   Android app still has it.
+4. Android is a try-out (ADR 0032): its links name
    0.2.0. Drop the "still to come" line once Android has phishing warnings, and
    keep it until then.
 
