@@ -567,6 +567,9 @@ html:lang(hi) .bc-h { text-transform: none; letter-spacing: 0; font-size: 15px; 
 .step > p, .facts p { color: var(--muted); max-width: 42em; }
 .step > p b, .facts p b { color: var(--text); }
 .step-links { display: flex; flex-wrap: wrap; gap: 6px 24px; margin-top: 10px; font-weight: 600; }
+.sec-sub { margin: 72px 0 36px; max-width: 42em; }
+.sub-title { font-size: 28px; font-weight: 700; letter-spacing: -.02em; line-height: 1.25; margin-bottom: 10px; }
+.sec-sub p { color: var(--muted); }
 .shot { margin-top: 24px; max-width: 760px; border: 1px solid var(--hair-strong); border-radius: 14px; overflow: hidden; background: #fff; box-shadow: var(--shadow); }
 .shot img { width: 100%; height: auto; }
 html:lang(hi) .only-en, html:not(:lang(hi)) .only-hi { display: none; }
